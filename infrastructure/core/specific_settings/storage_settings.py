@@ -11,5 +11,12 @@ class StorageSettings(BaseSettingsConfig):
     # Storage configuration
     storage_public_url_base: Optional[str] = None
     storage_max_file_size: int = 10 * 1024 * 1024  # 10MB
-    storage_allowed_extensions: list[str] = [".jpg", ".jpeg", ".png", ".gif", ".webp"]
+    storage_allowed_extensions: list[str] = [
+        ".jpg",
+        ".jpeg",
+        ".png",
+        ".gif",
+        ".webp",
+        ".pdf",
+    ]
 
