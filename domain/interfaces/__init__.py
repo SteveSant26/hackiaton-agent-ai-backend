@@ -4,6 +4,7 @@ from .file import IFile
 from .password_hasher import IPasswordHasher
 from .token_provider import ITokenProvider
 from .persistence_mapper import IPersistenceMapper
+from .company_scrapper import CompanyDataSource 
 
 __all__ = [
     "IPasswordHasher",
@@ -14,4 +15,5 @@ __all__ = [
     "IFile",
     "ITokenProvider",
     "IPersistenceMapper",
+    "CompanyDataSource",
 ]
