@@ -10,7 +10,7 @@ from langchain_community.document_loaders import PyPDFLoader
 from tenacity import retry, stop_after_attempt, wait_exponential
 
 from infrastructure.core.settings_config import settings
-from prompts.financial_risk_prompt import SYSTEM_PROMPT
+from ..prompts.financial_risk_prompt import SYSTEM_PROMPT
 from .schemas import RiskAnalysisOutput, NO_DATA
 
 

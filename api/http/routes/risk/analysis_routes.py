@@ -5,6 +5,7 @@ from infrastructure.dependencies.services.risk_analysis_service import (
     get_risk_analysis_service,
 )
 from application.llm.risk_analysis_service import RiskAnalysisService
+import tempfile
 
 
 analysis_router = APIRouter(prefix="/risk/analysis", tags=["Risk Analysis (LLM)"])
@@ -24,7 +25,6 @@ def analyze_pdf(
     file: UploadFile = File(...),
     service: RiskAnalysisService = Depends(get_risk_analysis_service),
 ):
-    import tempfile
 
     with tempfile.NamedTemporaryFile(delete=True, suffix=".pdf") as tmp:
         tmp.write(file.file.read())
