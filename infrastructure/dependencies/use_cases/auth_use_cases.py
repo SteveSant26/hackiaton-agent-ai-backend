@@ -1,0 +1,117 @@
+from application.mixins.dto_mapper_mixin import EntityToDTOMapper
+from application.use_cases.auth import (
+    GetCurrentUserUseCase,
+    LoginUserUseCase,
+    RegisterUserUseCase,
+)
+from domain.interfaces import BaseAssembler, IPasswordHasher, ITokenProvider
+from domain.repositories import IUserRepository
+from dtos.response.auth.auth_response_dto import LoginResponseDTO
+from dtos.response.user.user_response import UserBaseResponseDTO
+from fastapi import Depends
+from fastapi.security import HTTPAuthorizationCredentials
+from infrastructure.dependencies.mappers.auth_mappers import get_login_assembler
+
+from ..mappers import get_user_mapper
+from ..mappers.auth_mappers import get_user_registration_mapper
+from ..repositories import get_user_repository
+from ..services import get_password_hasher, get_security_scheme, get_token_provider
+
+security = get_security_scheme()
+
+
+def get_register_user_use_case(
+    user_repo: IUserRepository = Depends(get_user_repository),
+    password_hasher: IPasswordHasher = Depends(get_password_hasher),
+    user_mapper: EntityToDTOMapper = Depends(get_user_registration_mapper),
+) -> RegisterUserUseCase:
+    """
+    Proveedor para el caso de uso de registro de usuario.
+
+    Args:
+        user_repo: Repositorio de usuarios inyectado
+        password_hasher: Servicio de hash de contraseñas inyectado
+    user_mapper: Mapper de usuario inyectado
+
+    Returns:
+        RegisterUserUseCase: Caso de uso configurado
+    """
+    return RegisterUserUseCase(
+        user_repo=user_repo,
+        password_hasher=password_hasher,
+        user_mapper=user_mapper,
+    )
+
+
+def get_login_use_case(
+    user_repo: IUserRepository = Depends(get_user_repository),
+    password_hasher: IPasswordHasher = Depends(get_password_hasher),
+    token_provider: ITokenProvider = Depends(get_token_provider),
+    user_mapper: EntityToDTOMapper = Depends(get_user_mapper),
+    login_assembler: BaseAssembler[LoginResponseDTO] = Depends(get_login_assembler),
+) -> LoginUserUseCase:
+    """
+    Proveedor para el caso de uso de login de usuario.
+
+    Args:
+        user_repo: Repositorio de usuarios inyectado
+        password_hasher: Servicio de hash de contraseñas inyectado
+        token_provider: Proveedor de tokens inyectado
+    user_mapper: Mapper de usuario inyectado
+
+    Returns:
+        LoginUserUseCase: Caso de uso configurado
+    """
+    return LoginUserUseCase(
+        user_repo=user_repo,
+        password_hasher=password_hasher,
+        token_provider=token_provider,
+        user_mapper=user_mapper,
+        login_assembler=login_assembler,
+    )
+
+
+def get_current_user_use_case(
+    user_repo: IUserRepository = Depends(get_user_repository),
+    token_provider: ITokenProvider = Depends(get_token_provider),
+    user_mapper: EntityToDTOMapper = Depends(get_user_mapper),
+) -> GetCurrentUserUseCase:
+    """
+    Proveedor para el caso de uso de obtener usuario actual.
+
+    Args:
+        user_repo: Repositorio de usuarios inyectado
+        token_provider: Proveedor de tokens inyectado
+    user_mapper: Mapper de usuario inyectado
+
+    Returns:
+        GetCurrentUserUseCase: Caso de uso configurado
+    """
+    return GetCurrentUserUseCase(user_repo, token_provider, user_mapper)
+
+
+async def get_current_user_from_request_use_case(
+    token: HTTPAuthorizationCredentials = Depends(security),
+    use_case: GetCurrentUserUseCase = Depends(get_current_user_use_case),
+) -> UserBaseResponseDTO:
+    """
+    Dependency function para obtener usuario actual desde token.
+
+    Args:
+        token: Credenciales HTTP Bearer inyectadas
+        use_case: Caso de uso de obtener usuario actual inyectado
+
+    Returns:
+        UserResponseDTO: Usuario autenticado
+    """
+    return await use_case.execute(token.credentials)
+
+
+# Exportar todos los proveedores
+__all__ = [
+    "get_register_user_use_case",
+    "get_login_use_case",
+    "get_current_user_use_case",
+    "get_current_user_from_request_use_case",
+    "security",
+]

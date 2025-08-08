@@ -1,0 +1,13 @@
+  {
+    "type": "service_account",
+    "project_id": "juegos-467202",
+    "private_key_id": "68f4ecbddb68eb49f20d412966447910bbe5273c",
+    "private_key": "-----BEGIN PRIVATE KEY-----\nMIIEvgIBADANBgkqhkiG9w0BAQEFAASCBKgwggSkAgEAAoIBAQCfDtmY76AhuUOQ\nebHfRcb3p5Y8PGlq4nLc5ISQFnCH5QdYWXW7pN9q7LVSpfzep+lPAisWa/lLvbYS\no2B/gJ0qaUDGed1+kkr/TuULtMXYLTM8WEPr9qnuxDr8BvrJy6hldMVerrNhm2JX\npdDQEJE4ixTnKFscAbgFU0kV2JVP1hufAZTeniRdh8K47OeIDj6U+otUVadfism7\n4q7AqJVyJOpwebxKmHjlQ3hc0V/DyOdvAaoBKPoQACdrpQPZ02Q8y626ztjMR0QV\ncnKfdGL3HbDiFJfzD1atT/LMnEP83G6FqJcM2BXREBPRC0hLLhQLfcXagyVN9BEr\n/FJ1B/mFAgMBAAECggEAGceQYQdFjvG2D66Js8RdcTpKUU0BUP+O2lp3WdspNf1a\n6WjmehlI1M20vcaFa5kPaWzSivnJGAuRfQfZ1hCEaKFSjFioG6GeYi7pVLJh9p2s\n1jUAHTiHZlmLrdl7wEUv7/GzI5txG3rRv57ybyagQufX5XdW/P0SVFqhV9cYrC2n\n5iDeg1TmkLYICbcTWrC17Z3b0GbazJ8u1tzJiP1EBBdYxS0zdarhPKlqDwAtyNJL\nNGr6Bb5w4Tt6/An5KbgMKO7oIKT9u6s1NcJrc78fmaJ2f6yNHOb02tAlPBimEw+J\nVeOZAvZg8vnBwrSswJ7OMy76MSZq5gOITEq4TmfRgQKBgQDeoK0uz4AbgVX7SlOA\nq5fsUlmEqv60QxiWV8R4vkX4yy/7noukIKrYJLi1sf196NaWJau55z2u3i5+mF8S\n1J4zB0QDHgijNypoPTh2e8iLoxiHUqLpK9zayGKP8FCHRYIh5CXPqCp6rSC1lPym\nh3Fbno4LiE8nqeeZYKbV0wzxEQKBgQC25rE4T4d0XA8/mvden9Kc6sMeUoMS1y4z\ncC1u5JPA6lu6BsKNg6wA4K1NxI/NZMD1TNmdXph3yggfUSdBkrMAgGjvskskEb1y\nNglFmE5MDgeRuKGf5Zxjp354+rbKEzwdjTIE4qTui41OzIHxmpVeMSNFSLFQfUi2\ndf38b9kBNQKBgQCbC3fRI/3qKfcBnU/uSpLxqKBjftsIG7ph6hoQpSMCFDAEovRJ\nh96zzU8+awlJyQC5bN7eB6ezw1TKIcAE00Kh8ytwqFgHo4HLOue5zJdseFe61thS\nX5PeYrQR3qGWs9ffVo7mwg1jhnNDQtF6ANX3osL2USYfT3rWHLPUMrnOoQKBgGQP\nxXi3GbXw/26eyyJ7cW/jh6e5IHhYPLBreI+ogaUTEeet9xYQqTM5t9ZJ6RpHOsF4\nr71GmUc/wj3P2hgnt8JYfhBUjINJKUmogl4OuxckvcNdLR8bMPncEncBQqs+5q6M\nJodBr1XKBx7LB3Q0S+9iFpe68zbDs9oOp0tJrYDZAoGBAJt6K4mCZWKlvS5uB6zb\nYIBVVbW6D+c/aEkI6FmMT9jPI2ee39gs7M/jlzLl4x29x5VUBF90fcUhXmuP+Ksy\nsgOcSc/6fdug1GzQmKJfUjdL5LTvGSnmeCBPf8AS4OKOn/LXPD1LjhtAuTJdzteN\nS0kypqb8X22pMpGXcUbnz0u4\n-----END PRIVATE KEY-----\n",
+    "client_email": "juegos-backend-storage@juegos-467202.iam.gserviceaccount.com",
+    "client_id": "106314596143048542035",
+    "auth_uri": "https://accounts.google.com/o/oauth2/auth",
+    "token_uri": "https://oauth2.googleapis.com/token",
+    "auth_provider_x509_cert_url": "https://www.googleapis.com/oauth2/v1/certs",
+    "client_x509_cert_url": "https://www.googleapis.com/robot/v1/metadata/x509/juegos-backend-storage%40juegos-467202.iam.gserviceaccount.com",
+    "universe_domain": "googleapis.com"
+  }

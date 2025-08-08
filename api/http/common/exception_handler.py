@@ -1,0 +1,115 @@
+import traceback
+from typing import Dict, List
+
+from domain.exceptions import DomainException
+from fastapi import FastAPI, Request
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import JSONResponse
+from infrastructure.logging import get_logger
+from pymongo.errors import DuplicateKeyError, PyMongoError
+
+logger = get_logger("exception_handler")
+
+
+class ErrorHandler:
+    """Middleware para manejo de errores - Adaptado para Beanie/MongoDB"""
+
+    @staticmethod
+    def handle_domain_exception(request: Request, exc: DomainException) -> JSONResponse:
+        logger.warning(f"[{exc.identifier}] {exc.message} - Path: {request.url}")
+        error_response = {
+            "errors": {exc.identifier: [exc.message]},
+            "code": exc.code,
+        }
+        return JSONResponse(status_code=exc.code, content=error_response)
+
+    @staticmethod
+    def handle_validation_error(
+        request: Request, exc: RequestValidationError
+    ) -> JSONResponse:
+        logger.warning(
+            f"Validation error: {len(exc.errors())} field(s) - Path: {request.url}"
+        )
+        errors: Dict[str, List[str]] = {}
+        for error in exc.errors():
+            field = (
+                ".".join(str(x) for x in error["loc"]) if error["loc"] else "validation"
+            )
+            errors.setdefault(field, []).append(error["msg"])
+
+        error_response = {
+            "errors": errors,
+            "code": 400,
+        }
+
+        return JSONResponse(status_code=400, content=error_response)
+
+    @staticmethod
+    def handle_database_error(request: Request, exc: Exception) -> JSONResponse:
+        if isinstance(exc, DuplicateKeyError):
+            error_response = {
+                "errors": {"database": ["Resource already exists (duplicate key)"]},
+                "code": 409,
+            }
+            status_code = 409
+        elif isinstance(exc, PyMongoError):
+            error_response = {
+                "errors": {"database": ["Database error occurred"]},
+                "code": 500,
+            }
+            status_code = 500
+        else:
+            error_response = {
+                "errors": {"database": ["Unexpected database error"]},
+                "code": 500,
+            }
+            status_code = 500
+
+        logger.error(f"Database error: {str(exc)} - Path: {request.url}")
+        return JSONResponse(status_code=status_code, content=error_response)
+
+    @staticmethod
+    def handle_generic_exception(request: Request, exc: Exception) -> JSONResponse:
+        error_response = {
+            "errors": {"internal_server_error": [str(exc)]},
+            "code": 500,
+        }
+        logger.error(
+            f"Unhandled exception: {type(exc).__name__}: {str(exc)} - Path: {request.url}"
+        )
+        logger.error(f"Traceback: {traceback.format_exc()}")
+        return JSONResponse(status_code=500, content=error_response)
+
+
+def setup_exception_handlers(app: FastAPI):
+    handler = ErrorHandler()
+
+    @app.exception_handler(DomainException)
+    async def domain_exception_handler(request: Request, exc: DomainException):
+        return handler.handle_domain_exception(request, exc)
+
+    @app.exception_handler(RequestValidationError)
+    async def validation_exception_handler(
+        request: Request, exc: RequestValidationError
+    ):
+        return handler.handle_validation_error(request, exc)
+
+    @app.exception_handler(DuplicateKeyError)
+    async def duplicate_key_error_handler(request: Request, exc: DuplicateKeyError):
+        return handler.handle_database_error(request, exc)
+
+    @app.exception_handler(PyMongoError)
+    async def pymongo_error_handler(request: Request, exc: PyMongoError):
+        return handler.handle_database_error(request, exc)
+
+    @app.exception_handler(Exception)
+    async def generic_exception_handler(request: Request, exc: Exception):
+        return handler.handle_generic_exception(request, exc)
+
+    logger.info("✅ Exception handlers configured (Beanie/MongoDB style)")
+
+
+class GlobalExceptionHandler:
+    @staticmethod
+    def setup_error_handlers(app: FastAPI):
+        setup_exception_handlers(app)
