@@ -5,7 +5,8 @@ from typing import Literal
 class RiskAnalysisOutput(BaseModel):
     resumen: str = Field(..., description="Resumen del documento")
     datos_clave: dict = Field(
-        ..., description="Datos financieros normalizados: ventas, flujo_caja, activos, pasivos"
+        ...,
+        description="Datos financieros normalizados: ventas, flujo_caja, activos, pasivos",
     )
     riesgo: Literal["alto", "medio", "bajo"]
     justificacion: str

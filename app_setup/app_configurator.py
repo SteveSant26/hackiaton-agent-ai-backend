@@ -119,9 +119,8 @@ class AppConfigurator(LoggingMixin):
 
         ## Características principales:
         - Autenticación JWT
-        - Sistema de juegos y categorías
-        - Pagos y transferencias
-        - Panel de administración
+        - Evaluación Inteligente de Riesgo Financiero para PYMEs
+        - Subida de documentos
         - API RESTful completa
         """
 
