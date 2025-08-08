@@ -11,6 +11,7 @@ from application.mixins.logging_mixin import LoggingMixin
 from domain.interfaces import BaseUseCase, IFile
 from infrastructure.core import settings
 from infrastructure.db.config import get_mongo_uri
+from infrastructure.db.beanie_models.file_document import FileDocument
 
 
 class MongoGridFSStorageService(BaseUseCase, LoggingMixin):
@@ -63,6 +64,26 @@ class MongoGridFSStorageService(BaseUseCase, LoggingMixin):
             )
 
             public_url = f"{self.app_settings.base_url}/files/{file_id}"
+
+            # Persistir metadata en colección beanie
+            try:
+                await FileDocument(
+                    file_id=ObjectId(str(file_id)),
+                    filename=unique_filename,
+                    original_filename=file.filename or unique_filename,
+                    url=public_url,
+                    content_type=metadata["content_type"],
+                    type_file=self._infer_type_file(metadata["content_type"]),
+                    subfolder=subfolder,
+                    size=len(content) if hasattr(content, "__len__") else None,
+                    bucket=self.bucket_name,
+                ).insert()
+            except Exception as m_err:
+                # No bloquear la subida si falla la persistencia de metadata
+                self.logger.warning(
+                    f"No se pudo guardar metadata de archivo: {m_err}"
+                )
+
             self.logger.info(f"Archivo subido exitosamente a GridFS: {public_url}")
             return public_url
 
@@ -111,6 +132,7 @@ class MongoGridFSStorageService(BaseUseCase, LoggingMixin):
             ".png": "image/png",
             ".gif": "image/gif",
             ".webp": "image/webp",
+            ".pdf": "application/pdf",
         }
         return content_types.get(file_extension, "application/octet-stream")
 
@@ -131,3 +153,10 @@ class MongoGridFSStorageService(BaseUseCase, LoggingMixin):
         except Exception as e:
             self.logger.error(f"Error obteniendo información de GridFS: {e}")
             return {"error": str(e)}
+
+    def _infer_type_file(self, content_type: str) -> str:
+        if content_type == "application/pdf":
+            return "pdf"
+        if content_type.startswith("image/"):
+            return "image"
+        return "image"  # default to image to keep behavior simple

@@ -20,7 +20,7 @@ class FileUploadService(BaseUseCase):
 
     async def execute(self, file: IFile, subfolder: str) -> str:
         """
-        Sube una imagen y retorna la URL pública
+        Sube un archivo (imagen o PDF) y retorna la URL pública
 
         Args:
             file: Archivo a subir
@@ -29,7 +29,7 @@ class FileUploadService(BaseUseCase):
         Returns:
             URL pública del archivo subido
         """
-        # Utilizar MongoDB GridFS
+    # Utilizar MongoDB GridFS
         return await self.storage_service.execute(file, subfolder)
 
     def _get_file_extension(self, filename: Optional[str]) -> str:
@@ -41,7 +41,7 @@ class FileUploadService(BaseUseCase):
 
     async def delete_image(self, image_url: str) -> bool:
         """
-        Elimina una imagen de GridFS
+        Elimina un archivo de GridFS
 
             Args:
                 image_url: URL de la imagen a eliminar
@@ -49,7 +49,7 @@ class FileUploadService(BaseUseCase):
             Returns:
                 True si se eliminó exitosamente, False en caso contrario
         """
-        # Utilizar MongoDB GridFS
+    # Utilizar MongoDB GridFS
         return await self.storage_service.delete_image(image_url)
 
     def get_upload_directory(self) -> str:

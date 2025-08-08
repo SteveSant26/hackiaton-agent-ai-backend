@@ -1,0 +1,35 @@
+from __future__ import annotations
+
+from typing import Literal, Optional
+
+from beanie import PydanticObjectId
+from pydantic import ConfigDict
+
+from .time_stamp_mixin import TimeStampMixin
+
+
+class FileDocument(TimeStampMixin):
+    """Metadata for files stored in GridFS.
+
+    We keep a reference to the GridFS file (file_id), basic metadata and a
+    computed type_file to distinguish images vs pdfs.
+    """
+
+    # Allow ObjectId-like values via PydanticObjectId wrapper
+    file_id: PydanticObjectId
+    filename: str  # stored name in GridFS
+    original_filename: str
+    url: str  # public URL served by the API
+    content_type: str
+    type_file: Literal["image", "pdf"]
+    subfolder: Optional[str] = None
+    size: Optional[int] = None
+    bucket: str = "fs"
+
+    class Settings:
+        """Beanie collection settings for FileDocument."""
+        name = "files"
+        indexes = ["url", "type_file", "subfolder"]
+
+    # Pydantic v2 model configuration
+    model_config = ConfigDict(arbitrary_types_allowed=True)
