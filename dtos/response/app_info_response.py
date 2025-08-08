@@ -16,13 +16,5 @@ class AppInfoResponseDTO(TimeStampBase):
                 "site_name": "My App",
                 "site_icon": "https://example.com/icon.png",
                 "site_logo": "https://example.com/logo.png",
-                "accounts": [
-                    {
-                        "account_id": "12345",
-                        "account_owner_name": "John Doe",
-                        "account_number": "987654321",
-                        "account_description": "Cuenta principal del usuario",
-                    }
-                ],
             }
         }

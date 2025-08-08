@@ -22,7 +22,6 @@ class UserEntityToDTOMapper(
                 user_id=str(entity.user_id),
                 email=entity.email,
                 created_at=entity.created_at,
-                updated_at=entity.updated_at,
             )
 
             self.logger.debug("Successfully converted UserEntity to UserResponseDTO")

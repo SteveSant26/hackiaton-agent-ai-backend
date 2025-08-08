@@ -16,9 +16,8 @@ class UserEntity(TimeStampEntityMixin):
         email: str,
         hashed_password: str,
         created_at: Optional[datetime] = None,
-        updated_at: Optional[datetime] = None,
     ):
-        super().__init__(created_at, updated_at)
+        super().__init__(created_at)
 
         self.user_id = user_id
         self.email = email

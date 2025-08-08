@@ -16,8 +16,6 @@ class AppInfoPersistenceMapper(
             site_name=doc.site_name,
             site_icon=doc.site_icon,
             site_logo=doc.site_logo,
-            created_at=doc.created_at,
-            updated_at=doc.updated_at,
         )
 
     def to_document(self, entity: AppInfoEntity) -> AppInfoDocument:
@@ -25,8 +23,6 @@ class AppInfoPersistenceMapper(
             site_name=entity.site_name,
             site_icon=entity.site_icon,
             site_logo=entity.site_logo,
-            created_at=entity.created_at,
-            updated_at=entity.updated_at,
         )
         if entity.app_info_id:
             try:

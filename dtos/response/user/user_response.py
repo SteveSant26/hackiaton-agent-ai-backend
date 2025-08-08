@@ -1,10 +1,7 @@
 from dtos.common.constants import (
     EXAMPLE_CREATED_AT,
     EXAMPLE_EMAIL,
-    EXAMPLE_UPDATED_AT,
     EXAMPLE_USER_ID,
-    EXAMPLE_USER_ROLE,
-    EXAMPLE_VIRTUAL_CURRENCY,
 )
 from pydantic import Field
 
@@ -23,6 +20,5 @@ class UserBaseResponseDTO(TimeStampBase):
                 "user_id": EXAMPLE_USER_ID,
                 "email": EXAMPLE_EMAIL,
                 "created_at": EXAMPLE_CREATED_AT,
-                "updated_at": EXAMPLE_UPDATED_AT,
             }
         }

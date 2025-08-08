@@ -58,7 +58,7 @@ async def get_all_users(
 
 @user_router.get("/{user_id}", response_model=UserBaseResponseDTO)
 async def get_user(
-    user_id: UUID,
+    user_id: str,
     use_case: GetUserByIdUseCase = Depends(get_user_by_id_use_case),
 ) -> UserBaseResponseDTO:
     """

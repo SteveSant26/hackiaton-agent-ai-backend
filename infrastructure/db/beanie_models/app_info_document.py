@@ -1,10 +1,10 @@
 from __future__ import annotations
 
 
-from .time_stamp_mixin import TimeStampMixin
+from beanie import Document
 
 
-class AppInfoDocument(TimeStampMixin):
+class AppInfoDocument(Document):
     site_name: str
     site_icon: str
     site_logo: str

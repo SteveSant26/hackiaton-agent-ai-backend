@@ -38,7 +38,6 @@ class UserEntityToDTOMapper(
                 user_id=str(entity.user_id or ""),
                 email=entity.email,
                 created_at=entity.created_at,
-                updated_at=entity.updated_at,
             )
 
             self.logger.debug("Successfully mapped UserEntity to UserResponseDTO")
@@ -61,7 +60,6 @@ class UserDTOToEntityMapper(
         self,
         dto: UserRegistrationRequestDTO,
         user_id: Optional[str] = None,
-        virtual_currency: float = 0.0,
     ) -> UserEntity:
         """
         Convierte un DTO de registro User a entidad.
@@ -140,12 +138,4 @@ class UserBidirectionalMapper(
             email=dto.email,
             hashed_password="",  # No disponible en el DTO de respuesta
             created_at=dto.created_at,
-            updated_at=dto.updated_at,
         )
-
-
-"""
-Nota: El mapper de persistencia de User se encuentra en
-`application.mappers.persistence.user_persistence_mapper` y depende de la
-abstracción `IPersistenceMapper`.
-"""

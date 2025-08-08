@@ -14,7 +14,6 @@ class UserPersistenceMapper(LoggingMixin, IPersistenceMapper[UserEntity, UserDoc
             email=doc.email,
             hashed_password=doc.hashed_password,
             created_at=doc.created_at,
-            updated_at=doc.updated_at,
         )
 
     def to_document(self, entity: UserEntity) -> UserDocument:
@@ -22,7 +21,6 @@ class UserPersistenceMapper(LoggingMixin, IPersistenceMapper[UserEntity, UserDoc
             email=entity.email,
             hashed_password=entity.hashed_password,
             created_at=entity.created_at,
-            updated_at=entity.updated_at,
         )
         if entity.user_id:
             try:

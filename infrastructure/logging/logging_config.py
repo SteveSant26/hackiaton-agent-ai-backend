@@ -26,6 +26,24 @@ class CustomFormatter(logging.Formatter):
         return super().format(record)
 
 
+class ExcludePathFilter(logging.Filter):
+    """Filtro para excluir logs provenientes de rutas como .venv o site-packages."""
+
+    def __init__(self, name: str = "", patterns: Optional[list[str]] = None) -> None:
+        super().__init__(name)
+        # Usar forward slashes para comparar de forma uniforme en Windows/Linux
+        self.patterns = [p.replace("\\", "/") for p in (patterns or ["/.venv/", "/site-packages/"])]
+
+    def filter(self, record: logging.LogRecord) -> bool:  # type: ignore[override]
+        try:
+            path = getattr(record, "pathname", "")
+            path = str(path).replace("\\", "/")
+            return not any(p in path for p in self.patterns)
+        except Exception:
+            # Si algo falla, no bloquear el log
+            return True
+
+
 class LoggingConfig:
     """Configuración centralizada de logging."""
 
@@ -63,6 +81,7 @@ class LoggingConfig:
                 "level": "DEBUG" if debug_mode else "INFO",
                 "formatter": "console",
                 "stream": sys.stdout,
+                "filters": ["exclude_venv"],
             },
             "file_info": {
                 "class": "logging.handlers.RotatingFileHandler",
@@ -72,6 +91,7 @@ class LoggingConfig:
                 "maxBytes": 10_485_760,  # 10 MB
                 "backupCount": 5,
                 "encoding": "utf-8",
+                "filters": ["exclude_venv"],
             },
             "file_error": {
                 "class": "logging.handlers.RotatingFileHandler",
@@ -81,6 +101,7 @@ class LoggingConfig:
                 "maxBytes": 10_485_760,
                 "backupCount": 5,
                 "encoding": "utf-8",
+                "filters": ["exclude_venv"],
             },
         }
 
@@ -88,6 +109,12 @@ class LoggingConfig:
             "version": 1,
             "disable_existing_loggers": False,
             "formatters": formatter_style,
+            "filters": {
+                "exclude_venv": {
+                    "()": ExcludePathFilter,
+                    "patterns": ["/.venv/", "/site-packages/"],
+                }
+            },
             "handlers": handlers,
             "loggers": {
                 "app": {
@@ -98,6 +125,15 @@ class LoggingConfig:
                 "sqlalchemy.engine": {
                     "level": "INFO" if debug_mode else "WARNING",
                     "handlers": ["file_info"],
+                    "propagate": False,
+                },
+                # Reducir verbosidad de librerías de terceros
+                "pymongo": {
+                    "level": "WARNING",
+                    "propagate": False,
+                },
+                "motor": {
+                    "level": "WARNING",
                     "propagate": False,
                 },
                 "uvicorn": {

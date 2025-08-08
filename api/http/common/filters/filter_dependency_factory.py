@@ -34,7 +34,7 @@ def build_filter_dependency(FilterClass: Type[BaseModel]):
         if name not in base_fields:
             default = Query(
                 None,
-                description=FilterClass.model_fields.get(name, {}).description or "",
+                description=getattr(FilterClass.model_fields[name], "description", "") or "",
             )
             parameters.append(
                 inspect.Parameter(
@@ -74,7 +74,7 @@ def build_filter_dependency(FilterClass: Type[BaseModel]):
         return FilterClass(**cleaned_base_filters, **cleaned_kwargs)
 
     # Actualiza la firma para compatibilidad con OpenAPI
-    dependency_func.__signature__ = inspect.Signature(parameters)
+    setattr(dependency_func, "__signature__", inspect.Signature(parameters))
     dependency_func.__annotations__ = {
         "return": FilterClass,
         **{p.name: p.annotation for p in parameters},

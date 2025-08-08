@@ -63,7 +63,6 @@ class BeanieUserRepository(IUserRepository):
                 doc.email = entity.email
                 doc.hashed_password = entity.hashed_password
                 doc.created_at = entity.created_at
-                doc.updated_at = entity.updated_at
                 await doc.save()
                 return self.mapper.to_entity(doc)
         # create new
@@ -71,7 +70,6 @@ class BeanieUserRepository(IUserRepository):
             email=entity.email,
             hashed_password=entity.hashed_password,
             created_at=entity.created_at,
-            updated_at=entity.updated_at,
         )
         await doc.insert()
         return self.mapper.to_entity(doc)
@@ -87,6 +85,5 @@ class BeanieUserRepository(IUserRepository):
             return entity
         doc.email = entity.email
         doc.hashed_password = entity.hashed_password
-        doc.updated_at = entity.updated_at
         await doc.save()
         return self.mapper.to_entity(doc)

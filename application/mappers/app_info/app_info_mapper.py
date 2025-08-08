@@ -21,7 +21,6 @@ class AppInfoEntityToDTOMapper(
             site_icon=entity.site_icon,
             site_logo=entity.site_logo,
             created_at=entity.created_at,
-            updated_at=entity.updated_at,
         )
 
         self.logger.debug("Successfully converted AppInfoEntity to AppInfoResponseDTO")
