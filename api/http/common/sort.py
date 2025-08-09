@@ -1,7 +1,8 @@
 from typing import Optional
 
-from application.common.sort import SortParams
 from fastapi.params import Query
+
+from application.common.sort import SortParams
 
 
 def get_sort_params(

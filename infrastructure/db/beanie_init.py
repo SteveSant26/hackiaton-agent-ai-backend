@@ -1,25 +1,18 @@
 from __future__ import annotations
-from typing import cast
+
+import logging
 
 from beanie import init_beanie
-
-
 from motor.motor_asyncio import AsyncIOMotorClient
 
-from infrastructure.db.beanie_models.agent_session_document import AgentSessionDocument
+from infrastructure.core import settings
+from infrastructure.db.beanie_models.agent_message_document import \
+    AgentMessageDocument
+from infrastructure.db.beanie_models.agent_session_document import \
+    AgentSessionDocument
 
-from .config import get_mongo_uri
-from .beanie_models import AppInfoDocument, UserDocument
+from .beanie_models import AppInfoDocument, FileDocument, UserDocument
 from .connection import _build_mongo_client
-from infrastructure.core import settings
-import logging
-from .beanie_models import (
-    AppInfoDocument,
-    UserDocument,
-    FileDocument,
-)
-from infrastructure.db.beanie_models.agent_message_document import AgentMessageDocument
-from infrastructure.core import settings
 
 
 async def init_beanie_odm(*, client: AsyncIOMotorClient | None = None) -> None:

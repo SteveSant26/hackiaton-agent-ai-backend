@@ -1,8 +1,9 @@
+from passlib.context import CryptContext
+
 from application.services import PasswordHasher
 from domain.interfaces import IPasswordHasher, ITokenProvider
 from infrastructure.auth.jwt_service import JWTService
 from infrastructure.auth.security import CustomHTTPBearer
-from passlib.context import CryptContext
 
 
 def get_password_hasher() -> IPasswordHasher:

@@ -1,13 +1,12 @@
-from typing import Optional, List, Tuple
+from typing import List, Optional, Tuple
 
-from beanie import SortDirection, PydanticObjectId
+from beanie import PydanticObjectId, SortDirection
 
+from application.common.base_filter import BaseFilterParams
 from application.common.pagination import PaginationParams
 from application.common.sort import SortParams
-from application.common.base_filter import BaseFilterParams
-from application.mappers.persistence.company_persistence_mapper import (
-    CompanyPersistenceMapper,
-)
+from application.mappers.persistence.company_persistence_mapper import \
+    CompanyPersistenceMapper
 from domain.entities import CompanyEntity
 from domain.repositories.company_repository import ICompanyRepository
 from infrastructure.db.beanie_models.company_document import CompanyDocument

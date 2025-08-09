@@ -1,5 +1,7 @@
 from __future__ import annotations
+
 from abc import ABC, abstractmethod
+
 
 class IDocumentConverter(ABC):
     """Interface for converting arbitrary document bytes into PDF bytes.
@@ -10,7 +12,10 @@ class IDocumentConverter(ABC):
     """
 
     @abstractmethod
-    def to_pdf(self, data: bytes, filename: str) -> bytes:  # pragma: no cover - interface
+    def to_pdf(
+        self, data: bytes, filename: str
+    ) -> bytes:  # pragma: no cover - interface
         raise NotImplementedError
+
 
 __all__ = ["IDocumentConverter"]

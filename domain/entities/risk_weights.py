@@ -1,6 +1,8 @@
 from __future__ import annotations
+
 import datetime
 from typing import Dict
+
 from pydantic import BaseModel, Field, field_validator
 
 

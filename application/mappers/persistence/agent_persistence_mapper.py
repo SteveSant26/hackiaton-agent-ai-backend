@@ -1,8 +1,10 @@
 from application.mixins.logging_mixin import LoggingMixin
-from domain.entities.agent.agent_session import AgentSessionEntity
 from domain.entities.agent.agent_message import AgentMessageEntity
-from infrastructure.db.beanie_models.agent_session_document import AgentSessionDocument
-from infrastructure.db.beanie_models.agent_message_document import AgentMessageDocument
+from domain.entities.agent.agent_session import AgentSessionEntity
+from infrastructure.db.beanie_models.agent_message_document import \
+    AgentMessageDocument
+from infrastructure.db.beanie_models.agent_session_document import \
+    AgentSessionDocument
 
 
 class AgentSessionPersistenceMapper(LoggingMixin):
@@ -15,7 +17,6 @@ class AgentSessionPersistenceMapper(LoggingMixin):
             updated_at=doc.updated_at,
             archived=doc.archived,
             summary=getattr(doc, "summary", None),
-            persona=getattr(doc, "persona", None),
         )
 
     def to_document(self, entity: AgentSessionEntity) -> AgentSessionDocument:
@@ -27,7 +28,6 @@ class AgentSessionPersistenceMapper(LoggingMixin):
             updated_at=entity.updated_at,
             archived=entity.archived,
             summary=entity.summary,
-            persona=entity.persona,
         )
 
 

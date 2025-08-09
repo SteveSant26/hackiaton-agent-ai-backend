@@ -1,6 +1,6 @@
 from application.mixins.dto_mapper_mixin import EntityToDTOMapper
-from domain.exceptions import UserNotFoundError
 from application.use_cases.base_use_case import BaseGetByIdUseCase
+from domain.exceptions import UserNotFoundError
 from domain.repositories import IUserRepository
 from dtos.response.user.user_response import UserBaseResponseDTO
 

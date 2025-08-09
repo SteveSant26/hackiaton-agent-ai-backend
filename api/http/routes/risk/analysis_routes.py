@@ -1,13 +1,12 @@
-from fastapi import APIRouter, Depends, UploadFile, File
+from fastapi import APIRouter, Depends, File, UploadFile
 
+from application.use_cases.risk_analysis.analyze_pdf_use_case import \
+    AnalyzePDFUseCase
+from application.use_cases.risk_analysis.analyze_text_use_case import \
+    AnalyzeTextUseCase
 from dtos.response.risk_analysis import RiskAnalysisResponse
 from infrastructure.dependencies.use_cases.risk_analysis_use_cases import (
-    get_analyze_pdf_use_case,
-    get_analyze_text_use_case,
-)
-from application.use_cases.risk_analysis.analyze_pdf_use_case import AnalyzePDFUseCase
-from application.use_cases.risk_analysis.analyze_text_use_case import AnalyzeTextUseCase
-
+    get_analyze_pdf_use_case, get_analyze_text_use_case)
 
 analysis_router = APIRouter(prefix="/risk/analysis", tags=["Risk Analysis (LLM)"])
 
@@ -30,5 +29,3 @@ async def analyze_pdf(
     # Leer bytes directamente y delegar al caso de uso que utiliza IPDFHandler
     pdf_bytes = file.file.read()
     return await use_case.execute(pdf_bytes)
-
-

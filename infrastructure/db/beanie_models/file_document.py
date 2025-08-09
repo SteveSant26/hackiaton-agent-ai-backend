@@ -1,7 +1,7 @@
 from __future__ import annotations
 
-from typing import Literal, Optional
 import datetime
+from typing import Literal, Optional
 
 from beanie import PydanticObjectId
 from pydantic import ConfigDict
@@ -34,6 +34,7 @@ class FileDocument(TimeStampMixin):
 
     class Settings:
         """Beanie collection settings for FileDocument."""
+
         name = "files"
         indexes = ["url", "type_file", "subfolder"]
 

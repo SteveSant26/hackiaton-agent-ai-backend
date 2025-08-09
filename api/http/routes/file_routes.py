@@ -1,21 +1,19 @@
 from __future__ import annotations
 
-from bson import ObjectId
-from fastapi import APIRouter, HTTPException, Depends, UploadFile, File, Form
-from fastapi.responses import StreamingResponse
-from motor.motor_asyncio import AsyncIOMotorClient, AsyncIOMotorGridFSBucket
-from infrastructure.db.connection import _build_mongo_client
 import asyncio
 
-from infrastructure.core import settings
-from infrastructure.dependencies.services.file_upload_service import (
-    get_file_upload_service,
-)
-from application.services.file_upload_service import FileUploadService
-from infrastructure.db.beanie_models.file_document import FileDocument
 from beanie.exceptions import CollectionWasNotInitialized
-import infrastructure.db.beanie_state as beanie_state
+from bson import ObjectId
+from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile
+from motor.motor_asyncio import AsyncIOMotorGridFSBucket
 
+import infrastructure.db.beanie_state as beanie_state
+from application.services.file_upload_service import FileUploadService
+from infrastructure.core import settings
+from infrastructure.db.beanie_models.file_document import FileDocument
+from infrastructure.db.connection import _build_mongo_client
+from infrastructure.dependencies.services.file_upload_service import \
+    get_file_upload_service
 
 file_router = APIRouter(prefix="/files", tags=["files"])
 
@@ -59,7 +57,8 @@ async def get_file(file_id: str):
             if doc:
                 return {
                     "id": str(doc.file_id),
-                    "url": doc.url or f"{settings.app_settings.base_url}/files/{file_id}",
+                    "url": doc.url
+                    or f"{settings.app_settings.base_url}/files/{file_id}",
                     "filename": doc.original_filename or doc.filename,
                     "content_type": doc.content_type,
                     "type_file": doc.type_file,
@@ -96,16 +95,16 @@ async def get_file(file_id: str):
         "filename": filename,
         "content_type": content_type,
         "type_file": type_file,
-    "converted": False,
-    "source_extension": None,
-    "extracted_available": False,
+        "converted": False,
+        "source_extension": None,
+        "extracted_available": False,
     }
 
 
 @file_router.post("/", summary="Upload file (image/pdf/office -> PDF)")
 async def upload_file(
     upload: UploadFile = File(...),
-    subfolder: str = Form("") ,
+    subfolder: str = Form(""),
     service: FileUploadService = Depends(get_file_upload_service),
 ):
     """Upload a file to GridFS.
@@ -134,7 +133,11 @@ async def upload_file(
             "content_type": stored_ct,
             "type_file": type_file,
             "converted": result.get("converted", False),
-            "original_extension": (upload.filename or "").split('.')[-1].lower() if upload.filename else None,
+            "original_extension": (
+                (upload.filename or "").split(".")[-1].lower()
+                if upload.filename
+                else None
+            ),
         }
     except HTTPException:
         raise
@@ -142,7 +145,9 @@ async def upload_file(
         raise HTTPException(status_code=400, detail=str(e))
 
 
-@file_router.get("/", summary="List files", description="List uploaded files with optional filtering")
+@file_router.get(
+    "/", summary="List files", description="List uploaded files with optional filtering"
+)
 async def list_files(
     type_file: str | None = None,
     subfolder: str | None = None,
@@ -156,7 +161,11 @@ async def list_files(
         query["subfolder"] = subfolder
 
     if not beanie_state.beanie_initialized:
-        return {"total": 0, "items": [], "note": "metadata unavailable (DB not initialized)"}
+        return {
+            "total": 0,
+            "items": [],
+            "note": "metadata unavailable (DB not initialized)",
+        }
 
     try:
         items = await FileDocument.find(query).skip(offset).limit(limit).to_list()
@@ -178,9 +187,14 @@ async def list_files(
             ],
         }
     except CollectionWasNotInitialized:
-        return {"total": 0, "items": [], "note": "metadata unavailable (DB not initialized)"}
+        return {
+            "total": 0,
+            "items": [],
+            "note": "metadata unavailable (DB not initialized)",
+        }
     except Exception:
         return {"total": 0, "items": []}
+
 
 @file_router.get("/{file_id}/meta", summary="File metadata + extraction cache status")
 async def get_file_meta(file_id: str):
@@ -201,5 +215,7 @@ async def get_file_meta(file_id: str):
         "converted": getattr(doc, "converted", False),
         "original_extension": getattr(doc, "source_extension", None),
         "extracted_available": bool(getattr(doc, "extracted_text", None)),
-        "extracted_at": doc.extracted_at.isoformat() if getattr(doc, "extracted_at", None) else None,
+        "extracted_at": (
+            doc.extracted_at.isoformat() if getattr(doc, "extracted_at", None) else None
+        ),
     }

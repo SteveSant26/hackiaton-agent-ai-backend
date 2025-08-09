@@ -21,4 +21,4 @@ class GetAppInfoUseCase(BaseUseCase):
                 "App information not found",
             )
 
-        return self.app_info_mapper.to_dto(info)
+        return self.app_info_mapper.entity_to_dto(info)

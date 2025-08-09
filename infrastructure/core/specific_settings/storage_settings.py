@@ -1,5 +1,3 @@
-import json
-from pathlib import Path
 from typing import Optional
 
 from .base_settings_config import BaseSettingsConfig
@@ -18,16 +16,15 @@ class StorageSettings(BaseSettingsConfig):
         ".gif",
         ".webp",
         ".pdf",
-    # Office / documentos convertibles a PDF
-    ".doc",
-    ".docx",
-    ".xls",
-    ".xlsx",
-    ".ppt",
-    ".pptx",
-    ".odt",
-    ".ods",
-    ".odp",
-    ".txt",
+        # Office / documentos convertibles a PDF
+        ".doc",
+        ".docx",
+        ".xls",
+        ".xlsx",
+        ".ppt",
+        ".pptx",
+        ".odt",
+        ".ods",
+        ".odp",
+        ".txt",
     ]
-

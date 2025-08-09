@@ -1,27 +1,24 @@
 from __future__ import annotations
 
+import asyncio
 import uuid
 from pathlib import Path
-from typing import Optional, Literal, Dict
-import inspect
+from typing import Dict, Literal, Optional
 
+from beanie import PydanticObjectId
 from bson import ObjectId
-from motor.motor_asyncio import AsyncIOMotorClient, AsyncIOMotorGridFSBucket
-from infrastructure.db.connection import _build_mongo_client
-import asyncio
+from motor.motor_asyncio import AsyncIOMotorGridFSBucket
 
 from application.mixins.logging_mixin import LoggingMixin
-from .document_conversion_service import (
-    DocumentConversionService,
-    DocumentConversionError,
-)
-from domain.interfaces.document_converter import IDocumentConverter
-from domain.interfaces import IFile
 from application.use_cases.base_use_case import BaseUseCase
+from domain.interfaces import IFile
+from domain.interfaces.document_converter import IDocumentConverter
 from infrastructure.core import settings
 from infrastructure.db.beanie_models.file_document import FileDocument
-from beanie import PydanticObjectId
+from infrastructure.db.connection import _build_mongo_client
 
+from .document_conversion_service import (DocumentConversionError,
+                                          DocumentConversionService)
 
 OFFICE_CONVERTIBLE_EXTENSIONS = {
     ".doc",
@@ -60,7 +57,12 @@ APPLICATION_PDF = "application/pdf"
 class MongoGridFSStorageService(BaseUseCase, LoggingMixin):
     """Servicio para manejar la subida de archivos usando MongoDB GridFS"""
 
-    def __init__(self, bucket_name: Optional[str] = None, *, converter: IDocumentConverter | None = None):
+    def __init__(
+        self,
+        bucket_name: Optional[str] = None,
+        *,
+        converter: IDocumentConverter | None = None,
+    ):
         super().__init__()
         # Configuración
         self.storage_settings = settings.storage_settings

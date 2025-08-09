@@ -1,5 +1,6 @@
-from api.http.common.exception_handler import GlobalExceptionHandler
 from fastapi import FastAPI
+
+from api.http.common.exception_handler import GlobalExceptionHandler
 from infrastructure.logging import get_logger
 
 # Configurar logger

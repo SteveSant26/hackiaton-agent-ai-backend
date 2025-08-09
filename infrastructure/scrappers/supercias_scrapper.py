@@ -1,28 +1,20 @@
-from collections.abc import Callable
-from dataclasses import dataclass
-from datetime import datetime, timezone
 import json
-from pathlib import Path
 import re
-from typing import Optional, Dict, Any, Tuple
+from collections.abc import Callable
+from datetime import datetime, timezone
+from pathlib import Path
+from typing import Any, Dict, Optional, Tuple
 
-from playwright.async_api import (
-    async_playwright,
-    Page,
-    Browser,
-    TimeoutError as PlaywrightTimeoutError,
-)
+from playwright.async_api import Browser, Page
+from playwright.async_api import TimeoutError as PlaywrightTimeoutError
+from playwright.async_api import async_playwright
 
 from application.mixins.logging_mixin import LoggingMixin
 from domain.interfaces.company_scrapper import ICompanyDataSource
-from .supercias import (
-    CaptchaSolver,
-    yn_to_bool,
-    none_if_no_aplica,
-    normalize_date,
-    SUPERCIAS_SELECTORS,
-    SuperciasScraperConfig,
-)
+
+from .supercias import (SUPERCIAS_SELECTORS, CaptchaSolver,
+                        SuperciasScraperConfig, none_if_no_aplica,
+                        normalize_date, yn_to_bool)
 
 
 class SuperciasScraper(ICompanyDataSource, LoggingMixin):
@@ -359,6 +351,7 @@ class SuperciasScraper(ICompanyDataSource, LoggingMixin):
                 continue
 
             await self._fill_captcha(page, captcha_text)
+            
             await self._captcha_solver().dispatch_events(page)
             await self._click_consult_button(page)
             await self._handle_processing_overlay(page)

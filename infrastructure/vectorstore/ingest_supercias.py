@@ -3,10 +3,13 @@ Supone que ya tienes almacenamiento estructurado (ej. JSON/CSV) de empresas.
 """
 
 from __future__ import annotations
-from pathlib import Path
+
 import json
+from pathlib import Path
 from typing import Iterable
+
 from langchain.schema import Document
+
 from infrastructure.vectorstore.vector_store_service import VectorStoreService
 
 

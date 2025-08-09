@@ -1,13 +1,13 @@
+import logging
+from typing import AsyncIterator, Optional
+
+import certifi
 from motor.motor_asyncio import AsyncIOMotorClient, AsyncIOMotorDatabase
 from pymongo.server_api import ServerApi
-import certifi
-from typing import Optional
-import ssl
-from typing import AsyncIterator
+
+from infrastructure.core import settings
 
 from .config import get_mongo_uri
-from infrastructure.core import settings
-import logging
 
 _mongo_client: Optional[AsyncIOMotorClient] = None
 

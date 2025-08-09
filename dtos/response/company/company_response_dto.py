@@ -29,4 +29,6 @@ class CompanyResponseDTO(BaseModel):
     representative: Optional[str] = None
     source_url: Optional[str] = None
     additional: Optional[CompanyAdditionalInfoDTO] = None
-    fetched_at: Optional[str] = Field(default=None, description="Timestamp ISO8601 en que se obtuvo la data")
+    fetched_at: Optional[str] = Field(
+        default=None, description="Timestamp ISO8601 en que se obtuvo la data"
+    )

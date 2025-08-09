@@ -1,6 +1,7 @@
+
 from pydantic import BaseModel
-from typing import Literal
-from domain.enums import RiskLevel, RiskFactorImpact, RiskFactorType
+
+from domain.enums import RiskFactorImpact, RiskFactorType
 
 
 class RiskFactor(BaseModel):

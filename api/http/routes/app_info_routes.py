@@ -1,9 +1,9 @@
+from fastapi import APIRouter, Depends
+
 from application.use_cases.get_app_info_use_case import GetAppInfoUseCase
 from dtos.response.app_info_response import AppInfoResponseDTO
-from fastapi import APIRouter, Depends
-from infrastructure.dependencies.use_cases.app_info_use_cases import (
-    get_app_info_use_case,
-)
+from infrastructure.dependencies.use_cases.app_info_use_cases import \
+    get_app_info_use_case
 from infrastructure.logging import get_logger
 
 app_info_router = APIRouter(prefix="/app-info", tags=["App Info"])

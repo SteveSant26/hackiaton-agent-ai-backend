@@ -1,8 +1,10 @@
 from datetime import datetime
 from typing import Optional
 
-from application.common.base_filter import BaseFilterParams as DomainBaseFilterParams
 from fastapi import Query
+
+from application.common.base_filter import \
+    BaseFilterParams as DomainBaseFilterParams
 
 
 class BaseFilterParams(DomainBaseFilterParams):

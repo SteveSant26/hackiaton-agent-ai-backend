@@ -1,5 +1,6 @@
+from typing import Dict, List, Optional
+
 from pydantic import BaseModel, Field
-from typing import List, Optional, Dict
 
 
 class CompanyAdditionalInfo(BaseModel):
@@ -35,4 +36,3 @@ class CompanyEntity(BaseModel):
     additional: Optional[CompanyAdditionalInfo] = None
     # Momento en que se obtuvieron los datos (ISO8601) - viene como _fetched_at en el JSON cache.
     fetched_at: Optional[str] = None
-

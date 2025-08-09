@@ -1,6 +1,7 @@
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
+
 from infrastructure.db.beanie_init import init_beanie_odm
 from infrastructure.db.beanie_state import set_beanie_initialized
 from infrastructure.logging import get_logger

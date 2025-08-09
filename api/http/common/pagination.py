@@ -1,5 +1,6 @@
-from application.common.pagination import PaginationParams
 from fastapi import Query
+
+from application.common.pagination import PaginationParams
 
 
 def get_pagination_params(

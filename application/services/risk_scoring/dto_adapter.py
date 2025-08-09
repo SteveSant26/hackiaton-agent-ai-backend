@@ -1,7 +1,9 @@
 """Adapter utilities to transform structured Pydantic request into flat payload.
 """
+
 from __future__ import annotations
-from typing import Dict, Any
+
+from typing import Any, Dict
 
 from dtos.request.risk_scoring_structured import RiskScoringStructuredRequest
 
@@ -14,5 +16,6 @@ def structured_request_to_payload(req: RiskScoringStructuredRequest) -> Dict[str
         if isinstance(section_val, dict) and section_key != "company":
             flat.update(section_val)
     return flat
+
 
 __all__ = ["structured_request_to_payload"]

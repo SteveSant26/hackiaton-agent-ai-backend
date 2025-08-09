@@ -1,7 +1,8 @@
 import re
+from typing import Dict
+
 from application.use_cases.base_use_case import BaseUseCase
 from domain.interfaces import IFinancialRatioCalculator, IPDFHandler
-from typing import Dict
 
 
 class AnalyzeFinancialUseCase(BaseUseCase[str, dict]):

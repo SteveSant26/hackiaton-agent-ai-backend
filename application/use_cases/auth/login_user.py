@@ -1,12 +1,8 @@
 from application.mixins import EntityToDTOMapper
+from application.use_cases.base_use_case import BaseUseCase
 from domain.entities.user.token_data import TokenData
 from domain.exceptions import AuthenticationError
-from domain.interfaces import (
-    BaseAssembler,
-    IPasswordHasher,
-    ITokenProvider,
-)
-from application.use_cases.base_use_case import BaseUseCase
+from domain.interfaces import BaseAssembler, IPasswordHasher, ITokenProvider
 from domain.repositories.user_repository import IUserRepository
 from dtos.request.auth.auth_request import LoginRequestDTO
 from dtos.response.auth.auth_response_dto import LoginResponseDTO

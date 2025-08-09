@@ -1,13 +1,14 @@
 import traceback
 from typing import Dict, List
 
-from domain.exceptions import DomainException
+from beanie.exceptions import CollectionWasNotInitialized
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
-from infrastructure.logging import get_logger
 from pymongo.errors import DuplicateKeyError, PyMongoError
-from beanie.exceptions import CollectionWasNotInitialized
+
+from domain.exceptions import DomainException
+from infrastructure.logging import get_logger
 
 logger = get_logger("exception_handler")
 
@@ -28,18 +29,28 @@ class ErrorHandler:
     def handle_validation_error(
         request: Request, exc: RequestValidationError
     ) -> JSONResponse:
+        raw_errors = exc.errors()
         logger.warning(
-            f"Validation error: {len(exc.errors())} field(s) - Path: {request.url}"
+            f"Validation error: {len(raw_errors)} field(s) - Path: {request.url}"
         )
         errors: Dict[str, List[str]] = {}
-        for error in exc.errors():
-            field = (
-                ".".join(str(x) for x in error["loc"]) if error["loc"] else "validation"
+        details: List[Dict[str, str]] = []
+        for error in raw_errors:
+            loc = error.get("loc", [])
+            # Typical loc: ("body", "user_data", "email") or ("body", "email")
+            simple_field = str(loc[-1]) if loc else "validation"
+            errors.setdefault(simple_field, []).append(error.get("msg", "Invalid"))
+            details.append(
+                {
+                    "field": simple_field,
+                    "message": error.get("msg", "Invalid"),
+                    "type": error.get("type", "value_error"),
+                }
             )
-            errors.setdefault(field, []).append(error["msg"])
 
         error_response = {
             "errors": errors,
+            "detail": details,
             "code": 400,
         }
 

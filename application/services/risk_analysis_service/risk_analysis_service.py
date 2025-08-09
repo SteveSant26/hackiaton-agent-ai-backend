@@ -1,21 +1,23 @@
 from __future__ import annotations
 
-
-from langchain_openai import ChatOpenAI
-from langchain.prompts import ChatPromptTemplate
-from langchain_core.output_parsers import StrOutputParser
-from langchain.text_splitter import RecursiveCharacterTextSplitter
-
-from domain.interfaces.risk_analyzer import IRiskAnalyzer
-from infrastructure.core.settings_config import settings
-from ...prompts.financial_risk_prompt import SYSTEM_PROMPT
-from dtos.response.risk_analysis import RiskAnalysisResponse, NO_DATA
-from typing import List, Dict, Any
 import hashlib
 import logging
-from .components.chunk_processor import ChunkProcessor
-from .components.post_processor import PartialAggregator, NumericAugmentor, RiskScorer
 import re  # retained only for legacy pattern constant; will be removed later if unused
+from typing import Any, Dict, List
+
+from langchain.prompts import ChatPromptTemplate
+from langchain.text_splitter import RecursiveCharacterTextSplitter
+from langchain_core.output_parsers import StrOutputParser
+from langchain_openai import ChatOpenAI
+
+from domain.interfaces.risk_analyzer import IRiskAnalyzer
+from dtos.response.risk_analysis import NO_DATA, RiskAnalysisResponse
+from infrastructure.core.settings_config import settings
+
+from ...prompts.financial_risk_prompt import SYSTEM_PROMPT
+from .components.chunk_processor import ChunkProcessor
+from .components.post_processor import (NumericAugmentor, PartialAggregator,
+                                        RiskScorer)
 
 logger = logging.getLogger(__name__)
 
@@ -34,10 +36,19 @@ class RiskAnalysisService(IRiskAnalyzer):
             temperature=self.agent_settings.temperature,
             api_key=self.agent_settings.openai_api_key,
         )
-        self.prompt = ChatPromptTemplate.from_messages([
-            ("system", SYSTEM_PROMPT + "\n\nContexto externo opcional:\n{retrieval_context}\n--- FIN CONTEXTO ---"),
-            ("human", "Texto del documento (chunk {chunk_index} de {total_chunks}):\n\n{document_text}"),
-        ])
+        self.prompt = ChatPromptTemplate.from_messages(
+            [
+                (
+                    "system",
+                    SYSTEM_PROMPT
+                    + "\n\nContexto externo opcional:\n{retrieval_context}\n--- FIN CONTEXTO ---",
+                ),
+                (
+                    "human",
+                    "Texto del documento (chunk {chunk_index} de {total_chunks}):\n\n{document_text}",
+                ),
+            ]
+        )
         self.chain = self.prompt | self.llm | StrOutputParser()
         # Componentes
         self.chunk_processor = ChunkProcessor(
@@ -50,7 +61,7 @@ class RiskAnalysisService(IRiskAnalyzer):
         self.aggregator = PartialAggregator()
         self.numeric = NumericAugmentor()
         self.risk_scorer = RiskScorer()
-    # Caché simple en memoria (hash documento -> resultado serializado)
+        # Caché simple en memoria (hash documento -> resultado serializado)
         self._cache = {}
 
     # Delegated aggregation & risk picking
@@ -214,7 +225,9 @@ class RiskAnalysisService(IRiskAnalyzer):
     # Método legacy analyze_text_with_retrieval eliminado (responsabilidad movida a capa RAG externa)
 
     # --- Nuevo: análisis usando contexto ya preparado externamente --- #
-    def analyze_text_with_context(self, document_text: str, retrieval_context: str) -> RiskAnalysisResponse:
+    def analyze_text_with_context(
+        self, document_text: str, retrieval_context: str
+    ) -> RiskAnalysisResponse:
         if not document_text or not document_text.strip():
             return RiskAnalysisResponse.empty()
         doc_hash = hashlib.sha256(document_text.encode("utf-8")).hexdigest()[:14]

@@ -1,4 +1,3 @@
-import os
 from pathlib import Path
 
 from dotenv import load_dotenv
@@ -15,6 +14,8 @@ class BaseSettingsConfig(BaseSettings):
         if env_file_name.exists():
             load_dotenv(dotenv_path=env_file_name, override=True)
         else:
-            print(f"⚠️ No .env file found for {prefix}, relying on OS environment variables")
+            print(
+                f"⚠️ No .env file found for {prefix}, relying on OS environment variables"
+            )
 
         return cls()

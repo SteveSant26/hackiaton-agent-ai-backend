@@ -1,8 +1,8 @@
+from typing import List, Literal, Optional
+
 from pydantic import BaseModel, Field
-from typing import Literal, Optional, List
 
 from domain.enums.risk_level import RiskLevel
-
 
 NO_DATA: str = "Not available"  # Shared constant for missing data
 

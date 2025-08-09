@@ -1,9 +1,12 @@
 from __future__ import annotations
-from typing import Optional
-from motor.motor_asyncio import AsyncIOMotorDatabase
-from domain.interfaces.risk_weights_repository import IRiskWeightsRepository
+
 import asyncio
+from typing import Optional
+
+from motor.motor_asyncio import AsyncIOMotorDatabase
+
 from domain.entities.risk_weights import RiskWeightsConfig
+from domain.interfaces.risk_weights_repository import IRiskWeightsRepository
 
 COLLECTION_NAME = "risk_weights"
 

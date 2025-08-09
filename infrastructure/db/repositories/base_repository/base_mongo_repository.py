@@ -1,11 +1,12 @@
 from __future__ import annotations
 
 from abc import ABC
-from typing import Any, Generic, TypeVar
+from typing import Generic, TypeVar
+
+from domain.interfaces.persistence_mapper import IPersistenceMapper
 
 from .base_mongo_read_repository import BaseReadOnlyMongoRepository
 from .base_mongo_write_repository import BaseWriteOnlyMongoRepository
-from domain.interfaces.persistence_mapper import IPersistenceMapper
 
 EntityType = TypeVar("EntityType")
 FilterType = TypeVar("FilterType")

@@ -11,7 +11,7 @@ class UserCreateDTOToEntityMapper(
     def __init__(self):
         super().__init__()
 
-    def to_entity(self, dto: UserCreateRequestDTO) -> UserEntity:
+    def dto_to_entity(self, dto: UserCreateRequestDTO) -> UserEntity:
         """Convierte UserCreateRequestDTO a UserEntity."""
         self.logger.debug(
             f"Converting UserCreateRequestDTO to UserEntity for email: {dto.email}"
@@ -20,7 +20,9 @@ class UserCreateDTOToEntityMapper(
         try:
             entity = UserEntity(
                 user_id=None,  # Se asigna en el repositorio
+                username=dto.username,
                 email=dto.email,
+                role=dto.role,
                 hashed_password="",  # Se asigna después del hash
             )
 

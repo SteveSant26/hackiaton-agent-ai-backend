@@ -1,15 +1,14 @@
 from fastapi import Depends
 
 from application.mixins.dto_mapper_mixin import EntityToDTOMapper
-from application.use_cases.company.get_companies_paginated import (
-    GetCompaniesPaginatedUseCase,
-)
-from application.use_cases.company.get_company_by_ruc import GetCompanyByRucUseCase
+from application.use_cases.company.get_companies_paginated import \
+    GetCompaniesPaginatedUseCase
+from application.use_cases.company.get_company_by_ruc import \
+    GetCompanyByRucUseCase
 from domain.repositories.company_repository import ICompanyRepository
 from infrastructure.dependencies.mappers import get_company_mapper
-from infrastructure.dependencies.repositories.database_repos import (
-    get_company_repository,
-)
+from infrastructure.dependencies.repositories.database_repos import \
+    get_company_repository
 from infrastructure.scrappers.supercias_scrapper import SuperciasScraper
 
 

@@ -1,7 +1,7 @@
 from application.mixins import EntityToDTOMapper
+from application.use_cases.base_use_case import BaseUseCase
 from domain.exceptions import InvalidTokenError, UserNotFoundError
 from domain.interfaces import ITokenProvider
-from application.use_cases.base_use_case import BaseUseCase
 from domain.repositories import IUserRepository
 from dtos.response.user import UserBaseResponseDTO
 from infrastructure.logging import log_execution, log_performance
@@ -62,4 +62,4 @@ class GetCurrentUserUseCase(BaseUseCase[str, UserBaseResponseDTO]):
             raise UserNotFoundError(f"User with ID {user_id} not found")
 
         self.logger.info(f"User authenticated successfully: {user_id}")
-        return self.mapper.to_dto(user)
+        return self.mapper.entity_to_dto(user)

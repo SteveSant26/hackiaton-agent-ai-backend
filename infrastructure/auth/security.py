@@ -1,6 +1,7 @@
-from domain.exceptions.auth import AuthenticationError
 from fastapi import HTTPException, Request
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
+
+from domain.exceptions.auth import AuthenticationError
 
 
 class CustomHTTPBearer(HTTPBearer):

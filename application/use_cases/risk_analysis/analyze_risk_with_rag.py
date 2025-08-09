@@ -1,9 +1,10 @@
 from __future__ import annotations
+
 from application.use_cases.base_use_case import BaseUseCase
-from dtos.response.risk_analysis import RiskAnalysisResponse
-from domain.interfaces.risk_analyzer import IRiskAnalyzer
 from domain.interfaces.retriever import IRetriever
+from domain.interfaces.risk_analyzer import IRiskAnalyzer
 from dtos.request.risk_analysis_rag import RiskAnalysisRAGRequest
+from dtos.response.risk_analysis import RiskAnalysisResponse
 
 
 class AnalyzeRiskWithRAGUseCase(

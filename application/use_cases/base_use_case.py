@@ -1,8 +1,7 @@
 from abc import ABC, abstractmethod
 from typing import Any, Generic, TypeVar
 
-from application.mixins import LoggingMixin
-from application.mixins import EntityToDTOMapper
+from application.mixins import EntityToDTOMapper, LoggingMixin
 from infrastructure.logging import log_execution, log_performance
 
 InputType = TypeVar("InputType")  # Input type
@@ -40,7 +39,7 @@ class BaseGetByIdUseCase(BaseUseCase[str, ReturnType], Generic[ReturnType]):
             raise self._get_not_found_exception(entity_id)
 
         self.logger.info(f"Successfully retrieved entity: {entity_id}")
-        return self.mapper.to_dto(entity)
+        return self.mapper.entity_to_dto(entity)
 
     @abstractmethod
     def _get_not_found_exception(self, entity_id: str) -> Exception:
@@ -71,4 +70,4 @@ class BasePaginatedUseCase(BaseUseCase, Generic[ReturnType]):
             )
             return [], 0
 
-        return self.mapper.to_dto_list(entities), count
+        return self.mapper.entities_to_dto_list(entities), count

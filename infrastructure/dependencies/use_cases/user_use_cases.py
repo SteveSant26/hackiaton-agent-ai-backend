@@ -1,15 +1,16 @@
+from fastapi import Depends
+
 from application.mixins.dto_mapper_mixin import EntityToDTOMapper
 from application.use_cases.user import GetAllUsersUseCase, GetUserByIdUseCase
 from domain.repositories import IUserRepository
-from fastapi import Depends
 
-from ..mappers import get_user_mapper
+from ..mappers import get_user_bidireccional_mapper
 from ..repositories import get_user_repository
 
 
 def get_all_users_use_case(
     user_repo: IUserRepository = Depends(get_user_repository),
-    user_mapper: EntityToDTOMapper = Depends(get_user_mapper),
+    user_mapper: EntityToDTOMapper = Depends(get_user_bidireccional_mapper),
 ) -> GetAllUsersUseCase:
     """
     Proveedor para el caso de uso de obtener todos los usuarios.
@@ -26,7 +27,7 @@ def get_all_users_use_case(
 
 def get_user_by_id_use_case(
     user_repo: IUserRepository = Depends(get_user_repository),
-    user_mapper: EntityToDTOMapper = Depends(get_user_mapper),
+    user_mapper: EntityToDTOMapper = Depends(get_user_bidireccional_mapper),
 ) -> GetUserByIdUseCase:
     """
     Proveedor para el caso de uso de obtener usuario por ID.

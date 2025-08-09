@@ -2,6 +2,7 @@ from datetime import datetime, timedelta, timezone
 from typing import Optional
 
 import jwt
+
 from domain.entities.user.token_data import TokenData
 from domain.exceptions.auth import ExpiredTokenError, InvalidTokenError
 from domain.interfaces.token_provider import ITokenProvider

@@ -1,7 +1,7 @@
 from abc import ABC, abstractmethod
 from typing import Generic, List, Optional, Tuple
 
-from application.common import SortParams, PaginationParams
+from application.common import PaginationParams, SortParams
 
 from .common import EntityType, FilterType, ModelType
 
@@ -37,7 +37,6 @@ class IWriteOnlyRepository(ABC, Generic[EntityType, ModelType]):
     @abstractmethod
     async def update(self, entity_id: str, entity: EntityType) -> EntityType:
         """Actualiza una entidad."""
-
 
 
 class IBaseRepository(

@@ -2,24 +2,20 @@ from __future__ import annotations
 
 """Beanie implementation of agent repository (sessions & messages)."""
 
-from typing import List
 import datetime
+from typing import List
 
-from domain.repositories.agent_repository import IAgentRepository
-from domain.entities.agent.agent_session import AgentSessionEntity
-from domain.entities.agent.agent_message import AgentMessageEntity
-from infrastructure.db.beanie_models.agent_session_document import (
-    AgentSessionDocument,
-)
-from infrastructure.db.beanie_models.agent_message_document import (
-    AgentMessageDocument,
-)
-from application.mappers.persistence.agent_persistence_mapper import (
-    AgentSessionPersistenceMapper,
-    AgentMessagePersistenceMapper,
-)
-from domain.exceptions import DomainException
 import infrastructure.db.beanie_state as beanie_state
+from application.mappers.persistence.agent_persistence_mapper import (
+    AgentMessagePersistenceMapper, AgentSessionPersistenceMapper)
+from domain.entities.agent.agent_message import AgentMessageEntity
+from domain.entities.agent.agent_session import AgentSessionEntity
+from domain.exceptions import DomainException
+from domain.repositories.agent_repository import IAgentRepository
+from infrastructure.db.beanie_models.agent_message_document import \
+    AgentMessageDocument
+from infrastructure.db.beanie_models.agent_session_document import \
+    AgentSessionDocument
 
 DB_NOT_INITIALIZED_MSG = "Database not initialized"
 
@@ -28,6 +24,18 @@ class BeanieAgentRepository(IAgentRepository):
     def __init__(self):
         self.session_mapper = AgentSessionPersistenceMapper()
         self.message_mapper = AgentMessagePersistenceMapper()
+
+    async def get_session(self, session_id: str) -> AgentSessionEntity | None:
+        """Obtiene una sesión por session_id sin crearla. Se usa para endpoints que solo consultan meta.
+
+        No se añade a la interfaz para no romper dependencias existentes; es auxiliar.
+        """
+        if not beanie_state.beanie_initialized:
+            raise DomainException(DB_NOT_INITIALIZED_MSG, 503, "database_unavailable")
+        doc = await AgentSessionDocument.find_one({"session_id": session_id})
+        if not doc:
+            return None
+        return self.session_mapper.to_entity(doc)
 
     async def get_or_create_session(
         self, user_id: str, session_id: str, title: str | None = None
@@ -123,7 +131,6 @@ class BeanieAgentRepository(IAgentRepository):
         user_id: str,
         session_id: str,
         *,
-        persona: str | None = None,
         reset_summary: bool = False,
         summary_override: str | None = None,
     ) -> AgentSessionEntity:
@@ -135,9 +142,6 @@ class BeanieAgentRepository(IAgentRepository):
         if not doc:
             raise DomainException("Sesión no encontrada", 404, "session_not_found")
         updated = False
-        if persona is not None and persona.strip():
-            doc.persona = persona.strip()
-            updated = True
         if reset_summary:
             doc.summary = None
             updated = True
@@ -155,5 +159,4 @@ class BeanieAgentRepository(IAgentRepository):
             updated_at=doc.updated_at,
             archived=doc.archived,
             summary=getattr(doc, "summary", None),
-            persona=getattr(doc, "persona", None),
         )

@@ -1,8 +1,9 @@
 import logging
 from typing import Any, Dict
 
-from api import routers
 from fastapi import FastAPI
+
+from api import routers
 from infrastructure.logging import get_logger
 
 # Configurar logger
