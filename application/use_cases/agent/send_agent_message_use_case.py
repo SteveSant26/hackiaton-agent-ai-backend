@@ -21,7 +21,7 @@ from application.services.vector_augmentation_service import VectorAugmentationS
 from .components.persona_summary import resolve_persona_and_summary
 from .components.prompt_builder import build_llm_parts
 from .components.summary_updater import maybe_update_summary
-from .components.tools import build_company_profile_tool
+from application.agent.tools import build_company_profile_tool
 from application.use_cases.company.get_company_by_ruc import GetCompanyByRucUseCase
 from application.services.risk_scoring_service import RiskScoringService
 

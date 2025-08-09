@@ -1,11 +1,17 @@
 from fastapi import Depends
 
-from application.mixins.dto_mapper_mixin import EntityToDTOMapper
-from application.use_cases.user import GetAllUsersUseCase, GetUserByIdUseCase
+from application.mixins.dto_mapper_mixin import EntityToDTOMapper, BidirectionalMapper
+from application.use_cases.user import (
+    GetAllUsersUseCase,
+    GetUserByIdUseCase,
+    UpdateUserUseCase,
+    DeleteUserUseCase,
+)
 from domain.repositories import IUserRepository
 
 from ..mappers import get_user_bidireccional_mapper
 from ..repositories import get_user_repository
+from ..services.auth_services import get_password_hasher
 
 
 def get_all_users_use_case(
@@ -43,7 +49,27 @@ def get_user_by_id_use_case(
 
 
 # Exportar todos los proveedores
+def get_update_user_use_case(
+    user_repo: IUserRepository = Depends(get_user_repository),
+    user_mapper: BidirectionalMapper = Depends(get_user_bidireccional_mapper),
+    password_hasher=Depends(get_password_hasher),
+) -> UpdateUserUseCase:
+    return UpdateUserUseCase(
+        user_repo=user_repo,
+        user_mapper=user_mapper,
+        password_hasher=password_hasher,
+    )
+
+
+def get_delete_user_use_case(
+    user_repo: IUserRepository = Depends(get_user_repository),
+) -> DeleteUserUseCase:
+    return DeleteUserUseCase(user_repo=user_repo)
+
+
 __all__ = [
     "get_all_users_use_case",
     "get_user_by_id_use_case",
+    "get_update_user_use_case",
+    "get_delete_user_use_case",
 ]

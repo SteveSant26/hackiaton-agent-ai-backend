@@ -2,23 +2,28 @@ from __future__ import annotations
 
 import asyncio
 
-from beanie.exceptions import CollectionWasNotInitialized
 from bson import ObjectId
 from fastapi import APIRouter, Depends, File, Form, UploadFile
 from motor.motor_asyncio import AsyncIOMotorGridFSBucket
 
 import infrastructure.db.beanie_state as beanie_state
-from application.services.file_upload_service import FileUploadService
+from application.use_cases.files import (
+    GetFileMetaUseCase,
+    ListFilesUseCase,
+    UploadFileUseCase,
+)
 from domain.exceptions import (
     BadRequestError,
     ResourceNotFoundError,
-    ServiceUnavailableError,
 )
 from infrastructure.core import settings
-from infrastructure.db.beanie_models.file_document import FileDocument
+from infrastructure.db.beanie_models import FileDocument
 from infrastructure.db.connection import _build_mongo_client
-from infrastructure.dependencies.services.file_upload_service import (
-    get_file_upload_service,
+
+from infrastructure.dependencies.use_cases.file_use_cases import (
+    get_list_files_use_case,
+    get_file_meta_use_case,
+    get_upload_file_use_case,
 )
 from infrastructure.logging import get_logger
 
@@ -126,7 +131,7 @@ async def get_file(file_id: str):
 async def upload_file(
     upload: UploadFile = File(...),
     subfolder: str = Form(""),
-    service: FileUploadService = Depends(get_file_upload_service),
+    use_case: UploadFileUseCase = Depends(get_upload_file_use_case),
 ):
     """Upload a file to GridFS.
 
@@ -142,37 +147,11 @@ async def upload_file(
         upload.content_type,
         subfolder,
     )
-    try:
-        result = await service.execute(upload, subfolder)
-        stored_ct = result.get("content_type") or ""
-        # Determine type_file based on stored (post-conversion) content type
-        if stored_ct == "application/pdf":
-            type_file = "pdf"
-        elif stored_ct.startswith("image/"):
-            type_file = "image"
-        else:
-            type_file = "document"
-
-        payload = {
-            "id": result.get("id"),
-            "url": result.get("url"),
-            "filename": result.get("original_filename") or upload.filename,
-            "content_type": stored_ct,
-            "type_file": type_file,
-            "converted": result.get("converted", False),
-            "original_extension": (
-                (upload.filename or "").split(".")[-1].lower()
-                if upload.filename
-                else None
-            ),
-        }
-        logger.debug(
-            "[POST /files] stored id=%s converted=%s", payload["id"], payload["converted"]
-        )
-        return payload
-    except Exception as e:
-        # Cualquier excepción aquí se considera error de petición (validación / conversión / storage)
-        raise BadRequestError(str(e)) from e
+    result = await use_case.execute(upload, subfolder)
+    logger.debug(
+        "[POST /files] stored id=%s converted=%s", result["id"], result.get("converted")
+    )
+    return result
 
 
 @file_router.get(
@@ -185,55 +164,15 @@ async def list_files(
     subfolder: str | None = None,
     limit: int = 20,
     offset: int = 0,
+    use_case: ListFilesUseCase = Depends(get_list_files_use_case),
 ):
-    query = {}
-    if type_file in {"image", "pdf", "document"}:
-        query["type_file"] = type_file
-    if subfolder:
-        query["subfolder"] = subfolder
-
-    if not beanie_state.beanie_initialized:
-        logger.warning("[GET /files] beanie not initialized")
-        return {
-            "total": 0,
-            "items": [],
-            "note": "metadata unavailable (DB not initialized)",
-        }
-
-    try:
-        items = await FileDocument.find(query).skip(offset).limit(limit).to_list()
-        total = await FileDocument.find(query).count()
-        response = {
-            "total": total,
-            "items": [
-                {
-                    "id": str(i.file_id),
-                    "url": i.url,
-                    "filename": i.original_filename or i.filename,
-                    "content_type": i.content_type,
-                    "type_file": i.type_file,
-                    "converted": getattr(i, "converted", False),
-                    "source_extension": getattr(i, "source_extension", None),
-                    "extracted_available": bool(getattr(i, "extracted_text", None)),
-                }
-                for i in items
-            ],
-        }
-        logger.debug(
-            "[GET /files] returning %s items (total=%s)", len(response["items"]), total
-        )
-        return response
-    except CollectionWasNotInitialized:
-        return {
-            "total": 0,
-            "items": [],
-            "note": "metadata unavailable (DB not initialized)",
-        }
-    except Exception:
-        return {
-            "total": 0,
-            "items": [],
-        }  # silencioso; podría elevar DomainException si se desea
+    result = await use_case.execute(type_file, subfolder, limit, offset)
+    logger.debug(
+        "[GET /files] returning %s items (total=%s)",
+        len(result.get("items", [])),
+        result.get("total"),
+    )
+    return result
 
 
 @file_router.get(
@@ -241,33 +180,15 @@ async def list_files(
     summary="Metadata detallada de archivo",
     description="Incluye banderas de conversión y estado de extracción de texto.",
 )
-async def get_file_meta(file_id: str):
-    try:
-        oid = ObjectId(file_id)
-    except Exception as e:
-        raise BadRequestError("file_id inválido") from e
-    if not beanie_state.beanie_initialized:
-        raise ServiceUnavailableError("Metadata no disponible")
+async def get_file_meta(
+    file_id: str, use_case: GetFileMetaUseCase = Depends(get_file_meta_use_case)
+):
     logger.info("[GET /files/%s/meta] request", file_id)
-    doc = await FileDocument.find_one({"file_id": oid})
-    if not doc:
-        raise ResourceNotFoundError("Archivo no encontrado")
-    payload = {
-        "id": str(doc.file_id),
-        "filename": doc.original_filename or doc.filename,
-        "content_type": doc.content_type,
-        "type_file": doc.type_file,
-        "converted": getattr(doc, "converted", False),
-        "original_extension": getattr(doc, "source_extension", None),
-        "extracted_available": bool(getattr(doc, "extracted_text", None)),
-        "extracted_at": (
-            doc.extracted_at.isoformat() if doc.extracted_at is not None else None
-        ),
-    }
+    payload = await use_case.execute(file_id)
     logger.debug(
         "[GET /files/%s/meta] converted=%s extracted_available=%s",
         file_id,
-        payload["converted"],
-        payload["extracted_available"],
+        payload.get("converted"),
+        payload.get("extracted_available"),
     )
     return payload
