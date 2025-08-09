@@ -9,4 +9,6 @@ EntityType = TypeVar("EntityType")
 FilterType = TypeVar("FilterType", bound=BaseFilterParams)
 
 # Model type - Representa el tipo de modelo de la base de datos
-ModelType = TypeVar("ModelType",)
+ModelType = TypeVar(
+    "ModelType",
+)

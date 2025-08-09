@@ -1,11 +1,8 @@
-from domain.enums import UserRole
-from dtos.common.constants import (
-    EXAMPLE_EMAIL,
-    EXAMPLE_PSW,
-    EXAMPLE_USERNAME,
-    EXAMPLE_USER_ROLE,
-)
 from pydantic import BaseModel, EmailStr, Field, field_validator
+
+from domain.enums import UserRole
+from dtos.common.constants import (EXAMPLE_EMAIL, EXAMPLE_PSW,
+                                   EXAMPLE_USER_ROLE, EXAMPLE_USERNAME)
 
 from .validators import password_validator
 

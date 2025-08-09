@@ -1,12 +1,13 @@
 from __future__ import annotations
 
-from abc import ABC, abstractmethod
+from abc import ABC
 from typing import Any, Generic, List, Optional, Tuple, TypeVar
+
+from bson import ObjectId
+from motor.motor_asyncio import AsyncIOMotorCollection
 
 from application.common.pagination import PaginationParams
 from application.mixins.logging_mixin import LoggingMixin
-from bson import ObjectId
-from motor.motor_asyncio import AsyncIOMotorCollection
 from domain.interfaces.persistence_mapper import IPersistenceMapper
 
 EntityType = TypeVar("EntityType")

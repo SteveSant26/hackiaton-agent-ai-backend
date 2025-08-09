@@ -32,7 +32,9 @@ class ExcludePathFilter(logging.Filter):
     def __init__(self, name: str = "", patterns: Optional[list[str]] = None) -> None:
         super().__init__(name)
         # Usar forward slashes para comparar de forma uniforme en Windows/Linux
-        self.patterns = [p.replace("\\", "/") for p in (patterns or ["/.venv/", "/site-packages/"])]
+        self.patterns = [
+            p.replace("\\", "/") for p in (patterns or ["/.venv/", "/site-packages/"])
+        ]
 
     def filter(self, record: logging.LogRecord) -> bool:  # type: ignore[override]
         try:

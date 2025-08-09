@@ -6,16 +6,18 @@ and scenario simulation. All variable names kept in English. Explanations return
 
 from __future__ import annotations
 
+import hashlib
+import json
+import time
 from dataclasses import dataclass
-from typing import Dict, List, Tuple, Any, Optional
-import time, json, hashlib
+from typing import Any, Dict, List, Optional, Tuple
 
-from domain.interfaces.risk_scoring_service import IRiskScoringService
+from application.services.risk_scoring.dto_adapter import \
+    structured_request_to_payload
 from domain.interfaces.company_scrapper import ICompanyDataSource
 from domain.interfaces.retriever import IRetriever
-from application.services.risk_scoring.dto_adapter import structured_request_to_payload
+from domain.interfaces.risk_scoring_service import IRiskScoringService
 from dtos.request.risk_scoring_structured import RiskScoringStructuredRequest
-
 
 # Default weighting matrix (sum must be 1.0). Can be overridden at runtime
 DEFAULT_WEIGHTS: Dict[str, float] = {
@@ -142,7 +144,9 @@ class RiskScoringService(IRiskScoringService):
             self._cache_put(cache_key, result)
         return result
 
-    def compute_structured(self, structured: RiskScoringStructuredRequest) -> Dict[str, Any]:
+    def compute_structured(
+        self, structured: RiskScoringStructuredRequest
+    ) -> Dict[str, Any]:
         """Convenience wrapper accepting the structured Pydantic request.
 
         Keeps backward compatibility by flattening into existing payload format.

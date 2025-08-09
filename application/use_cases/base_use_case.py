@@ -1,8 +1,7 @@
 from abc import ABC, abstractmethod
 from typing import Any, Generic, TypeVar
 
-from application.mixins import LoggingMixin
-from application.mixins import EntityToDTOMapper
+from application.mixins import EntityToDTOMapper, LoggingMixin
 from infrastructure.logging import log_execution, log_performance
 
 InputType = TypeVar("InputType")  # Input type

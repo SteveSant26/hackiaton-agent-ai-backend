@@ -1,8 +1,10 @@
 from __future__ import annotations
-from typing import List, Dict, Any
-from dtos.response.risk_analysis import NO_DATA
+
 import logging
 import re
+from typing import Any, Dict, List
+
+from dtos.response.risk_analysis import NO_DATA
 
 logger = logging.getLogger(__name__)
 

@@ -1,10 +1,13 @@
-from fastapi import APIRouter, Depends
-from pydantic import BaseModel, Field
 from typing import Dict
-from infrastructure.db.connection import get_mongo_db
+
+from fastapi import APIRouter, Depends
 from motor.motor_asyncio import AsyncIOMotorDatabase
+from pydantic import BaseModel, Field
+
 from domain.entities.risk_weights import RiskWeightsConfig
-from infrastructure.mongo.risk_weights_repository import MongoRiskWeightsRepository
+from infrastructure.db.connection import get_mongo_db
+from infrastructure.mongo.risk_weights_repository import \
+    MongoRiskWeightsRepository
 
 weights_router = APIRouter(prefix="/risk/weights", tags=["Risk Weights Config"])
 
@@ -24,7 +27,9 @@ async def get_active_weights(db: AsyncIOMotorDatabase = Depends(get_mongo_db)):
 
 
 @weights_router.post("/upsert")
-async def upsert_weights(req: UpdateWeightsRequest, db: AsyncIOMotorDatabase = Depends(get_mongo_db)):
+async def upsert_weights(
+    req: UpdateWeightsRequest, db: AsyncIOMotorDatabase = Depends(get_mongo_db)
+):
     repo = MongoRiskWeightsRepository(db)
     cfg = RiskWeightsConfig(id="default", version=req.version, weights=req.weights)
     stored = await repo.upsert(cfg)

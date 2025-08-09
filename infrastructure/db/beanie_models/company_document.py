@@ -2,8 +2,8 @@ from __future__ import annotations
 
 from typing import Dict, List, Optional
 
-from pydantic import Field
 from beanie import Indexed
+from pydantic import Field
 
 from .time_stamp_mixin import TimeStampMixin
 

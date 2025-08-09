@@ -1,6 +1,5 @@
 from application.mixins import DTOToEntityMapper, LoggingMixin
 from domain.entities.user.user import UserEntity
-from domain.enums.user_roles import UserRole
 from dtos.request.auth.auth_request import UserCreateRequestDTO
 
 

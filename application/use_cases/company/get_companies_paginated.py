@@ -5,5 +5,7 @@ from dtos.response.company.company_response_dto import CompanyResponseDTO
 
 
 class GetCompaniesPaginatedUseCase(BasePaginatedUseCase[CompanyResponseDTO]):
-    def __init__(self, company_repo: ICompanyRepository, company_mapper: EntityToDTOMapper):
+    def __init__(
+        self, company_repo: ICompanyRepository, company_mapper: EntityToDTOMapper
+    ):
         super().__init__(company_repo, company_mapper)

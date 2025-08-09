@@ -1,4 +1,4 @@
-from .user_response import UserBaseResponseDTO, UserBaseResponseDTO
+from .user_response import UserBaseResponseDTO
 
 __all__ = [
     "UserBaseResponseDTO",

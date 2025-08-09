@@ -1,7 +1,8 @@
+from fastapi import Depends
+
 from application.mixins.dto_mapper_mixin import EntityToDTOMapper
 from application.use_cases.user import GetAllUsersUseCase, GetUserByIdUseCase
 from domain.repositories import IUserRepository
-from fastapi import Depends
 
 from ..mappers import get_user_bidireccional_mapper
 from ..repositories import get_user_repository

@@ -1,6 +1,8 @@
 from __future__ import annotations
+
 from abc import ABC, abstractmethod
-from typing import List, Iterable, Optional
+from typing import Iterable, List, Optional
+
 from langchain.schema import Document
 
 

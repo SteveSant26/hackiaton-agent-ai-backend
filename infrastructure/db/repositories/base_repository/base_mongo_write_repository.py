@@ -1,11 +1,12 @@
 from __future__ import annotations
 
 from abc import ABC
-from typing import Any, Generic, Optional, TypeVar, Dict, cast
+from typing import Any, Dict, Generic, TypeVar, cast
 
-from application.mixins.logging_mixin import LoggingMixin
 from bson import ObjectId
 from motor.motor_asyncio import AsyncIOMotorCollection
+
+from application.mixins.logging_mixin import LoggingMixin
 from domain.interfaces.persistence_mapper import IPersistenceMapper
 
 EntityType = TypeVar("EntityType")

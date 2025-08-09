@@ -1,7 +1,9 @@
 from __future__ import annotations
-from typing import List, Dict, Any, Optional
-from domain.interfaces.vector_store import IVectorStore
+
+from typing import Any, Dict, Optional
+
 from domain.interfaces.retriever import IRetriever
+from domain.interfaces.vector_store import IVectorStore
 
 
 class RAGRetrievalService(IRetriever):

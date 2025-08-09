@@ -1,29 +1,29 @@
 from __future__ import annotations
 
+import json
+from typing import Any, AsyncGenerator, Dict, List, Literal, Optional
+
 from fastapi import APIRouter, Depends, HTTPException
 from fastapi.responses import StreamingResponse
-from pydantic import BaseModel, Field, ConfigDict
-from typing import List, Optional, Literal, Dict, Any, AsyncGenerator
-import json
-import datetime
+from pydantic import BaseModel, ConfigDict, Field
 
-from infrastructure.dependencies.use_cases.auth_use_cases import (
-    get_current_user_from_request_use_case,
-)
+from application.use_cases.agent.clear_session_use_case import \
+    ClearAgentSessionUseCase
+from application.use_cases.agent.delete_session_use_case import \
+    DeleteAgentSessionUseCase
+from application.use_cases.agent.list_messages_use_case import \
+    ListAgentMessagesUseCase
+from application.use_cases.agent.list_sessions_use_case import \
+    ListAgentSessionsUseCase
+from application.use_cases.agent.send_agent_message_use_case import \
+    SendAgentMessageUseCase
+from application.use_cases.agent.update_session_use_case import \
+    UpdateAgentSessionUseCase
 from dtos.response.user.user_response import UserBaseResponseDTO
-from infrastructure.db.repositories.agent_repository import BeanieAgentRepository
-from application.use_cases.agent.send_agent_message_use_case import (
-    SendAgentMessageUseCase,
-)
-from application.use_cases.agent.list_sessions_use_case import ListAgentSessionsUseCase
-from application.use_cases.agent.list_messages_use_case import ListAgentMessagesUseCase
-from application.use_cases.agent.delete_session_use_case import (
-    DeleteAgentSessionUseCase,
-)
-from application.use_cases.agent.clear_session_use_case import ClearAgentSessionUseCase
-from application.use_cases.agent.update_session_use_case import (
-    UpdateAgentSessionUseCase,
-)
+from infrastructure.db.repositories.agent_repository import \
+    BeanieAgentRepository
+from infrastructure.dependencies.use_cases.auth_use_cases import \
+    get_current_user_from_request_use_case
 
 
 class SendMessageRequest(BaseModel):
@@ -178,6 +178,7 @@ async def list_sessions(
         for s in sessions
     ]
 
+
 @agent_router.get("/sessions/{session_id}/meta", response_model=Dict[str, Any])
 async def get_session_meta(
     session_id: str,
@@ -322,10 +323,12 @@ async def send_message_stream(
     async def _stream_logic(
         payload: SendMessageRequest, user_id: str, use_case: SendAgentMessageUseCase
     ):
-        from domain.entities.agent.agent_message import AgentMessageEntity
         import datetime as _dt
-        from langchain_openai import ChatOpenAI
+
         from langchain_core.messages import HumanMessage
+        from langchain_openai import ChatOpenAI
+
+        from domain.entities.agent.agent_message import AgentMessageEntity
 
         def sse(data: Dict[str, Any], event: str) -> str:
             data = {"event": event, **data}

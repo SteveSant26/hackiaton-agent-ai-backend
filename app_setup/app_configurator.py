@@ -1,7 +1,8 @@
 from typing import Any, Dict
 
-from application.mixins.logging_mixin import LoggingMixin
 from fastapi import FastAPI
+
+from application.mixins.logging_mixin import LoggingMixin
 from infrastructure.core.settings_config import settings
 
 from .exception_handlers import setup_exception_handlers
@@ -60,10 +61,19 @@ class AppConfigurator(LoggingMixin):
 
         # Metadata de tags para documentación Swagger/OpenAPI
         tags_metadata = [
-            {"name": "auth", "description": "Autenticación y gestión de usuarios (login, register, me)"},
+            {
+                "name": "auth",
+                "description": "Autenticación y gestión de usuarios (login, register, me)",
+            },
             {"name": "user", "description": "Operaciones CRUD / listado de usuarios"},
-            {"name": "files", "description": "Subida y consulta de archivos (imágenes / PDFs)"},
-            {"name": "agent", "description": "Agente conversacional: enviar mensajes, listar sesiones y mensajes, limpiar o eliminar sesiones"},
+            {
+                "name": "files",
+                "description": "Subida y consulta de archivos (imágenes / PDFs)",
+            },
+            {
+                "name": "agent",
+                "description": "Agente conversacional: enviar mensajes, listar sesiones y mensajes, limpiar o eliminar sesiones",
+            },
             {"name": "app-info", "description": "Información básica de la aplicación"},
             {"name": "risk", "description": "Análisis y evaluación de riesgo"},
         ]

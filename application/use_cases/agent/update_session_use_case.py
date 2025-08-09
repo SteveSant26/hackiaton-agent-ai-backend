@@ -1,8 +1,8 @@
 from __future__ import annotations
 
 from application.use_cases.base_use_case import BaseUseCase
-from domain.repositories.agent_repository import IAgentRepository
 from domain.exceptions import DomainException
+from domain.repositories.agent_repository import IAgentRepository
 
 
 class UpdateAgentSessionUseCase(BaseUseCase):

@@ -1,18 +1,17 @@
 from __future__ import annotations
 
-from fastapi import APIRouter, Depends, File, HTTPException, UploadFile, Query
-from pydantic import BaseModel, Field
-from typing import Optional
-from io import BytesIO
-import tempfile
-import os
 import asyncio
+import os
+import tempfile
 from contextlib import suppress
+from typing import Optional
 
-from infrastructure.dependencies.use_cases.auth_use_cases import (
-    get_current_user_from_request_use_case,
-)
+from fastapi import APIRouter, Depends, File, HTTPException, Query, UploadFile
+from pydantic import BaseModel, Field
+
 from dtos.response.user.user_response import UserBaseResponseDTO
+from infrastructure.dependencies.use_cases.auth_use_cases import \
+    get_current_user_from_request_use_case
 
 
 class TranscriptionResponse(BaseModel):
@@ -48,15 +47,22 @@ async def transcribe_audio(
         if not content:
             raise HTTPException(status_code=400, detail="Audio vacío")
         if len(content) > max_size_mb * 1024 * 1024:
-            raise HTTPException(status_code=413, detail=f"Archivo demasiado grande (> {max_size_mb}MB)")
+            raise HTTPException(
+                status_code=413, detail=f"Archivo demasiado grande (> {max_size_mb}MB)"
+            )
 
         # Validar API key de OpenAI disponible
         if not os.environ.get("OPENAI_API_KEY"):
-            raise HTTPException(status_code=503, detail="Servicio STT no disponible: falta OPENAI_API_KEY")
+            raise HTTPException(
+                status_code=503,
+                detail="Servicio STT no disponible: falta OPENAI_API_KEY",
+            )
 
         # Ejecutar cliente OpenAI en hilo para no bloquear el event loop
         def _do_transcribe() -> str:
-            from openai import OpenAI  # import local para inicialización perezosa
+            from openai import \
+                OpenAI  # import local para inicialización perezosa
+
             # Lazy import pydub for optional conversion
             with suppress(Exception):
                 from pydub import AudioSegment  # type: ignore
@@ -75,11 +81,13 @@ async def transcribe_audio(
                 converted_path = None
                 try:
                     from pydub import AudioSegment  # type: ignore
+
                     seg = AudioSegment.from_file(tmp.name)
                     seg = seg.set_frame_rate(16000).set_channels(1).set_sample_width(2)
                     converted = tempfile.NamedTemporaryFile(delete=False, suffix=".wav")
                     seg.export(converted.name, format="wav")
-                    converted.flush(); converted.close()
+                    converted.flush()
+                    converted.close()
                     converted_path = converted.name
                 except Exception:
                     converted_path = None
@@ -98,7 +106,9 @@ async def transcribe_audio(
                     kwargs["language"] = lang
                 # Optional: Provide a light prompt to bias decoding slightly when Spanish
                 if lang == "es":
-                    kwargs["prompt"] = "Transcribe en español con buena puntuación y claridad."
+                    kwargs["prompt"] = (
+                        "Transcribe en español con buena puntuación y claridad."
+                    )
                 source_path = converted_path or tmp.name
                 try:
                     with open(source_path, "rb") as f:
@@ -124,7 +134,11 @@ async def transcribe_audio(
                 with suppress(Exception):
                     os.unlink(tmp.name)
                 with suppress(Exception):
-                    os.unlink(converted_path) if 'converted_path' in locals() and converted_path else None
+                    (
+                        os.unlink(converted_path)
+                        if "converted_path" in locals() and converted_path
+                        else None
+                    )
 
         transcript = await asyncio.to_thread(_do_transcribe)
         return TranscriptionResponse(transcript=transcript)

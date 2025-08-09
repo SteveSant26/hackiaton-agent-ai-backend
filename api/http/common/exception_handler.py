@@ -1,13 +1,14 @@
 import traceback
 from typing import Dict, List
 
-from domain.exceptions import DomainException
+from beanie.exceptions import CollectionWasNotInitialized
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
-from infrastructure.logging import get_logger
 from pymongo.errors import DuplicateKeyError, PyMongoError
-from beanie.exceptions import CollectionWasNotInitialized
+
+from domain.exceptions import DomainException
+from infrastructure.logging import get_logger
 
 logger = get_logger("exception_handler")
 

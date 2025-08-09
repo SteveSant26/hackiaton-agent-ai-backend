@@ -1,16 +1,20 @@
 from __future__ import annotations
+
+import hashlib
+import json
+import os
 from pathlib import Path
-from typing import List, Iterable, Optional, Dict, Tuple
-import os, json, hashlib
+from typing import Dict, Iterable, List, Optional, Tuple
+
 import numpy as np  # type: ignore
 
-from infrastructure.core.settings_config import settings
 from domain.interfaces.vector_store import IVectorStore
+from infrastructure.core.settings_config import settings
 
 try:  # langchain / chroma optional
     from langchain_chroma import Chroma
-    from langchain_openai import OpenAIEmbeddings
     from langchain_core.documents import Document
+    from langchain_openai import OpenAIEmbeddings
 except Exception:  # pragma: no cover
     Chroma = None  # type: ignore
     OpenAIEmbeddings = None  # type: ignore
@@ -28,7 +32,9 @@ class VectorStoreService(IVectorStore):
       similarity_search(session_id, query, top_k) que devuelven (snippet, score).
     """
 
-    def __init__(self, persist_path: Optional[Path] = None, embedding_model: Optional[str] = None):
+    def __init__(
+        self, persist_path: Optional[Path] = None, embedding_model: Optional[str] = None
+    ):
         self.agent_settings = settings.agent_settings
         self.path = persist_path or self.agent_settings.vectorstore_path
         self.path.mkdir(parents=True, exist_ok=True)
@@ -59,7 +65,9 @@ class VectorStoreService(IVectorStore):
             self._autoload_local_store()
 
     # ---------------- API IVectorStore (modo cromático o local) ---------------- #
-    def add_texts(self, texts: List[str], metadatas: Optional[List[dict]] = None) -> None:
+    def add_texts(
+        self, texts: List[str], metadatas: Optional[List[dict]] = None
+    ) -> None:
         metadatas = metadatas or [{} for _ in texts]
         if self._mode == "chroma" and self._store is not None:
             self._store.add_texts(texts=texts, metadatas=metadatas)
@@ -121,9 +129,11 @@ class VectorStoreService(IVectorStore):
         result = []
         for idx, _score in sims[:k]:
             meta = metas[idx]
+
             class _Doc:  # simple stub
                 page_content = meta.get("text", "")
                 metadata = {k: v for k, v in meta.items() if k != "text"}
+
             result.append(_Doc())
         return result
 
@@ -134,11 +144,17 @@ class VectorStoreService(IVectorStore):
             except Exception:  # pragma: no cover
                 pass
             docs = self._store.similarity_search(query, k=20)
-            filtered = [d for d in docs if (getattr(d, "metadata", None) or {}).get("ruc") == ruc]
+            filtered = [
+                d
+                for d in docs
+                if (getattr(d, "metadata", None) or {}).get("ruc") == ruc
+            ]
             return filtered[:k] if filtered else docs[:k]
         # local: post filtro sobre metadata
         docs = self.similarity_search(query, k=20)
-        filtered = [d for d in docs if (getattr(d, "metadata", None) or {}).get("ruc") == ruc]
+        filtered = [
+            d for d in docs if (getattr(d, "metadata", None) or {}).get("ruc") == ruc
+        ]
         return filtered[:k] if filtered else docs[:k]
 
     def as_retrieval_context_for_ruc(self, ruc: str, query: str, k: int = 5) -> str:
@@ -166,7 +182,10 @@ class VectorStoreService(IVectorStore):
         if not chunks:
             return 0
         if self._mode == "chroma" and self._store is not None:
-            metas = [{"session_id": session_id, "file_id": file_id, "chunk": i} for i in range(len(chunks))]
+            metas = [
+                {"session_id": session_id, "file_id": file_id, "chunk": i}
+                for i in range(len(chunks))
+            ]
             self._store.add_texts(chunks, metadatas=metas)
             return len(chunks)
         store = self._ensure_session_store(session_id)
@@ -177,7 +196,9 @@ class VectorStoreService(IVectorStore):
         self._persist_session(session_id)
         return len(chunks)
 
-    def similarity_search_session(self, session_id: str, query: str, top_k: int = 4) -> List[Tuple[str, float]]:
+    def similarity_search_session(
+        self, session_id: str, query: str, top_k: int = 4
+    ) -> List[Tuple[str, float]]:
         if self._mode == "chroma" and self._store is not None:
             # filtramos por metadata session_id si existe
             try:
@@ -187,7 +208,9 @@ class VectorStoreService(IVectorStore):
             scored = []
             for d in docs:
                 text = getattr(d, "page_content", "")
-                scored.append((text[:350], 0.0))  # Chroma ya ordena; score no expuesto fácilmente aquí
+                scored.append(
+                    (text[:350], 0.0)
+                )  # Chroma ya ordena; score no expuesto fácilmente aquí
             return scored[:top_k]
         store = self._memory.get(session_id)
         if not store or not store.get("embeddings"):
@@ -232,10 +255,14 @@ class VectorStoreService(IVectorStore):
             return
         try:
             embs = (
-                np.stack(store["embeddings"]) if store["embeddings"] else np.zeros((0, 384), dtype=np.float32)
+                np.stack(store["embeddings"])
+                if store["embeddings"]
+                else np.zeros((0, 384), dtype=np.float32)
             )
             metas_json = json.dumps(store["metas"], ensure_ascii=False)
-            np.savez_compressed(self._session_file(session_id), embeddings=embs, metas=metas_json)
+            np.savez_compressed(
+                self._session_file(session_id), embeddings=embs, metas=metas_json
+            )
         except Exception:  # pragma: no cover
             pass
 
@@ -250,7 +277,9 @@ class VectorStoreService(IVectorStore):
             embs = data.get("embeddings")
             metas_json = data.get("metas").item()  # type: ignore
             metas = json.loads(metas_json)
-            self._memory[session_id]["embeddings"] = [np.array(v, dtype=np.float32) for v in embs]
+            self._memory[session_id]["embeddings"] = [
+                np.array(v, dtype=np.float32) for v in embs
+            ]
             self._memory[session_id]["metas"] = metas
         except Exception:  # pragma: no cover
             return

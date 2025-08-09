@@ -1,11 +1,11 @@
+import re
+
+from application.services.risk_analysis_service.risk_analysis_service import \
+    RiskAnalysisService
 from application.use_cases.base_use_case import BaseUseCase
-from dtos.response.risk_analysis import RiskAnalysisResponse
-from application.services.risk_analysis_service.risk_analysis_service import (
-    RiskAnalysisService,
-)
 from domain.interfaces import IPDFHandler
 from domain.interfaces.retriever import IRetriever
-import re
+from dtos.response.risk_analysis import RiskAnalysisResponse
 
 
 class AnalyzePDFUseCase(BaseUseCase[bytes, RiskAnalysisResponse]):

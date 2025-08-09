@@ -11,6 +11,7 @@ def get_user_bidireccional_mapper() -> BidirectionalMapper:
     """
     return UserBidirectionalMapper()
 
+
 __all__ = [
     "get_user_bidireccional_mapper",
 ]

@@ -1,8 +1,8 @@
 from pathlib import Path
 from typing import Optional
 
-from domain.interfaces import IFile
 from application.use_cases.base_use_case import BaseUseCase
+from domain.interfaces import IFile
 from infrastructure.core import settings
 
 from .mongo_gridfs_storage_service import MongoGridFSStorageService

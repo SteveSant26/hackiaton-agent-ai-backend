@@ -1,21 +1,21 @@
 """Repositorio de usuarios para Beanie ODM."""
 
-from typing import Optional, List, Tuple
+from typing import List, Optional, Tuple
 
-from application.mappers.persistence.user_persistence_mapper import (
-    UserPersistenceMapper,
-)
-from application.mixins.logging_mixin import LoggingMixin
-from domain.entities import UserEntity
-from domain.repositories import IUserRepository
 from beanie import PydanticObjectId, SortDirection
 from beanie.exceptions import CollectionWasNotInitialized
-from infrastructure.db.beanie_models.user_document import UserDocument
+
+import infrastructure.db.beanie_state as beanie_state
+from application.common.base_filter import BaseFilterParams
 from application.common.pagination import PaginationParams
 from application.common.sort import SortParams
-from application.common.base_filter import BaseFilterParams
-import infrastructure.db.beanie_state as beanie_state
+from application.mappers.persistence.user_persistence_mapper import \
+    UserPersistenceMapper
+from application.mixins.logging_mixin import LoggingMixin
+from domain.entities import UserEntity
 from domain.exceptions import DomainException
+from domain.repositories import IUserRepository
+from infrastructure.db.beanie_models.user_document import UserDocument
 
 DB_NOT_INITIALIZED_MSG = "Database not initialized"
 

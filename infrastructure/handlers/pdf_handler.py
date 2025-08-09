@@ -1,5 +1,6 @@
-import pdfplumber
 import io
+
+import pdfplumber
 import requests
 
 from domain.interfaces import IPDFHandler

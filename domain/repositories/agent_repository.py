@@ -1,12 +1,15 @@
 from abc import ABC, abstractmethod
-from typing import List, Optional, Tuple
-from domain.entities.agent.agent_session import AgentSessionEntity
+from typing import List
+
 from domain.entities.agent.agent_message import AgentMessageEntity
+from domain.entities.agent.agent_session import AgentSessionEntity
 
 
 class IAgentRepository(ABC):
     @abstractmethod
-    async def get_or_create_session(self, user_id: str, session_id: str, title: str | None = None) -> AgentSessionEntity: ...
+    async def get_or_create_session(
+        self, user_id: str, session_id: str, title: str | None = None
+    ) -> AgentSessionEntity: ...
 
     @abstractmethod
     async def list_sessions(self, user_id: str) -> List[AgentSessionEntity]: ...
@@ -18,7 +21,9 @@ class IAgentRepository(ABC):
     async def add_message(self, message: AgentMessageEntity) -> AgentMessageEntity: ...
 
     @abstractmethod
-    async def list_messages(self, user_id: str, session_id: str, limit: int = 50) -> List[AgentMessageEntity]: ...
+    async def list_messages(
+        self, user_id: str, session_id: str, limit: int = 50
+    ) -> List[AgentMessageEntity]: ...
 
     @abstractmethod
     async def clear_session(self, user_id: str, session_id: str) -> None: ...

@@ -1,12 +1,12 @@
 from typing import Optional
 
+from beanie.exceptions import CollectionWasNotInitialized
+
+from application.mappers.persistence.app_info_persistence_mapper import \
+    AppInfoPersistenceMapper
 from application.mixins.logging_mixin import LoggingMixin
-from application.mappers.persistence.app_info_persistence_mapper import (
-    AppInfoPersistenceMapper,
-)
 from domain.entities import AppInfoEntity
 from domain.repositories.app_info_repository import IAppInfoRepository
-from beanie.exceptions import CollectionWasNotInitialized
 from infrastructure.db.beanie_models.app_info_document import AppInfoDocument
 from infrastructure.db.beanie_state import is_beanie_initialized
 

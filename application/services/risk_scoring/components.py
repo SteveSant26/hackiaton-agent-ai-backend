@@ -2,11 +2,14 @@
 
 Separated to keep original service lean and enable isolated testing.
 """
+
 from __future__ import annotations
 
+import hashlib
+import json
+import time
 from dataclasses import dataclass
-from typing import Dict, Any, List, Tuple
-import json, hashlib, time
+from typing import Any, Dict, List, Tuple
 
 
 @dataclass
@@ -50,22 +53,35 @@ class Normalizer:
             v = v / 100.0
         return max(0.0, min(1.0, v))
 
-    def normalize_all(self, data: Dict[str, Any], allowed_keys: List[str]) -> Dict[str, float]:
-        return {k: self.normalize_value(v) for k, v in data.items() if k in allowed_keys}
+    def normalize_all(
+        self, data: Dict[str, Any], allowed_keys: List[str]
+    ) -> Dict[str, float]:
+        return {
+            k: self.normalize_value(v) for k, v in data.items() if k in allowed_keys
+        }
 
 
 class WeightedAggregator:
     def __init__(self, weights: Dict[str, float]):
         self.weights = weights
 
-    def aggregate(self, data: Dict[str, float], human_name_callback) -> Tuple[List[WeightedDetail], float]:
+    def aggregate(
+        self, data: Dict[str, float], human_name_callback
+    ) -> Tuple[List[WeightedDetail], float]:
         details: List[WeightedDetail] = []
         total = 0.0
         for key, w in self.weights.items():
             value = data.get(key, 0.0)
             score = value * w
             total += score
-            details.append(WeightedDetail(variable=human_name_callback(key), weight=round(w,4), value=round(value,4), weighted_score=round(score,4)))
+            details.append(
+                WeightedDetail(
+                    variable=human_name_callback(key),
+                    weight=round(w, 4),
+                    value=round(value, 4),
+                    weighted_score=round(score, 4),
+                )
+            )
         return details, total
 
 
@@ -74,7 +90,9 @@ class ScenarioSimulator:
         self.aggregator = aggregator
         self.classify = classifier_callback
 
-    def simulate(self, normalized: Dict[str, float], base_score: float) -> List[Dict[str, Any]]:
+    def simulate(
+        self, normalized: Dict[str, float], base_score: float
+    ) -> List[Dict[str, Any]]:
         scenarios = []
         # Scenario 1: income variability +0.05
         s1 = normalized.copy()
@@ -95,7 +113,14 @@ class ScenarioSimulator:
             else:
                 direction = "mejora" if delta > 0 else "deterioro"
                 impact = f"{direction.capitalize()} de {delta:.2f} puntos; mantiene clasificación {level}."
-            results.append({"name": name, "new_score": round(score,4), "new_risk_level": level, "impact": impact})
+            results.append(
+                {
+                    "name": name,
+                    "new_score": round(score, 4),
+                    "new_risk_level": level,
+                    "impact": impact,
+                }
+            )
         return results
 
 

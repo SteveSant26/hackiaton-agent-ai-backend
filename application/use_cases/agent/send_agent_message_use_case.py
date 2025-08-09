@@ -1,20 +1,20 @@
 from __future__ import annotations
 
-import datetime
-import uuid
-from typing import List, Optional
-
-from application.use_cases.base_use_case import BaseUseCase
 import base64
+import datetime
 import io
+import uuid
+from typing import Any, Dict, List, Optional, Tuple
+
 from bson import ObjectId
-from typing import Tuple, Dict, Any
-from infrastructure.core.settings_config import settings
-from infrastructure.db.connection import _build_mongo_client
-from infrastructure.db.beanie_models.file_document import FileDocument
-import infrastructure.db.beanie_state as beanie_state
 from motor.motor_asyncio import AsyncIOMotorGridFSBucket
 from pypdf import PdfReader
+
+import infrastructure.db.beanie_state as beanie_state
+from application.use_cases.base_use_case import BaseUseCase
+from infrastructure.core.settings_config import settings
+from infrastructure.db.beanie_models.file_document import FileDocument
+from infrastructure.db.connection import _build_mongo_client
 
 try:
     import pytesseract  # type: ignore
@@ -30,8 +30,8 @@ except Exception:  # pragma: no cover - optional
     fitz = None  # type: ignore
 from domain.entities.agent.agent_message import AgentMessageEntity
 from domain.entities.agent.agent_session import AgentSessionEntity
-from domain.repositories.agent_repository import IAgentRepository
 from domain.exceptions import DomainException
+from domain.repositories.agent_repository import IAgentRepository
 from infrastructure.vectorstore.vector_store_service import VectorStoreService
 
 try:  # optional langchain import
@@ -310,9 +310,8 @@ class SendAgentMessageUseCase(BaseUseCase):
                 : agent_cfg.summary_max_chars
             ]
             try:
-                from infrastructure.db.beanie_models.agent_session_document import (
-                    AgentSessionDocument,
-                )
+                from infrastructure.db.beanie_models.agent_session_document import \
+                    AgentSessionDocument
 
                 session_doc = await AgentSessionDocument.find_one(
                     {"user_id": user_id, "session_id": session.session_id}
@@ -475,7 +474,8 @@ class SendAgentMessageUseCase(BaseUseCase):
 
     def _extract_docx_text(self, data: bytes) -> str:
         try:
-            import zipfile, xml.etree.ElementTree as ET  # stdlib
+            import xml.etree.ElementTree as ET  # stdlib
+            import zipfile
             from io import BytesIO
 
             bio = BytesIO(data)
@@ -498,7 +498,7 @@ class SendAgentMessageUseCase(BaseUseCase):
 
     def _extract_pptx_text(self, data: bytes) -> str:
         try:
-            import zipfile, xml.etree.ElementTree as ET
+            import zipfile
             from io import BytesIO
 
             bio = BytesIO(data)
@@ -540,8 +540,8 @@ class SendAgentMessageUseCase(BaseUseCase):
 
     def _extract_xlsx_text(self, data: bytes) -> str:
         try:
-            from io import BytesIO
             import zipfile
+            from io import BytesIO
 
             bio = BytesIO(data)
             with zipfile.ZipFile(bio) as z:
@@ -609,8 +609,8 @@ class SendAgentMessageUseCase(BaseUseCase):
         self, lower_name: str, filename: str, data: bytes
     ) -> Tuple[str, List[Dict[str, Any]]]:
         try:
+            import zipfile
             from io import BytesIO
-            import zipfile, xml.etree.ElementTree as ET
 
             bio = BytesIO(data)
             with zipfile.ZipFile(bio) as z:

@@ -1,5 +1,6 @@
 from abc import ABC, abstractmethod
 
+
 class IPDFHandler(ABC):
     @abstractmethod
     def download_file(self, url: str) -> bytes:

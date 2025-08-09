@@ -12,6 +12,6 @@ class SuperciasScraperConfig:
     autocomplete_timeout_ms: int = 8_000
     ocr_whitelist: str = "0123456789"
     captcha_image_filename: str = "captcha.png"
-    
-    cache_ttl_seconds: int = 24 * 60 * 60   # 24h
-    embed_fetched_at: bool = True    
+
+    cache_ttl_seconds: int = 24 * 60 * 60  # 24h
+    embed_fetched_at: bool = True

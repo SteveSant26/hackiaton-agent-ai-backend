@@ -1,5 +1,4 @@
-from application.mixins import LoggingMixin
-from application.mixins import EntityToDTOMapper
+from application.mixins import EntityToDTOMapper, LoggingMixin
 from domain.entities.app_info import AppInfoEntity
 from dtos.response.app_info_response import AppInfoResponseDTO
 

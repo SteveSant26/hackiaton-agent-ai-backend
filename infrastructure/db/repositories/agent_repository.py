@@ -2,24 +2,20 @@ from __future__ import annotations
 
 """Beanie implementation of agent repository (sessions & messages)."""
 
-from typing import List
 import datetime
+from typing import List
 
-from domain.repositories.agent_repository import IAgentRepository
-from domain.entities.agent.agent_session import AgentSessionEntity
-from domain.entities.agent.agent_message import AgentMessageEntity
-from infrastructure.db.beanie_models.agent_session_document import (
-    AgentSessionDocument,
-)
-from infrastructure.db.beanie_models.agent_message_document import (
-    AgentMessageDocument,
-)
-from application.mappers.persistence.agent_persistence_mapper import (
-    AgentSessionPersistenceMapper,
-    AgentMessagePersistenceMapper,
-)
-from domain.exceptions import DomainException
 import infrastructure.db.beanie_state as beanie_state
+from application.mappers.persistence.agent_persistence_mapper import (
+    AgentMessagePersistenceMapper, AgentSessionPersistenceMapper)
+from domain.entities.agent.agent_message import AgentMessageEntity
+from domain.entities.agent.agent_session import AgentSessionEntity
+from domain.exceptions import DomainException
+from domain.repositories.agent_repository import IAgentRepository
+from infrastructure.db.beanie_models.agent_message_document import \
+    AgentMessageDocument
+from infrastructure.db.beanie_models.agent_session_document import \
+    AgentSessionDocument
 
 DB_NOT_INITIALIZED_MSG = "Database not initialized"
 

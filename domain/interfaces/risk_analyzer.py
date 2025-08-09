@@ -1,5 +1,7 @@
 from __future__ import annotations
+
 from abc import ABC, abstractmethod
+
 from dtos.response.risk_analysis import RiskAnalysisResponse
 
 

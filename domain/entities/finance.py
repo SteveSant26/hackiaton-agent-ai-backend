@@ -1,6 +1,6 @@
-from pydantic import BaseModel, Field
-from typing import Optional, Dict
+from typing import Dict, Optional
 
+from pydantic import BaseModel, Field
 
 
 class FinanceEntity(BaseModel):

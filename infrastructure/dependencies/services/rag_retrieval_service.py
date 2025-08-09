@@ -1,4 +1,5 @@
 from __future__ import annotations
+
 """Dependency providers for RAG retrieval components.
 
 Creates (and caches) a single VectorStoreService instance and exposes a

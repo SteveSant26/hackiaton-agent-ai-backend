@@ -9,7 +9,9 @@ class ListAgentMessagesUseCase(BaseUseCase):
         super().__init__()
         self.agent_repository = agent_repository
 
-    async def execute(self, *, user_id: str, session_id: str, limit: int = 50) -> list[dict]:
+    async def execute(
+        self, *, user_id: str, session_id: str, limit: int = 50
+    ) -> list[dict]:
         messages = await self.agent_repository.list_messages(user_id, session_id, limit)
         return [
             {

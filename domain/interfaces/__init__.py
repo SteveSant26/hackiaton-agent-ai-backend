@@ -1,12 +1,12 @@
 from .base_assembler import BaseAssembler
+from .company_scrapper import ICompanyDataSource
+from .document_converter import IDocumentConverter
 from .file import IFile
 from .password_hasher import IPasswordHasher
-from .token_provider import ITokenProvider
-from .persistence_mapper import IPersistenceMapper
-from .company_scrapper import ICompanyDataSource
 from .pdf_handler import IPDFHandler
+from .persistence_mapper import IPersistenceMapper
+from .token_provider import ITokenProvider
 from .vector_store import IVectorStore
-from .document_converter import IDocumentConverter
 
 # Nota: Se removieron las clases BaseUseCase/BasePaginatedUseCase/BaseGetByIdUseCase
 # del paquete de dominio para evitar la dependencia del dominio hacia capas

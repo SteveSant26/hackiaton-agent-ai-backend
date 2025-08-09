@@ -1,14 +1,10 @@
 from fastapi import APIRouter, Depends
 
-from infrastructure.dependencies.use_cases.risk_use_cases import (
-    get_compute_risk_use_case,
-    get_simulate_risk_use_case,
-)
 from application.use_cases.risk_scoring_use_cases import (
-    ComputeRiskScoreUseCase,
-    SimulateRiskUseCase,
-)
+    ComputeRiskScoreUseCase, SimulateRiskUseCase)
 from dtos.request.risk_scoring_structured import RiskScoringStructuredRequest
+from infrastructure.dependencies.use_cases.risk_use_cases import (
+    get_compute_risk_use_case, get_simulate_risk_use_case)
 
 scoring_router = APIRouter(prefix="/risk/scoring", tags=["Risk Scoring (Structured)"])
 

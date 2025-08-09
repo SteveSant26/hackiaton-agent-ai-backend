@@ -1,6 +1,7 @@
 from pathlib import Path
 
 from pydantic import SecretStr
+
 from .base_settings_config import BaseSettingsConfig
 
 

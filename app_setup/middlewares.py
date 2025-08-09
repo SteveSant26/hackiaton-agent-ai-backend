@@ -2,10 +2,10 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.middleware.trustedhost import TrustedHostMiddleware
 
-
 from infrastructure.core.settings_config import AppSettings
 from infrastructure.logging import get_logger
-from infrastructure.middleware import LoggingMiddleware, SimpleProxyHeadersMiddleware
+from infrastructure.middleware import (LoggingMiddleware,
+                                       SimpleProxyHeadersMiddleware)
 
 # Configurar logger
 logger = get_logger("middlewares")

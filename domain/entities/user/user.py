@@ -3,7 +3,6 @@ from typing import Optional
 
 from domain.enums import UserRole
 
-
 from ..time_stamp_entity_mixin import TimeStampEntityMixin
 
 
@@ -28,4 +27,6 @@ class UserEntity(TimeStampEntityMixin):
         self.hashed_password = hashed_password
 
     def __repr__(self):
-        return f"UserEntity(user_id={self.user_id}, email={self.email}, role={self.role})"
+        return (
+            f"UserEntity(user_id={self.user_id}, email={self.email}, role={self.role})"
+        )

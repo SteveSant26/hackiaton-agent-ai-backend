@@ -1,8 +1,9 @@
-from application.mixins.logging_mixin import LoggingMixin
-from domain.interfaces.persistence_mapper import IPersistenceMapper
-from domain.entities.app_info import AppInfoEntity
-from infrastructure.db.beanie_models.app_info_document import AppInfoDocument
 from beanie import PydanticObjectId
+
+from application.mixins.logging_mixin import LoggingMixin
+from domain.entities.app_info import AppInfoEntity
+from domain.interfaces.persistence_mapper import IPersistenceMapper
+from infrastructure.db.beanie_models.app_info_document import AppInfoDocument
 
 
 class AppInfoPersistenceMapper(

@@ -2,9 +2,10 @@ import time
 import traceback
 import uuid
 
-from application.mixins.logging_mixin import LoggingMixin
 from fastapi import Request
 from starlette.middleware.base import BaseHTTPMiddleware
+
+from application.mixins.logging_mixin import LoggingMixin
 
 
 class LoggingMiddleware(BaseHTTPMiddleware, LoggingMixin):

@@ -34,7 +34,8 @@ def build_filter_dependency(FilterClass: Type[BaseModel]):
         if name not in base_fields:
             default = Query(
                 None,
-                description=getattr(FilterClass.model_fields[name], "description", "") or "",
+                description=getattr(FilterClass.model_fields[name], "description", "")
+                or "",
             )
             parameters.append(
                 inspect.Parameter(

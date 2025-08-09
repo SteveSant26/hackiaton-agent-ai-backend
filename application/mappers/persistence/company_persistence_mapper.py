@@ -1,6 +1,6 @@
 from application.mixins.logging_mixin import LoggingMixin
+from domain.entities.company import CompanyAdditionalInfo, CompanyEntity
 from domain.interfaces.persistence_mapper import IPersistenceMapper
-from domain.entities.company import CompanyEntity, CompanyAdditionalInfo
 from infrastructure.db.beanie_models.company_document import CompanyDocument
 
 

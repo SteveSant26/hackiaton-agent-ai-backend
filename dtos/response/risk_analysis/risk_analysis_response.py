@@ -1,14 +1,17 @@
+from typing import Dict, List
+
 from pydantic import BaseModel, Field
-from typing import List, Dict
-from domain.enums import RiskLevel, RiskFactorImpact, RiskFactorType
+
+from domain.enums import RiskLevel
+
 from .constants import NO_DATA
-from .extracted_data import ExtractedData
-from .risk_factor import RiskFactor
-from .uncertainty import Uncertainty
-from .source_evidence import SourceEvidence
-from .raw_values import RawValues
-from .normalized_numbers import NormalizedNumbers
 from .derived_ratios import DerivedRatios
+from .extracted_data import ExtractedData
+from .normalized_numbers import NormalizedNumbers
+from .raw_values import RawValues
+from .risk_factor import RiskFactor
+from .source_evidence import SourceEvidence
+from .uncertainty import Uncertainty
 
 
 class RiskAnalysisResponse(BaseModel):

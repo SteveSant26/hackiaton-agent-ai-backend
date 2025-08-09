@@ -1,6 +1,8 @@
 from __future__ import annotations
+
 from abc import ABC, abstractmethod
 from typing import Optional
+
 from domain.entities.risk_weights import RiskWeightsConfig
 
 
@@ -10,5 +12,7 @@ class IRiskWeightsRepository(ABC):
         raise NotImplementedError
 
     @abstractmethod
-    async def upsert(self, cfg: RiskWeightsConfig) -> RiskWeightsConfig:  # pragma: no cover
+    async def upsert(
+        self, cfg: RiskWeightsConfig
+    ) -> RiskWeightsConfig:  # pragma: no cover
         raise NotImplementedError

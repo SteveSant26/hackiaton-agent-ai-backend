@@ -1,9 +1,10 @@
 from __future__ import annotations
 
+import datetime
+from typing import List, Literal, Optional
+
 from beanie import Document
 from pydantic import Field
-import datetime
-from typing import Literal, Optional, List
 
 
 def _now():

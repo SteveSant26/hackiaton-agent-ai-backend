@@ -1,7 +1,8 @@
-from application.mixins import EntityToDTOMapper, LoggingMixin
 import datetime
+
+from application.mixins import EntityToDTOMapper, LoggingMixin
 from domain.entities.user.user import UserEntity
-from dtos.response.user.user_response import UserBaseResponseDTO, UserBaseResponseDTO
+from dtos.response.user.user_response import UserBaseResponseDTO
 
 
 class UserEntityToDTOMapper(

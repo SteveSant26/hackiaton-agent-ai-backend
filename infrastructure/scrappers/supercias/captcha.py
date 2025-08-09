@@ -4,7 +4,8 @@ import re
 from pathlib import Path
 from typing import Protocol
 
-from playwright.async_api import Page, TimeoutError as PlaywrightTimeoutError
+from playwright.async_api import Page
+from playwright.async_api import TimeoutError as PlaywrightTimeoutError
 
 
 class LoggerLike(Protocol):
@@ -19,7 +20,14 @@ class ConfigLike(Protocol):
 
 
 class CaptchaSolver:
-    def __init__(self, logger: LoggerLike, config: ConfigLike, save_dir: Path | None, image_selector: str, input_selector: str):
+    def __init__(
+        self,
+        logger: LoggerLike,
+        config: ConfigLike,
+        save_dir: Path | None,
+        image_selector: str,
+        input_selector: str,
+    ):
         self.logger = logger
         self.config = config
         self.save_dir = save_dir
@@ -44,6 +52,7 @@ class CaptchaSolver:
             self.logger.info(f"Captcha guardado como {path}")
             import pytesseract  # type: ignore
             from PIL import Image  # type: ignore
+
             cfg = f"--psm 7 -c tessedit_char_whitelist={self.config.ocr_whitelist}"
             raw = pytesseract.image_to_string(Image.open(path), config=cfg).strip()
             cleaned = re.sub(rf"[^{self.config.ocr_whitelist}]", "", raw)

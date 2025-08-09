@@ -1,13 +1,13 @@
 from collections.abc import Callable
 from typing import Any, List, Optional, Tuple, Type
 
+from sqlalchemy import func, select
+from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.sql import Select as SQLAlchemySelect
+
 from api.http.common.filters.base_filter import BaseFilterParams
 from api.http.common.pagination import PaginationParams
 from api.http.common.sort import SortParams
-from fastapi import Query
-from sqlalchemy import func, select
-from sqlalchemy.sql import Select as SQLAlchemySelect
-from sqlalchemy.ext.asyncio import AsyncSession
 
 from .filter_mixin import FilterMixin
 from .pagination_mixin import PaginationMixin

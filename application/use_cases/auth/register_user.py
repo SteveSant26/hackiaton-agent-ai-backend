@@ -1,10 +1,9 @@
-from application.mixins import EntityToDTOMapper
 import datetime
+
 from application.mixins.dto_mapper_mixin import BidirectionalMapper
-from domain.entities.user.user import UserEntity
+from application.use_cases.base_use_case import BaseUseCase
 from domain.exceptions import UserAlreadyExistsError, ValidationError
 from domain.interfaces import IPasswordHasher
-from application.use_cases.base_use_case import BaseUseCase
 from domain.repositories import IUserRepository
 from dtos.request.auth.auth_request import UserCreateRequestDTO
 from dtos.response.user.user_response import UserBaseResponseDTO
