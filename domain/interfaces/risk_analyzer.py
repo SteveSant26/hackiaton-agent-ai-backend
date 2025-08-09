@@ -7,9 +7,12 @@ class IRiskAnalyzer(ABC):
     """Contrato para servicios de análisis de riesgo asistidos por LLM."""
 
     @abstractmethod
-    def analyze_text(self, document_text: str) -> RiskAnalysisResponse:  # pragma: no cover
+    def analyze_text(
+        self, document_text: str
+    ) -> RiskAnalysisResponse:  # pragma: no cover
         raise NotImplementedError
 
-    @abstractmethod
-    def analyze_text_with_retrieval(self, document_text: str) -> RiskAnalysisResponse:  # pragma: no cover
+    def analyze_text_with_context(
+        self, document_text: str, retrieval_context: str
+    ) -> RiskAnalysisResponse:  # pragma: no cover
         raise NotImplementedError

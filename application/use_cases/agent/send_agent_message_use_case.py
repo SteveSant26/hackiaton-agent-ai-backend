@@ -15,6 +15,7 @@ from infrastructure.db.beanie_models.file_document import FileDocument
 import infrastructure.db.beanie_state as beanie_state
 from motor.motor_asyncio import AsyncIOMotorGridFSBucket
 from pypdf import PdfReader
+
 try:
     import pytesseract  # type: ignore
     from PIL import Image  # type: ignore
@@ -31,7 +32,7 @@ from domain.entities.agent.agent_message import AgentMessageEntity
 from domain.entities.agent.agent_session import AgentSessionEntity
 from domain.repositories.agent_repository import IAgentRepository
 from domain.exceptions import DomainException
-from application.services.vector_store_service import VectorStoreService
+from infrastructure.vectorstore.vector_store_service import VectorStoreService
 
 try:  # optional langchain import
     from langchain_openai import ChatOpenAI  # type: ignore
@@ -43,7 +44,9 @@ TRUNCATION_SUFFIX = "\n...[texto recortado]"
 
 
 class SendAgentMessageUseCase(BaseUseCase):
-    def __init__(self, agent_repository: IAgentRepository, openai_model: str = "gpt-4o-mini"):
+    def __init__(
+        self, agent_repository: IAgentRepository, openai_model: str = "gpt-4o-mini"
+    ):
         super().__init__()
         self.agent_repository = agent_repository
         self.openai_model = openai_model
@@ -66,10 +69,14 @@ class SendAgentMessageUseCase(BaseUseCase):
         # Set current session context for vector operations
         self._current_session_id = session.session_id  # type: ignore[attr-defined]
         txt_blocks, img_parts = await self._gather_attachments(user_id, file_ids or [])
-        user_msg = await self._persist_user_message(session.session_id, user_id, content, file_ids or [])
+        user_msg = await self._persist_user_message(
+            session.session_id, user_id, content, file_ids or []
+        )
         agent_cfg = settings.agent_settings
         history = await self.agent_repository.list_messages(
-            user_id=user_id, session_id=session.session_id, limit=agent_cfg.history_limit
+            user_id=user_id,
+            session_id=session.session_id,
+            limit=agent_cfg.history_limit,
         )
         persona, summary_text = self._resolve_persona_summary(session, agent_cfg)
         response_text = await self._generate_response(
@@ -83,7 +90,9 @@ class SendAgentMessageUseCase(BaseUseCase):
             user_id,
             session,
         )
-        agent_msg = await self._persist_agent_message(session.session_id, user_id, response_text)
+        agent_msg = await self._persist_agent_message(
+            session.session_id, user_id, response_text
+        )
         return self._format_result(session.session_id, user_msg, agent_msg)
 
     # --------------------------- Execute Helpers (extracted) --------------------------- #
@@ -91,18 +100,26 @@ class SendAgentMessageUseCase(BaseUseCase):
         if not content or not content.strip():
             raise DomainException("Mensaje vacío", 400, "empty_message")
 
-    async def _get_session(self, user_id: str, session_id: Optional[str]) -> AgentSessionEntity:
+    async def _get_session(
+        self, user_id: str, session_id: Optional[str]
+    ) -> AgentSessionEntity:
         if session_id is None:
             session_id = uuid.uuid4().hex
-        return await self.agent_repository.get_or_create_session(user_id=user_id, session_id=session_id)
+        return await self.agent_repository.get_or_create_session(
+            user_id=user_id, session_id=session_id
+        )
 
-    async def _gather_attachments(self, user_id: str, file_ids: List[str]) -> Tuple[List[str], List[Dict[str, Any]]]:
+    async def _gather_attachments(
+        self, user_id: str, file_ids: List[str]
+    ) -> Tuple[List[str], List[Dict[str, Any]]]:
         if not file_ids:
             return [], []
         safe_ids = [fid for fid in file_ids if await self._user_owns_file(user_id, fid)]
         return await self._collect_attachment_parts(safe_ids)
 
-    async def _persist_user_message(self, session_id: str, user_id: str, content: str, file_ids: List[str]) -> AgentMessageEntity:
+    async def _persist_user_message(
+        self, session_id: str, user_id: str, content: str, file_ids: List[str]
+    ) -> AgentMessageEntity:
         entity = AgentMessageEntity(
             message_id=None,
             session_id=session_id,
@@ -114,7 +131,9 @@ class SendAgentMessageUseCase(BaseUseCase):
         )
         return await self.agent_repository.add_message(entity)
 
-    async def _persist_agent_message(self, session_id: str, user_id: str, content: str) -> AgentMessageEntity:
+    async def _persist_agent_message(
+        self, session_id: str, user_id: str, content: str
+    ) -> AgentMessageEntity:
         entity = AgentMessageEntity(
             message_id=None,
             session_id=session_id,
@@ -126,7 +145,9 @@ class SendAgentMessageUseCase(BaseUseCase):
         )
         return await self.agent_repository.add_message(entity)
 
-    def _resolve_persona_summary(self, session: AgentSessionEntity, agent_cfg) -> Tuple[str, str]:
+    def _resolve_persona_summary(
+        self, session: AgentSessionEntity, agent_cfg
+    ) -> Tuple[str, str]:
         return session.persona or agent_cfg.default_persona, session.summary or ""
 
     async def _generate_response(
@@ -142,7 +163,10 @@ class SendAgentMessageUseCase(BaseUseCase):
         session: AgentSessionEntity,
     ) -> str:
         total_msgs = len(history)
-        need_summary_update = total_msgs >= agent_cfg.summary_every and total_msgs % agent_cfg.summary_every == 0
+        need_summary_update = (
+            total_msgs >= agent_cfg.summary_every
+            and total_msgs % agent_cfg.summary_every == 0
+        )
         if ChatOpenAI is None:
             return "Modelo LLM no disponible"
         try:
@@ -159,7 +183,9 @@ class SendAgentMessageUseCase(BaseUseCase):
             if agent_cfg.enable_vector_store:
                 vr = await self._vector_retrieve(user_content)
                 if vr:
-                    parts.insert(1, {"type": "text", "text": "[Contexto recuperado]\n" + vr})
+                    parts.insert(
+                        1, {"type": "text", "text": "[Contexto recuperado]\n" + vr}
+                    )
             resp = llm.invoke([HumanMessage(content=parts)])
             text = getattr(resp, "content", str(resp))
             if need_summary_update:
@@ -176,7 +202,12 @@ class SendAgentMessageUseCase(BaseUseCase):
         except Exception as e:  # pragma: no cover
             return f"Error LLM: {e}"
 
-    def _format_result(self, session_id: str, user_msg: AgentMessageEntity, agent_msg: AgentMessageEntity) -> dict:
+    def _format_result(
+        self,
+        session_id: str,
+        user_msg: AgentMessageEntity,
+        agent_msg: AgentMessageEntity,
+    ) -> dict:
         return {
             "session_id": session_id,
             "user_message": {
@@ -226,9 +257,20 @@ class SendAgentMessageUseCase(BaseUseCase):
         last_k = agent_cfg.last_messages_for_context
         structured_history = [self._format_history_line(m) for m in history[-last_k:]]
         if structured_history:
-            parts.append({"type": "text", "text": "[Historial reciente]\n" + "\n".join(structured_history)})
+            parts.append(
+                {
+                    "type": "text",
+                    "text": "[Historial reciente]\n" + "\n".join(structured_history),
+                }
+            )
         if attachments_text_blocks:
-            parts.append({"type": "text", "text": "Contexto de archivos adjuntos:\n" + "\n\n".join(attachments_text_blocks)})
+            parts.append(
+                {
+                    "type": "text",
+                    "text": "Contexto de archivos adjuntos:\n"
+                    + "\n\n".join(attachments_text_blocks),
+                }
+            )
         parts.append({"type": "text", "text": user_content})
         parts.extend(attachments_image_parts)
         return parts
@@ -255,16 +297,32 @@ class SendAgentMessageUseCase(BaseUseCase):
             hist_for_summary = history[-120:]
             convo_lines = [f"{m.role}:{m.content}" for m in hist_for_summary]
             summary_parts.append("Conversación:\n" + "\n".join(convo_lines))
-            summary_message = HumanMessage(content=[{"type": "text", "text": f"{summary_prompt}\n\n" + "\n\n".join(summary_parts)}])
+            summary_message = HumanMessage(
+                content=[
+                    {
+                        "type": "text",
+                        "text": f"{summary_prompt}\n\n" + "\n\n".join(summary_parts),
+                    }
+                ]
+            )
             summary_resp = llm.invoke([summary_message])
-            new_summary = getattr(summary_resp, "content", "")[: agent_cfg.summary_max_chars]
+            new_summary = getattr(summary_resp, "content", "")[
+                : agent_cfg.summary_max_chars
+            ]
             try:
-                from infrastructure.db.beanie_models.agent_session_document import AgentSessionDocument
-                session_doc = await AgentSessionDocument.find_one({"user_id": user_id, "session_id": session.session_id})
+                from infrastructure.db.beanie_models.agent_session_document import (
+                    AgentSessionDocument,
+                )
+
+                session_doc = await AgentSessionDocument.find_one(
+                    {"user_id": user_id, "session_id": session.session_id}
+                )
                 if session_doc:
                     session_doc.summary = new_summary
                     session_doc.persona = persona
-                    session_doc.updated_at = datetime.datetime.now(datetime.timezone.utc)
+                    session_doc.updated_at = datetime.datetime.now(
+                        datetime.timezone.utc
+                    )
                     await session_doc.save()  # type: ignore
                 else:
                     session_doc = AgentSessionDocument(
@@ -283,7 +341,9 @@ class SendAgentMessageUseCase(BaseUseCase):
             return None
 
     # --------------------------- Attachment Helpers --------------------------- #
-    async def _collect_attachment_parts(self, file_ids: List[str]) -> Tuple[List[str], List[Dict[str, Any]]]:
+    async def _collect_attachment_parts(
+        self, file_ids: List[str]
+    ) -> Tuple[List[str], List[Dict[str, Any]]]:
         text_blocks: List[str] = []
         image_parts: List[Dict[str, Any]] = []
         for fid in file_ids:
@@ -292,7 +352,9 @@ class SendAgentMessageUseCase(BaseUseCase):
                 if t_block:
                     text_blocks.append(t_block)
                     # Index chunks if vector store enabled
-                    await self._maybe_index_text(session_id=None, file_id=fid, text=t_block)
+                    await self._maybe_index_text(
+                        session_id=None, file_id=fid, text=t_block
+                    )
                 image_parts.extend(imgs)
             except Exception as e:  # pragma: no cover
                 text_blocks.append(f"[Archivo {fid} no procesado: {e}]")
@@ -320,7 +382,11 @@ class SendAgentMessageUseCase(BaseUseCase):
         file_doc = await self._maybe_file_doc(fid)
         data, meta = await self._fetch_file_bytes(fid)
         filename = meta.get("original_filename") or meta.get("filename") or fid
-        content_type = file_doc.content_type if file_doc else meta.get("content_type", "application/octet-stream")
+        content_type = (
+            file_doc.content_type
+            if file_doc
+            else meta.get("content_type", "application/octet-stream")
+        )
         lower_name = filename.lower()
         if content_type.startswith("image/"):
             return await self._handle_image(file_doc, filename, content_type, data)
@@ -329,9 +395,13 @@ class SendAgentMessageUseCase(BaseUseCase):
         if lower_name.endswith(".docx"):
             return await self._handle_docx(file_doc, filename, data)
         if lower_name.endswith(".pptx"):
-            return await self._process_pptx_wrapper(file_doc, lower_name, filename, data)
+            return await self._process_pptx_wrapper(
+                file_doc, lower_name, filename, data
+            )
         if lower_name.endswith(".xlsx"):
-            return await self._process_xlsx_wrapper(file_doc, lower_name, filename, data)
+            return await self._process_xlsx_wrapper(
+                file_doc, lower_name, filename, data
+            )
         return self._handle_binary(filename, data)
 
     async def _maybe_file_doc(self, fid: str) -> FileDocument | None:
@@ -342,15 +412,27 @@ class SendAgentMessageUseCase(BaseUseCase):
         except Exception:
             return None
 
-    async def _handle_image(self, file_doc: FileDocument | None, filename: str, content_type: str, data: bytes) -> Tuple[str, List[Dict[str, Any]]]:
+    async def _handle_image(
+        self,
+        file_doc: FileDocument | None,
+        filename: str,
+        content_type: str,
+        data: bytes,
+    ) -> Tuple[str, List[Dict[str, Any]]]:
         img_part = self._image_to_part(filename, content_type, data)
         ocr_text = await self._maybe_ocr_image(file_doc, filename, data)
         text_label = f"[IMAGEN {filename}]" + (f"\n{ocr_text}" if ocr_text else "")
         return text_label, [img_part]
 
-    async def _handle_pdf(self, file_doc: FileDocument | None, filename: str, data: bytes) -> Tuple[str, List[Dict[str, Any]]]:
+    async def _handle_pdf(
+        self, file_doc: FileDocument | None, filename: str, data: bytes
+    ) -> Tuple[str, List[Dict[str, Any]]]:
         if file_doc and file_doc.extracted_text:
-            return (f"[PDF {filename} cache]\n" + self._truncate_snippet(file_doc.extracted_text, 5000), [])
+            return (
+                f"[PDF {filename} cache]\n"
+                + self._truncate_snippet(file_doc.extracted_text, 5000),
+                [],
+            )
         text_block, imgs = self._pdf_to_parts(filename, data)
         if file_doc and text_block.startswith("PDF"):
             body = text_block.split("\n", 1)[1] if "\n" in text_block else text_block
@@ -362,9 +444,15 @@ class SendAgentMessageUseCase(BaseUseCase):
                 pass
         return text_block, imgs
 
-    async def _handle_docx(self, file_doc: FileDocument | None, filename: str, data: bytes) -> Tuple[str, List[Dict[str, Any]]]:
+    async def _handle_docx(
+        self, file_doc: FileDocument | None, filename: str, data: bytes
+    ) -> Tuple[str, List[Dict[str, Any]]]:
         if file_doc and file_doc.extracted_text:
-            return (f"DOCX {filename} texto extraído (cache):\n" + self._truncate_snippet(file_doc.extracted_text, 5000), [])
+            return (
+                f"DOCX {filename} texto extraído (cache):\n"
+                + self._truncate_snippet(file_doc.extracted_text, 5000),
+                [],
+            )
         result = self._process_docx(filename.lower(), filename, data)
         if file_doc and result[0].startswith("DOCX"):
             try:
@@ -376,25 +464,31 @@ class SendAgentMessageUseCase(BaseUseCase):
                 pass
         return result
 
-    def _handle_binary(self, filename: str, data: bytes) -> Tuple[str, List[Dict[str, Any]]]:
+    def _handle_binary(
+        self, filename: str, data: bytes
+    ) -> Tuple[str, List[Dict[str, Any]]]:
         b64 = base64.b64encode(data[:120000]).decode("utf-8")
-        return (f"[BIN {filename}] primeros {len(data[:120000])} bytes base64: {b64[:200]}...", [])
+        return (
+            f"[BIN {filename}] primeros {len(data[:120000])} bytes base64: {b64[:200]}...",
+            [],
+        )
 
     def _extract_docx_text(self, data: bytes) -> str:
         try:
             import zipfile, xml.etree.ElementTree as ET  # stdlib
             from io import BytesIO
+
             bio = BytesIO(data)
             with zipfile.ZipFile(bio) as z:
-                if 'word/document.xml' not in z.namelist():
+                if "word/document.xml" not in z.namelist():
                     return ""
-                xml_data = z.read('word/document.xml')
+                xml_data = z.read("word/document.xml")
             # rudimentary XML text extraction
             try:
                 root = ET.fromstring(xml_data)
                 texts = []
                 for node in root.iter():
-                    if node.tag.endswith('}t') and node.text:
+                    if node.tag.endswith("}t") and node.text:
                         texts.append(node.text)
                 return " ".join(texts)
             except Exception:
@@ -406,6 +500,7 @@ class SendAgentMessageUseCase(BaseUseCase):
         try:
             import zipfile, xml.etree.ElementTree as ET
             from io import BytesIO
+
             bio = BytesIO(data)
             with zipfile.ZipFile(bio) as z:
                 slide_names = self._pptx_slide_names(z)[:25]
@@ -419,16 +514,23 @@ class SendAgentMessageUseCase(BaseUseCase):
             return ""
 
     def _pptx_slide_names(self, z) -> List[str]:  # helper
-        return sorted([n for n in z.namelist() if n.startswith('ppt/slides/slide') and n.endswith('.xml')])
+        return sorted(
+            [
+                n
+                for n in z.namelist()
+                if n.startswith("ppt/slides/slide") and n.endswith(".xml")
+            ]
+        )
 
     def _pptx_slide_text_parts(self, z, name: str) -> List[str]:  # helper
         import xml.etree.ElementTree as ET
+
         try:
             xml_data = z.read(name)
             root = ET.fromstring(xml_data)
             out: List[str] = []
             for node in root.iter():
-                if node.tag.endswith('}t') and node.text:
+                if node.tag.endswith("}t") and node.text:
                     val = node.text.strip()
                     if val:
                         out.append(val)
@@ -440,6 +542,7 @@ class SendAgentMessageUseCase(BaseUseCase):
         try:
             from io import BytesIO
             import zipfile
+
             bio = BytesIO(data)
             with zipfile.ZipFile(bio) as z:
                 shared = self._xlsx_shared_strings(z)
@@ -455,29 +558,39 @@ class SendAgentMessageUseCase(BaseUseCase):
             return ""
 
     def _xlsx_sheet_names(self, z) -> List[str]:
-        return sorted([n for n in z.namelist() if n.startswith('xl/worksheets/sheet') and n.endswith('.xml')])
+        return sorted(
+            [
+                n
+                for n in z.namelist()
+                if n.startswith("xl/worksheets/sheet") and n.endswith(".xml")
+            ]
+        )
 
     def _xlsx_shared_strings(self, z) -> List[str]:
         import xml.etree.ElementTree as ET
+
         out: List[str] = []
-        if 'xl/sharedStrings.xml' not in z.namelist():
+        if "xl/sharedStrings.xml" not in z.namelist():
             return out
         try:
-            root = ET.fromstring(z.read('xl/sharedStrings.xml'))
+            root = ET.fromstring(z.read("xl/sharedStrings.xml"))
             for si in root.iter():
-                if si.tag.endswith('}t') and si.text:
+                if si.tag.endswith("}t") and si.text:
                     out.append(si.text)
         except Exception:
             return out
         return out
 
-    async def _maybe_ocr_image(self, file_doc: FileDocument | None, filename: str, data: bytes) -> str | None:
+    async def _maybe_ocr_image(
+        self, file_doc: FileDocument | None, filename: str, data: bytes
+    ) -> str | None:
         if pytesseract is None or Image is None:
             return None
         if file_doc and file_doc.extracted_text:
             return None  # already cached from earlier (avoid mixing OCR)
         try:
             from io import BytesIO
+
             img = Image.open(BytesIO(data))
             text = pytesseract.image_to_string(img)
             clean = text.strip()
@@ -492,10 +605,13 @@ class SendAgentMessageUseCase(BaseUseCase):
         except Exception:
             return None
 
-    def _process_pptx_structured(self, lower_name: str, filename: str, data: bytes) -> Tuple[str, List[Dict[str, Any]]]:
+    def _process_pptx_structured(
+        self, lower_name: str, filename: str, data: bytes
+    ) -> Tuple[str, List[Dict[str, Any]]]:
         try:
             from io import BytesIO
             import zipfile, xml.etree.ElementTree as ET
+
             bio = BytesIO(data)
             with zipfile.ZipFile(bio) as z:
                 slide_names = self._pptx_slide_names(z)[:25]
@@ -516,14 +632,19 @@ class SendAgentMessageUseCase(BaseUseCase):
 
     def _pptx_collect_notes(self, z) -> str:
         # Collect speaker notes if present
-        names = [n for n in z.namelist() if n.startswith('ppt/notesSlides/notesSlide') and n.endswith('.xml')]
+        names = [
+            n
+            for n in z.namelist()
+            if n.startswith("ppt/notesSlides/notesSlide") and n.endswith(".xml")
+        ]
         import xml.etree.ElementTree as ET
+
         collected: List[str] = []
         for name in names[:10]:
             try:
                 root = ET.fromstring(z.read(name))
                 for node in root.iter():
-                    if node.tag.endswith('}t') and node.text:
+                    if node.tag.endswith("}t") and node.text:
                         val = node.text.strip()
                         if val:
                             collected.append(val)
@@ -531,10 +652,13 @@ class SendAgentMessageUseCase(BaseUseCase):
                 continue
         return " | ".join(collected[:40])
 
-    def _process_xlsx_structured(self, lower_name: str, filename: str, data: bytes) -> Tuple[str, List[Dict[str, Any]]]:
+    def _process_xlsx_structured(
+        self, lower_name: str, filename: str, data: bytes
+    ) -> Tuple[str, List[Dict[str, Any]]]:
         try:
             import zipfile
             from io import BytesIO
+
             bio = BytesIO(data)
             with zipfile.ZipFile(bio) as z:
                 shared = self._xlsx_shared_strings(z)
@@ -548,13 +672,19 @@ class SendAgentMessageUseCase(BaseUseCase):
                     sample = rows[1:6]
                     header_line = ", ".join(header[:12])
                     sample_lines = [", ".join(r[:12]) for r in sample]
-                    out.append(f"[Hoja {idx}] Encabezados: {header_line}\n" + "\n".join(sample_lines))
+                    out.append(
+                        f"[Hoja {idx}] Encabezados: {header_line}\n"
+                        + "\n".join(sample_lines)
+                    )
                 if not out:
                     # Fallback a openpyxl si la extracción basada en XML no dio filas
                     try:
                         from openpyxl import load_workbook  # type: ignore
+
                         bio2 = BytesIO(data)
-                        wb = load_workbook(filename=bio2, read_only=True, data_only=True)
+                        wb = load_workbook(
+                            filename=bio2, read_only=True, data_only=True
+                        )
                         sheet_names = wb.sheetnames[:3]
                         fb_out: List[str] = []
                         for idx, sname in enumerate(sheet_names, start=1):
@@ -575,20 +705,32 @@ class SendAgentMessageUseCase(BaseUseCase):
                             sample = collected[1:6]
                             header_line = ", ".join(header[:12])
                             sample_lines = [", ".join(r[:12]) for r in sample]
-                            fb_out.append(f"[Hoja {idx}] Encabezados: {header_line}\n" + "\n".join(sample_lines))
+                            fb_out.append(
+                                f"[Hoja {idx}] Encabezados: {header_line}\n"
+                                + "\n".join(sample_lines)
+                            )
                         if fb_out:
                             joined = "\n\n".join(fb_out)[:20000]
                             return (f"XLSX {filename}\n" + joined, [])
                     except Exception:
                         pass
-                    return (f"XLSX {filename} sin filas legibles (vacío o celdas no soportadas)", [])
+                    return (
+                        f"XLSX {filename} sin filas legibles (vacío o celdas no soportadas)",
+                        [],
+                    )
                 return (f"XLSX {filename}\n" + "\n\n".join(out)[:20000], [])
         except Exception:
             return (f"XLSX {filename} (sin texto extraído)", [])
 
-    async def _process_pptx_wrapper(self, file_doc, lower_name: str, filename: str, data: bytes) -> Tuple[str, List[Dict[str, Any]]]:
+    async def _process_pptx_wrapper(
+        self, file_doc, lower_name: str, filename: str, data: bytes
+    ) -> Tuple[str, List[Dict[str, Any]]]:
         if file_doc and file_doc.extracted_text:
-            return (f"[PPTX {filename} cache]\n" + self._truncate_snippet(file_doc.extracted_text, 5000), [])
+            return (
+                f"[PPTX {filename} cache]\n"
+                + self._truncate_snippet(file_doc.extracted_text, 5000),
+                [],
+            )
         result = self._process_pptx_structured(lower_name, filename, data)
         if file_doc and result[0].startswith("PPTX"):
             try:
@@ -600,9 +742,15 @@ class SendAgentMessageUseCase(BaseUseCase):
                 pass
         return result
 
-    async def _process_xlsx_wrapper(self, file_doc, lower_name: str, filename: str, data: bytes) -> Tuple[str, List[Dict[str, Any]]]:
+    async def _process_xlsx_wrapper(
+        self, file_doc, lower_name: str, filename: str, data: bytes
+    ) -> Tuple[str, List[Dict[str, Any]]]:
         if file_doc and file_doc.extracted_text:
-            return (f"[XLSX {filename} cache]\n" + self._truncate_snippet(file_doc.extracted_text, 5000), [])
+            return (
+                f"[XLSX {filename} cache]\n"
+                + self._truncate_snippet(file_doc.extracted_text, 5000),
+                [],
+            )
         result = self._process_xlsx_structured(lower_name, filename, data)
         if file_doc and result[0].startswith("XLSX"):
             try:
@@ -614,7 +762,9 @@ class SendAgentMessageUseCase(BaseUseCase):
                 pass
         return result
 
-    def _xlsx_sheet_rows(self, z, sname: str, shared: List[str], row_limit: int = 15) -> List[List[str]]:
+    def _xlsx_sheet_rows(
+        self, z, sname: str, shared: List[str], row_limit: int = 15
+    ) -> List[List[str]]:
         root = self._xlsx_parse_root(z, sname)
         if root is None:
             return []
@@ -630,25 +780,26 @@ class SendAgentMessageUseCase(BaseUseCase):
     # ---- XLSX helper extraction to reduce complexity ---- #
     def _xlsx_parse_root(self, z, sname: str):
         import xml.etree.ElementTree as ET
+
         try:
             return ET.fromstring(z.read(sname))
         except Exception:
             return None
 
     def _xlsx_iter_rows(self, root):
-        return [r for r in root.iter() if getattr(r, 'tag', '').endswith('}row')]
+        return [r for r in root.iter() if getattr(r, "tag", "").endswith("}row")]
 
     def _xlsx_cell_value(self, c, shared: List[str]) -> str:
-        tag = getattr(c, 'tag', '')
-        if not tag.endswith('}c'):
+        tag = getattr(c, "tag", "")
+        if not tag.endswith("}c"):
             return ""
-        t_attr = c.attrib.get('t')
+        t_attr = c.attrib.get("t")
         # First handle shared string / numeric path
         for child in c:
-            ctag = getattr(child, 'tag', '')
-            if ctag.endswith('}v') and child.text:
+            ctag = getattr(child, "tag", "")
+            if ctag.endswith("}v") and child.text:
                 raw = child.text
-                if t_attr == 's':
+                if t_attr == "s":
                     try:
                         idx = int(raw)
                         if idx < len(shared):
@@ -657,10 +808,10 @@ class SendAgentMessageUseCase(BaseUseCase):
                         return raw
                 return raw
             # inline string
-            if ctag.endswith('}is'):
+            if ctag.endswith("}is"):
                 texts: List[str] = []
                 for sub in child.iter():
-                    if getattr(sub, 'tag', '').endswith('}t') and sub.text:
+                    if getattr(sub, "tag", "").endswith("}t") and sub.text:
                         val = sub.text.strip()
                         if val:
                             texts.append(val)
@@ -696,16 +847,22 @@ class SendAgentMessageUseCase(BaseUseCase):
                     pix = page.get_pixmap(matrix=fitz.Matrix(120 / 72, 120 / 72))
                     img_bytes = pix.tobytes("png")
                     b64 = base64.b64encode(img_bytes).decode("utf-8")
-                    parts.append({"type": "image_url", "image_url": {"url": f"data:image/png;base64,{b64}"}})
+                    parts.append(
+                        {
+                            "type": "image_url",
+                            "image_url": {"url": f"data:image/png;base64,{b64}"},
+                        }
+                    )
                 if parts:
-                    return (f"PDF {filename} convertido a imágenes (sin texto detectable)", parts)
+                    return (
+                        f"PDF {filename} convertido a imágenes (sin texto detectable)",
+                        parts,
+                    )
             except Exception:  # pragma: no cover
                 pass
         return (f"PDF {filename} sin texto detectable", [])
 
-    def _extract_pdf_text(
-        self, data: bytes, max_pages: int, max_chars: int
-    ) -> str:
+    def _extract_pdf_text(self, data: bytes, max_pages: int, max_chars: int) -> str:
         try:
             reader = PdfReader(io.BytesIO(data))
             buf: List[str] = []
@@ -732,21 +889,30 @@ class SendAgentMessageUseCase(BaseUseCase):
         return f"PDF {filename} texto extraído:\n{trimmed}"
 
     # -------------------- Specific file processors (reduced complexity) -------------------- #
-    def _process_docx(self, lower_name: str, filename: str, data: bytes) -> Tuple[str, List[Dict[str, Any]]]:
+    def _process_docx(
+        self, lower_name: str, filename: str, data: bytes
+    ) -> Tuple[str, List[Dict[str, Any]]]:
         docx_text = self._extract_docx_text(data)
         if docx_text:
             snippet = self._truncate_snippet(docx_text, 5000)
             return (f"DOCX {filename} texto extraído:\n{snippet}", [])
         return ("", [])
 
-    def _process_pptx(self, lower_name: str, filename: str, data: bytes) -> Tuple[str, List[Dict[str, Any]]]:
+    def _process_pptx(
+        self, lower_name: str, filename: str, data: bytes
+    ) -> Tuple[str, List[Dict[str, Any]]]:
         pptx_text = self._extract_pptx_text(data)
         if pptx_text:
             snippet = self._truncate_snippet(pptx_text, 5000)
-            return (f"PPTX {filename} texto extraído (titulos y bullets):\n{snippet}", [])
+            return (
+                f"PPTX {filename} texto extraído (titulos y bullets):\n{snippet}",
+                [],
+            )
         return ("", [])
 
-    def _process_xlsx(self, lower_name: str, filename: str, data: bytes) -> Tuple[str, List[Dict[str, Any]]]:
+    def _process_xlsx(
+        self, lower_name: str, filename: str, data: bytes
+    ) -> Tuple[str, List[Dict[str, Any]]]:
         xlsx_text = self._extract_xlsx_text(data)
         if xlsx_text:
             snippet = self._truncate_snippet(xlsx_text, 5000)
@@ -784,7 +950,7 @@ class SendAgentMessageUseCase(BaseUseCase):
             if not doc:
                 return False
             # If ownership attribute exists, enforce it; else allow for now
-            owner = getattr(doc, 'user_id', None)
+            owner = getattr(doc, "user_id", None)
             return (owner is None) or (owner == user_id)
         except Exception:
             return False
@@ -800,7 +966,7 @@ class SendAgentMessageUseCase(BaseUseCase):
             session_id = getattr(self, "_current_session_id", None)
             if not session_id:
                 return None
-            results = store.similarity_search(session_id, query, top_k=4)
+            results = store.similarity_search_session(session_id, query, top_k=4)
             if not results:
                 return None
             formatted = []
@@ -813,10 +979,14 @@ class SendAgentMessageUseCase(BaseUseCase):
     def _ensure_vector_store(self) -> VectorStoreService:
         if self._vector_store is None:
             cfg = settings.agent_settings
-            self._vector_store = VectorStoreService(cfg.vectorstore_path, cfg.embedding_model)
+            self._vector_store = VectorStoreService(
+                cfg.vectorstore_path, cfg.embedding_model
+            )
         return self._vector_store
 
-    async def _maybe_index_text(self, session_id: str | None, file_id: str, text: str) -> None:
+    async def _maybe_index_text(
+        self, session_id: str | None, file_id: str, text: str
+    ) -> None:
         try:
             cfg = settings.agent_settings
             if not cfg.enable_vector_store:

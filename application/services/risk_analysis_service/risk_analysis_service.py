@@ -4,35 +4,29 @@ from __future__ import annotations
 from langchain_openai import ChatOpenAI
 from langchain.prompts import ChatPromptTemplate
 from langchain_core.output_parsers import StrOutputParser
-from langchain_core.documents import Document
-
 from langchain.text_splitter import RecursiveCharacterTextSplitter
 
-from tenacity import retry, stop_after_attempt, wait_exponential
-
-from domain.enums.risk_level import RiskLevel
 from domain.interfaces.risk_analyzer import IRiskAnalyzer
-from domain.interfaces.vector_store import IVectorStore
 from infrastructure.core.settings_config import settings
-from ..prompts.financial_risk_prompt import SYSTEM_PROMPT
+from ...prompts.financial_risk_prompt import SYSTEM_PROMPT
 from dtos.response.risk_analysis import RiskAnalysisResponse, NO_DATA
-import json
 from typing import List, Dict, Any
 import hashlib
 import logging
-import re
-from functools import lru_cache
 from .components.chunk_processor import ChunkProcessor
 from .components.post_processor import PartialAggregator, NumericAugmentor, RiskScorer
-from infrastructure.scrappers.supercias_scrapper import SuperciasScraper
+import re  # retained only for legacy pattern constant; will be removed later if unused
 
 logger = logging.getLogger(__name__)
 
 
 class RiskAnalysisService(IRiskAnalyzer):
-    """Servicio síncrono para analizar texto o PDF y producir JSON validado."""
+    """Servicio de análisis de riesgo enfocado en procesamiento de texto y LLM.
 
-    def __init__(self, vector_store: IVectorStore | None = None):
+    Nota: La lógica de retrieval / scraping se externalizó a servicios RAG.
+    """
+
+    def __init__(self):
         self.agent_settings = settings.agent_settings
 
         self.llm = ChatOpenAI(
@@ -40,19 +34,10 @@ class RiskAnalysisService(IRiskAnalyzer):
             temperature=self.agent_settings.temperature,
             api_key=self.agent_settings.openai_api_key,
         )
-        self.prompt = ChatPromptTemplate.from_messages(
-            [
-                (
-                    "system",
-                    SYSTEM_PROMPT
-                    + "\n\nContexto externo (benchmarks / datos empresa / sector):\n{retrieval_context}\n--- FIN CONTEXTO ---",
-                ),
-                (
-                    "human",
-                    "Texto del documento (chunk {chunk_index} de {total_chunks}):\n\n{document_text}",
-                ),
-            ]
-        )
+        self.prompt = ChatPromptTemplate.from_messages([
+            ("system", SYSTEM_PROMPT + "\n\nContexto externo opcional:\n{retrieval_context}\n--- FIN CONTEXTO ---"),
+            ("human", "Texto del documento (chunk {chunk_index} de {total_chunks}):\n\n{document_text}"),
+        ])
         self.chain = self.prompt | self.llm | StrOutputParser()
         # Componentes
         self.chunk_processor = ChunkProcessor(
@@ -65,19 +50,7 @@ class RiskAnalysisService(IRiskAnalyzer):
         self.aggregator = PartialAggregator()
         self.numeric = NumericAugmentor()
         self.risk_scorer = RiskScorer()
-        # Inyección opcional de vector store
-        if vector_store is None:
-            try:
-                from infrastructure.vectorstore.vector_store_service import (
-                    VectorStoreService,
-                )
-
-                vector_store = VectorStoreService()
-            except Exception as e:
-                logger.warning(f"Vector store no inicializado: {e}")
-                vector_store = None
-        self.vector_store: IVectorStore | None = vector_store
-        # Caché simple en memoria (hash documento -> resultado serializado)
+    # Caché simple en memoria (hash documento -> resultado serializado)
         self._cache = {}
 
     # Delegated aggregation & risk picking
@@ -230,80 +203,36 @@ class RiskAnalysisService(IRiskAnalyzer):
 
         doc_hash = hashlib.sha256(document_text.encode("utf-8")).hexdigest()[:12]
         logger.info(f"Starting risk analysis doc_hash={doc_hash}")
-        # Retrieval (opcional)
-        retrieval_context = ""
-        if self.vector_store:
-            try:
-                ruc = self._extract_ruc(document_text)
-                query = self._build_search_query(document_text, ruc)
-                retrieval_context = self._sanitize_context(
-                    self.vector_store.as_retrieval_context(query, k=4)
-                )
-            except Exception as e:
-                logger.debug(f"Fallo retrieval: {e}")
-
-        # Procesar chunks + LLM
-        partials = self.chunk_processor.run(document_text, retrieval_context)
+        # Procesar chunks sin retrieval interno (contexto vacío)
+        partials = self.chunk_processor.run(document_text, "")
         merged = self._merge_partials(partials)
         if not merged:
             return RiskAnalysisResponse.is_invalid()
         refined = self._refine(merged)
         return self._validate_or_repair(refined)
 
-    def _extract_ruc(self, text: str) -> str | None:
-        """Extrae un posible RUC ecuatoriano (13 dígitos) del texto."""
-        import re
+    # Método legacy analyze_text_with_retrieval eliminado (responsabilidad movida a capa RAG externa)
 
-        m = re.search(r"\b(\d{13})\b", text)
-        return m.group(1) if m else None
-
-    def analyze_text_with_retrieval(self, document_text: str) -> RiskAnalysisResponse:
-        """Versión explícita usando retrieval filtrado por RUC si se encuentra."""
+    # --- Nuevo: análisis usando contexto ya preparado externamente --- #
+    def analyze_text_with_context(self, document_text: str, retrieval_context: str) -> RiskAnalysisResponse:
         if not document_text or not document_text.strip():
             return RiskAnalysisResponse.empty()
-        doc_hash = hashlib.sha256(document_text.encode("utf-8")).hexdigest()[:16]
+        doc_hash = hashlib.sha256(document_text.encode("utf-8")).hexdigest()[:14]
         if doc_hash in self._cache:
             cached = self._cache[doc_hash]
             try:
                 return RiskAnalysisResponse.model_validate(cached)
             except Exception:
                 pass
-        ruc = self._extract_ruc(document_text)
-        retrieval_context = ""
-        if self.vector_store:
-            try:
-                retrieval_context = self._build_retrieval_context(document_text, ruc)
-            except Exception as e:
-                logger.debug(f"Retrieval falló: {e}")
-        partials = self.chunk_processor.run(document_text, retrieval_context)
+        safe_ctx = self._sanitize_context(retrieval_context or "")
+        partials = self.chunk_processor.run(document_text, safe_ctx)
         merged = self._merge_partials(partials)
         if not merged:
             return RiskAnalysisResponse.is_invalid()
-        merged.setdefault("sources", [])
-        if ruc:
-            merged.setdefault("missing_data", []).append(
-                "financial_statements_last_year"
-            )
         refined = self._refine(merged)
         result = self._validate_or_repair(refined)
         self._cache[doc_hash] = result.model_dump()
         return result
-
-    # -------------------- Query & retrieval helpers --------------------
-    _COMPANY_NAME_PATTERN = re.compile(r"(?:Nombre|Raz[oó]n Social)[:\-]\s*(.+)", re.I)
-
-    def _build_search_query(self, text: str, ruc: str | None) -> str:
-        match = self._COMPANY_NAME_PATTERN.search(text)
-        short = text[:220]
-        parts = [
-            "benchmarks riesgo pyme ecuador",
-            "liquidez y morosidad sectorial",
-            f"RUC {ruc}" if ruc else "",
-            match.group(1)[:60] if match else "",
-        ]
-        base = " | ".join([p for p in parts if p])
-        query = f"{base} | ctx:{short}" if short else base
-        return query[:300]
 
     def _sanitize_context(self, ctx: str) -> str:
         if not ctx:
@@ -314,87 +243,4 @@ class RiskAnalysisService(IRiskAnalyzer):
             safe = safe.replace(b, "")
         return safe[:4000]
 
-    def _build_retrieval_context(self, document_text: str, ruc: str | None) -> str:
-        query = self._build_search_query(document_text, ruc)
-        context = ""
-        if ruc and self.vector_store:
-            context = self.vector_store.as_retrieval_context_for_ruc(ruc, query, k=5)
-            if not context.strip():
-                scraped = self._scrape_and_upsert_company(ruc)
-                if scraped and self.vector_store:
-                    context = self.vector_store.as_retrieval_context_for_ruc(
-                        ruc, query, k=5
-                    )
-        if not context and self.vector_store:
-            context = self.vector_store.as_retrieval_context(query, k=5)
-        return self._sanitize_context(context)
-
-    # -------------------- Scraping integration --------------------
-    async def _async_scrape_company(self, ruc: str) -> dict | None:
-        try:
-            scraper = SuperciasScraper()
-            return await scraper.get_company_info_by_ruc(ruc)
-        except Exception as e:
-            logger.debug(f"Scrape async fallo RUC={ruc}: {e}")
-            return None
-
-    def _build_company_document(self, ruc: str, data: dict) -> Document | None:
-        if not data or not data.get("business_name"):
-            return None
-        lines = [f"RUC: {ruc}", f"Nombre: {data.get('business_name','')}"]
-        rep = data.get("representative")
-        if rep:
-            lines.append(f"representante: {rep}")
-        for k, v in (data.get("additional") or {}).items():
-            if v is not None:
-                sval = str(v)
-                if len(sval) <= 200:
-                    lines.append(f"{k}: {sval}")
-        for k in (
-            "legal_status",
-            "ciiu",
-            "company_type",
-            "incorporation_date",
-            "address",
-        ):
-            v = data.get(k)
-            if v and len(str(v)) <= 200:
-                lines.append(f"{k}: {v}")
-        return Document(
-            page_content="\n".join(lines),
-            metadata={
-                "ruc": ruc,
-                "name": data.get("business_name"),
-                "doc_id": f"{ruc}#supercias",
-                "source": "supercias_scrape",
-            },
-        )
-
-    def _run_async_scrape(self, ruc: str):
-        import asyncio
-
-        async def _coro():
-            return await self._async_scrape_company(ruc)
-
-        try:
-            asyncio.get_running_loop()
-            loop = asyncio.new_event_loop()
-            try:
-                return loop.run_until_complete(_coro())
-            finally:
-                loop.close()
-        except RuntimeError:
-            return asyncio.run(_coro())
-
-    def _scrape_and_upsert_company(self, ruc: str) -> bool:
-        try:
-            data = self._run_async_scrape(ruc)
-            doc = self._build_company_document(ruc, data or {})
-            if not doc:
-                return False
-            if self.vector_store:
-                self.vector_store.add_documents([doc])
-            return True
-        except Exception as e:
-            logger.debug(f"Scrape/upsert falló para RUC={ruc}: {e}")
-            return False
+    # Eliminadas funciones de scraping y construcción de contexto (responsabilidad externa)
