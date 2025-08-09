@@ -8,7 +8,7 @@ from application.use_cases.base_use_case import BaseUseCase
 from infrastructure.core.settings_config import settings
 from infrastructure.db.beanie_models.file_document import FileDocument
 
-from langchain_core.messages import HumanMessage
+from langchain_core.messages import HumanMessage, ToolMessage, BaseMessage, AIMessage
 from domain.entities.agent.agent_message import AgentMessageEntity
 from domain.entities.agent.agent_session import AgentSessionEntity
 from domain.enums.conversation_roles import ConversationRole
@@ -96,7 +96,9 @@ class SendAgentMessageUseCase(BaseUseCase):
                     session_title = refreshed.title
         except Exception:
             pass
-        return self._format_result(session.session_id, user_msg, agent_msg, session_title)
+        return self._format_result(
+            session.session_id, user_msg, agent_msg, session_title
+        )
 
     # --------------------------- Execute Helpers (extracted) --------------------------- #
     def _validate_message(self, content: str) -> None:
@@ -165,7 +167,7 @@ class SendAgentMessageUseCase(BaseUseCase):
         persona: str,
         summary_text: str,
         history: List[AgentMessageEntity],
-    attachments_text_blocks: List[str],
+        attachments_text_blocks: List[str],
         attachments_image_parts: List[Dict[str, Any]],
         user_content: str,
         user_id: str,
@@ -190,23 +192,17 @@ class SendAgentMessageUseCase(BaseUseCase):
                 attachments_image_parts=attachments_image_parts,
                 user_content=user_content,
             )
-            # Tools binding (LangChain) si se pasó caso de uso
-            tools = []
-            if self._company_profile_uc is not None:
-                try:
-                    tools.append(build_company_profile_tool(self._company_profile_uc))
-                except Exception:
-                    pass
-            if tools:
-                llm = llm.bind_tools(tools, tool_choice="auto")
-            if agent_cfg.enable_vector_store:
-                vr = await self._vector_aug.retrieve(self._current_session_id, user_content)  # type: ignore[attr-defined]
-                if vr:
-                    parts.insert(
-                        1, {"type": "text", "text": "[Contexto recuperado]\n" + vr}
-                    )
-            resp = llm.invoke([HumanMessage(content=parts)])  # type: ignore[arg-type]
-            text = getattr(resp, "content", str(resp))
+            llm, tool_map = self._prepare_tools(llm)
+            await self._maybe_add_vector_context(agent_cfg, parts, user_content)
+            messages: List[Any] = [HumanMessage(content=parts)]  # type: ignore[arg-type]
+            final_response_text, collected_tool_results = await self._invoke_tools_loop(
+                llm, messages, tool_map
+            )
+            if not final_response_text and collected_tool_results:
+                final_response_text = "Resultados herramientas:\n" + "\n".join(
+                    collected_tool_results
+                )
+            text = final_response_text or "(sin respuesta)"
             if need_summary_update:
                 await maybe_update_summary(
                     llm=llm,
@@ -219,6 +215,61 @@ class SendAgentMessageUseCase(BaseUseCase):
             return text
         except Exception as e:  # pragma: no cover
             return f"Error LLM: {e}"
+
+    def _prepare_tools(self, llm):
+        tools = []
+        if self._company_profile_uc is not None:
+            try:
+                tools.append(build_company_profile_tool(self._company_profile_uc))
+            except Exception:
+                pass
+        tool_map = {t.name: t for t in tools}
+        if tools:
+            llm = llm.bind_tools(tools, tool_choice="auto")
+        return llm, tool_map
+
+    async def _maybe_add_vector_context(self, agent_cfg, parts, user_content):
+        if agent_cfg.enable_vector_store:
+            vr = await self._vector_aug.retrieve(self._current_session_id, user_content)  # type: ignore[attr-defined]
+            if vr:
+                parts.insert(
+                    1, {"type": "text", "text": "[Contexto recuperado]\n" + vr}
+                )
+
+    async def _invoke_tools_loop(self, llm, messages, tool_map):
+        import json
+
+        final_response_text: Optional[str] = None
+        collected_tool_results: List[str] = []
+        for _ in range(2):  # pequeño loop para permitir hasta 2 rondas de tools
+            resp = llm.invoke(messages)  # type: ignore[arg-type]
+            tool_calls = getattr(resp, "tool_calls", None)
+            resp_text = getattr(resp, "content", None)
+            if resp_text:
+                final_response_text = resp_text
+            if not tool_calls:
+                break
+            for call in tool_calls:
+                name = call.get("name")
+                args = call.get("args") or {}
+                tool = tool_map.get(name)
+                if not tool:
+                    continue
+                try:
+                    result = tool.invoke(args)
+                    collected_tool_results.append(f"{name}: {result}")
+                except Exception as te:  # pragma: no cover
+                    err = {"error": f"Fallo tool {name}: {te}"}
+                    collected_tool_results.append(f"{name} ERROR: {te}")
+                    result = err
+                messages.append(resp)  # registrar pensamiento con tool call
+                messages.append(
+                    ToolMessage(
+                        content=json.dumps(result, ensure_ascii=False),
+                        tool_call_id=call.get("id", name),
+                    )
+                )
+        return final_response_text, collected_tool_results
 
     def _format_result(
         self,
@@ -302,7 +353,3 @@ class SendAgentMessageUseCase(BaseUseCase):
         except Exception as e:  # pragma: no cover
             blocks.append(f"[Aviso] Fallo al obtener perfil de empresa: {e}")
         return blocks
-
-    # Vector retrieval now delegated to VectorAugmentationService
-
-    # Indexing handled in _gather_attachments via VectorAugmentationService

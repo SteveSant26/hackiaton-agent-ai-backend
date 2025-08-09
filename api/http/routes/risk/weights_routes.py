@@ -9,7 +9,8 @@ from infrastructure.db.connection import get_mongo_db
 from infrastructure.mongo.risk_weights_repository import \
     MongoRiskWeightsRepository
 
-weights_router = APIRouter(prefix="/risk/weights", tags=["Risk Weights Config"])
+# NOTE: Tag unified to 'risk' so all risk endpoints group together
+weights_router = APIRouter(prefix="/risk/weights", tags=["risk"])
 
 
 class UpdateWeightsRequest(BaseModel):

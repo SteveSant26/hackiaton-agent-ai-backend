@@ -7,6 +7,8 @@ from domain.entities.agent.agent_session import AgentSessionEntity
 
 class IAgentRepository(ABC):
     @abstractmethod
+    async def get_session(self, session_id: str) -> AgentSessionEntity | None: ...
+    @abstractmethod
     async def get_or_create_session(
         self, user_id: str, session_id: str, title: str | None = None
     ) -> AgentSessionEntity: ...
@@ -36,5 +38,5 @@ class IAgentRepository(ABC):
         *,
         reset_summary: bool = False,
         summary_override: str | None = None,
-    title_override: str | None = None,
+        title_override: str | None = None,
     ) -> AgentSessionEntity: ...

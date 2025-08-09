@@ -7,11 +7,8 @@ from .pdf_handler import IPDFHandler
 from .persistence_mapper import IPersistenceMapper
 from .token_provider import ITokenProvider
 from .vector_store import IVectorStore
+from .vector_augmentation_service import IVectorAugmentationService
 
-# Nota: Se removieron las clases BaseUseCase/BasePaginatedUseCase/BaseGetByIdUseCase
-# del paquete de dominio para evitar la dependencia del dominio hacia capas
-# de aplicación/infrastructure (Clean Architecture). Los casos de uso viven
-# únicamente en application.use_cases.
 
 __all__ = [
     "IPasswordHasher",
@@ -23,4 +20,5 @@ __all__ = [
     "IPDFHandler",
     "IVectorStore",
     "IDocumentConverter",
+    "IVectorAugmentationService",
 ]

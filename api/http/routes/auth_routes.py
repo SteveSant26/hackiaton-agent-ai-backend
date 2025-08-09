@@ -12,7 +12,7 @@ from infrastructure.dependencies import (
 from infrastructure.logging import get_logger
 
 logger = get_logger("routes.auth")
-auth_router = APIRouter(prefix="/auth", tags=["Authentication"])
+auth_router = APIRouter(prefix="/auth", tags=["auth"])
 
 
 @auth_router.post(

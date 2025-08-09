@@ -31,7 +31,11 @@ class VectorStoreService(IVectorStore):
     """
 
     def __init__(
-        self, persist_path: Optional[Path] = None, embedding_model: Optional[str] = None
+        self,
+        persist_path: Optional[Path] = None,
+        embedding_model: Optional[str] = None,
+        *,
+        force_local: bool = False,
     ):
         self.agent_settings = settings.agent_settings
         self.path = persist_path or self.agent_settings.vectorstore_path
@@ -43,21 +47,22 @@ class VectorStoreService(IVectorStore):
         self._memory: Dict[str, Dict[str, List]] = {}
 
         # Intentar modo avanzado (Chroma + OpenAI)
-        if (
-            Chroma is not None
-            and OpenAIEmbeddings is not None
-            and os.getenv("OPENAI_API_KEY")
-        ):
-            try:
-                self._embeddings = OpenAIEmbeddings(model=self.embedding_model)
-                self._store = Chroma(
-                    collection_name="risk_context",
-                    embedding_function=self._embeddings,
-                    persist_directory=str(self.path),
-                )
-                self._mode = "chroma"
-            except Exception:  # pragma: no cover
-                self._mode = "local"
+        if not force_local:
+            if (
+                Chroma is not None
+                and OpenAIEmbeddings is not None
+                and os.getenv("OPENAI_API_KEY")
+            ):
+                try:
+                    self._embeddings = OpenAIEmbeddings(model=self.embedding_model)
+                    self._store = Chroma(
+                        collection_name="risk_context",
+                        embedding_function=self._embeddings,
+                        persist_directory=str(self.path),
+                    )
+                    self._mode = "chroma"
+                except Exception:  # pragma: no cover
+                    self._mode = "local"
         # En modo local: auto-cargar sesiones persistidas (ej. "__all__.npz")
         if self._mode == "local":
             self._autoload_local_store()
@@ -66,20 +71,34 @@ class VectorStoreService(IVectorStore):
     def add_texts(
         self, texts: List[str], metadatas: Optional[List[dict]] = None
     ) -> None:
+        """Indexa textos.
+
+        Cambios clave (RAG correctness):
+        - En modo local ahora se respeta session_id (si viene en metadata) para evitar
+          contaminación cruzada entre sesiones. Antes todo iba a "__all__" dificultando
+          el filtrado y degradando recall/precision.
+        - Se persiste cada sesión por separado para permitir evasión de carga completa
+          en retrieval y reducir latencia.
+        """
         metadatas = metadatas or [{} for _ in texts]
         if self._mode == "chroma" and self._store is not None:
             self._store.add_texts(texts=texts, metadatas=metadatas)
-        else:  # local: asignamos a una sesión global "__all__" preservando metadata
-            store = self._ensure_session_store("__all__")
-            for text, meta in zip(texts, metadatas):
-                vec = self._hash_embed(text)
-                store["embeddings"].append(vec)
-                # Guardar texto + metadata útil (incluye ruc si viene)
-                meta_safe = {k: v for k, v in (meta or {}).items() if v is not None}
-                meta_rec = {"file_id": "manual", "text": text}
-                meta_rec.update(meta_safe)
-                store["metas"].append(meta_rec)
-            self._persist_session("__all__")
+            return
+        # local mode with per-session segregation
+        for text, meta in zip(texts, metadatas):
+            meta = meta or {}
+            session_id = meta.get("session_id") or "__all__"
+            store = self._ensure_session_store(session_id)
+            vec = self._hash_embed(text)
+            store["embeddings"].append(vec)
+            meta_safe = {k: v for k, v in meta.items() if v is not None}
+            meta_rec = {"file_id": meta_safe.get("file_id", "manual"), "text": text}
+            meta_rec.update(meta_safe)
+            store["metas"].append(meta_rec)
+        # Persist all touched sessions
+        touched = { (m or {}).get("session_id") or "__all__" for m in metadatas }
+        for sid in touched:
+            self._persist_session(sid)
 
     def add_documents(self, docs: Iterable[Document]) -> None:  # type: ignore[override]
         if self._mode != "chroma" or self._store is None:
@@ -107,31 +126,50 @@ class VectorStoreService(IVectorStore):
     def similarity_search(self, query: str, k: int = 5):  # type: ignore[override]
         if self._mode == "chroma" and self._store is not None:
             return self._store.similarity_search(query, k=k)
-        # local: agregamos todos los embeddings de todas las sesiones
-        combined_vectors = []
-        metas: List[Dict] = []
+        # local: usar helper sobre todas las sesiones
+        all_vectors = []
+        all_metas: List[Dict] = []
         for store in self._memory.values():
-            for v, m in zip(store.get("embeddings", []), store.get("metas", [])):
-                combined_vectors.append(v)
-                metas.append(m)
-        if not combined_vectors:
+            embs = store.get("embeddings", [])
+            metas = store.get("metas", [])
+            for v, m in zip(embs, metas):
+                all_vectors.append(v)
+                all_metas.append(m)
+        return self._similarity_from_vectors(all_vectors, all_metas, query, k)
+
+    def similarity_search_by_session(self, session_id: str, query: str, k: int = 5):
+        """Similarity search restringida a una sesión (optimiza precisión y aislamiento)."""
+        if not session_id:
+            return self.similarity_search(query, k=k)
+        if self._mode == "chroma" and self._store is not None:
+            try:
+                return self._store.similarity_search(query, k=k, filter={"session_id": session_id})  # type: ignore[arg-type]
+            except Exception:  # pragma: no cover
+                return self._store.similarity_search(query, k=k)
+        # local: sólo embeddings de la sesión (fallback global si vacío)
+        target_store = self._memory.get(session_id) or self._memory.get("__all__")
+        vectors = target_store.get("embeddings", []) if target_store else []  # type: ignore[assignment]
+        metas = target_store.get("metas", []) if target_store else []  # type: ignore[assignment]
+        return self._similarity_from_vectors(vectors, metas, query, k)
+
+    # ---------------- Internal similarity helper (local mode) ---------------- #
+    def _similarity_from_vectors(self, vectors, metas, query: str, k: int):
+        if not vectors:
             return []
         qvec = self._hash_embed(query)
         q_norm = np.linalg.norm(qvec) or 1.0
+        # compute cosine similarities
         sims = []
-        for idx, v in enumerate(combined_vectors):
+        for idx, v in enumerate(vectors):
             denom = (np.linalg.norm(v) or 1.0) * q_norm
             sims.append((idx, float(np.dot(v, qvec) / denom)))
         sims.sort(key=lambda x: x[1], reverse=True)
-        # crear objetos Document mínimos compatibles
         result = []
         for idx, _score in sims[:k]:
             meta = metas[idx]
-
-            class _Doc:  # simple stub
+            class _Doc:
                 page_content = meta.get("text", "")
                 metadata = {k: v for k, v in meta.items() if k != "text"}
-
             result.append(_Doc())
         return result
 

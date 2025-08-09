@@ -1,0 +1,64 @@
+from fastapi import Depends
+
+from domain.repositories.agent_repository import IAgentRepository
+from infrastructure.dependencies.repositories.agent_repos import get_agent_repository
+from application.use_cases.agent import (
+    SendAgentMessageUseCase,
+    ListAgentSessionsUseCase,
+    ListAgentMessagesUseCase,
+    DeleteAgentSessionUseCase,
+    ClearAgentSessionUseCase,
+    UpdateAgentSessionUseCase,
+)
+from infrastructure.dependencies.use_cases.company_use_cases import (
+    get_company_by_ruc_use_case,
+)
+from application.use_cases.company.get_company_by_ruc import GetCompanyByRucUseCase
+from application.services.risk_scoring_service import RiskScoringService
+
+
+def get_send_agent_message_use_case(
+    repo: IAgentRepository = Depends(get_agent_repository),
+    company_uc: GetCompanyByRucUseCase = Depends(get_company_by_ruc_use_case),
+) -> SendAgentMessageUseCase:
+    return SendAgentMessageUseCase(repo, company_profile_uc=company_uc)
+
+
+def get_list_agent_sessions_use_case(
+    repo: IAgentRepository = Depends(get_agent_repository),
+) -> ListAgentSessionsUseCase:
+    return ListAgentSessionsUseCase(repo)
+
+
+def get_list_agent_messages_use_case(
+    repo: IAgentRepository = Depends(get_agent_repository),
+) -> ListAgentMessagesUseCase:
+    return ListAgentMessagesUseCase(repo)
+
+
+def get_delete_agent_session_use_case(
+    repo: IAgentRepository = Depends(get_agent_repository),
+) -> DeleteAgentSessionUseCase:
+    return DeleteAgentSessionUseCase(repo)
+
+
+def get_clear_agent_session_use_case(
+    repo: IAgentRepository = Depends(get_agent_repository),
+) -> ClearAgentSessionUseCase:
+    return ClearAgentSessionUseCase(repo)
+
+
+def get_update_agent_session_use_case(
+    repo: IAgentRepository = Depends(get_agent_repository),
+) -> UpdateAgentSessionUseCase:
+    return UpdateAgentSessionUseCase(repo)
+
+
+__all__ = [
+    "get_send_agent_message_use_case",
+    "get_list_agent_sessions_use_case",
+    "get_list_agent_messages_use_case",
+    "get_delete_agent_session_use_case",
+    "get_clear_agent_session_use_case",
+    "get_update_agent_session_use_case",
+]

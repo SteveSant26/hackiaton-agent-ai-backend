@@ -28,7 +28,7 @@ from infrastructure.dependencies.use_cases.file_use_cases import (
 from infrastructure.logging import get_logger
 
 logger = get_logger("routes.file")
-file_router = APIRouter(prefix="/files", tags=["Files"])
+file_router = APIRouter(prefix="/files", tags=["files"])
 
 # Reusar un cliente/bucket a nivel de módulo
 _client = _build_mongo_client()

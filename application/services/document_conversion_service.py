@@ -1,15 +1,5 @@
 from __future__ import annotations
 
-"""Service utilities to convert various office document formats to PDF.
-
-Strategy:
-1. Try unoconv (LibreOffice headless) if available in PATH for broad format support.
-2. For .docx try docx2pdf if unoconv not present.
-3. For .txt optionally wrap into minimal PDF (if reportlab installed) else keep raw bytes.
-
-We raise a Domain-level DocumentConversionError so the global exception handler
-can unify the HTTP response (no raises of HTTPException here).
-"""
 import shutil
 import subprocess
 import tempfile
