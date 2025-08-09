@@ -11,7 +11,9 @@ from infrastructure.dependencies.use_cases import (get_all_users_use_case,
                                                    get_user_by_id_use_case)
 from infrastructure.logging import get_logger
 from infrastructure.dependencies.repositories.database_repos import get_user_repository
+from infrastructure.dependencies.services.auth_services import get_password_hasher
 from domain.repositories import IUserRepository
+from domain.interfaces import IPasswordHasher
 from application.mappers.user import UserBidirectionalMapper
 from dtos.request.user.user_request_dto import UserRegistrationRequestDTO
 from dtos.request.user.update_user_request_dto import UpdateUserRequestDTO
@@ -76,26 +78,25 @@ async def update_user(
     user_id: str,
     payload: UpdateUserRequestDTO,
     repo: IUserRepository = Depends(get_user_repository),
+    password_hasher: IPasswordHasher = Depends(get_password_hasher),
 ) -> UserBaseResponseDTO:
-    """Actualiza email/username/role/password (requieres payload consistente)."""
+    """Actualiza email/username/role/password (solo campos enviados)."""
     mapper = UserBidirectionalMapper()
-    # Build a partial entity for updating only provided fields
-    # Note: hashing of password must occur in use case/service layer; here we trust upstream
-    registration_like = UserRegistrationRequestDTO(
-        email=payload.email or "",
-        username=payload.username or "",
-        role=payload.role,
-        password=payload.password or "",
-        confirm_password=payload.confirm_password or payload.password or "",
-    ) if any([payload.email, payload.username, payload.role, payload.password]) else UserRegistrationRequestDTO(
-        email="",
-        username="",
-        role=None,
-        password="",
-        confirm_password="",
-    )
-    entity = mapper.dto_to_entity(registration_like, user_id=user_id)
-    updated = await repo.update(user_id, entity)
+    existing = await repo.get_by_id(user_id)
+    if not existing:
+        raise HTTPException(status_code=404, detail="User not found")
+
+    # Mutar la entidad existente solo con los campos presentes
+    if payload.email is not None:
+        existing.email = payload.email
+    if payload.username is not None:
+        existing.username = payload.username
+    if payload.role is not None:
+        existing.role = payload.role
+    if payload.password is not None:
+        existing.hashed_password = password_hasher.hash(payload.password)
+
+    updated = await repo.update(user_id, existing)
     return mapper.entity_to_dto(updated)
 
 
