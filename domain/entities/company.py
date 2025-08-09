@@ -2,7 +2,7 @@ from pydantic import BaseModel, Field
 from typing import List, Optional, Dict
 
 
-class Company(BaseModel):
+class CompanyEntity(BaseModel):
     tax_id: str
     business_name: str
     legal_status: Optional[str]
