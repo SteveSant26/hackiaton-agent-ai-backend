@@ -213,12 +213,15 @@ async def clear_session(
     "/message/stream",
     summary="Enviar mensaje (streaming SSE)",
     description=(
-        "Igual que /agent/message pero devuelve la respuesta del agente en tiempo real usando Server-Sent Events.\n"
-        "Formato de eventos:\n"
-        "event: start | token | end | error\n"
-        "data: {json}\n\n"
-        "Ejemplo de consumo en JS:\n"
-        "const es = new EventSource('/agent/message/stream?...'); es.onmessage = ..."
+        "Igual que /agent/message pero devuelve la respuesta del agente en tiempo real usando Server-Sent Events.\n\n"
+        "Eventos emitidos (formato SSE estándar):\n"
+        "event: start -> data: { event, status }\n"
+        "event: user_message -> data: { event, session_id, message }\n"
+    "event: responding -> data: { event, delta } (token incremental)\n"
+        "event: end -> data: { event, session_id, agent_message }\n"
+        "event: error -> data: { event, error }\n\n"
+        "Cada 'data:' incluye un JSON que también contiene la clave 'event' para facilitar parsing genérico.\n"
+    "La respuesta parcial en 'responding' se entrega token a token únicamente con el delta. El contenido completo solo se envía al final en 'end'."
     ),
     responses={
         200: {"description": "Stream iniciado", "content": {"text/event-stream": {}}},
@@ -243,6 +246,7 @@ async def send_message_stream(
 
     async def event_stream() -> AsyncGenerator[str, None]:
         def sse(payload: Dict[str, Any], event: str) -> str:
+            payload = {"event": event, **payload}
             return f"event: {event}\ndata: {json.dumps(payload, ensure_ascii=False)}\n\n"
 
         yield sse({"status": "starting"}, "start")
@@ -272,20 +276,16 @@ async def send_message_stream(
                 file_ids=file_ids,
             )
             user_msg = await _repo.add_message(user_msg)
-            yield sse(
-                {
-                    "type": "user_message",
-                    "session_id": session.session_id,
-                    "message": {
-                        "id": user_msg.message_id,
-                        "role": user_msg.role,
-                        "content": user_msg.content,
-                        "created_at": user_msg.created_at.isoformat(),
-                        "file_ids": user_msg.file_ids,
-                    },
+            yield sse({
+                "session_id": session.session_id,
+                "message": {
+                    "id": user_msg.message_id,
+                    "role": user_msg.role,
+                    "content": user_msg.content,
+                    "created_at": user_msg.created_at.isoformat(),
+                    "file_ids": user_msg.file_ids,
                 },
-                "user_message",
-            )
+            }, "user_message")
 
             history = await _repo.list_messages(user_id=user_id, session_id=session.session_id, limit=30)
             history_text = "\n".join([f"{m.role.upper()}: {m.content}" for m in history[-15:]])
@@ -313,7 +313,7 @@ async def send_message_stream(
                         continue
                     streamed_any = True
                     full += delta
-                    yield sse({"delta": delta}, "token")
+                    yield sse({"delta": delta}, "responding")
             except Exception:
                 if not streamed_any:
                     try:
@@ -333,19 +333,15 @@ async def send_message_stream(
                 file_ids=[],
             )
             agent_msg = await _repo.add_message(agent_msg)
-            yield sse(
-                {
-                    "type": "final",
-                    "session_id": session.session_id,
-                    "agent_message": {
-                        "id": agent_msg.message_id,
-                        "role": agent_msg.role,
-                        "content": agent_msg.content,
-                        "created_at": agent_msg.created_at.isoformat(),
-                    },
+            yield sse({
+                "session_id": session.session_id,
+                "agent_message": {
+                    "id": agent_msg.message_id,
+                    "role": agent_msg.role,
+                    "content": agent_msg.content,
+                    "created_at": agent_msg.created_at.isoformat(),
                 },
-                "end",
-            )
+            }, "end")
         except HTTPException as he:
             yield sse({"error": he.detail}, "error")
         except Exception as e:  # pragma: no cover
