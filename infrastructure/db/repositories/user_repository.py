@@ -180,6 +180,12 @@ class BeanieUserRepository(IUserRepository, LoggingMixin):
         if not doc:
             return entity
         doc.email = entity.email
-        doc.hashed_password = entity.hashed_password
+        if getattr(entity, "username", None):
+            doc.username = entity.username
+        if getattr(entity, "role", None):
+            doc.role = entity.role
+        # update password only if provided (already hashed upstream)
+        if getattr(entity, "hashed_password", None):
+            doc.hashed_password = entity.hashed_password
         await doc.save()
         return self.mapper.to_entity(doc)

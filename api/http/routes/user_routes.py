@@ -1,5 +1,5 @@
 
-from fastapi import APIRouter, Depends, Request
+from fastapi import APIRouter, Depends, Request, HTTPException
 
 from api.http.common import (PaginationParams, SortParams,
                              get_pagination_params, get_sort_params)
@@ -10,6 +10,10 @@ from dtos.response.user.user_response import UserBaseResponseDTO
 from infrastructure.dependencies.use_cases import (get_all_users_use_case,
                                                    get_user_by_id_use_case)
 from infrastructure.logging import get_logger
+from infrastructure.dependencies.repositories.database_repos import get_user_repository
+from domain.repositories import IUserRepository
+from application.mappers.user import UserBidirectionalMapper
+from dtos.request.user.user_request_dto import UserRegistrationRequestDTO
 
 from ..common.filters.specific_filters import (UserFilterParams,
                                                get_user_filter_params)
@@ -64,3 +68,28 @@ async def get_user(
     """
 
     return await use_case.execute(str(user_id))
+
+
+@user_router.put("/{user_id}", response_model=UserBaseResponseDTO)
+async def update_user(
+    user_id: str,
+    payload: UserRegistrationRequestDTO,
+    repo: IUserRepository = Depends(get_user_repository),
+) -> UserBaseResponseDTO:
+    """Actualiza email/username/role/password (requieres payload consistente)."""
+    mapper = UserBidirectionalMapper()
+    entity = mapper.dto_to_entity(payload, user_id=user_id)
+    updated = await repo.update(user_id, entity)
+    return mapper.entity_to_dto(updated)
+
+
+@user_router.delete("/{user_id}")
+async def delete_user(
+    user_id: str,
+    repo: IUserRepository = Depends(get_user_repository),
+):
+    existing = await repo.get_by_id(user_id)
+    if not existing:
+        raise HTTPException(status_code=404, detail="User not found")
+    await repo.delete(user_id)
+    return {"deleted": True}

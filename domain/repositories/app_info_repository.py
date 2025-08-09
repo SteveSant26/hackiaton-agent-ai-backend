@@ -9,3 +9,6 @@ class IAppInfoRepository:
 
     @abstractmethod
     async def get_app_info(self) -> Optional[AppInfoEntity]: ...
+
+    @abstractmethod
+    async def update_app_info(self, entity: AppInfoEntity) -> AppInfoEntity: ...
