@@ -21142,3 +21142,9 @@ TypeError: DomainException.__init__() got an unexpected keyword argument 'status
 [2025-08-09 00:09:32] WARNING - infrastructure/db/connection.py:21 in _build_mongo_client() - Forcing local MongoDB connection per settings (MONGO_FORCE_LOCAL=true)
 [2025-08-09 00:09:33] INFO - app_setup/lifespan.py:21 in lifespan() - ✅ Beanie ODM initialized
 [2025-08-09 00:09:43] INFO - app_setup/lifespan.py:31 in lifespan() - 👋 Shutting down application...
+[2025-08-09 00:14:20] INFO - infrastructure/logging/logging_config.py:155 in setup_logging() - Logging configured successfully
+[2025-08-09 00:14:24] WARNING - infrastructure/db/connection.py:21 in _build_mongo_client() - Forcing local MongoDB connection per settings (MONGO_FORCE_LOCAL=true)
+[2025-08-09 00:14:29] INFO - infrastructure/logging/logging_config.py:155 in setup_logging() - Logging configured successfully
+[2025-08-09 00:14:32] WARNING - infrastructure/db/connection.py:21 in _build_mongo_client() - Forcing local MongoDB connection per settings (MONGO_FORCE_LOCAL=true)
+[2025-08-09 00:15:03] INFO - infrastructure/logging/logging_config.py:155 in setup_logging() - Logging configured successfully
+[2025-08-09 00:15:05] WARNING - infrastructure/db/connection.py:21 in _build_mongo_client() - Forcing local MongoDB connection per settings (MONGO_FORCE_LOCAL=true)
