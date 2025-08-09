@@ -11,3 +11,5 @@ class AgentSessionEntity:
     created_at: datetime
     updated_at: datetime
     archived: bool = False
+    summary: Optional[str] = None
+    persona: Optional[str] = None

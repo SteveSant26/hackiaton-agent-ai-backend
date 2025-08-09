@@ -14,6 +14,8 @@ class AgentSessionPersistenceMapper(LoggingMixin):
             created_at=doc.created_at,
             updated_at=doc.updated_at,
             archived=doc.archived,
+            summary=getattr(doc, "summary", None),
+            persona=getattr(doc, "persona", None),
         )
 
     def to_document(self, entity: AgentSessionEntity) -> AgentSessionDocument:
@@ -24,6 +26,8 @@ class AgentSessionPersistenceMapper(LoggingMixin):
             created_at=entity.created_at,
             updated_at=entity.updated_at,
             archived=entity.archived,
+            summary=entity.summary,
+            persona=entity.persona,
         )
 
 

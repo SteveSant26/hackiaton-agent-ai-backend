@@ -121,7 +121,12 @@ async def upload_file(
         elif stored_ct.startswith("image/"):
             type_file = "image"
         else:
-            type_file = "pdf" if stored_ct.endswith("pdf") else "image"
+            # Tratar documentos office/text como pdf lógico para el agente
+            office_markers = ["officedocument", "msword", "ms-powerpoint", "ms-excel", "presentation", "sheet", "text/plain"]
+            if any(m in stored_ct for m in office_markers):
+                type_file = "pdf"
+            else:
+                type_file = "pdf"  # fallback
 
         return {
             "id": result.get("id"),
@@ -130,6 +135,7 @@ async def upload_file(
             "content_type": stored_ct,
             "type_file": type_file,
             "converted": result.get("converted", False),
+            "original_extension": (upload.filename or "").split('.')[-1].lower() if upload.filename else None,
         }
     except HTTPException:
         raise

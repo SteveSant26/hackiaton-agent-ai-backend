@@ -32,6 +32,9 @@ except Exception:  # pragma: no cover
     ChatOpenAI = None  # type: ignore
 
 
+TRUNCATION_SUFFIX = "\n...[texto recortado]"
+
+
 class SendAgentMessageUseCase(BaseUseCase):
     def __init__(self, agent_repository: IAgentRepository, openai_model: str = "gpt-4o-mini"):
         super().__init__()
@@ -50,19 +53,15 @@ class SendAgentMessageUseCase(BaseUseCase):
             raise DomainException("Mensaje vacío", 400, "empty_message")
         if session_id is None:
             session_id = uuid.uuid4().hex
-        # Ensure session
         session: AgentSessionEntity = await self.agent_repository.get_or_create_session(
             user_id=user_id, session_id=session_id
         )
-        # Build structured attachments (text fragments + image content parts)
         attachments_text_blocks: List[str] = []
         attachments_image_parts: List[Dict[str, Any]] = []
         if file_ids:
             txt_blocks, img_parts = await self._collect_attachment_parts(file_ids)
             attachments_text_blocks.extend(txt_blocks)
             attachments_image_parts.extend(img_parts)
-
-        # Persist user message
         user_msg_entity = AgentMessageEntity(
             message_id=None,
             session_id=session.session_id,
@@ -73,55 +72,43 @@ class SendAgentMessageUseCase(BaseUseCase):
             file_ids=file_ids or [],
         )
         user_msg_entity = await self.agent_repository.add_message(user_msg_entity)
-
-        # Build simple chat history (last 15 messages)
+        agent_cfg = settings.agent_settings
         history = await self.agent_repository.list_messages(
-            user_id=user_id, session_id=session.session_id, limit=30
+            user_id=user_id, session_id=session.session_id, limit=agent_cfg.history_limit
         )
-        # Convert to LangChain messages if available
+        persona = session.persona or agent_cfg.default_persona
+        summary_text = session.summary or ""
+        total_msgs = len(history)
+        need_summary_update = total_msgs >= agent_cfg.summary_every and total_msgs % agent_cfg.summary_every == 0
         response_text = "(LLM no configurado)"
         if ChatOpenAI is not None:
             try:
                 llm = ChatOpenAI(model=self.openai_model, temperature=0.2)
-                # Build multimodal content list
-                content_parts: List[Dict[str, Any]] = []
-                # History (as one condensed text part)
-                if history:
-                    history_text = "\n".join(
-                        [f"{m.role.upper()}: {m.content}" for m in history[-15:]]
-                    )
-                    content_parts.append(
-                        {
-                            "type": "text",
-                            "text": "Historial reciente:\n" + history_text,
-                        }
-                    )
-                # Attachment textual summaries
-                if attachments_text_blocks:
-                    content_parts.append(
-                        {
-                            "type": "text",
-                            "text": "Contexto de archivos adjuntos:\n" + "\n\n".join(attachments_text_blocks),
-                        }
-                    )
-                # User query text
-                content_parts.append(
-                    {
-                        "type": "text",
-                        "text": content,
-                    }
+                content_parts = self._build_llm_parts(
+                    persona=persona,
+                    summary_text=summary_text,
+                    history=history,
+                    agent_cfg=agent_cfg,
+                    attachments_text_blocks=attachments_text_blocks,
+                    attachments_image_parts=attachments_image_parts,
+                    user_content=content,
                 )
-                # Image parts (each an image_url item)
-                content_parts.extend(attachments_image_parts)
-                message = HumanMessage(content=content_parts)
-                response = llm.invoke([message])
+                response = llm.invoke([HumanMessage(content=content_parts)])
                 response_text = getattr(response, "content", str(response))
-            except Exception as e:  # pragma: no cover - external service
-                response_text = f"Error LLM: {e}"  # degrade gracefully
+                if need_summary_update:
+                    await self._update_summary_async(
+                        llm=llm,
+                        summary_text=summary_text,
+                        history=history,
+                        agent_cfg=agent_cfg,
+                        user_id=user_id,
+                        session=session,
+                        persona=persona,
+                    )
+            except Exception as e:  # pragma: no cover
+                response_text = f"Error LLM: {e}"
         else:
             response_text = "Agente no configurado (instala langchain-openai)"
-
-        # Persist agent answer
         agent_msg_entity = AgentMessageEntity(
             message_id=None,
             session_id=session.session_id,
@@ -132,7 +119,6 @@ class SendAgentMessageUseCase(BaseUseCase):
             file_ids=[],
         )
         agent_msg_entity = await self.agent_repository.add_message(agent_msg_entity)
-
         return {
             "session_id": session.session_id,
             "user_message": {
@@ -149,6 +135,73 @@ class SendAgentMessageUseCase(BaseUseCase):
                 "created_at": agent_msg_entity.created_at.isoformat(),
             },
         }
+
+    def _format_history_line(self, m: AgentMessageEntity) -> str:
+        prefix = "USUARIO" if m.role == "user" else "AGENTE"
+        return f"{prefix}: {m.content}"[:1200]
+
+    def _build_llm_parts(
+        self,
+        *,
+        persona: str,
+        summary_text: str,
+        history: List[AgentMessageEntity],
+        agent_cfg,
+        attachments_text_blocks: List[str],
+        attachments_image_parts: List[Dict[str, Any]],
+        user_content: str,
+    ) -> List[Dict[str, Any]]:
+        parts: List[Dict[str, Any]] = []
+        parts.append({"type": "text", "text": f"[Persona]\n{persona}"})
+        if summary_text:
+            parts.append({"type": "text", "text": f"[Resumen previo]\n{summary_text}"})
+        last_k = agent_cfg.last_messages_for_context
+        structured_history = [self._format_history_line(m) for m in history[-last_k:]]
+        if structured_history:
+            parts.append({"type": "text", "text": "[Historial reciente]\n" + "\n".join(structured_history)})
+        if attachments_text_blocks:
+            parts.append({"type": "text", "text": "Contexto de archivos adjuntos:\n" + "\n\n".join(attachments_text_blocks)})
+        parts.append({"type": "text", "text": user_content})
+        parts.extend(attachments_image_parts)
+        return parts
+
+    async def _update_summary_async(
+        self,
+        *,
+        llm,
+        summary_text: str,
+        history: List[AgentMessageEntity],
+        agent_cfg,
+        user_id: str,
+        session: AgentSessionEntity,
+        persona: str,
+    ) -> None:
+        try:
+            summary_prompt = (
+                "Resume de forma concisa (<= "
+                f"{agent_cfg.summary_max_chars} chars) los puntos clave y acuerdos de la conversación hasta ahora."
+            )
+            summary_parts: List[str] = []
+            if summary_text:
+                summary_parts.append(f"Resumen previo:\n{summary_text}")
+            hist_for_summary = history[-120:]
+            convo_lines = [f"{m.role}:{m.content}" for m in hist_for_summary]
+            summary_parts.append("Conversación:\n" + "\n".join(convo_lines))
+            summary_message = HumanMessage(content=[{"type": "text", "text": f"{summary_prompt}\n\n" + "\n\n".join(summary_parts)}])
+            summary_resp = llm.invoke([summary_message])
+            new_summary = getattr(summary_resp, "content", "")[: agent_cfg.summary_max_chars]
+            try:
+                from infrastructure.db.beanie_models.agent_session_document import AgentSessionDocument
+                session_doc = await AgentSessionDocument.find_one({"user_id": user_id, "session_id": session.session_id})
+                if session_doc:
+                    session_doc.summary = new_summary
+                    if not session_doc.persona:
+                        session_doc.persona = persona
+                    await session_doc.save()
+            except Exception:
+                pass
+        except Exception:  # pragma: no cover
+            pass
 
     # --------------------------- Attachment Helpers --------------------------- #
     async def _collect_attachment_parts(
@@ -205,12 +258,130 @@ class SendAgentMessageUseCase(BaseUseCase):
             return "", [img_part]
         if content_type == "application/pdf" or filename.lower().endswith(".pdf"):
             return self._pdf_to_parts(filename, data)
+        # Office documents fallback extraction (docx) if not converted
+        lower_name = filename.lower()
+        if lower_name.endswith(".docx"):
+            return self._process_docx(lower_name, filename, data)
+        if lower_name.endswith(".pptx"):
+            return self._process_pptx(lower_name, filename, data)
+        if lower_name.endswith(".xlsx"):
+            return self._process_xlsx(lower_name, filename, data)
         # Generic binary -> base64 short
         b64 = base64.b64encode(data[:120000]).decode("utf-8")
         return (
             f"Archivo binario {filename} (primeros {len(data[:120000])} bytes base64): {b64[:200]}...",
             [],
         )
+
+    def _extract_docx_text(self, data: bytes) -> str:
+        try:
+            import zipfile, xml.etree.ElementTree as ET  # stdlib
+            from io import BytesIO
+            bio = BytesIO(data)
+            with zipfile.ZipFile(bio) as z:
+                if 'word/document.xml' not in z.namelist():
+                    return ""
+                xml_data = z.read('word/document.xml')
+            # rudimentary XML text extraction
+            try:
+                root = ET.fromstring(xml_data)
+                texts = []
+                for node in root.iter():
+                    if node.tag.endswith('}t') and node.text:
+                        texts.append(node.text)
+                return " ".join(texts)
+            except Exception:
+                return ""
+        except Exception:
+            return ""
+
+    def _extract_pptx_text(self, data: bytes) -> str:
+        """Extract titles and bullet points from PPTX (best-effort)."""
+        try:
+            import zipfile, xml.etree.ElementTree as ET
+            from io import BytesIO
+            bio = BytesIO(data)
+            with zipfile.ZipFile(bio) as z:
+                slide_names = [n for n in z.namelist() if n.startswith('ppt/slides/slide') and n.endswith('.xml')]
+                texts = []
+                for name in sorted(slide_names)[:25]:  # cap slides
+                    xml_data = z.read(name)
+                    try:
+                        root = ET.fromstring(xml_data)
+                        # a:t nodes carry text runs
+                        slide_text_parts = []
+                        for node in root.iter():
+                            if node.tag.endswith('}t') and node.text:
+                                val = node.text.strip()
+                                if val:
+                                    slide_text_parts.append(val)
+                        if slide_text_parts:
+                            texts.append(f"[Slide {len(texts)+1}] " + " | ".join(slide_text_parts[:12]))
+                    except Exception:
+                        continue
+                return "\n".join(texts)
+        except Exception:
+            return ""
+
+    def _extract_xlsx_text(self, data: bytes) -> str:
+        """Extract header rows and first data rows from XLSX (limited)."""
+        try:
+            from io import BytesIO
+            import zipfile, xml.etree.ElementTree as ET
+            # We'll parse sharedStrings.xml and sheet1.. for a lightweight approach (avoid full openpyxl dependency here)
+            bio = BytesIO(data)
+            with zipfile.ZipFile(bio) as z:
+                shared_strings = []
+                if 'xl/sharedStrings.xml' in z.namelist():
+                    try:
+                        root = ET.fromstring(z.read('xl/sharedStrings.xml'))
+                        for si in root.iter():
+                            if si.tag.endswith('}t') and si.text:
+                                shared_strings.append(si.text)
+                    except Exception:
+                        pass
+                sheet_names = [n for n in z.namelist() if n.startswith('xl/worksheets/sheet') and n.endswith('.xml')]
+                out_parts = []
+                for sname in sorted(sheet_names)[:3]:  # first 3 sheets
+                    try:
+                        root = ET.fromstring(z.read(sname))
+                        rows = []
+                        for row in root.iter():
+                            if row.tag.endswith('}row'):
+                                cells = []
+                                for c in row:
+                                    if not hasattr(c, 'tag'): continue
+                                    if not c.tag.endswith('}c'): continue
+                                    v = ""
+                                    t_attr = c.attrib.get('t')
+                                    val_node = None
+                                    for child in c:
+                                        if child.tag.endswith('}v'):
+                                            val_node = child
+                                            break
+                                    if val_node is not None and val_node.text:
+                                        if t_attr == 's':
+                                            # shared string index
+                                            try:
+                                                idx = int(val_node.text)
+                                                v = shared_strings[idx] if idx < len(shared_strings) else ""
+                                            except Exception:
+                                                v = val_node.text
+                                        else:
+                                            v = val_node.text
+                                    cells.append(v)
+                                if cells:
+                                    rows.append(cells)
+                                if len(rows) >= 15:
+                                    break
+                        if rows:
+                            preview_lines = [", ".join(r[:12]) for r in rows[:15]]
+                            out_parts.append(f"[Sheet {len(out_parts)+1}]\n" + "\n".join(preview_lines))
+                    except Exception:
+                        continue
+                return "\n\n".join(out_parts)
+        except Exception:
+            return ""
 
     def _image_to_part(
         self, filename: str, content_type: str, data: bytes
@@ -283,8 +454,35 @@ class SendAgentMessageUseCase(BaseUseCase):
     def _format_pdf_text(self, filename: str, text: str, display_cap: int) -> str:
         trimmed = text[:display_cap]
         if len(text) > display_cap:
-            trimmed += "\n...[texto recortado]"
+            trimmed += TRUNCATION_SUFFIX
         return f"PDF {filename} texto extraído:\n{trimmed}"
+
+    # -------------------- Specific file processors (reduced complexity) -------------------- #
+    def _process_docx(self, lower_name: str, filename: str, data: bytes) -> Tuple[str, List[Dict[str, Any]]]:
+        docx_text = self._extract_docx_text(data)
+        if docx_text:
+            snippet = self._truncate_snippet(docx_text, 5000)
+            return (f"DOCX {filename} texto extraído:\n{snippet}", [])
+        return ("", [])
+
+    def _process_pptx(self, lower_name: str, filename: str, data: bytes) -> Tuple[str, List[Dict[str, Any]]]:
+        pptx_text = self._extract_pptx_text(data)
+        if pptx_text:
+            snippet = self._truncate_snippet(pptx_text, 5000)
+            return (f"PPTX {filename} texto extraído (titulos y bullets):\n{snippet}", [])
+        return ("", [])
+
+    def _process_xlsx(self, lower_name: str, filename: str, data: bytes) -> Tuple[str, List[Dict[str, Any]]]:
+        xlsx_text = self._extract_xlsx_text(data)
+        if xlsx_text:
+            snippet = self._truncate_snippet(xlsx_text, 5000)
+            return (f"XLSX {filename} resumen de celdas iniciales:\n{snippet}", [])
+        return ("", [])
+
+    def _truncate_snippet(self, text: str, limit: int) -> str:
+        if len(text) <= limit:
+            return text
+        return text[:limit] + TRUNCATION_SUFFIX
 
     def _pdf_to_images_block(self, data: bytes, max_pages: int) -> str:
         if fitz is None:

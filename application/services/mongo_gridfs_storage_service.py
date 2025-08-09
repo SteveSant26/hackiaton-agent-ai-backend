@@ -79,9 +79,10 @@ class MongoGridFSStorageService(BaseUseCase, LoggingMixin):
                         original_extension = ".pdf"
                         unique_filename = f"{unique_base}.pdf"
                 except DocumentConversionError as ce:
-                    raise RuntimeError(f"Conversión a PDF falló: {ce}")
+                    # Fallback: guardar original sin convertir
+                    self.logger.warning(f"Conversión a PDF no disponible/falló ({file.filename}): {ce}. Se guarda original.")
                 except Exception as ce2:  # pragma: no cover
-                    raise RuntimeError(f"Error inesperado al convertir: {ce2}")
+                    self.logger.warning(f"Error inesperado al convertir {file.filename}: {ce2}. Se guarda original.")
 
             # Metadata útil
             metadata = {
@@ -222,4 +223,8 @@ class MongoGridFSStorageService(BaseUseCase, LoggingMixin):
             return "pdf"
         if content_type.startswith("image/"):
             return "image"
-        return "image"  # default to image to keep behavior simple
+        # Office / text -> tratar como pdf lógico
+        office_tokens = ["officedocument", "msword", "ms-powerpoint", "ms-excel", "presentation", "sheet", "text/plain", "oasis.opendocument"]
+        if any(t in content_type for t in office_tokens):
+            return "pdf"
+        return "pdf"
