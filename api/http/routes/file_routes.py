@@ -4,8 +4,9 @@ from bson import ObjectId
 from fastapi import APIRouter, HTTPException, Depends, UploadFile, File, Form
 from fastapi.responses import StreamingResponse
 from motor.motor_asyncio import AsyncIOMotorClient, AsyncIOMotorGridFSBucket
+from infrastructure.db.connection import _build_mongo_client
+import asyncio
 
-from infrastructure.db.config import get_mongo_uri
 from infrastructure.core import settings
 from infrastructure.dependencies.services.file_upload_service import (
     get_file_upload_service,
@@ -13,76 +14,128 @@ from infrastructure.dependencies.services.file_upload_service import (
 from application.services.file_upload_service import FileUploadService
 from infrastructure.db.beanie_models.file_document import FileDocument
 from beanie.exceptions import CollectionWasNotInitialized
+import infrastructure.db.beanie_state as beanie_state
 
 
 file_router = APIRouter(prefix="/files", tags=["files"])
 
 # Reusar un cliente/bucket a nivel de módulo
-_client = AsyncIOMotorClient(get_mongo_uri())
+_client = _build_mongo_client()
 _db = _client[settings.database_settings.mongo_db_name]
-_bucket = AsyncIOMotorGridFSBucket(_db, bucket_name="fs")
+_bucket: AsyncIOMotorGridFSBucket | None = None
+
+
+async def _get_bucket() -> AsyncIOMotorGridFSBucket:
+    global _bucket
+    if _bucket is None:
+        # ensure we are inside an event loop
+        await asyncio.sleep(0)
+        _bucket = AsyncIOMotorGridFSBucket(_db, bucket_name="fs")
+    return _bucket
 
 
 @file_router.get("/{file_id}")
 async def get_file(file_id: str):
+    """Return file metadata for the given file_id.
+
+    Shape:
+    {
+      "id": str,
+      "url": str,
+      "filename": str,
+      "content_type": str,
+      "type_file": "image"|"pdf"
+    }
+    """
     try:
         oid = ObjectId(file_id)
     except Exception:
         raise HTTPException(status_code=400, detail="file_id inválido")
 
+    # Prefer Beanie metadata if initialized
+    if beanie_state.beanie_initialized:
+        try:
+            doc = await FileDocument.find_one({"file_id": oid})
+            if doc:
+                return {
+                    "id": str(doc.file_id),
+                    "url": doc.url or f"{settings.app_settings.base_url}/files/{file_id}",
+                    "filename": doc.original_filename or doc.filename,
+                    "content_type": doc.content_type,
+                    "type_file": doc.type_file,
+                }
+        except Exception:
+            # fall back to GridFS below on any issue
+            pass
+
+    # Fallback: read metadata from GridFS
     try:
-        grid_out = await _bucket.open_download_stream(oid)
+        bucket = await _get_bucket()
+        grid_out = await bucket.open_download_stream(oid)
     except Exception:
         raise HTTPException(status_code=404, detail="Archivo no encontrado")
 
-    # Determinar content-type y nombre
     metadata = getattr(grid_out, "metadata", None) or {}
     content_type = metadata.get("content_type", "application/octet-stream")
-    filename = getattr(grid_out, "filename", file_id)
+    orig_name = metadata.get("original_filename")
+    filename = orig_name or getattr(grid_out, "filename", file_id)
 
-    async def file_iterator():
-        while True:
-            chunk = await grid_out.readchunk()
-            if not chunk:
-                break
-            yield chunk
+    if content_type == "application/pdf":
+        type_file = "pdf"
+    elif content_type.startswith("image/"):
+        type_file = "image"
+    else:
+        # Guess from extension as a last resort
+        low = str(filename).lower()
+        type_file = "pdf" if low.endswith(".pdf") else "image"
 
-    headers = {
-        "Content-Disposition": f'inline; filename="{filename}"',
+    return {
+        "id": file_id,
+        "url": f"{settings.app_settings.base_url}/files/{file_id}",
+        "filename": filename,
+        "content_type": content_type,
+        "type_file": type_file,
     }
-    length = getattr(grid_out, "length", None)
-    if isinstance(length, int):
-        headers["Content-Length"] = str(length)
-
-    return StreamingResponse(file_iterator(), media_type=content_type, headers=headers)
 
 
-@file_router.post("/", summary="Upload image or PDF")
+@file_router.post("/", summary="Upload file (image/pdf/office -> PDF)")
 async def upload_file(
     upload: UploadFile = File(...),
     subfolder: str = Form("") ,
     service: FileUploadService = Depends(get_file_upload_service),
 ):
-    """Upload an image or PDF to GridFS and return its public URL and metadata."""
-    try:
-        url = await service.execute(upload, subfolder)
+    """Upload a file to GridFS.
 
-        # Determine type_file from content type
-        content_type = upload.content_type or ""
-        if content_type == "application/pdf":
+    Supported input extensions now include images (.jpg, .jpeg, .png, .gif, .webp), PDFs and
+    office/text documents (.doc, .docx, .xls, .xlsx, .ppt, .pptx, .odt, .ods, .odp, .txt).
+    Non-image documents are converted to PDF when possible (LibreOffice/unoconv or docx2pdf) so
+    the agent can process them uniformly. Metadata field 'type_file' will be 'pdf' for converted
+    documents. Field 'converted_to_pdf' is stored internally (not returned yet) for auditing.
+    """
+    try:
+        result = await service.execute(upload, subfolder)
+        stored_ct = result.get("content_type") or ""
+        # Determine type_file based on stored (post-conversion) content type
+        if stored_ct == "application/pdf":
             type_file = "pdf"
-        elif content_type.startswith("image/"):
+        elif stored_ct.startswith("image/"):
             type_file = "image"
         else:
-            # Fallback based on extension
-            name = (upload.filename or "").lower()
-            type_file = "pdf" if name.endswith(".pdf") else "image"
+            # Tratar documentos office/text como pdf lógico para el agente
+            office_markers = ["officedocument", "msword", "ms-powerpoint", "ms-excel", "presentation", "sheet", "text/plain"]
+            if any(m in stored_ct for m in office_markers):
+                type_file = "pdf"
+            else:
+                type_file = "pdf"  # fallback
 
         return {
-            "url": url,
-            "filename": upload.filename,
-            "content_type": content_type,
+            "id": result.get("id"),
+            "url": result.get("url"),
+            "filename": result.get("original_filename") or upload.filename,
+            "content_type": stored_ct,
             "type_file": type_file,
+            "converted": result.get("converted", False),
+            "original_extension": (upload.filename or "").split('.')[-1].lower() if upload.filename else None,
         }
     except HTTPException:
         raise
@@ -103,6 +156,9 @@ async def list_files(
     if subfolder:
         query["subfolder"] = subfolder
 
+    if not beanie_state.beanie_initialized:
+        return {"total": 0, "items": [], "note": "metadata unavailable (DB not initialized)"}
+
     try:
         items = await FileDocument.find(query).skip(offset).limit(limit).to_list()
         total = await FileDocument.find(query).count()
@@ -110,15 +166,12 @@ async def list_files(
             "total": total,
             "items": [
                 {
-                    "id": str(i.id),
+                    # Match expected shape: use GridFS id and original filename
+                    "id": str(i.file_id),
                     "url": i.url,
-                    "filename": i.filename,
-                    "original_filename": i.original_filename,
-                    "type_file": i.type_file,
+                    "filename": i.original_filename or i.filename,
                     "content_type": i.content_type,
-                    "subfolder": i.subfolder,
-                    "size": i.size,
-                    "created_at": getattr(i, "created_at", None),
+                    "type_file": i.type_file,
                 }
                 for i in items
             ],

@@ -17,11 +17,18 @@ class UserPersistenceMapper(LoggingMixin, IPersistenceMapper[UserEntity, UserDoc
         )
 
     def to_document(self, entity: UserEntity) -> UserDocument:
-        doc = UserDocument(
-            email=entity.email,
-            hashed_password=entity.hashed_password,
-            created_at=entity.created_at,
-        )
+        # No pasar created_at si es None para permitir que el default_factory de Beanie lo genere
+        if entity.created_at is None:
+            doc = UserDocument(
+                email=entity.email,
+                hashed_password=entity.hashed_password,
+            )
+        else:
+            doc = UserDocument(
+                email=entity.email,
+                hashed_password=entity.hashed_password,
+                created_at=entity.created_at,
+            )
         if entity.user_id:
             try:
                 doc.id = PydanticObjectId(entity.user_id)  # type: ignore[attr-defined]

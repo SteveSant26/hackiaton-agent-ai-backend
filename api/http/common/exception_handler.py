@@ -7,6 +7,7 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from infrastructure.logging import get_logger
 from pymongo.errors import DuplicateKeyError, PyMongoError
+from beanie.exceptions import CollectionWasNotInitialized
 
 logger = get_logger("exception_handler")
 
@@ -101,6 +102,20 @@ def setup_exception_handlers(app: FastAPI):
     @app.exception_handler(PyMongoError)
     async def pymongo_error_handler(request: Request, exc: PyMongoError):
         return handler.handle_database_error(request, exc)
+
+    @app.exception_handler(CollectionWasNotInitialized)
+    async def beanie_not_initialized_handler(
+        request: Request, exc: CollectionWasNotInitialized
+    ):
+        # Return a clearer message when DB isn't up
+        error_response = {
+            "errors": {"database": ["Database not initialized or unavailable"]},
+            "code": 503,
+        }
+        logger.warning(
+            f"Beanie collection not initialized - Path: {request.url} - Returning 503"
+        )
+        return JSONResponse(status_code=503, content=error_response)
 
     @app.exception_handler(Exception)
     async def generic_exception_handler(request: Request, exc: Exception):

@@ -58,6 +58,16 @@ class AppConfigurator(LoggingMixin):
         # Usar los métodos de seguridad mejorados
         debug_enabled = self.app_settings.should_enable_debug()
 
+        # Metadata de tags para documentación Swagger/OpenAPI
+        tags_metadata = [
+            {"name": "auth", "description": "Autenticación y gestión de usuarios (login, register, me)"},
+            {"name": "user", "description": "Operaciones CRUD / listado de usuarios"},
+            {"name": "files", "description": "Subida y consulta de archivos (imágenes / PDFs)"},
+            {"name": "agent", "description": "Agente conversacional: enviar mensajes, listar sesiones y mensajes, limpiar o eliminar sesiones"},
+            {"name": "app-info", "description": "Información básica de la aplicación"},
+            {"name": "risk", "description": "Análisis y evaluación de riesgo"},
+        ]
+
         return FastAPI(
             title=self.app_settings.app_name,
             description=self._get_app_description(),
@@ -68,6 +78,7 @@ class AppConfigurator(LoggingMixin):
             lifespan=lifespan,
             # Configuración adicional para producción
             openapi_url="/openapi.json" if debug_enabled else None,
+            openapi_tags=tags_metadata if debug_enabled else None,
             # Configuración de seguridad mejorada
             swagger_ui_parameters=(
                 {

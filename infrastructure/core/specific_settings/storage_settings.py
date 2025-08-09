@@ -18,5 +18,16 @@ class StorageSettings(BaseSettingsConfig):
         ".gif",
         ".webp",
         ".pdf",
+    # Office / documentos convertibles a PDF
+    ".doc",
+    ".docx",
+    ".xls",
+    ".xlsx",
+    ".ppt",
+    ".pptx",
+    ".odt",
+    ".ods",
+    ".odp",
+    ".txt",
     ]
 
