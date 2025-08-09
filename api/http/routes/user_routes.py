@@ -14,6 +14,7 @@ from infrastructure.dependencies.repositories.database_repos import get_user_rep
 from domain.repositories import IUserRepository
 from application.mappers.user import UserBidirectionalMapper
 from dtos.request.user.user_request_dto import UserRegistrationRequestDTO
+from dtos.request.user.update_user_request_dto import UpdateUserRequestDTO
 
 from ..common.filters.specific_filters import (UserFilterParams,
                                                get_user_filter_params)
@@ -73,12 +74,27 @@ async def get_user(
 @user_router.put("/{user_id}", response_model=UserBaseResponseDTO)
 async def update_user(
     user_id: str,
-    payload: UserRegistrationRequestDTO,
+    payload: UpdateUserRequestDTO,
     repo: IUserRepository = Depends(get_user_repository),
 ) -> UserBaseResponseDTO:
     """Actualiza email/username/role/password (requieres payload consistente)."""
     mapper = UserBidirectionalMapper()
-    entity = mapper.dto_to_entity(payload, user_id=user_id)
+    # Build a partial entity for updating only provided fields
+    # Note: hashing of password must occur in use case/service layer; here we trust upstream
+    registration_like = UserRegistrationRequestDTO(
+        email=payload.email or "",
+        username=payload.username or "",
+        role=payload.role,
+        password=payload.password or "",
+        confirm_password=payload.confirm_password or payload.password or "",
+    ) if any([payload.email, payload.username, payload.role, payload.password]) else UserRegistrationRequestDTO(
+        email="",
+        username="",
+        role=None,
+        password="",
+        confirm_password="",
+    )
+    entity = mapper.dto_to_entity(registration_like, user_id=user_id)
     updated = await repo.update(user_id, entity)
     return mapper.entity_to_dto(updated)
 

@@ -179,7 +179,8 @@ class BeanieUserRepository(IUserRepository, LoggingMixin):
             return entity
         if not doc:
             return entity
-        doc.email = entity.email
+        if getattr(entity, "email", None):
+            doc.email = entity.email
         if getattr(entity, "username", None):
             doc.username = entity.username
         if getattr(entity, "role", None):
