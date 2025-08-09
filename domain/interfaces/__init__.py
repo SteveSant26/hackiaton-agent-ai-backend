@@ -6,7 +6,7 @@ from .token_provider import ITokenProvider
 from .persistence_mapper import IPersistenceMapper
 from .company_scrapper import ICompanyDataSource 
 from .pdf_handler import IPDFHandler
-from .financial_ratio_calculator import IFinancialRatioCalculator
+from .vector_store import IVectorStore
 __all__ = [
     "IPasswordHasher",
     "BaseAssembler",
@@ -18,5 +18,5 @@ __all__ = [
     "IPersistenceMapper",
     "ICompanyDataSource",
     "IPDFHandler",
-    "IFinancialRatioCalculator"
+    "IVectorStore"
 ]

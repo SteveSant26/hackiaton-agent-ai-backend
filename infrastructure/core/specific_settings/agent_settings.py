@@ -14,3 +14,5 @@ class AgentSettings(BaseSettingsConfig):
     chunk_size: int = 1000
     chunk_overlap: int = 30
     vectorstore_path: Path = Path("data") / "vector_store"
+    embedding_model: str = "text-embedding-3-small"
+    embedding_batch_size: int = 64
