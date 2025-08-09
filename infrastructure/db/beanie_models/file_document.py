@@ -22,7 +22,7 @@ class FileDocument(TimeStampMixin):
     original_filename: str
     url: str  # public URL served by the API
     content_type: str
-    type_file: Literal["image", "pdf"]
+    type_file: Literal["image", "pdf", "document"]
     subfolder: Optional[str] = None
     size: Optional[int] = None
     bucket: str = "fs"

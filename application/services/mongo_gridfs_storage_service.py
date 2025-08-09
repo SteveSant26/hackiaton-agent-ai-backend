@@ -117,7 +117,7 @@ class MongoGridFSStorageService(BaseUseCase, LoggingMixin):
                     original_filename=file.filename or unique_filename,
                     url=public_url,
                     content_type=metadata["content_type"],
-                    type_file=self._infer_type_file(metadata["content_type"]),
+                    type_file=self._infer_type_file(metadata["content_type"], converted=converted),
                     subfolder=subfolder,
                     size=len(content) if hasattr(content, "__len__") else None,
                     bucket=self.bucket_name,
@@ -220,13 +220,22 @@ class MongoGridFSStorageService(BaseUseCase, LoggingMixin):
             self.logger.error(f"Error obteniendo información de GridFS: {e}")
             return {"error": str(e)}
 
-    def _infer_type_file(self, content_type: str) -> str:
-        if content_type == "application/pdf":
+    def _infer_type_file(self, content_type: str, *, converted: bool | None = None) -> str:
+        if content_type == "application/pdf" or (converted is True and content_type == "application/pdf"):
             return "pdf"
         if content_type.startswith("image/"):
             return "image"
-        # Office / text -> tratar como pdf lógico
-        office_tokens = ["officedocument", "msword", "ms-powerpoint", "ms-excel", "presentation", "sheet", "text/plain", "oasis.opendocument"]
+        # Office / text no convertido => document
+        office_tokens = [
+            "officedocument",
+            "msword",
+            "ms-powerpoint",
+            "ms-excel",
+            "presentation",
+            "sheet",
+            "text/plain",
+            "oasis.opendocument",
+        ]
         if any(t in content_type for t in office_tokens):
-            return "pdf"
-        return "pdf"
+            return "document"
+        return "document"

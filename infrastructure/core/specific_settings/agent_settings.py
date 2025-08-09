@@ -22,5 +22,5 @@ class AgentSettings(BaseSettingsConfig):
     default_persona: str = (
         "Eres un asistente útil, conciso y proactivo que ayuda al usuario."
     )
-    enable_vector_store: bool = False  # activación opcional futura
+    enable_vector_store: bool = True  # activado por defecto
     embedding_model: str = "text-embedding-3-small"

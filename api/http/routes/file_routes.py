@@ -88,9 +88,7 @@ async def get_file(file_id: str):
     elif content_type.startswith("image/"):
         type_file = "image"
     else:
-        # Guess from extension as a last resort
-        low = str(filename).lower()
-        type_file = "pdf" if low.endswith(".pdf") else "image"
+        type_file = "document"
 
     return {
         "id": file_id,
@@ -127,12 +125,7 @@ async def upload_file(
         elif stored_ct.startswith("image/"):
             type_file = "image"
         else:
-            # Tratar documentos office/text como pdf lógico para el agente
-            office_markers = ["officedocument", "msword", "ms-powerpoint", "ms-excel", "presentation", "sheet", "text/plain"]
-            if any(m in stored_ct for m in office_markers):
-                type_file = "pdf"
-            else:
-                type_file = "pdf"  # fallback
+            type_file = "document"
 
         return {
             "id": result.get("id"),
@@ -157,7 +150,7 @@ async def list_files(
     offset: int = 0,
 ):
     query = {}
-    if type_file in {"image", "pdf"}:
+    if type_file in {"image", "pdf", "document"}:
         query["type_file"] = type_file
     if subfolder:
         query["subfolder"] = subfolder
@@ -172,7 +165,6 @@ async def list_files(
             "total": total,
             "items": [
                 {
-                    # Match expected shape: use GridFS id and original filename
                     "id": str(i.file_id),
                     "url": i.url,
                     "filename": i.original_filename or i.filename,
@@ -186,8 +178,28 @@ async def list_files(
             ],
         }
     except CollectionWasNotInitialized:
-        # Beanie ODM wasn't initialized (e.g., DB not reachable). Return empty list gracefully.
         return {"total": 0, "items": [], "note": "metadata unavailable (DB not initialized)"}
     except Exception:
-        # Any unexpected error: also avoid crashing the API surface
         return {"total": 0, "items": []}
+
+@file_router.get("/{file_id}/meta", summary="File metadata + extraction cache status")
+async def get_file_meta(file_id: str):
+    try:
+        oid = ObjectId(file_id)
+    except Exception:
+        raise HTTPException(status_code=400, detail="file_id inválido")
+    if not beanie_state.beanie_initialized:
+        raise HTTPException(status_code=503, detail="Metadata no disponible")
+    doc = await FileDocument.find_one({"file_id": oid})
+    if not doc:
+        raise HTTPException(status_code=404, detail="Archivo no encontrado")
+    return {
+        "id": str(doc.file_id),
+        "filename": doc.original_filename or doc.filename,
+        "content_type": doc.content_type,
+        "type_file": doc.type_file,
+        "converted": getattr(doc, "converted", False),
+        "original_extension": getattr(doc, "source_extension", None),
+        "extracted_available": bool(getattr(doc, "extracted_text", None)),
+        "extracted_at": doc.extracted_at.isoformat() if getattr(doc, "extracted_at", None) else None,
+    }
