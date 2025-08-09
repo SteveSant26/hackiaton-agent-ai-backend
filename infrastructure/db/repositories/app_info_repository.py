@@ -31,3 +31,24 @@ class BeanieAppInfoRepository(IAppInfoRepository, LoggingMixin):
         if not doc:
             return None
         return self.mapper.to_entity(doc)
+
+    async def update_app_info(self, entity: AppInfoEntity) -> AppInfoEntity:
+        self.logger.info("Updating app info in Beanie")
+        if not is_beanie_initialized():
+            raise RuntimeError("Database not initialized")
+        # We keep a single document model. Upsert by id if present, else first doc.
+        existing = None
+        try:
+            existing = await AppInfoDocument.find_one({})
+        except CollectionWasNotInitialized:
+            existing = None
+        if existing:
+            existing.site_name = entity.site_name
+            existing.site_icon = entity.site_icon
+            existing.site_logo = entity.site_logo
+            await existing.save()
+            return self.mapper.to_entity(existing)
+        # Create new
+        doc = self.mapper.to_document(entity)
+        await doc.insert()
+        return self.mapper.to_entity(doc)
