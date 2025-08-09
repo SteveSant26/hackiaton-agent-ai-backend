@@ -1,4 +1,5 @@
 from application.mixins import EntityToDTOMapper, LoggingMixin
+import datetime
 from domain.entities.user.user import UserEntity
 from dtos.response.user.user_response import UserBaseResponseDTO, UserBaseResponseDTO
 
@@ -18,11 +19,17 @@ class UserEntityToDTOMapper(
         )
 
         try:
-            dto = UserBaseResponseDTO(
-                user_id=str(entity.user_id),
-                email=entity.email,
-                created_at=entity.created_at,
-            )
+            if entity.created_at is None:
+                dto = UserBaseResponseDTO(
+                    user_id=str(entity.user_id),
+                    email=entity.email,
+                )
+            else:
+                dto = UserBaseResponseDTO(
+                    user_id=str(entity.user_id),
+                    email=entity.email,
+                    created_at=entity.created_at,
+                )
 
             self.logger.debug("Successfully converted UserEntity to UserResponseDTO")
             return dto

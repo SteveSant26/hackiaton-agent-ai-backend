@@ -1,4 +1,5 @@
 from application.mixins import EntityToDTOMapper
+import datetime
 from domain.entities.user.user import UserEntity
 from domain.exceptions import UserAlreadyExistsError, ValidationError
 from domain.interfaces import BaseUseCase, IPasswordHasher
@@ -53,11 +54,18 @@ class RegisterUserUseCase(BaseUseCase[UserCreateRequestDTO, UserBaseResponseDTO]
             user_id=None,  # Se generará en la base de datos
             email=request.email,
             hashed_password=hashed_password,
+            created_at=datetime.datetime.now(datetime.timezone.utc),
         )
 
         # Guardar usuario
         self.logger.debug(f"Saving new user to database: {request.email}")
         saved_user = await self.user_repo.save(new_user)
+        # Fallback por si el repositorio/ODM no estableció created_at
+        if saved_user.created_at is None:
+            saved_user.created_at = datetime.datetime.now(datetime.timezone.utc)
+            self.logger.debug(
+                f"Fallback applied for created_at on user {saved_user.user_id}"
+            )
 
         self.logger.info(f"Successful registration for user: {saved_user.email}")
 

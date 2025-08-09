@@ -34,11 +34,18 @@ class UserEntityToDTOMapper(
         )
 
         try:
-            dto = UserBaseResponseDTO(
-                user_id=str(entity.user_id or ""),
-                email=entity.email,
-                created_at=entity.created_at,
-            )
+            if entity.created_at is None:
+                # Omitir para que default_factory del modelo asigne valor
+                dto = UserBaseResponseDTO(
+                    user_id=str(entity.user_id or ""),
+                    email=entity.email,
+                )
+            else:
+                dto = UserBaseResponseDTO(
+                    user_id=str(entity.user_id or ""),
+                    email=entity.email,
+                    created_at=entity.created_at,
+                )
 
             self.logger.debug("Successfully mapped UserEntity to UserResponseDTO")
             return dto

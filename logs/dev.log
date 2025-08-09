@@ -15010,3 +15010,1333 @@ gs (MONGO_FORCE_LOCAL=true)
 [2025-08-08 19:32:14] INFO - infrastructure/middleware/logging_middleware.py:41 in dispatch() - [6fc46bfb] POST http://127.0.0.1:8080/files/ - Status: 200 - Time: 0.036s
 [2025-08-08 19:32:19] INFO - infrastructure/middleware/logging_middleware.py:26 in dispatch() - [87204e44] GET http://127.0.0.1:8080/files/?limit=20&offset=0 - IP: 127.0.0.1 - User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWeb...
 [2025-08-08 19:32:19] INFO - infrastructure/middleware/logging_middleware.py:41 in dispatch() - [87204e44] GET http://127.0.0.1:8080/files/?limit=20&offset=0 - Status: 200 - Time: 0.009s
+[2025-08-08 19:39:13] INFO - infrastructure/middleware/logging_middleware.py:26 in dispatch() - [a7443eca] GET http://localhost:8080/ - IP: 127.0.0.1 - User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:141.0...
+[2025-08-08 19:39:13] INFO - infrastructure/middleware/logging_middleware.py:41 in dispatch() - [a7443eca] GET http://localhost:8080/ - Status: 404 - Time: 0.001s
+[2025-08-08 19:39:13] INFO - infrastructure/middleware/logging_middleware.py:26 in dispatch() - [1dd4a3a0] GET http://localhost:8080/favicon.ico - IP: 127.0.0.1 - User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:141.0...
+[2025-08-08 19:39:13] INFO - infrastructure/middleware/logging_middleware.py:41 in dispatch() - [1dd4a3a0] GET http://localhost:8080/favicon.ico - Status: 404 - Time: 0.001s
+[2025-08-08 19:39:23] INFO - app_setup/lifespan.py:31 in lifespan() - 👋 Shutting down application...
+[2025-08-08 19:39:29] INFO - infrastructure/middleware/logging_middleware.py:26 in dispatch() - [147a6275] GET http://localhost:8080/ - IP: 127.0.0.1 - User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:141.0...
+[2025-08-08 19:39:29] INFO - infrastructure/middleware/logging_middleware.py:41 in dispatch() - [147a6275] GET http://localhost:8080/ - Status: 404 - Time: 0.001s
+[2025-08-08 19:39:29] INFO - infrastructure/middleware/logging_middleware.py:26 in dispatch() - [fffe0c06] GET http://localhost:8080/favicon.ico - IP: 127.0.0.1 - User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:141.0...
+[2025-08-08 19:39:29] INFO - infrastructure/middleware/logging_middleware.py:41 in dispatch() - [fffe0c06] GET http://localhost:8080/favicon.ico - Status: 404 - Time: 0.000s
+[2025-08-08 19:39:39] INFO - infrastructure/middleware/logging_middleware.py:26 in dispatch() - [5dd57ab0] GET http://localhost:8080/ - IP: 127.0.0.1 - User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:141.0...
+[2025-08-08 19:39:39] INFO - infrastructure/middleware/logging_middleware.py:41 in dispatch() - [5dd57ab0] GET http://localhost:8080/ - Status: 404 - Time: 0.001s
+[2025-08-08 19:39:39] INFO - infrastructure/middleware/logging_middleware.py:26 in dispatch() - [7d5de3c0] GET http://localhost:8080/favicon.ico - IP: 127.0.0.1 - User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:141.0...
+[2025-08-08 19:39:39] INFO - infrastructure/middleware/logging_middleware.py:41 in dispatch() - [7d5de3c0] GET http://localhost:8080/favicon.ico - Status: 404 - Time: 0.001s
+[2025-08-08 19:39:41] INFO - infrastructure/middleware/logging_middleware.py:26 in dispatch() - [9982f5d4] GET http://localhost:8080/ - IP: 127.0.0.1 - User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:141.0...
+[2025-08-08 19:39:41] INFO - infrastructure/middleware/logging_middleware.py:41 in dispatch() - [9982f5d4] GET http://localhost:8080/ - Status: 404 - Time: 0.001s
+[2025-08-08 19:39:41] INFO - infrastructure/middleware/logging_middleware.py:26 in dispatch() - [00c018b7] GET http://localhost:8080/favicon.ico - IP: 127.0.0.1 - User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:141.0...
+[2025-08-08 19:39:41] INFO - infrastructure/middleware/logging_middleware.py:41 in dispatch() - [00c018b7] GET http://localhost:8080/favicon.ico - Status: 404 - Time: 0.001s
+[2025-08-08 19:40:03] INFO - infrastructure/middleware/logging_middleware.py:26 in dispatch() - [8f74d02f] GET http://localhost:8080/ - IP: 127.0.0.1 - User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:141.0...
+[2025-08-08 19:40:03] INFO - infrastructure/middleware/logging_middleware.py:41 in dispatch() - [8f74d02f] GET http://localhost:8080/ - Status: 404 - Time: 0.001s
+[2025-08-08 19:40:03] INFO - infrastructure/middleware/logging_middleware.py:26 in dispatch() - [9c9c74b8] GET http://localhost:8080/favicon.ico - IP: 127.0.0.1 - User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:141.0...
+[2025-08-08 19:40:03] INFO - infrastructure/middleware/logging_middleware.py:41 in dispatch() - [9c9c74b8] GET http://localhost:8080/favicon.ico - Status: 404 - Time: 0.001s
+[2025-08-08 19:40:36] INFO - infrastructure/middleware/logging_middleware.py:26 in dispatch() - [e19ac3eb] GET http://localhost:8080/ - IP: 127.0.0.1 - User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:141.0...
+[2025-08-08 19:40:36] INFO - infrastructure/middleware/logging_middleware.py:41 in dispatch() - [e19ac3eb] GET http://localhost:8080/ - Status: 404 - Time: 0.000s
+[2025-08-08 19:40:36] INFO - infrastructure/middleware/logging_middleware.py:26 in dispatch() - [173eb2d4] GET http://localhost:8080/favicon.ico - IP: 127.0.0.1 - User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:141.0...
+[2025-08-08 19:40:36] INFO - infrastructure/middleware/logging_middleware.py:41 in dispatch() - [173eb2d4] GET http://localhost:8080/favicon.ico - Status: 404 - Time: 0.000s
+[2025-08-08 19:41:16] INFO - infrastructure/middleware/logging_middleware.py:26 in dispatch() - [6adcc75d] GET http://localhost:8080/ - IP: 127.0.0.1 - User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:141.0...
+[2025-08-08 19:41:16] INFO - infrastructure/middleware/logging_middleware.py:41 in dispatch() - [6adcc75d] GET http://localhost:8080/ - Status: 404 - Time: 0.001s
+[2025-08-08 19:41:16] INFO - infrastructure/middleware/logging_middleware.py:26 in dispatch() - [fb3a7fb1] GET http://localhost:8080/favicon.ico - IP: 127.0.0.1 - User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:141.0...
+[2025-08-08 19:41:16] INFO - infrastructure/middleware/logging_middleware.py:41 in dispatch() - [fb3a7fb1] GET http://localhost:8080/favicon.ico - Status: 404 - Time: 0.000s
+[2025-08-08 20:08:30] INFO - infrastructure/logging/logging_config.py:155 in setup_logging() - Logging configured successfully
+[2025-08-08 20:08:51] INFO - infrastructure/middleware/logging_middleware.py:26 in dispatch() - [42f50c61] GET http://127.0.0.1:8080/app-info/ - IP: 127.0.0.1 - User-Agent: node...
+[2025-08-08 20:08:51] INFO - api/http/routes/app_info_routes.py:18 in get_app_info() - Fetching app info
+[2025-08-08 20:08:52] INFO - infrastructure/db/repositories/app_info_repository.py:19 in get_app_info() - Fetching app info from Beanie
+[2025-08-08 20:08:52] WARNING - infrastructure/db/repositories/app_info_repository.py:22 in get_app_info() - Beanie is not initialized; returning no app info
+[2025-08-08 20:08:52] WARNING - api/http/common/exception_handler.py:20 in handle_domain_exception() - [app_info_not_found] App information not found - Path: http://127.0.0.1:8080/app-info/
+[2025-08-08 20:08:52] INFO - infrastructure/middleware/logging_middleware.py:41 in dispatch() - [42f50c61] GET http://127.0.0.1:8080/app-info/ - Status: 404 - Time: 0.074s
+[2025-08-08 20:08:52] INFO - infrastructure/middleware/logging_middleware.py:26 in dispatch() - [e351617d] OPTIONS http://127.0.0.1:8080/app-info/ - IP: 127.0.0.1 - User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWeb...
+[2025-08-08 20:08:52] INFO - infrastructure/middleware/logging_middleware.py:41 in dispatch() - [e351617d] OPTIONS http://127.0.0.1:8080/app-info/ - Status: 200 - Time: 0.002s
+[2025-08-08 20:08:52] INFO - infrastructure/middleware/logging_middleware.py:26 in dispatch() - [cea9f5e2] GET http://127.0.0.1:8080/app-info/ - IP: 127.0.0.1 - User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWeb...
+[2025-08-08 20:08:52] INFO - api/http/routes/app_info_routes.py:18 in get_app_info() - Fetching app info
+[2025-08-08 20:08:52] INFO - infrastructure/db/repositories/app_info_repository.py:19 in get_app_info() - Fetching app info from Beanie
+[2025-08-08 20:08:52] WARNING - infrastructure/db/repositories/app_info_repository.py:22 in get_app_info() - Beanie is not initialized; returning no app info
+[2025-08-08 20:08:52] WARNING - api/http/common/exception_handler.py:20 in handle_domain_exception() - [app_info_not_found] App information not found - Path: http://127.0.0.1:8080/app-info/
+[2025-08-08 20:08:52] INFO - infrastructure/middleware/logging_middleware.py:41 in dispatch() - [cea9f5e2] GET http://127.0.0.1:8080/app-info/ - Status: 404 - Time: 0.011s
+[2025-08-08 20:08:52] WARNING - infrastructure/db/connection.py:21 in _build_mongo_client() - Forcing local MongoDB connection per settings (MONGO_FORCE_LOCAL=true)
+[2025-08-08 20:08:53] INFO - app_setup/app_configurator.py:36 in create_app() - 🚀 Creating FastAPI application: Hackiathon agents AI
+[2025-08-08 20:08:53] INFO - app_setup/app_configurator.py:99 in _configure_all_components() - ⚙️ Configuring middlewares
+[2025-08-08 20:08:53] INFO - app_setup/middlewares.py:23 in add_middlewares() - Configuring middlewares for FastAPI application
+[2025-08-08 20:08:53] INFO - app_setup/middlewares.py:27 in add_middlewares() - Configuring CORS middleware for environment: dev
+[2025-08-08 20:08:53] INFO - app_setup/middlewares.py:30 in add_middlewares() - Allowed origins: ['*']
+[2025-08-08 20:08:53] INFO - app_setup/middlewares.py:45 in add_middlewares() - Adding request logging and error tracking middleware
+[2025-08-08 20:08:53] INFO - app_setup/middlewares.py:57 in add_middlewares() - Development environment - skipping production security middlewares
+[2025-08-08 20:08:53] INFO - app_setup/middlewares.py:61 in add_middlewares() - Development mode - enabling detailed request logging
+[2025-08-08 20:08:53] INFO - app_setup/middlewares.py:63 in add_middlewares() - ✅ All middlewares configured successfully
+[2025-08-08 20:08:53] INFO - app_setup/app_configurator.py:102 in _configure_all_components() - ✅ middlewares configured successfully
+[2025-08-08 20:08:53] INFO - app_setup/app_configurator.py:99 in _configure_all_components() - ⚙️ Configuring exception_handlers
+[2025-08-08 20:08:53] INFO - app_setup/exception_handlers.py:11 in setup_exception_handlers() - Setting up standardized global exception handlers
+[2025-08-08 20:08:53] INFO - api/http/common/exception_handler.py:124 in setup_exception_handlers() - ✅ Exception handlers configured (Beanie/MongoDB style)
+[2025-08-08 20:08:53] INFO - app_setup/app_configurator.py:102 in _configure_all_components() - ✅ exception_handlers configured successfully
+[2025-08-08 20:08:53] INFO - app_setup/app_configurator.py:99 in _configure_all_components() - ⚙️ Configuring routers
+[2025-08-08 20:08:53] INFO - app_setup/routers.py:19 in add_routers() - 🔌 Starting router configuration
+[2025-08-08 20:08:53] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /app-info (1 routes) Tags: ['App Info']
+[2025-08-08 20:08:53] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /users (2 routes) Tags: ['Users']
+[2025-08-08 20:08:53] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /auth (3 routes) Tags: ['Authentication']
+[2025-08-08 20:08:53] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /files (3 routes) Tags: ['files']
+[2025-08-08 20:08:53] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /risk/analysis (2 routes) Tags: ['Risk Analysis (LLM)']
+[2025-08-08 20:08:53] INFO - app_setup/routers.py:64 in add_routers() - 🎯 Router configuration complete: 5/5 successful
+[2025-08-08 20:08:53] INFO - app_setup/app_configurator.py:102 in _configure_all_components() - ✅ routers configured successfully
+[2025-08-08 20:08:53] INFO - app_setup/app_configurator.py:129 in _log_startup_success() - ==================================================
+[2025-08-08 20:08:53] INFO - app_setup/app_configurator.py:130 in _log_startup_success() - 🎉 Hackiathon agents AI configured successfully!
+[2025-08-08 20:08:53] INFO - app_setup/app_configurator.py:131 in _log_startup_success() - 📊 Environment: dev
+[2025-08-08 20:08:53] INFO - app_setup/app_configurator.py:132 in _log_startup_success() - 🔧 Debug mode: True
+[2025-08-08 20:08:53] INFO - app_setup/app_configurator.py:133 in _log_startup_success() - ⚙️ Configured components: middlewares, exception_handlers, routers
+[2025-08-08 20:08:53] INFO - app_setup/app_configurator.py:136 in _log_startup_success() - ==================================================
+[2025-08-08 20:08:53] INFO - infrastructure/logging/logging_config.py:155 in setup_logging() - Logging configured successfully
+[2025-08-08 20:08:56] WARNING - infrastructure/db/connection.py:21 in _build_mongo_client() - Forcing local MongoDB connection per settings (MONGO_FORCE_LOCAL=true)
+[2025-08-08 20:08:56] INFO - app_setup/app_configurator.py:36 in create_app() - 🚀 Creating FastAPI application: Hackiathon agents AI
+[2025-08-08 20:08:56] INFO - app_setup/app_configurator.py:99 in _configure_all_components() - ⚙️ Configuring middlewares
+[2025-08-08 20:08:56] INFO - app_setup/middlewares.py:23 in add_middlewares() - Configuring middlewares for FastAPI application
+[2025-08-08 20:08:56] INFO - app_setup/middlewares.py:27 in add_middlewares() - Configuring CORS middleware for environment: dev
+[2025-08-08 20:08:56] INFO - app_setup/middlewares.py:30 in add_middlewares() - Allowed origins: ['*']
+[2025-08-08 20:08:56] INFO - app_setup/middlewares.py:45 in add_middlewares() - Adding request logging and error tracking middleware
+[2025-08-08 20:08:56] INFO - app_setup/middlewares.py:57 in add_middlewares() - Development environment - skipping production security middlewares
+[2025-08-08 20:08:56] INFO - app_setup/middlewares.py:61 in add_middlewares() - Development mode - enabling detailed request logging
+[2025-08-08 20:08:56] INFO - app_setup/middlewares.py:63 in add_middlewares() - ✅ All middlewares configured successfully
+[2025-08-08 20:08:56] INFO - app_setup/app_configurator.py:102 in _configure_all_components() - ✅ middlewares configured successfully
+[2025-08-08 20:08:56] INFO - app_setup/app_configurator.py:99 in _configure_all_components() - ⚙️ Configuring exception_handlers
+[2025-08-08 20:08:56] INFO - app_setup/exception_handlers.py:11 in setup_exception_handlers() - Setting up standardized global exception handlers
+[2025-08-08 20:08:56] INFO - api/http/common/exception_handler.py:124 in setup_exception_handlers() - ✅ Exception handlers configured (Beanie/MongoDB style)
+[2025-08-08 20:08:56] INFO - app_setup/app_configurator.py:102 in _configure_all_components() - ✅ exception_handlers configured successfully
+[2025-08-08 20:08:56] INFO - app_setup/app_configurator.py:99 in _configure_all_components() - ⚙️ Configuring routers
+[2025-08-08 20:08:56] INFO - app_setup/routers.py:19 in add_routers() - 🔌 Starting router configuration
+[2025-08-08 20:08:56] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /app-info (1 routes) Tags: ['App Info']
+[2025-08-08 20:08:56] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /users (2 routes) Tags: ['Users']
+[2025-08-08 20:08:56] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /auth (3 routes) Tags: ['Authentication']
+[2025-08-08 20:08:56] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /files (3 routes) Tags: ['files']
+[2025-08-08 20:08:56] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /risk/analysis (2 routes) Tags: ['Risk Analysis (LLM)']
+[2025-08-08 20:08:56] INFO - app_setup/routers.py:64 in add_routers() - 🎯 Router configuration complete: 5/5 successful
+[2025-08-08 20:08:56] INFO - app_setup/app_configurator.py:102 in _configure_all_components() - ✅ routers configured successfully
+[2025-08-08 20:08:56] INFO - app_setup/app_configurator.py:129 in _log_startup_success() - ==================================================
+[2025-08-08 20:08:56] INFO - app_setup/app_configurator.py:130 in _log_startup_success() - 🎉 Hackiathon agents AI configured successfully!
+[2025-08-08 20:08:56] INFO - app_setup/app_configurator.py:131 in _log_startup_success() - 📊 Environment: dev
+[2025-08-08 20:08:56] INFO - app_setup/app_configurator.py:132 in _log_startup_success() - 🔧 Debug mode: True
+[2025-08-08 20:08:56] INFO - app_setup/app_configurator.py:133 in _log_startup_success() - ⚙️ Configured components: exception_handlers, middlewares, routers
+[2025-08-08 20:08:56] INFO - app_setup/app_configurator.py:136 in _log_startup_success() - ==================================================
+[2025-08-08 20:08:56] INFO - app_setup/app_configurator.py:36 in create_app() - 🚀 Creating FastAPI application: Hackiathon agents AI
+[2025-08-08 20:08:56] INFO - app_setup/app_configurator.py:99 in _configure_all_components() - ⚙️ Configuring middlewares
+[2025-08-08 20:08:56] INFO - app_setup/middlewares.py:23 in add_middlewares() - Configuring middlewares for FastAPI application
+[2025-08-08 20:08:56] INFO - app_setup/middlewares.py:27 in add_middlewares() - Configuring CORS middleware for environment: dev
+[2025-08-08 20:08:56] INFO - app_setup/middlewares.py:30 in add_middlewares() - Allowed origins: ['*']
+[2025-08-08 20:08:56] INFO - app_setup/middlewares.py:45 in add_middlewares() - Adding request logging and error tracking middleware
+[2025-08-08 20:08:56] INFO - app_setup/middlewares.py:57 in add_middlewares() - Development environment - skipping production security middlewares
+[2025-08-08 20:08:56] INFO - app_setup/middlewares.py:61 in add_middlewares() - Development mode - enabling detailed request logging
+[2025-08-08 20:08:56] INFO - app_setup/middlewares.py:63 in add_middlewares() - ✅ All middlewares configured successfully
+[2025-08-08 20:08:56] INFO - app_setup/app_configurator.py:102 in _configure_all_components() - ✅ middlewares configured successfully
+[2025-08-08 20:08:56] INFO - app_setup/app_configurator.py:99 in _configure_all_components() - ⚙️ Configuring exception_handlers
+[2025-08-08 20:08:56] INFO - app_setup/exception_handlers.py:11 in setup_exception_handlers() - Setting up standardized global exception handlers
+[2025-08-08 20:08:56] INFO - api/http/common/exception_handler.py:124 in setup_exception_handlers() - ✅ Exception handlers configured (Beanie/MongoDB style)
+[2025-08-08 20:08:56] INFO - app_setup/app_configurator.py:102 in _configure_all_components() - ✅ exception_handlers configured successfully
+[2025-08-08 20:08:57] INFO - app_setup/app_configurator.py:99 in _configure_all_components() - ⚙️ Configuring routers
+[2025-08-08 20:08:57] INFO - app_setup/routers.py:19 in add_routers() - 🔌 Starting router configuration
+[2025-08-08 20:08:57] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /app-info (1 routes) Tags: ['App Info']
+[2025-08-08 20:08:57] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /users (2 routes) Tags: ['Users']
+[2025-08-08 20:08:57] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /auth (3 routes) Tags: ['Authentication']
+[2025-08-08 20:08:57] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /files (3 routes) Tags: ['files']
+[2025-08-08 20:08:57] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /risk/analysis (2 routes) Tags: ['Risk Analysis (LLM)']
+[2025-08-08 20:08:57] INFO - app_setup/routers.py:64 in add_routers() - 🎯 Router configuration complete: 5/5 successful
+[2025-08-08 20:08:57] INFO - app_setup/app_configurator.py:102 in _configure_all_components() - ✅ routers configured successfully
+[2025-08-08 20:08:57] INFO - app_setup/app_configurator.py:129 in _log_startup_success() - ==================================================
+[2025-08-08 20:08:57] INFO - app_setup/app_configurator.py:130 in _log_startup_success() - 🎉 Hackiathon agents AI configured successfully!
+[2025-08-08 20:08:57] INFO - app_setup/app_configurator.py:131 in _log_startup_success() - 📊 Environment: dev
+[2025-08-08 20:08:57] INFO - app_setup/app_configurator.py:132 in _log_startup_success() - 🔧 Debug mode: True
+[2025-08-08 20:08:57] INFO - app_setup/app_configurator.py:133 in _log_startup_success() - ⚙️ Configured components: exception_handlers, middlewares, routers
+[2025-08-08 20:08:57] INFO - app_setup/app_configurator.py:136 in _log_startup_success() - ==================================================
+[2025-08-08 20:08:57] INFO - app_setup/lifespan.py:16 in lifespan() - 🚀 Starting application...
+[2025-08-08 20:08:57] WARNING - infrastructure/db/connection.py:21 in _build_mongo_client() - Forcing local MongoDB connection per settings (MONGO_FORCE_LOCAL=true)
+[2025-08-08 20:08:57] INFO - app_setup/lifespan.py:21 in lifespan() - ✅ Beanie ODM initialized
+[2025-08-08 20:10:25] INFO - infrastructure/middleware/logging_middleware.py:26 in dispatch() - [c5484d27] GET http://127.0.0.1:8080/app-info/ - IP: 127.0.0.1 - User-Agent: node...
+[2025-08-08 20:10:25] INFO - api/http/routes/app_info_routes.py:18 in get_app_info() - Fetching app info
+[2025-08-08 20:10:25] INFO - infrastructure/db/repositories/app_info_repository.py:19 in get_app_info() - Fetching app info from Beanie
+[2025-08-08 20:10:25] WARNING - infrastructure/db/repositories/app_info_repository.py:22 in get_app_info() - Beanie is not initialized; returning no app info
+[2025-08-08 20:10:25] WARNING - api/http/common/exception_handler.py:20 in handle_domain_exception() - [app_info_not_found] App information not found - Path: http://127.0.0.1:8080/app-info/
+[2025-08-08 20:10:25] INFO - infrastructure/middleware/logging_middleware.py:41 in dispatch() - [c5484d27] GET http://127.0.0.1:8080/app-info/ - Status: 404 - Time: 0.009s
+[2025-08-08 20:10:25] INFO - infrastructure/middleware/logging_middleware.py:26 in dispatch() - [121c9f55] GET http://127.0.0.1:8080/app-info/ - IP: 127.0.0.1 - User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWeb...
+[2025-08-08 20:10:25] INFO - api/http/routes/app_info_routes.py:18 in get_app_info() - Fetching app info
+[2025-08-08 20:10:25] INFO - infrastructure/db/repositories/app_info_repository.py:19 in get_app_info() - Fetching app info from Beanie
+[2025-08-08 20:10:25] WARNING - infrastructure/db/repositories/app_info_repository.py:22 in get_app_info() - Beanie is not initialized; returning no app info
+[2025-08-08 20:10:25] WARNING - api/http/common/exception_handler.py:20 in handle_domain_exception() - [app_info_not_found] App information not found - Path: http://127.0.0.1:8080/app-info/
+[2025-08-08 20:10:25] INFO - infrastructure/middleware/logging_middleware.py:41 in dispatch() - [121c9f55] GET http://127.0.0.1:8080/app-info/ - Status: 404 - Time: 0.012s
+[2025-08-08 20:10:38] INFO - infrastructure/middleware/logging_middleware.py:26 in dispatch() - [9a66a507] GET http://127.0.0.1:8080/app-info/ - IP: 127.0.0.1 - User-Agent: node...
+[2025-08-08 20:10:38] INFO - api/http/routes/app_info_routes.py:18 in get_app_info() - Fetching app info
+[2025-08-08 20:10:38] INFO - infrastructure/db/repositories/app_info_repository.py:19 in get_app_info() - Fetching app info from Beanie
+[2025-08-08 20:10:38] WARNING - infrastructure/db/repositories/app_info_repository.py:22 in get_app_info() - Beanie is not initialized; returning no app info
+[2025-08-08 20:10:38] WARNING - api/http/common/exception_handler.py:20 in handle_domain_exception() - [app_info_not_found] App information not found - Path: http://127.0.0.1:8080/app-info/
+[2025-08-08 20:10:38] INFO - infrastructure/middleware/logging_middleware.py:41 in dispatch() - [9a66a507] GET http://127.0.0.1:8080/app-info/ - Status: 404 - Time: 0.011s
+[2025-08-08 20:10:38] INFO - infrastructure/middleware/logging_middleware.py:26 in dispatch() - [60091f86] GET http://127.0.0.1:8080/app-info/ - IP: 127.0.0.1 - User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWeb...
+[2025-08-08 20:10:38] INFO - api/http/routes/app_info_routes.py:18 in get_app_info() - Fetching app info
+[2025-08-08 20:10:38] INFO - infrastructure/db/repositories/app_info_repository.py:19 in get_app_info() - Fetching app info from Beanie
+[2025-08-08 20:10:38] WARNING - infrastructure/db/repositories/app_info_repository.py:22 in get_app_info() - Beanie is not initialized; returning no app info
+[2025-08-08 20:10:38] WARNING - api/http/common/exception_handler.py:20 in handle_domain_exception() - [app_info_not_found] App information not found - Path: http://127.0.0.1:8080/app-info/
+[2025-08-08 20:10:38] INFO - infrastructure/middleware/logging_middleware.py:41 in dispatch() - [60091f86] GET http://127.0.0.1:8080/app-info/ - Status: 404 - Time: 0.030s
+[2025-08-08 20:10:56] INFO - infrastructure/middleware/logging_middleware.py:26 in dispatch() - [56334bba] OPTIONS http://127.0.0.1:8080/auth/login - IP: 127.0.0.1 - User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWeb...
+[2025-08-08 20:10:56] INFO - infrastructure/middleware/logging_middleware.py:41 in dispatch() - [56334bba] OPTIONS http://127.0.0.1:8080/auth/login - Status: 200 - Time: 0.000s
+[2025-08-08 20:10:57] INFO - infrastructure/middleware/logging_middleware.py:26 in dispatch() - [0c5188f4] POST http://127.0.0.1:8080/auth/login - IP: 127.0.0.1 - User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWeb...
+[2025-08-08 20:10:57] INFO - api/http/routes/auth_routes.py:32 in login() - Login attempt for email: lesquel1319@gmail.com
+[2025-08-08 20:10:57] INFO - infrastructure/logging/decorators.py:49 in _log_message() - → LoginUserUseCase.execute
+[2025-08-08 20:10:57] INFO - application/use_cases/auth/login_user.py:49 in execute() - Login attempt for email: lesquel1319@gmail.com
+[2025-08-08 20:10:57] WARNING - application/use_cases/auth/login_user.py:58 in execute() - Login failed - user not found: lesquel1319@gmail.com
+[2025-08-08 20:10:57] ERROR - infrastructure/logging/decorators.py:92 in _log_execution_error() - ✗ LoginUserUseCase.execute failed: Invalid credentials (0.023s)
+[2025-08-08 20:10:57] WARNING - api/http/common/exception_handler.py:20 in handle_domain_exception() - [authentication_error] Invalid credentials - Path: http://127.0.0.1:8080/auth/login
+[2025-08-08 20:10:57] INFO - infrastructure/middleware/logging_middleware.py:41 in dispatch() - [0c5188f4] POST http://127.0.0.1:8080/auth/login - Status: 401 - Time: 0.444s
+[2025-08-08 20:12:50] INFO - infrastructure/middleware/logging_middleware.py:26 in dispatch() - [cb9c08be] POST http://127.0.0.1:8080/auth/login - IP: 127.0.0.1 - User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWeb...
+[2025-08-08 20:12:50] INFO - api/http/routes/auth_routes.py:32 in login() - Login attempt for email: lesquel1319@gmail.com
+[2025-08-08 20:12:50] INFO - infrastructure/logging/decorators.py:49 in _log_message() - → LoginUserUseCase.execute
+[2025-08-08 20:12:50] INFO - application/use_cases/auth/login_user.py:49 in execute() - Login attempt for email: lesquel1319@gmail.com
+[2025-08-08 20:12:50] WARNING - application/use_cases/auth/login_user.py:58 in execute() - Login failed - user not found: lesquel1319@gmail.com
+[2025-08-08 20:12:50] ERROR - infrastructure/logging/decorators.py:92 in _log_execution_error() - ✗ LoginUserUseCase.execute failed: Invalid credentials (0.015s)
+[2025-08-08 20:12:50] WARNING - api/http/common/exception_handler.py:20 in handle_domain_exception() - [authentication_error] Invalid credentials - Path: http://127.0.0.1:8080/auth/login
+[2025-08-08 20:12:50] INFO - infrastructure/middleware/logging_middleware.py:41 in dispatch() - [cb9c08be] POST http://127.0.0.1:8080/auth/login - Status: 401 - Time: 0.046s
+[2025-08-08 20:12:56] INFO - infrastructure/middleware/logging_middleware.py:26 in dispatch() - [e1cca165] POST http://127.0.0.1:8080/auth/login - IP: 127.0.0.1 - User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWeb...
+[2025-08-08 20:12:56] INFO - api/http/routes/auth_routes.py:32 in login() - Login attempt for email: lesquel1319@gmail.com
+[2025-08-08 20:12:56] INFO - infrastructure/logging/decorators.py:49 in _log_message() - → LoginUserUseCase.execute
+[2025-08-08 20:12:56] INFO - application/use_cases/auth/login_user.py:49 in execute() - Login attempt for email: lesquel1319@gmail.com
+[2025-08-08 20:12:56] WARNING - application/use_cases/auth/login_user.py:58 in execute() - Login failed - user not found: lesquel1319@gmail.com
+[2025-08-08 20:12:56] ERROR - infrastructure/logging/decorators.py:92 in _log_execution_error() - ✗ LoginUserUseCase.execute failed: Invalid credentials (0.008s)
+[2025-08-08 20:12:56] WARNING - api/http/common/exception_handler.py:20 in handle_domain_exception() - [authentication_error] Invalid credentials - Path: http://127.0.0.1:8080/auth/login
+[2025-08-08 20:12:56] INFO - infrastructure/middleware/logging_middleware.py:41 in dispatch() - [e1cca165] POST http://127.0.0.1:8080/auth/login - Status: 401 - Time: 0.035s
+[2025-08-08 20:13:11] INFO - infrastructure/middleware/logging_middleware.py:26 in dispatch() - [5d1fd3e1] POST http://127.0.0.1:8080/auth/register - IP: 127.0.0.1 - User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWeb...
+[2025-08-08 20:13:11] WARNING - api/http/common/exception_handler.py:31 in handle_validation_error() - Validation error: 1 field(s) - Path: http://127.0.0.1:8080/auth/register
+[2025-08-08 20:13:11] INFO - infrastructure/middleware/logging_middleware.py:41 in dispatch() - [5d1fd3e1] POST http://127.0.0.1:8080/auth/register - Status: 400 - Time: 0.040s
+[2025-08-08 20:13:20] INFO - infrastructure/middleware/logging_middleware.py:26 in dispatch() - [1490cebb] POST http://127.0.0.1:8080/auth/register - IP: 127.0.0.1 - User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWeb...
+[2025-08-08 20:13:20] INFO - api/http/routes/auth_routes.py:51 in register() - Registration attempt for email: usuario@ejemplo.com
+[2025-08-08 20:13:20] INFO - infrastructure/logging/decorators.py:49 in _log_message() - → RegisterUserUseCase.execute
+[2025-08-08 20:13:20] INFO - application/use_cases/auth/register_user.py:29 in execute() - Registration attempt for email: usuario@ejemplo.com
+[2025-08-08 20:13:20] INFO - application/use_cases/auth/register_user.py:62 in execute() - Successful registration for user: usuario@ejemplo.com
+[2025-08-08 20:13:20] INFO - infrastructure/logging/decorators.py:49 in _log_message() - ← RegisterUserUseCase.execute -> UserBaseResponseDTO (0.468s)
+[2025-08-08 20:13:20] INFO - api/http/routes/auth_routes.py:56 in register() - Successful registration for user: usuario@ejemplo.com
+[2025-08-08 20:13:20] INFO - infrastructure/middleware/logging_middleware.py:41 in dispatch() - [1490cebb] POST http://127.0.0.1:8080/auth/register - Status: 200 - Time: 0.492s
+[2025-08-08 20:13:47] INFO - infrastructure/middleware/logging_middleware.py:26 in dispatch() - [a9f2ca03] POST http://127.0.0.1:8080/auth/login - IP: 127.0.0.1 - User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWeb...
+[2025-08-08 20:13:47] INFO - api/http/routes/auth_routes.py:32 in login() - Login attempt for email: usuario@ejemplo.com
+[2025-08-08 20:13:47] INFO - infrastructure/logging/decorators.py:49 in _log_message() - → LoginUserUseCase.execute
+[2025-08-08 20:13:47] INFO - application/use_cases/auth/login_user.py:49 in execute() - Login attempt for email: usuario@ejemplo.com
+[2025-08-08 20:13:47] WARNING - application/use_cases/auth/login_user.py:58 in execute() - Login failed - user not found: usuario@ejemplo.com
+[2025-08-08 20:13:47] ERROR - infrastructure/logging/decorators.py:92 in _log_execution_error() - ✗ LoginUserUseCase.execute failed: Invalid credentials (0.008s)
+[2025-08-08 20:13:47] WARNING - api/http/common/exception_handler.py:20 in handle_domain_exception() - [authentication_error] Invalid credentials - Path: http://127.0.0.1:8080/auth/login
+[2025-08-08 20:13:47] INFO - infrastructure/middleware/logging_middleware.py:41 in dispatch() - [a9f2ca03] POST http://127.0.0.1:8080/auth/login - Status: 401 - Time: 0.027s
+[2025-08-08 20:14:24] INFO - infrastructure/middleware/logging_middleware.py:26 in dispatch() - [b82b2ae3] GET http://127.0.0.1:8080/app-info/ - IP: 127.0.0.1 - User-Agent: node...
+[2025-08-08 20:14:24] INFO - api/http/routes/app_info_routes.py:18 in get_app_info() - Fetching app info
+[2025-08-08 20:14:24] INFO - infrastructure/db/repositories/app_info_repository.py:19 in get_app_info() - Fetching app info from Beanie
+[2025-08-08 20:14:24] WARNING - infrastructure/db/repositories/app_info_repository.py:22 in get_app_info() - Beanie is not initialized; returning no app info
+[2025-08-08 20:14:24] WARNING - api/http/common/exception_handler.py:20 in handle_domain_exception() - [app_info_not_found] App information not found - Path: http://127.0.0.1:8080/app-info/
+[2025-08-08 20:14:24] INFO - infrastructure/middleware/logging_middleware.py:41 in dispatch() - [b82b2ae3] GET http://127.0.0.1:8080/app-info/ - Status: 404 - Time: 0.032s
+[2025-08-08 20:14:24] INFO - infrastructure/middleware/logging_middleware.py:26 in dispatch() - [65047586] GET http://127.0.0.1:8080/app-info/ - IP: 127.0.0.1 - User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWeb...
+[2025-08-08 20:14:24] INFO - api/http/routes/app_info_routes.py:18 in get_app_info() - Fetching app info
+[2025-08-08 20:14:24] INFO - infrastructure/db/repositories/app_info_repository.py:19 in get_app_info() - Fetching app info from Beanie
+[2025-08-08 20:14:24] WARNING - infrastructure/db/repositories/app_info_repository.py:22 in get_app_info() - Beanie is not initialized; returning no app info
+[2025-08-08 20:14:24] WARNING - api/http/common/exception_handler.py:20 in handle_domain_exception() - [app_info_not_found] App information not found - Path: http://127.0.0.1:8080/app-info/
+[2025-08-08 20:14:24] INFO - infrastructure/middleware/logging_middleware.py:41 in dispatch() - [65047586] GET http://127.0.0.1:8080/app-info/ - Status: 404 - Time: 0.013s
+[2025-08-08 20:14:35] INFO - infrastructure/middleware/logging_middleware.py:26 in dispatch() - [af9e6847] POST http://127.0.0.1:8080/auth/login - IP: 127.0.0.1 - User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWeb...
+[2025-08-08 20:14:35] INFO - api/http/routes/auth_routes.py:32 in login() - Login attempt for email: usuario@ejemplo.com
+[2025-08-08 20:14:35] INFO - infrastructure/logging/decorators.py:49 in _log_message() - → LoginUserUseCase.execute
+[2025-08-08 20:14:35] INFO - application/use_cases/auth/login_user.py:49 in execute() - Login attempt for email: usuario@ejemplo.com
+[2025-08-08 20:14:35] WARNING - application/use_cases/auth/login_user.py:58 in execute() - Login failed - user not found: usuario@ejemplo.com
+[2025-08-08 20:14:35] ERROR - infrastructure/logging/decorators.py:92 in _log_execution_error() - ✗ LoginUserUseCase.execute failed: Invalid credentials (0.007s)
+[2025-08-08 20:14:35] WARNING - api/http/common/exception_handler.py:20 in handle_domain_exception() - [authentication_error] Invalid credentials - Path: http://127.0.0.1:8080/auth/login
+[2025-08-08 20:14:35] INFO - infrastructure/middleware/logging_middleware.py:41 in dispatch() - [af9e6847] POST http://127.0.0.1:8080/auth/login - Status: 401 - Time: 0.031s
+[2025-08-08 20:15:14] INFO - infrastructure/middleware/logging_middleware.py:26 in dispatch() - [bd45ad4e] POST http://127.0.0.1:8080/auth/login - IP: 127.0.0.1 - User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWeb...
+[2025-08-08 20:15:14] INFO - api/http/routes/auth_routes.py:32 in login() - Login attempt for email: usuario@ejemplo.com
+[2025-08-08 20:15:14] INFO - infrastructure/logging/decorators.py:49 in _log_message() - → LoginUserUseCase.execute
+[2025-08-08 20:15:14] INFO - application/use_cases/auth/login_user.py:49 in execute() - Login attempt for email: usuario@ejemplo.com
+[2025-08-08 20:15:14] WARNING - application/use_cases/auth/login_user.py:58 in execute() - Login failed - user not found: usuario@ejemplo.com
+[2025-08-08 20:15:14] ERROR - infrastructure/logging/decorators.py:92 in _log_execution_error() - ✗ LoginUserUseCase.execute failed: Invalid credentials (0.006s)
+[2025-08-08 20:15:14] WARNING - api/http/common/exception_handler.py:20 in handle_domain_exception() - [authentication_error] Invalid credentials - Path: http://127.0.0.1:8080/auth/login
+[2025-08-08 20:15:14] INFO - infrastructure/middleware/logging_middleware.py:41 in dispatch() - [bd45ad4e] POST http://127.0.0.1:8080/auth/login - Status: 401 - Time: 0.026s
+[2025-08-08 20:20:06] INFO - app_setup/lifespan.py:31 in lifespan() - 👋 Shutting down application...
+[2025-08-08 20:20:18] INFO - infrastructure/middleware/logging_middleware.py:26 in dispatch() - [02edeb0b] POST http://127.0.0.1:8080/auth/login - IP: 127.0.0.1 - User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWeb...
+[2025-08-08 20:20:18] INFO - api/http/routes/auth_routes.py:32 in login() - Login attempt for email: usuario@ejemplo.com
+[2025-08-08 20:20:18] INFO - infrastructure/logging/decorators.py:49 in _log_message() - → LoginUserUseCase.execute
+[2025-08-08 20:20:18] INFO - application/use_cases/auth/login_user.py:49 in execute() - Login attempt for email: usuario@ejemplo.com
+[2025-08-08 20:20:18] WARNING - application/use_cases/auth/login_user.py:58 in execute() - Login failed - user not found: usuario@ejemplo.com
+[2025-08-08 20:20:18] ERROR - infrastructure/logging/decorators.py:92 in _log_execution_error() - ✗ LoginUserUseCase.execute failed: Invalid credentials (0.010s)
+[2025-08-08 20:20:18] WARNING - api/http/common/exception_handler.py:20 in handle_domain_exception() - [authentication_error] Invalid credentials - Path: http://127.0.0.1:8080/auth/login
+[2025-08-08 20:20:18] INFO - infrastructure/middleware/logging_middleware.py:41 in dispatch() - [02edeb0b] POST http://127.0.0.1:8080/auth/login - Status: 401 - Time: 0.032s
+[2025-08-08 20:20:20] INFO - infrastructure/middleware/logging_middleware.py:26 in dispatch() - [6d9b7523] POST http://127.0.0.1:8080/auth/login - IP: 127.0.0.1 - User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWeb...
+[2025-08-08 20:20:20] INFO - api/http/routes/auth_routes.py:32 in login() - Login attempt for email: usuario@ejemplo.com
+[2025-08-08 20:20:20] INFO - infrastructure/logging/decorators.py:49 in _log_message() - → LoginUserUseCase.execute
+[2025-08-08 20:20:20] INFO - application/use_cases/auth/login_user.py:49 in execute() - Login attempt for email: usuario@ejemplo.com
+[2025-08-08 20:20:20] WARNING - application/use_cases/auth/login_user.py:58 in execute() - Login failed - user not found: usuario@ejemplo.com
+[2025-08-08 20:20:20] ERROR - infrastructure/logging/decorators.py:92 in _log_execution_error() - ✗ LoginUserUseCase.execute failed: Invalid credentials (0.011s)
+[2025-08-08 20:20:20] WARNING - api/http/common/exception_handler.py:20 in handle_domain_exception() - [authentication_error] Invalid credentials - Path: http://127.0.0.1:8080/auth/login
+[2025-08-08 20:20:20] INFO - infrastructure/middleware/logging_middleware.py:41 in dispatch() - [6d9b7523] POST http://127.0.0.1:8080/auth/login - Status: 401 - Time: 0.035s
+[2025-08-08 20:20:23] INFO - app_setup/lifespan.py:31 in lifespan() - 👋 Shutting down application...
+[2025-08-08 20:20:32] INFO - infrastructure/logging/logging_config.py:155 in setup_logging() - Logging configured successfully
+[2025-08-08 20:20:50] WARNING - infrastructure/db/connection.py:21 in _build_mongo_client() - Forcing local MongoDB connection per settings (MONGO_FORCE_LOCAL=true)
+[2025-08-08 20:20:50] INFO - app_setup/app_configurator.py:36 in create_app() - 🚀 Creating FastAPI application: Hackiathon agents AI
+[2025-08-08 20:20:50] INFO - app_setup/app_configurator.py:99 in _configure_all_components() - ⚙️ Configuring middlewares
+[2025-08-08 20:20:50] INFO - app_setup/middlewares.py:23 in add_middlewares() - Configuring middlewares for FastAPI application
+[2025-08-08 20:20:50] INFO - app_setup/middlewares.py:27 in add_middlewares() - Configuring CORS middleware for environment: dev
+[2025-08-08 20:20:50] INFO - app_setup/middlewares.py:30 in add_middlewares() - Allowed origins: ['*']
+[2025-08-08 20:20:50] INFO - app_setup/middlewares.py:45 in add_middlewares() - Adding request logging and error tracking middleware
+[2025-08-08 20:20:50] INFO - app_setup/middlewares.py:57 in add_middlewares() - Development environment - skipping production security middlewares
+[2025-08-08 20:20:50] INFO - app_setup/middlewares.py:61 in add_middlewares() - Development mode - enabling detailed request logging
+[2025-08-08 20:20:50] INFO - app_setup/middlewares.py:63 in add_middlewares() - ✅ All middlewares configured successfully
+[2025-08-08 20:20:50] INFO - app_setup/app_configurator.py:102 in _configure_all_components() - ✅ middlewares configured successfully
+[2025-08-08 20:20:50] INFO - app_setup/app_configurator.py:99 in _configure_all_components() - ⚙️ Configuring exception_handlers
+[2025-08-08 20:20:50] INFO - app_setup/exception_handlers.py:11 in setup_exception_handlers() - Setting up standardized global exception handlers
+[2025-08-08 20:20:50] INFO - api/http/common/exception_handler.py:124 in setup_exception_handlers() - ✅ Exception handlers configured (Beanie/MongoDB style)
+[2025-08-08 20:20:50] INFO - app_setup/app_configurator.py:102 in _configure_all_components() - ✅ exception_handlers configured successfully
+[2025-08-08 20:20:50] INFO - app_setup/app_configurator.py:99 in _configure_all_components() - ⚙️ Configuring routers
+[2025-08-08 20:20:50] INFO - app_setup/routers.py:19 in add_routers() - 🔌 Starting router configuration
+[2025-08-08 20:20:50] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /app-info (1 routes) Tags: ['App Info']
+[2025-08-08 20:20:50] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /users (2 routes) Tags: ['Users']
+[2025-08-08 20:20:50] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /auth (3 routes) Tags: ['Authentication']
+[2025-08-08 20:20:50] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /files (3 routes) Tags: ['files']
+[2025-08-08 20:20:50] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /risk/analysis (2 routes) Tags: ['Risk Analysis (LLM)']
+[2025-08-08 20:20:50] INFO - app_setup/routers.py:64 in add_routers() - 🎯 Router configuration complete: 5/5 successful
+[2025-08-08 20:20:50] INFO - app_setup/app_configurator.py:102 in _configure_all_components() - ✅ routers configured successfully
+[2025-08-08 20:20:50] INFO - app_setup/app_configurator.py:129 in _log_startup_success() - ==================================================
+[2025-08-08 20:20:50] INFO - app_setup/app_configurator.py:130 in _log_startup_success() - 🎉 Hackiathon agents AI configured successfully!
+[2025-08-08 20:20:50] INFO - app_setup/app_configurator.py:131 in _log_startup_success() - 📊 Environment: dev
+[2025-08-08 20:20:50] INFO - app_setup/app_configurator.py:132 in _log_startup_success() - 🔧 Debug mode: True
+[2025-08-08 20:20:50] INFO - app_setup/app_configurator.py:133 in _log_startup_success() - ⚙️ Configured components: middlewares, exception_handlers, routers
+[2025-08-08 20:20:50] INFO - app_setup/app_configurator.py:136 in _log_startup_success() - ==================================================
+[2025-08-08 20:20:51] INFO - infrastructure/logging/logging_config.py:155 in setup_logging() - Logging configured successfully
+[2025-08-08 20:20:53] WARNING - infrastructure/db/connection.py:21 in _build_mongo_client() - Forcing local MongoDB connection per settings (MONGO_FORCE_LOCAL=true)
+[2025-08-08 20:20:53] INFO - app_setup/app_configurator.py:36 in create_app() - 🚀 Creating FastAPI application: Hackiathon agents AI
+[2025-08-08 20:20:53] INFO - app_setup/app_configurator.py:99 in _configure_all_components() - ⚙️ Configuring middlewares
+[2025-08-08 20:20:53] INFO - app_setup/middlewares.py:23 in add_middlewares() - Configuring middlewares for FastAPI application
+[2025-08-08 20:20:53] INFO - app_setup/middlewares.py:27 in add_middlewares() - Configuring CORS middleware for environment: dev
+[2025-08-08 20:20:53] INFO - app_setup/middlewares.py:30 in add_middlewares() - Allowed origins: ['*']
+[2025-08-08 20:20:53] INFO - app_setup/middlewares.py:45 in add_middlewares() - Adding request logging and error tracking middleware
+[2025-08-08 20:20:53] INFO - app_setup/middlewares.py:57 in add_middlewares() - Development environment - skipping production security middlewares
+[2025-08-08 20:20:53] INFO - app_setup/middlewares.py:61 in add_middlewares() - Development mode - enabling detailed request logging
+[2025-08-08 20:20:53] INFO - app_setup/middlewares.py:63 in add_middlewares() - ✅ All middlewares configured successfully
+[2025-08-08 20:20:53] INFO - app_setup/app_configurator.py:102 in _configure_all_components() - ✅ middlewares configured successfully
+[2025-08-08 20:20:53] INFO - app_setup/app_configurator.py:99 in _configure_all_components() - ⚙️ Configuring exception_handlers
+[2025-08-08 20:20:53] INFO - app_setup/exception_handlers.py:11 in setup_exception_handlers() - Setting up standardized global exception handlers
+[2025-08-08 20:20:53] INFO - api/http/common/exception_handler.py:124 in setup_exception_handlers() - ✅ Exception handlers configured (Beanie/MongoDB style)
+[2025-08-08 20:20:53] INFO - app_setup/app_configurator.py:102 in _configure_all_components() - ✅ exception_handlers configured successfully
+[2025-08-08 20:20:53] INFO - app_setup/app_configurator.py:99 in _configure_all_components() - ⚙️ Configuring routers
+[2025-08-08 20:20:53] INFO - app_setup/routers.py:19 in add_routers() - 🔌 Starting router configuration
+[2025-08-08 20:20:53] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /app-info (1 routes) Tags: ['App Info']
+[2025-08-08 20:20:53] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /users (2 routes) Tags: ['Users']
+[2025-08-08 20:20:53] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /auth (3 routes) Tags: ['Authentication']
+[2025-08-08 20:20:53] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /files (3 routes) Tags: ['files']
+[2025-08-08 20:20:53] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /risk/analysis (2 routes) Tags: ['Risk Analysis (LLM)']
+[2025-08-08 20:20:53] INFO - app_setup/routers.py:64 in add_routers() - 🎯 Router configuration complete: 5/5 successful
+[2025-08-08 20:20:53] INFO - app_setup/app_configurator.py:102 in _configure_all_components() - ✅ routers configured successfully
+[2025-08-08 20:20:53] INFO - app_setup/app_configurator.py:129 in _log_startup_success() - ==================================================
+[2025-08-08 20:20:53] INFO - app_setup/app_configurator.py:130 in _log_startup_success() - 🎉 Hackiathon agents AI configured successfully!
+[2025-08-08 20:20:53] INFO - app_setup/app_configurator.py:131 in _log_startup_success() - 📊 Environment: dev
+[2025-08-08 20:20:53] INFO - app_setup/app_configurator.py:132 in _log_startup_success() - 🔧 Debug mode: True
+[2025-08-08 20:20:53] INFO - app_setup/app_configurator.py:133 in _log_startup_success() - ⚙️ Configured components: routers, exception_handlers, middlewares
+[2025-08-08 20:20:53] INFO - app_setup/app_configurator.py:136 in _log_startup_success() - ==================================================
+[2025-08-08 20:20:53] INFO - app_setup/app_configurator.py:36 in create_app() - 🚀 Creating FastAPI application: Hackiathon agents AI
+[2025-08-08 20:20:53] INFO - app_setup/app_configurator.py:99 in _configure_all_components() - ⚙️ Configuring middlewares
+[2025-08-08 20:20:53] INFO - app_setup/middlewares.py:23 in add_middlewares() - Configuring middlewares for FastAPI application
+[2025-08-08 20:20:53] INFO - app_setup/middlewares.py:27 in add_middlewares() - Configuring CORS middleware for environment: dev
+[2025-08-08 20:20:53] INFO - app_setup/middlewares.py:30 in add_middlewares() - Allowed origins: ['*']
+[2025-08-08 20:20:53] INFO - app_setup/middlewares.py:45 in add_middlewares() - Adding request logging and error tracking middleware
+[2025-08-08 20:20:53] INFO - app_setup/middlewares.py:57 in add_middlewares() - Development environment - skipping production security middlewares
+[2025-08-08 20:20:53] INFO - app_setup/middlewares.py:61 in add_middlewares() - Development mode - enabling detailed request logging
+[2025-08-08 20:20:53] INFO - app_setup/middlewares.py:63 in add_middlewares() - ✅ All middlewares configured successfully
+[2025-08-08 20:20:53] INFO - app_setup/app_configurator.py:102 in _configure_all_components() - ✅ middlewares configured successfully
+[2025-08-08 20:20:53] INFO - app_setup/app_configurator.py:99 in _configure_all_components() - ⚙️ Configuring exception_handlers
+[2025-08-08 20:20:53] INFO - app_setup/exception_handlers.py:11 in setup_exception_handlers() - Setting up standardized global exception handlers
+[2025-08-08 20:20:53] INFO - api/http/common/exception_handler.py:124 in setup_exception_handlers() - ✅ Exception handlers configured (Beanie/MongoDB style)
+[2025-08-08 20:20:53] INFO - app_setup/app_configurator.py:102 in _configure_all_components() - ✅ exception_handlers configured successfully
+[2025-08-08 20:20:53] INFO - app_setup/app_configurator.py:99 in _configure_all_components() - ⚙️ Configuring routers
+[2025-08-08 20:20:53] INFO - app_setup/routers.py:19 in add_routers() - 🔌 Starting router configuration
+[2025-08-08 20:20:53] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /app-info (1 routes) Tags: ['App Info']
+[2025-08-08 20:20:53] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /users (2 routes) Tags: ['Users']
+[2025-08-08 20:20:53] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /auth (3 routes) Tags: ['Authentication']
+[2025-08-08 20:20:53] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /files (3 routes) Tags: ['files']
+[2025-08-08 20:20:53] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /risk/analysis (2 routes) Tags: ['Risk Analysis (LLM)']
+[2025-08-08 20:20:53] INFO - app_setup/routers.py:64 in add_routers() - 🎯 Router configuration complete: 5/5 successful
+[2025-08-08 20:20:53] INFO - app_setup/app_configurator.py:102 in _configure_all_components() - ✅ routers configured successfully
+[2025-08-08 20:20:53] INFO - app_setup/app_configurator.py:129 in _log_startup_success() - ==================================================
+[2025-08-08 20:20:53] INFO - app_setup/app_configurator.py:130 in _log_startup_success() - 🎉 Hackiathon agents AI configured successfully!
+[2025-08-08 20:20:53] INFO - app_setup/app_configurator.py:131 in _log_startup_success() - 📊 Environment: dev
+[2025-08-08 20:20:53] INFO - app_setup/app_configurator.py:132 in _log_startup_success() - 🔧 Debug mode: True
+[2025-08-08 20:20:53] INFO - app_setup/app_configurator.py:133 in _log_startup_success() - ⚙️ Configured components: routers, exception_handlers, middlewares
+[2025-08-08 20:20:53] INFO - app_setup/app_configurator.py:136 in _log_startup_success() - ==================================================
+[2025-08-08 20:20:53] INFO - app_setup/lifespan.py:16 in lifespan() - 🚀 Starting application...
+[2025-08-08 20:20:53] WARNING - infrastructure/db/connection.py:21 in _build_mongo_client() - Forcing local MongoDB connection per settings (MONGO_FORCE_LOCAL=true)
+[2025-08-08 20:20:53] INFO - app_setup/lifespan.py:21 in lifespan() - ✅ Beanie ODM initialized
+[2025-08-08 20:21:16] INFO - infrastructure/logging/logging_config.py:155 in setup_logging() - Logging configured successfully
+[2025-08-08 20:21:19] WARNING - infrastructure/db/connection.py:21 in _build_mongo_client() - Forcing local MongoDB connection per settings (MONGO_FORCE_LOCAL=true)
+[2025-08-08 20:21:19] INFO - app_setup/app_configurator.py:36 in create_app() - 🚀 Creating FastAPI application: Hackiathon agents AI
+[2025-08-08 20:21:19] INFO - app_setup/app_configurator.py:99 in _configure_all_components() - ⚙️ Configuring middlewares
+[2025-08-08 20:21:19] INFO - app_setup/middlewares.py:23 in add_middlewares() - Configuring middlewares for FastAPI application
+[2025-08-08 20:21:19] INFO - app_setup/middlewares.py:27 in add_middlewares() - Configuring CORS middleware for environment: dev
+[2025-08-08 20:21:19] INFO - app_setup/middlewares.py:30 in add_middlewares() - Allowed origins: ['*']
+[2025-08-08 20:21:19] INFO - app_setup/middlewares.py:45 in add_middlewares() - Adding request logging and error tracking middleware
+[2025-08-08 20:21:19] INFO - app_setup/middlewares.py:57 in add_middlewares() - Development environment - skipping production security middlewares
+[2025-08-08 20:21:19] INFO - app_setup/middlewares.py:61 in add_middlewares() - Development mode - enabling detailed request logging
+[2025-08-08 20:21:19] INFO - app_setup/middlewares.py:63 in add_middlewares() - ✅ All middlewares configured successfully
+[2025-08-08 20:21:19] INFO - app_setup/app_configurator.py:102 in _configure_all_components() - ✅ middlewares configured successfully
+[2025-08-08 20:21:19] INFO - app_setup/app_configurator.py:99 in _configure_all_components() - ⚙️ Configuring exception_handlers
+[2025-08-08 20:21:19] INFO - app_setup/exception_handlers.py:11 in setup_exception_handlers() - Setting up standardized global exception handlers
+[2025-08-08 20:21:19] INFO - api/http/common/exception_handler.py:124 in setup_exception_handlers() - ✅ Exception handlers configured (Beanie/MongoDB style)
+[2025-08-08 20:21:19] INFO - app_setup/app_configurator.py:102 in _configure_all_components() - ✅ exception_handlers configured successfully
+[2025-08-08 20:21:19] INFO - app_setup/app_configurator.py:99 in _configure_all_components() - ⚙️ Configuring routers
+[2025-08-08 20:21:19] INFO - app_setup/routers.py:19 in add_routers() - 🔌 Starting router configuration
+[2025-08-08 20:21:19] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /app-info (1 routes) Tags: ['App Info']
+[2025-08-08 20:21:19] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /users (2 routes) Tags: ['Users']
+[2025-08-08 20:21:19] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /auth (3 routes) Tags: ['Authentication']
+[2025-08-08 20:21:19] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /files (3 routes) Tags: ['files']
+[2025-08-08 20:21:19] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /risk/analysis (2 routes) Tags: ['Risk Analysis (LLM)']
+[2025-08-08 20:21:19] INFO - app_setup/routers.py:64 in add_routers() - 🎯 Router configuration complete: 5/5 successful
+[2025-08-08 20:21:19] INFO - app_setup/app_configurator.py:102 in _configure_all_components() - ✅ routers configured successfully
+[2025-08-08 20:21:19] INFO - app_setup/app_configurator.py:129 in _log_startup_success() - ==================================================
+[2025-08-08 20:21:19] INFO - app_setup/app_configurator.py:130 in _log_startup_success() - 🎉 Hackiathon agents AI configured successfully!
+[2025-08-08 20:21:19] INFO - app_setup/app_configurator.py:131 in _log_startup_success() - 📊 Environment: dev
+[2025-08-08 20:21:19] INFO - app_setup/app_configurator.py:132 in _log_startup_success() - 🔧 Debug mode: True
+[2025-08-08 20:21:19] INFO - app_setup/app_configurator.py:133 in _log_startup_success() - ⚙️ Configured components: middlewares, routers, exception_handlers
+[2025-08-08 20:21:19] INFO - app_setup/app_configurator.py:136 in _log_startup_success() - ==================================================
+[2025-08-08 20:21:19] INFO - app_setup/lifespan.py:16 in lifespan() - 🚀 Starting application...
+[2025-08-08 20:21:19] WARNING - infrastructure/db/connection.py:21 in _build_mongo_client() - Forcing local MongoDB connection per settings (MONGO_FORCE_LOCAL=true)
+[2025-08-08 20:21:19] INFO - app_setup/lifespan.py:21 in lifespan() - ✅ Beanie ODM initialized
+[2025-08-08 20:22:50] INFO - app_setup/lifespan.py:31 in lifespan() - 👋 Shutting down application...
+[2025-08-08 20:23:28] INFO - infrastructure/logging/logging_config.py:155 in setup_logging() - Logging configured successfully
+[2025-08-08 20:23:30] WARNING - infrastructure/db/connection.py:21 in _build_mongo_client() - Forcing local MongoDB connection per settings (MONGO_FORCE_LOCAL=true)
+[2025-08-08 20:23:30] INFO - app_setup/app_configurator.py:36 in create_app() - 🚀 Creating FastAPI application: Hackiathon agents AI
+[2025-08-08 20:23:30] INFO - app_setup/app_configurator.py:99 in _configure_all_components() - ⚙️ Configuring middlewares
+[2025-08-08 20:23:30] INFO - app_setup/middlewares.py:23 in add_middlewares() - Configuring middlewares for FastAPI application
+[2025-08-08 20:23:30] INFO - app_setup/middlewares.py:27 in add_middlewares() - Configuring CORS middleware for environment: dev
+[2025-08-08 20:23:30] INFO - app_setup/middlewares.py:30 in add_middlewares() - Allowed origins: ['*']
+[2025-08-08 20:23:30] INFO - app_setup/middlewares.py:45 in add_middlewares() - Adding request logging and error tracking middleware
+[2025-08-08 20:23:30] INFO - app_setup/middlewares.py:57 in add_middlewares() - Development environment - skipping production security middlewares
+[2025-08-08 20:23:30] INFO - app_setup/middlewares.py:61 in add_middlewares() - Development mode - enabling detailed request logging
+[2025-08-08 20:23:30] INFO - app_setup/middlewares.py:63 in add_middlewares() - ✅ All middlewares configured successfully
+[2025-08-08 20:23:30] INFO - app_setup/app_configurator.py:102 in _configure_all_components() - ✅ middlewares configured successfully
+[2025-08-08 20:23:30] INFO - app_setup/app_configurator.py:99 in _configure_all_components() - ⚙️ Configuring exception_handlers
+[2025-08-08 20:23:30] INFO - app_setup/exception_handlers.py:11 in setup_exception_handlers() - Setting up standardized global exception handlers
+[2025-08-08 20:23:30] INFO - api/http/common/exception_handler.py:124 in setup_exception_handlers() - ✅ Exception handlers configured (Beanie/MongoDB style)
+[2025-08-08 20:23:30] INFO - app_setup/app_configurator.py:102 in _configure_all_components() - ✅ exception_handlers configured successfully
+[2025-08-08 20:23:30] INFO - app_setup/app_configurator.py:99 in _configure_all_components() - ⚙️ Configuring routers
+[2025-08-08 20:23:30] INFO - app_setup/routers.py:19 in add_routers() - 🔌 Starting router configuration
+[2025-08-08 20:23:30] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /app-info (1 routes) Tags: ['App Info']
+[2025-08-08 20:23:30] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /users (2 routes) Tags: ['Users']
+[2025-08-08 20:23:30] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /auth (3 routes) Tags: ['Authentication']
+[2025-08-08 20:23:30] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /files (3 routes) Tags: ['files']
+[2025-08-08 20:23:30] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /risk/analysis (2 routes) Tags: ['Risk Analysis (LLM)']
+[2025-08-08 20:23:30] INFO - app_setup/routers.py:64 in add_routers() - 🎯 Router configuration complete: 5/5 successful
+[2025-08-08 20:23:30] INFO - app_setup/app_configurator.py:102 in _configure_all_components() - ✅ routers configured successfully
+[2025-08-08 20:23:30] INFO - app_setup/app_configurator.py:129 in _log_startup_success() - ==================================================
+[2025-08-08 20:23:30] INFO - app_setup/app_configurator.py:130 in _log_startup_success() - 🎉 Hackiathon agents AI configured successfully!
+[2025-08-08 20:23:30] INFO - app_setup/app_configurator.py:131 in _log_startup_success() - 📊 Environment: dev
+[2025-08-08 20:23:30] INFO - app_setup/app_configurator.py:132 in _log_startup_success() - 🔧 Debug mode: True
+[2025-08-08 20:23:30] INFO - app_setup/app_configurator.py:133 in _log_startup_success() - ⚙️ Configured components: exception_handlers, middlewares, routers
+[2025-08-08 20:23:30] INFO - app_setup/app_configurator.py:136 in _log_startup_success() - ==================================================
+[2025-08-08 20:23:31] INFO - infrastructure/logging/logging_config.py:155 in setup_logging() - Logging configured successfully
+[2025-08-08 20:23:33] WARNING - infrastructure/db/connection.py:21 in _build_mongo_client() - Forcing local MongoDB connection per settings (MONGO_FORCE_LOCAL=true)
+[2025-08-08 20:23:33] INFO - app_setup/app_configurator.py:36 in create_app() - 🚀 Creating FastAPI application: Hackiathon agents AI
+[2025-08-08 20:23:33] INFO - app_setup/app_configurator.py:99 in _configure_all_components() - ⚙️ Configuring middlewares
+[2025-08-08 20:23:33] INFO - app_setup/middlewares.py:23 in add_middlewares() - Configuring middlewares for FastAPI application
+[2025-08-08 20:23:33] INFO - app_setup/middlewares.py:27 in add_middlewares() - Configuring CORS middleware for environment: dev
+[2025-08-08 20:23:33] INFO - app_setup/middlewares.py:30 in add_middlewares() - Allowed origins: ['*']
+[2025-08-08 20:23:33] INFO - app_setup/middlewares.py:45 in add_middlewares() - Adding request logging and error tracking middleware
+[2025-08-08 20:23:33] INFO - app_setup/middlewares.py:57 in add_middlewares() - Development environment - skipping production security middlewares
+[2025-08-08 20:23:33] INFO - app_setup/middlewares.py:61 in add_middlewares() - Development mode - enabling detailed request logging
+[2025-08-08 20:23:33] INFO - app_setup/middlewares.py:63 in add_middlewares() - ✅ All middlewares configured successfully
+[2025-08-08 20:23:33] INFO - app_setup/app_configurator.py:102 in _configure_all_components() - ✅ middlewares configured successfully
+[2025-08-08 20:23:33] INFO - app_setup/app_configurator.py:99 in _configure_all_components() - ⚙️ Configuring exception_handlers
+[2025-08-08 20:23:33] INFO - app_setup/exception_handlers.py:11 in setup_exception_handlers() - Setting up standardized global exception handlers
+[2025-08-08 20:23:33] INFO - api/http/common/exception_handler.py:124 in setup_exception_handlers() - ✅ Exception handlers configured (Beanie/MongoDB style)
+[2025-08-08 20:23:33] INFO - app_setup/app_configurator.py:102 in _configure_all_components() - ✅ exception_handlers configured successfully
+[2025-08-08 20:23:33] INFO - app_setup/app_configurator.py:99 in _configure_all_components() - ⚙️ Configuring routers
+[2025-08-08 20:23:33] INFO - app_setup/routers.py:19 in add_routers() - 🔌 Starting router configuration
+[2025-08-08 20:23:33] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /app-info (1 routes) Tags: ['App Info']
+[2025-08-08 20:23:33] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /users (2 routes) Tags: ['Users']
+[2025-08-08 20:23:33] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /auth (3 routes) Tags: ['Authentication']
+[2025-08-08 20:23:33] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /files (3 routes) Tags: ['files']
+[2025-08-08 20:23:33] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /risk/analysis (2 routes) Tags: ['Risk Analysis (LLM)']
+[2025-08-08 20:23:33] INFO - app_setup/routers.py:64 in add_routers() - 🎯 Router configuration complete: 5/5 successful
+[2025-08-08 20:23:33] INFO - app_setup/app_configurator.py:102 in _configure_all_components() - ✅ routers configured successfully
+[2025-08-08 20:23:33] INFO - app_setup/app_configurator.py:129 in _log_startup_success() - ==================================================
+[2025-08-08 20:23:33] INFO - app_setup/app_configurator.py:130 in _log_startup_success() - 🎉 Hackiathon agents AI configured successfully!
+[2025-08-08 20:23:33] INFO - app_setup/app_configurator.py:131 in _log_startup_success() - 📊 Environment: dev
+[2025-08-08 20:23:33] INFO - app_setup/app_configurator.py:132 in _log_startup_success() - 🔧 Debug mode: True
+[2025-08-08 20:23:33] INFO - app_setup/app_configurator.py:133 in _log_startup_success() - ⚙️ Configured components: routers, exception_handlers, middlewares
+[2025-08-08 20:23:33] INFO - app_setup/app_configurator.py:136 in _log_startup_success() - ==================================================
+[2025-08-08 20:23:33] INFO - app_setup/app_configurator.py:36 in create_app() - 🚀 Creating FastAPI application: Hackiathon agents AI
+[2025-08-08 20:23:33] INFO - app_setup/app_configurator.py:99 in _configure_all_components() - ⚙️ Configuring middlewares
+[2025-08-08 20:23:33] INFO - app_setup/middlewares.py:23 in add_middlewares() - Configuring middlewares for FastAPI application
+[2025-08-08 20:23:33] INFO - app_setup/middlewares.py:27 in add_middlewares() - Configuring CORS middleware for environment: dev
+[2025-08-08 20:23:33] INFO - app_setup/middlewares.py:30 in add_middlewares() - Allowed origins: ['*']
+[2025-08-08 20:23:33] INFO - app_setup/middlewares.py:45 in add_middlewares() - Adding request logging and error tracking middleware
+[2025-08-08 20:23:33] INFO - app_setup/middlewares.py:57 in add_middlewares() - Development environment - skipping production security middlewares
+[2025-08-08 20:23:33] INFO - app_setup/middlewares.py:61 in add_middlewares() - Development mode - enabling detailed request logging
+[2025-08-08 20:23:33] INFO - app_setup/middlewares.py:63 in add_middlewares() - ✅ All middlewares configured successfully
+[2025-08-08 20:23:33] INFO - app_setup/app_configurator.py:102 in _configure_all_components() - ✅ middlewares configured successfully
+[2025-08-08 20:23:33] INFO - app_setup/app_configurator.py:99 in _configure_all_components() - ⚙️ Configuring exception_handlers
+[2025-08-08 20:23:33] INFO - app_setup/exception_handlers.py:11 in setup_exception_handlers() - Setting up standardized global exception handlers
+[2025-08-08 20:23:33] INFO - api/http/common/exception_handler.py:124 in setup_exception_handlers() - ✅ Exception handlers configured (Beanie/MongoDB style)
+[2025-08-08 20:23:33] INFO - app_setup/app_configurator.py:102 in _configure_all_components() - ✅ exception_handlers configured successfully
+[2025-08-08 20:23:33] INFO - app_setup/app_configurator.py:99 in _configure_all_components() - ⚙️ Configuring routers
+[2025-08-08 20:23:33] INFO - app_setup/routers.py:19 in add_routers() - 🔌 Starting router configuration
+[2025-08-08 20:23:33] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /app-info (1 routes) Tags: ['App Info']
+[2025-08-08 20:23:33] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /users (2 routes) Tags: ['Users']
+[2025-08-08 20:23:33] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /auth (3 routes) Tags: ['Authentication']
+[2025-08-08 20:23:33] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /files (3 routes) Tags: ['files']
+[2025-08-08 20:23:33] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /risk/analysis (2 routes) Tags: ['Risk Analysis (LLM)']
+[2025-08-08 20:23:33] INFO - app_setup/routers.py:64 in add_routers() - 🎯 Router configuration complete: 5/5 successful
+[2025-08-08 20:23:33] INFO - app_setup/app_configurator.py:102 in _configure_all_components() - ✅ routers configured successfully
+[2025-08-08 20:23:33] INFO - app_setup/app_configurator.py:129 in _log_startup_success() - ==================================================
+[2025-08-08 20:23:33] INFO - app_setup/app_configurator.py:130 in _log_startup_success() - 🎉 Hackiathon agents AI configured successfully!
+[2025-08-08 20:23:33] INFO - app_setup/app_configurator.py:131 in _log_startup_success() - 📊 Environment: dev
+[2025-08-08 20:23:33] INFO - app_setup/app_configurator.py:132 in _log_startup_success() - 🔧 Debug mode: True
+[2025-08-08 20:23:33] INFO - app_setup/app_configurator.py:133 in _log_startup_success() - ⚙️ Configured components: routers, exception_handlers, middlewares
+[2025-08-08 20:23:33] INFO - app_setup/app_configurator.py:136 in _log_startup_success() - ==================================================
+[2025-08-08 20:23:33] INFO - app_setup/lifespan.py:16 in lifespan() - 🚀 Starting application...
+[2025-08-08 20:23:33] WARNING - infrastructure/db/connection.py:21 in _build_mongo_client() - Forcing local MongoDB connection per settings (MONGO_FORCE_LOCAL=true)
+[2025-08-08 20:23:33] INFO - app_setup/lifespan.py:21 in lifespan() - ✅ Beanie ODM initialized
+[2025-08-08 20:23:37] INFO - infrastructure/middleware/logging_middleware.py:26 in dispatch() - [28d6ce8b] POST http://127.0.0.1:8080/auth/register - IP: 127.0.0.1 - User-Agent: Mozilla/5.0 (Windows NT; Windows NT 10.0; es-EC) W...
+[2025-08-08 20:23:37] INFO - api/http/routes/auth_routes.py:51 in register() - Registration attempt for email: user1@example.com
+[2025-08-08 20:23:37] INFO - infrastructure/logging/decorators.py:49 in _log_message() - → RegisterUserUseCase.execute
+[2025-08-08 20:23:37] INFO - application/use_cases/auth/register_user.py:29 in execute() - Registration attempt for email: user1@example.com
+[2025-08-08 20:23:37] INFO - application/use_cases/auth/register_user.py:62 in execute() - Successful registration for user: user1@example.com
+[2025-08-08 20:23:37] INFO - infrastructure/logging/decorators.py:49 in _log_message() - ← RegisterUserUseCase.execute -> UserBaseResponseDTO (0.326s)
+[2025-08-08 20:23:37] INFO - api/http/routes/auth_routes.py:56 in register() - Successful registration for user: user1@example.com
+[2025-08-08 20:23:37] INFO - infrastructure/middleware/logging_middleware.py:41 in dispatch() - [28d6ce8b] POST http://127.0.0.1:8080/auth/register - Status: 200 - Time: 0.407s
+[2025-08-08 20:23:37] INFO - infrastructure/middleware/logging_middleware.py:26 in dispatch() - [095164f9] POST http://127.0.0.1:8080/auth/register - IP: 127.0.0.1 - User-Agent: Mozilla/5.0 (Windows NT; Windows NT 10.0; es-EC) W...
+[2025-08-08 20:23:37] INFO - api/http/routes/auth_routes.py:51 in register() - Registration attempt for email: user1@example.com
+[2025-08-08 20:23:37] INFO - infrastructure/logging/decorators.py:49 in _log_message() - → RegisterUserUseCase.execute
+[2025-08-08 20:23:37] INFO - application/use_cases/auth/register_user.py:29 in execute() - Registration attempt for email: user1@example.com
+[2025-08-08 20:23:38] INFO - application/use_cases/auth/register_user.py:62 in execute() - Successful registration for user: user1@example.com
+[2025-08-08 20:23:38] INFO - infrastructure/logging/decorators.py:49 in _log_message() - ← RegisterUserUseCase.execute -> UserBaseResponseDTO (0.304s)
+[2025-08-08 20:23:38] INFO - api/http/routes/auth_routes.py:56 in register() - Successful registration for user: user1@example.com
+[2025-08-08 20:23:38] INFO - infrastructure/middleware/logging_middleware.py:41 in dispatch() - [095164f9] POST http://127.0.0.1:8080/auth/register - Status: 200 - Time: 0.311s
+[2025-08-08 20:23:38] INFO - infrastructure/middleware/logging_middleware.py:26 in dispatch() - [08fc08d9] POST http://127.0.0.1:8080/auth/login - IP: 127.0.0.1 - User-Agent: Mozilla/5.0 (Windows NT; Windows NT 10.0; es-EC) W...
+[2025-08-08 20:23:38] INFO - api/http/routes/auth_routes.py:32 in login() - Login attempt for email: user1@example.com
+[2025-08-08 20:23:38] INFO - infrastructure/logging/decorators.py:49 in _log_message() - → LoginUserUseCase.execute
+[2025-08-08 20:23:38] INFO - application/use_cases/auth/login_user.py:49 in execute() - Login attempt for email: user1@example.com
+[2025-08-08 20:23:38] WARNING - application/use_cases/auth/login_user.py:58 in execute() - Login failed - user not found: user1@example.com
+[2025-08-08 20:23:38] ERROR - infrastructure/logging/decorators.py:92 in _log_execution_error() - ✗ LoginUserUseCase.execute failed: Invalid credentials (0.003s)
+[2025-08-08 20:23:38] WARNING - api/http/common/exception_handler.py:20 in handle_domain_exception() - [authentication_error] Invalid credentials - Path: http://127.0.0.1:8080/auth/login
+[2025-08-08 20:23:38] INFO - infrastructure/middleware/logging_middleware.py:41 in dispatch() - [08fc08d9] POST http://127.0.0.1:8080/auth/login - Status: 401 - Time: 0.013s
+[2025-08-08 20:24:27] INFO - app_setup/lifespan.py:31 in lifespan() - 👋 Shutting down application...
+[2025-08-08 20:24:28] INFO - infrastructure/logging/logging_config.py:155 in setup_logging() - Logging configured successfully
+[2025-08-08 20:24:31] WARNING - infrastructure/db/connection.py:21 in _build_mongo_client() - Forcing local MongoDB connection per settings (MONGO_FORCE_LOCAL=true)
+[2025-08-08 20:24:31] INFO - app_setup/app_configurator.py:36 in create_app() - 🚀 Creating FastAPI application: Hackiathon agents AI
+[2025-08-08 20:24:31] INFO - app_setup/app_configurator.py:99 in _configure_all_components() - ⚙️ Configuring middlewares
+[2025-08-08 20:24:31] INFO - app_setup/middlewares.py:23 in add_middlewares() - Configuring middlewares for FastAPI application
+[2025-08-08 20:24:31] INFO - app_setup/middlewares.py:27 in add_middlewares() - Configuring CORS middleware for environment: dev
+[2025-08-08 20:24:31] INFO - app_setup/middlewares.py:30 in add_middlewares() - Allowed origins: ['*']
+[2025-08-08 20:24:31] INFO - app_setup/middlewares.py:45 in add_middlewares() - Adding request logging and error tracking middleware
+[2025-08-08 20:24:31] INFO - app_setup/middlewares.py:57 in add_middlewares() - Development environment - skipping production security middlewares
+[2025-08-08 20:24:31] INFO - app_setup/middlewares.py:61 in add_middlewares() - Development mode - enabling detailed request logging
+[2025-08-08 20:24:31] INFO - app_setup/middlewares.py:63 in add_middlewares() - ✅ All middlewares configured successfully
+[2025-08-08 20:24:31] INFO - app_setup/app_configurator.py:102 in _configure_all_components() - ✅ middlewares configured successfully
+[2025-08-08 20:24:31] INFO - app_setup/app_configurator.py:99 in _configure_all_components() - ⚙️ Configuring exception_handlers
+[2025-08-08 20:24:31] INFO - app_setup/exception_handlers.py:11 in setup_exception_handlers() - Setting up standardized global exception handlers
+[2025-08-08 20:24:31] INFO - api/http/common/exception_handler.py:124 in setup_exception_handlers() - ✅ Exception handlers configured (Beanie/MongoDB style)
+[2025-08-08 20:24:31] INFO - app_setup/app_configurator.py:102 in _configure_all_components() - ✅ exception_handlers configured successfully
+[2025-08-08 20:24:31] INFO - app_setup/app_configurator.py:99 in _configure_all_components() - ⚙️ Configuring routers
+[2025-08-08 20:24:31] INFO - app_setup/routers.py:19 in add_routers() - 🔌 Starting router configuration
+[2025-08-08 20:24:31] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /app-info (1 routes) Tags: ['App Info']
+[2025-08-08 20:24:31] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /users (2 routes) Tags: ['Users']
+[2025-08-08 20:24:31] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /auth (3 routes) Tags: ['Authentication']
+[2025-08-08 20:24:31] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /files (3 routes) Tags: ['files']
+[2025-08-08 20:24:31] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /risk/analysis (2 routes) Tags: ['Risk Analysis (LLM)']
+[2025-08-08 20:24:31] INFO - app_setup/routers.py:64 in add_routers() - 🎯 Router configuration complete: 5/5 successful
+[2025-08-08 20:24:31] INFO - app_setup/app_configurator.py:102 in _configure_all_components() - ✅ routers configured successfully
+[2025-08-08 20:24:31] INFO - app_setup/app_configurator.py:129 in _log_startup_success() - ==================================================
+[2025-08-08 20:24:31] INFO - app_setup/app_configurator.py:130 in _log_startup_success() - 🎉 Hackiathon agents AI configured successfully!
+[2025-08-08 20:24:31] INFO - app_setup/app_configurator.py:131 in _log_startup_success() - 📊 Environment: dev
+[2025-08-08 20:24:31] INFO - app_setup/app_configurator.py:132 in _log_startup_success() - 🔧 Debug mode: True
+[2025-08-08 20:24:31] INFO - app_setup/app_configurator.py:133 in _log_startup_success() - ⚙️ Configured components: middlewares, exception_handlers, routers
+[2025-08-08 20:24:31] INFO - app_setup/app_configurator.py:136 in _log_startup_success() - ==================================================
+[2025-08-08 20:24:31] INFO - app_setup/app_configurator.py:36 in create_app() - 🚀 Creating FastAPI application: Hackiathon agents AI
+[2025-08-08 20:24:31] INFO - app_setup/app_configurator.py:99 in _configure_all_components() - ⚙️ Configuring middlewares
+[2025-08-08 20:24:31] INFO - app_setup/middlewares.py:23 in add_middlewares() - Configuring middlewares for FastAPI application
+[2025-08-08 20:24:31] INFO - app_setup/middlewares.py:27 in add_middlewares() - Configuring CORS middleware for environment: dev
+[2025-08-08 20:24:31] INFO - app_setup/middlewares.py:30 in add_middlewares() - Allowed origins: ['*']
+[2025-08-08 20:24:31] INFO - app_setup/middlewares.py:45 in add_middlewares() - Adding request logging and error tracking middleware
+[2025-08-08 20:24:31] INFO - app_setup/middlewares.py:57 in add_middlewares() - Development environment - skipping production security middlewares
+[2025-08-08 20:24:31] INFO - app_setup/middlewares.py:61 in add_middlewares() - Development mode - enabling detailed request logging
+[2025-08-08 20:24:31] INFO - app_setup/middlewares.py:63 in add_middlewares() - ✅ All middlewares configured successfully
+[2025-08-08 20:24:31] INFO - app_setup/app_configurator.py:102 in _configure_all_components() - ✅ middlewares configured successfully
+[2025-08-08 20:24:31] INFO - app_setup/app_configurator.py:99 in _configure_all_components() - ⚙️ Configuring exception_handlers
+[2025-08-08 20:24:31] INFO - app_setup/exception_handlers.py:11 in setup_exception_handlers() - Setting up standardized global exception handlers
+[2025-08-08 20:24:31] INFO - api/http/common/exception_handler.py:124 in setup_exception_handlers() - ✅ Exception handlers configured (Beanie/MongoDB style)
+[2025-08-08 20:24:31] INFO - app_setup/app_configurator.py:102 in _configure_all_components() - ✅ exception_handlers configured successfully
+[2025-08-08 20:24:31] INFO - app_setup/app_configurator.py:99 in _configure_all_components() - ⚙️ Configuring routers
+[2025-08-08 20:24:31] INFO - app_setup/routers.py:19 in add_routers() - 🔌 Starting router configuration
+[2025-08-08 20:24:31] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /app-info (1 routes) Tags: ['App Info']
+[2025-08-08 20:24:31] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /users (2 routes) Tags: ['Users']
+[2025-08-08 20:24:31] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /auth (3 routes) Tags: ['Authentication']
+[2025-08-08 20:24:31] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /files (3 routes) Tags: ['files']
+[2025-08-08 20:24:31] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /risk/analysis (2 routes) Tags: ['Risk Analysis (LLM)']
+[2025-08-08 20:24:31] INFO - app_setup/routers.py:64 in add_routers() - 🎯 Router configuration complete: 5/5 successful
+[2025-08-08 20:24:31] INFO - app_setup/app_configurator.py:102 in _configure_all_components() - ✅ routers configured successfully
+[2025-08-08 20:24:31] INFO - app_setup/app_configurator.py:129 in _log_startup_success() - ==================================================
+[2025-08-08 20:24:31] INFO - app_setup/app_configurator.py:130 in _log_startup_success() - 🎉 Hackiathon agents AI configured successfully!
+[2025-08-08 20:24:31] INFO - app_setup/app_configurator.py:131 in _log_startup_success() - 📊 Environment: dev
+[2025-08-08 20:24:31] INFO - app_setup/app_configurator.py:132 in _log_startup_success() - 🔧 Debug mode: True
+[2025-08-08 20:24:31] INFO - app_setup/app_configurator.py:133 in _log_startup_success() - ⚙️ Configured components: middlewares, exception_handlers, routers
+[2025-08-08 20:24:31] INFO - app_setup/app_configurator.py:136 in _log_startup_success() - ==================================================
+[2025-08-08 20:24:31] INFO - app_setup/lifespan.py:16 in lifespan() - 🚀 Starting application...
+[2025-08-08 20:24:31] WARNING - infrastructure/db/connection.py:21 in _build_mongo_client() - Forcing local MongoDB connection per settings (MONGO_FORCE_LOCAL=true)
+[2025-08-08 20:24:31] INFO - app_setup/lifespan.py:21 in lifespan() - ✅ Beanie ODM initialized
+[2025-08-08 20:24:32] INFO - app_setup/lifespan.py:31 in lifespan() - 👋 Shutting down application...
+[2025-08-08 20:24:34] INFO - infrastructure/logging/logging_config.py:155 in setup_logging() - Logging configured successfully
+[2025-08-08 20:24:36] WARNING - infrastructure/db/connection.py:21 in _build_mongo_client() - Forcing local MongoDB connection per settings (MONGO_FORCE_LOCAL=true)
+[2025-08-08 20:24:36] INFO - app_setup/app_configurator.py:36 in create_app() - 🚀 Creating FastAPI application: Hackiathon agents AI
+[2025-08-08 20:24:36] INFO - app_setup/app_configurator.py:99 in _configure_all_components() - ⚙️ Configuring middlewares
+[2025-08-08 20:24:36] INFO - app_setup/middlewares.py:23 in add_middlewares() - Configuring middlewares for FastAPI application
+[2025-08-08 20:24:36] INFO - app_setup/middlewares.py:27 in add_middlewares() - Configuring CORS middleware for environment: dev
+[2025-08-08 20:24:36] INFO - app_setup/middlewares.py:30 in add_middlewares() - Allowed origins: ['*']
+[2025-08-08 20:24:36] INFO - app_setup/middlewares.py:45 in add_middlewares() - Adding request logging and error tracking middleware
+[2025-08-08 20:24:36] INFO - app_setup/middlewares.py:57 in add_middlewares() - Development environment - skipping production security middlewares
+[2025-08-08 20:24:36] INFO - app_setup/middlewares.py:61 in add_middlewares() - Development mode - enabling detailed request logging
+[2025-08-08 20:24:36] INFO - app_setup/middlewares.py:63 in add_middlewares() - ✅ All middlewares configured successfully
+[2025-08-08 20:24:36] INFO - app_setup/app_configurator.py:102 in _configure_all_components() - ✅ middlewares configured successfully
+[2025-08-08 20:24:36] INFO - app_setup/app_configurator.py:99 in _configure_all_components() - ⚙️ Configuring exception_handlers
+[2025-08-08 20:24:36] INFO - app_setup/exception_handlers.py:11 in setup_exception_handlers() - Setting up standardized global exception handlers
+[2025-08-08 20:24:36] INFO - api/http/common/exception_handler.py:124 in setup_exception_handlers() - ✅ Exception handlers configured (Beanie/MongoDB style)
+[2025-08-08 20:24:36] INFO - app_setup/app_configurator.py:102 in _configure_all_components() - ✅ exception_handlers configured successfully
+[2025-08-08 20:24:36] INFO - app_setup/app_configurator.py:99 in _configure_all_components() - ⚙️ Configuring routers
+[2025-08-08 20:24:36] INFO - app_setup/routers.py:19 in add_routers() - 🔌 Starting router configuration
+[2025-08-08 20:24:36] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /app-info (1 routes) Tags: ['App Info']
+[2025-08-08 20:24:36] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /users (2 routes) Tags: ['Users']
+[2025-08-08 20:24:36] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /auth (3 routes) Tags: ['Authentication']
+[2025-08-08 20:24:36] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /files (3 routes) Tags: ['files']
+[2025-08-08 20:24:36] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /risk/analysis (2 routes) Tags: ['Risk Analysis (LLM)']
+[2025-08-08 20:24:36] INFO - app_setup/routers.py:64 in add_routers() - 🎯 Router configuration complete: 5/5 successful
+[2025-08-08 20:24:36] INFO - app_setup/app_configurator.py:102 in _configure_all_components() - ✅ routers configured successfully
+[2025-08-08 20:24:36] INFO - app_setup/app_configurator.py:129 in _log_startup_success() - ==================================================
+[2025-08-08 20:24:36] INFO - app_setup/app_configurator.py:130 in _log_startup_success() - 🎉 Hackiathon agents AI configured successfully!
+[2025-08-08 20:24:36] INFO - app_setup/app_configurator.py:131 in _log_startup_success() - 📊 Environment: dev
+[2025-08-08 20:24:36] INFO - app_setup/app_configurator.py:132 in _log_startup_success() - 🔧 Debug mode: True
+[2025-08-08 20:24:36] INFO - app_setup/app_configurator.py:133 in _log_startup_success() - ⚙️ Configured components: exception_handlers, middlewares, routers
+[2025-08-08 20:24:36] INFO - app_setup/app_configurator.py:136 in _log_startup_success() - ==================================================
+[2025-08-08 20:24:36] INFO - app_setup/app_configurator.py:36 in create_app() - 🚀 Creating FastAPI application: Hackiathon agents AI
+[2025-08-08 20:24:36] INFO - app_setup/app_configurator.py:99 in _configure_all_components() - ⚙️ Configuring middlewares
+[2025-08-08 20:24:36] INFO - app_setup/middlewares.py:23 in add_middlewares() - Configuring middlewares for FastAPI application
+[2025-08-08 20:24:36] INFO - app_setup/middlewares.py:27 in add_middlewares() - Configuring CORS middleware for environment: dev
+[2025-08-08 20:24:36] INFO - app_setup/middlewares.py:30 in add_middlewares() - Allowed origins: ['*']
+[2025-08-08 20:24:36] INFO - app_setup/middlewares.py:45 in add_middlewares() - Adding request logging and error tracking middleware
+[2025-08-08 20:24:36] INFO - app_setup/middlewares.py:57 in add_middlewares() - Development environment - skipping production security middlewares
+[2025-08-08 20:24:36] INFO - app_setup/middlewares.py:61 in add_middlewares() - Development mode - enabling detailed request logging
+[2025-08-08 20:24:36] INFO - app_setup/middlewares.py:63 in add_middlewares() - ✅ All middlewares configured successfully
+[2025-08-08 20:24:36] INFO - app_setup/app_configurator.py:102 in _configure_all_components() - ✅ middlewares configured successfully
+[2025-08-08 20:24:36] INFO - app_setup/app_configurator.py:99 in _configure_all_components() - ⚙️ Configuring exception_handlers
+[2025-08-08 20:24:36] INFO - app_setup/exception_handlers.py:11 in setup_exception_handlers() - Setting up standardized global exception handlers
+[2025-08-08 20:24:36] INFO - api/http/common/exception_handler.py:124 in setup_exception_handlers() - ✅ Exception handlers configured (Beanie/MongoDB style)
+[2025-08-08 20:24:36] INFO - app_setup/app_configurator.py:102 in _configure_all_components() - ✅ exception_handlers configured successfully
+[2025-08-08 20:24:36] INFO - app_setup/app_configurator.py:99 in _configure_all_components() - ⚙️ Configuring routers
+[2025-08-08 20:24:36] INFO - app_setup/routers.py:19 in add_routers() - 🔌 Starting router configuration
+[2025-08-08 20:24:36] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /app-info (1 routes) Tags: ['App Info']
+[2025-08-08 20:24:36] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /users (2 routes) Tags: ['Users']
+[2025-08-08 20:24:36] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /auth (3 routes) Tags: ['Authentication']
+[2025-08-08 20:24:36] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /files (3 routes) Tags: ['files']
+[2025-08-08 20:24:36] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /risk/analysis (2 routes) Tags: ['Risk Analysis (LLM)']
+[2025-08-08 20:24:36] INFO - app_setup/routers.py:64 in add_routers() - 🎯 Router configuration complete: 5/5 successful
+[2025-08-08 20:24:36] INFO - app_setup/app_configurator.py:102 in _configure_all_components() - ✅ routers configured successfully
+[2025-08-08 20:24:36] INFO - app_setup/app_configurator.py:129 in _log_startup_success() - ==================================================
+[2025-08-08 20:24:36] INFO - app_setup/app_configurator.py:130 in _log_startup_success() - 🎉 Hackiathon agents AI configured successfully!
+[2025-08-08 20:24:36] INFO - app_setup/app_configurator.py:131 in _log_startup_success() - 📊 Environment: dev
+[2025-08-08 20:24:36] INFO - app_setup/app_configurator.py:132 in _log_startup_success() - 🔧 Debug mode: True
+[2025-08-08 20:24:36] INFO - app_setup/app_configurator.py:133 in _log_startup_success() - ⚙️ Configured components: exception_handlers, middlewares, routers
+[2025-08-08 20:24:36] INFO - app_setup/app_configurator.py:136 in _log_startup_success() - ==================================================
+[2025-08-08 20:24:36] INFO - app_setup/lifespan.py:16 in lifespan() - 🚀 Starting application...
+[2025-08-08 20:24:36] WARNING - infrastructure/db/connection.py:21 in _build_mongo_client() - Forcing local MongoDB connection per settings (MONGO_FORCE_LOCAL=true)
+[2025-08-08 20:24:36] INFO - app_setup/lifespan.py:21 in lifespan() - ✅ Beanie ODM initialized
+[2025-08-08 20:25:15] INFO - infrastructure/logging/logging_config.py:155 in setup_logging() - Logging configured successfully
+[2025-08-08 20:25:17] WARNING - infrastructure/db/connection.py:21 in _build_mongo_client() - Forcing local MongoDB connection per settings (MONGO_FORCE_LOCAL=true)
+[2025-08-08 20:25:17] INFO - app_setup/app_configurator.py:36 in create_app() - 🚀 Creating FastAPI application: Hackiathon agents AI
+[2025-08-08 20:25:17] INFO - app_setup/app_configurator.py:99 in _configure_all_components() - ⚙️ Configuring middlewares
+[2025-08-08 20:25:17] INFO - app_setup/middlewares.py:23 in add_middlewares() - Configuring middlewares for FastAPI application
+[2025-08-08 20:25:17] INFO - app_setup/middlewares.py:27 in add_middlewares() - Configuring CORS middleware for environment: dev
+[2025-08-08 20:25:17] INFO - app_setup/middlewares.py:30 in add_middlewares() - Allowed origins: ['*']
+[2025-08-08 20:25:17] INFO - app_setup/middlewares.py:45 in add_middlewares() - Adding request logging and error tracking middleware
+[2025-08-08 20:25:17] INFO - app_setup/middlewares.py:57 in add_middlewares() - Development environment - skipping production security middlewares
+[2025-08-08 20:25:17] INFO - app_setup/middlewares.py:61 in add_middlewares() - Development mode - enabling detailed request logging
+[2025-08-08 20:25:17] INFO - app_setup/middlewares.py:63 in add_middlewares() - ✅ All middlewares configured successfully
+[2025-08-08 20:25:17] INFO - app_setup/app_configurator.py:102 in _configure_all_components() - ✅ middlewares configured successfully
+[2025-08-08 20:25:17] INFO - app_setup/app_configurator.py:99 in _configure_all_components() - ⚙️ Configuring exception_handlers
+[2025-08-08 20:25:17] INFO - app_setup/exception_handlers.py:11 in setup_exception_handlers() - Setting up standardized global exception handlers
+[2025-08-08 20:25:17] INFO - api/http/common/exception_handler.py:124 in setup_exception_handlers() - ✅ Exception handlers configured (Beanie/MongoDB style)
+[2025-08-08 20:25:17] INFO - app_setup/app_configurator.py:102 in _configure_all_components() - ✅ exception_handlers configured successfully
+[2025-08-08 20:25:17] INFO - app_setup/app_configurator.py:99 in _configure_all_components() - ⚙️ Configuring routers
+[2025-08-08 20:25:17] INFO - app_setup/routers.py:19 in add_routers() - 🔌 Starting router configuration
+[2025-08-08 20:25:17] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /app-info (1 routes) Tags: ['App Info']
+[2025-08-08 20:25:17] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /users (2 routes) Tags: ['Users']
+[2025-08-08 20:25:17] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /auth (3 routes) Tags: ['Authentication']
+[2025-08-08 20:25:17] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /files (3 routes) Tags: ['files']
+[2025-08-08 20:25:17] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /risk/analysis (2 routes) Tags: ['Risk Analysis (LLM)']
+[2025-08-08 20:25:17] INFO - app_setup/routers.py:64 in add_routers() - 🎯 Router configuration complete: 5/5 successful
+[2025-08-08 20:25:17] INFO - app_setup/app_configurator.py:102 in _configure_all_components() - ✅ routers configured successfully
+[2025-08-08 20:25:17] INFO - app_setup/app_configurator.py:129 in _log_startup_success() - ==================================================
+[2025-08-08 20:25:17] INFO - app_setup/app_configurator.py:130 in _log_startup_success() - 🎉 Hackiathon agents AI configured successfully!
+[2025-08-08 20:25:17] INFO - app_setup/app_configurator.py:131 in _log_startup_success() - 📊 Environment: dev
+[2025-08-08 20:25:17] INFO - app_setup/app_configurator.py:132 in _log_startup_success() - 🔧 Debug mode: True
+[2025-08-08 20:25:17] INFO - app_setup/app_configurator.py:133 in _log_startup_success() - ⚙️ Configured components: routers, exception_handlers, middlewares
+[2025-08-08 20:25:17] INFO - app_setup/app_configurator.py:136 in _log_startup_success() - ==================================================
+[2025-08-08 20:25:17] INFO - app_setup/lifespan.py:16 in lifespan() - 🚀 Starting application...
+[2025-08-08 20:25:17] WARNING - infrastructure/db/connection.py:21 in _build_mongo_client() - Forcing local MongoDB connection per settings (MONGO_FORCE_LOCAL=true)
+[2025-08-08 20:25:17] INFO - app_setup/lifespan.py:21 in lifespan() - ✅ Beanie ODM initialized
+[2025-08-08 20:25:47] INFO - infrastructure/middleware/logging_middleware.py:26 in dispatch() - [a8024780] GET http://127.0.0.1:8080/users/?page=1&limit=10&sort_order=asc - IP: 127.0.0.1 - User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWeb...
+[2025-08-08 20:25:47] INFO - api/http/common/response_utils.py:71 in handle_paginated_request() - GET /users - Request received - page: 1, limit: 10
+[2025-08-08 20:25:47] INFO - infrastructure/logging/decorators.py:49 in _log_message() - → GetAllUsersUseCase.execute(PaginationParams(page=1, limit=10), UserFilterParams(search=None, created_after=None, created_before=None, email=None), SortParams(sort_by=None, sort_order='asc'))
+[2025-08-08 20:25:47] ERROR - infrastructure/logging/decorators.py:92 in _log_execution_error() - ✗ GetAllUsersUseCase.execute failed: DomainException.__init__() got an unexpected keyword argument 'status_code' (0.000s)
+[2025-08-08 20:25:47] ERROR - infrastructure/middleware/logging_middleware.py:57 in dispatch() - [a8024780] GET http://127.0.0.1:8080/users/?page=1&limit=10&sort_order=asc - ERROR: DomainException.__init__() got an unexpected keyword argument 'status_code' - Time: 0.023s
+[2025-08-08 20:25:47] ERROR - api/http/common/exception_handler.py:78 in handle_generic_exception() - Unhandled exception: TypeError: DomainException.__init__() got an unexpected keyword argument 'status_code' - Path: http://127.0.0.1:8080/users/?page=1&limit=10&sort_order=asc
+[2025-08-08 20:25:47] ERROR - api/http/common/exception_handler.py:81 in handle_generic_exception() - Traceback:   + Exception Group Traceback (most recent call last):
+  |   File "C:\Users\lesqu\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.13_qbz5n2kfra8p0\LocalCache\local-packages\Python313\site-packages\starlette\_utils.py", line 77, in collapse_excgroups
+  |     yield
+  |   File "C:\Users\lesqu\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.13_qbz5n2kfra8p0\LocalCache\local-packages\Python313\site-packages\starlette\middleware\base.py", line 183, in __call__
+  |     async with anyio.create_task_group() as task_group:
+  |                ~~~~~~~~~~~~~~~~~~~~~~~^^
+  |   File "C:\Users\lesqu\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.13_qbz5n2kfra8p0\LocalCache\local-packages\Python313\site-packages\anyio\_backends\_asyncio.py", line 772, in __aexit__
+  |     raise BaseExceptionGroup(
+  |         "unhandled errors in a TaskGroup", self._exceptions
+  |     ) from None
+  | ExceptionGroup: unhandled errors in a TaskGroup (1 sub-exception)
+  +-+---------------- 1 ----------------
+    | Traceback (most recent call last):
+    |   File "C:\Users\lesqu\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.13_qbz5n2kfra8p0\LocalCache\local-packages\Python313\site-packages\starlette\middleware\errors.py", line 164, in __call__
+    |     await self.app(scope, receive, _send)
+    |   File "C:\Users\lesqu\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.13_qbz5n2kfra8p0\LocalCache\local-packages\Python313\site-packages\starlette\middleware\base.py", line 182, in __call__
+    |     with recv_stream, send_stream, collapse_excgroups():
+    |                                    ~~~~~~~~~~~~~~~~~~^^
+    |   File "C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.13_3.13.1776.0_x64__qbz5n2kfra8p0\Lib\contextlib.py", line 162, in __exit__
+    |     self.gen.throw(value)
+    |     ~~~~~~~~~~~~~~^^^^^^^
+    |   File "C:\Users\lesqu\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.13_qbz5n2kfra8p0\LocalCache\local-packages\Python313\site-packages\starlette\_utils.py", line 83, in collapse_excgroups
+    |     raise exc
+    |   File "C:\Users\lesqu\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.13_qbz5n2kfra8p0\LocalCache\local-packages\Python313\site-packages\starlette\middleware\base.py", line 184, in __call__
+    |     response = await self.dispatch_func(request, call_next)
+    |                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "C:\Users\lesqu\Documents\proyectos\hackiaton-agente-ia\backend\infrastructure\middleware\logging_middleware.py", line 35, in dispatch
+    |     response = await call_next(request)
+    |                ^^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "C:\Users\lesqu\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.13_qbz5n2kfra8p0\LocalCache\local-packages\Python313\site-packages\starlette\middleware\base.py", line 159, in call_next
+    |     raise app_exc
+    |   File "C:\Users\lesqu\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.13_qbz5n2kfra8p0\LocalCache\local-packages\Python313\site-packages\starlette\middleware\base.py", line 144, in coro
+    |     await self.app(scope, receive_or_disconnect, send_no_error)
+    |   File "C:\Users\lesqu\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.13_qbz5n2kfra8p0\LocalCache\local-packages\Python313\site-packages\starlette\middleware\cors.py", line 85, in __call__
+    |     await self.app(scope, receive, send)
+    |   File "C:\Users\lesqu\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.13_qbz5n2kfra8p0\LocalCache\local-packages\Python313\site-packages\starlette\middleware\base.py", line 182, in __call__
+    |     with recv_stream, send_stream, collapse_excgroups():
+    |                                    ~~~~~~~~~~~~~~~~~~^^
+    |   File "C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.13_3.13.1776.0_x64__qbz5n2kfra8p0\Lib\contextlib.py", line 162, in __exit__
+    |     self.gen.throw(value)
+    |     ~~~~~~~~~~~~~~^^^^^^^
+    |   File "C:\Users\lesqu\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.13_qbz5n2kfra8p0\LocalCache\local-packages\Python313\site-packages\starlette\_utils.py", line 83, in collapse_excgroups
+    |     raise exc
+    |   File "C:\Users\lesqu\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.13_qbz5n2kfra8p0\LocalCache\local-packages\Python313\site-packages\starlette\middleware\base.py", line 184, in __call__
+    |     response = await self.dispatch_func(request, call_next)
+    |                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "C:\Users\lesqu\Documents\proyectos\hackiaton-agente-ia\backend\infrastructure\middleware\proxy_header_middleware.py", line 16, in dispatch
+    |     response = await call_next(request)
+    |                ^^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "C:\Users\lesqu\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.13_qbz5n2kfra8p0\LocalCache\local-packages\Python313\site-packages\starlette\middleware\base.py", line 159, in call_next
+    |     raise app_exc
+    |   File "C:\Users\lesqu\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.13_qbz5n2kfra8p0\LocalCache\local-packages\Python313\site-packages\starlette\middleware\base.py", line 144, in coro
+    |     await self.app(scope, receive_or_disconnect, send_no_error)
+    |   File "C:\Users\lesqu\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.13_qbz5n2kfra8p0\LocalCache\local-packages\Python313\site-packages\starlette\middleware\exceptions.py", line 63, in __call__
+    |     await wrap_app_handling_exceptions(self.app, conn)(scope, receive, send)
+    |   File "C:\Users\lesqu\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.13_qbz5n2kfra8p0\LocalCache\local-packages\Python313\site-packages\starlette\_exception_handler.py", line 53, in wrapped_app
+    |     raise exc
+    |   File "C:\Users\lesqu\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.13_qbz5n2kfra8p0\LocalCache\local-packages\Python313\site-packages\starlette\_exception_handler.py", line 42, in wrapped_app
+    |     await app(scope, receive, sender)
+    |   File "C:\Users\lesqu\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.13_qbz5n2kfra8p0\LocalCache\local-packages\Python313\site-packages\starlette\routing.py", line 716, in __call__
+    |     await self.middleware_stack(scope, receive, send)
+    |   File "C:\Users\lesqu\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.13_qbz5n2kfra8p0\LocalCache\local-packages\Python313\site-packages\starlette\routing.py", line 736, in app
+    |     await route.handle(scope, receive, send)
+    |   File "C:\Users\lesqu\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.13_qbz5n2kfra8p0\LocalCache\local-packages\Python313\site-packages\starlette\routing.py", line 290, in handle
+    |     await self.app(scope, receive, send)
+    |   File "C:\Users\lesqu\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.13_qbz5n2kfra8p0\LocalCache\local-packages\Python313\site-packages\starlette\routing.py", line 78, in app
+    |     await wrap_app_handling_exceptions(app, request)(scope, receive, send)
+    |   File "C:\Users\lesqu\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.13_qbz5n2kfra8p0\LocalCache\local-packages\Python313\site-packages\starlette\_exception_handler.py", line 53, in wrapped_app
+    |     raise exc
+    |   File "C:\Users\lesqu\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.13_qbz5n2kfra8p0\LocalCache\local-packages\Python313\site-packages\starlette\_exception_handler.py", line 42, in wrapped_app
+    |     await app(scope, receive, sender)
+    |   File "C:\Users\lesqu\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.13_qbz5n2kfra8p0\LocalCache\local-packages\Python313\site-packages\starlette\routing.py", line 75, in app
+    |     response = await f(request)
+    |                ^^^^^^^^^^^^^^^^
+    |   File "C:\Users\lesqu\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.13_qbz5n2kfra8p0\LocalCache\local-packages\Python313\site-packages\fastapi\routing.py", line 302, in app
+    |     raw_response = await run_endpoint_function(
+    |                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |     ...<3 lines>...
+    |     )
+    |     ^
+    |   File "C:\Users\lesqu\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.13_qbz5n2kfra8p0\LocalCache\local-packages\Python313\site-packages\fastapi\routing.py", line 213, in run_endpoint_function
+    |     return await dependant.call(**values)
+    |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "C:\Users\lesqu\Documents\proyectos\hackiaton-agente-ia\backend\api\http\routes\user_routes.py", line 48, in get_all_users
+    |     return await handle_paginated_request(
+    |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |     ...<7 lines>...
+    |     )
+    |     ^
+    |   File "C:\Users\lesqu\Documents\proyectos\hackiaton-agente-ia\backend\api\http\common\response_utils.py", line 74, in handle_paginated_request
+    |     items, total_count = await use_case_execute(pagination, filters, sort_params)
+    |                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "C:\Users\lesqu\Documents\proyectos\hackiaton-agente-ia\backend\infrastructure\logging\decorators.py", line 177, in async_wrapper
+    |     result, _ = await _async_execute_with_logging(
+    |                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |     ...<8 lines>...
+    |     )
+    |     ^
+    |   File "C:\Users\lesqu\Documents\proyectos\hackiaton-agente-ia\backend\infrastructure\logging\decorators.py", line 145, in _async_execute_with_logging
+    |     result = await func(*args, **kwargs)
+    |              ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "C:\Users\lesqu\Documents\proyectos\hackiaton-agente-ia\backend\infrastructure\logging\decorators.py", line 249, in async_wrapper
+    |     result = await func(*args, **kwargs)
+    |              ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "C:\Users\lesqu\Documents\proyectos\hackiaton-agente-ia\backend\domain\interfaces\base_use_case.py", line 63, in execute
+    |     entities, count = await self.repository.get_paginated(
+    |                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |         pagination, filters, sort_params
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |     )
+    |     ^
+    |   File "C:\Users\lesqu\Documents\proyectos\hackiaton-agente-ia\backend\infrastructure\db\repositories\user_repository.py", line 40, in get_paginated
+    |     raise DomainException(
+    |           ~~~~~~~~~~~~~~~^
+    |         message=DB_NOT_INITIALIZED_MSG,
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |         status_code=503,
+    |         ^^^^^^^^^^^^^^^^
+    |         error_code="database_unavailable",
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |     )
+    |     ^
+    | TypeError: DomainException.__init__() got an unexpected keyword argument 'status_code'
+    +------------------------------------
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "C:\Users\lesqu\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.13_qbz5n2kfra8p0\LocalCache\local-packages\Python313\site-packages\starlette\middleware\errors.py", line 164, in __call__
+    await self.app(scope, receive, _send)
+  File "C:\Users\lesqu\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.13_qbz5n2kfra8p0\LocalCache\local-packages\Python313\site-packages\starlette\middleware\base.py", line 182, in __call__
+    with recv_stream, send_stream, collapse_excgroups():
+                                   ~~~~~~~~~~~~~~~~~~^^
+  File "C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.13_3.13.1776.0_x64__qbz5n2kfra8p0\Lib\contextlib.py", line 162, in __exit__
+    self.gen.throw(value)
+    ~~~~~~~~~~~~~~^^^^^^^
+  File "C:\Users\lesqu\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.13_qbz5n2kfra8p0\LocalCache\local-packages\Python313\site-packages\starlette\_utils.py", line 83, in collapse_excgroups
+    raise exc
+  File "C:\Users\lesqu\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.13_qbz5n2kfra8p0\LocalCache\local-packages\Python313\site-packages\starlette\middleware\base.py", line 184, in __call__
+    response = await self.dispatch_func(request, call_next)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\lesqu\Documents\proyectos\hackiaton-agente-ia\backend\infrastructure\middleware\logging_middleware.py", line 35, in dispatch
+    response = await call_next(request)
+               ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\lesqu\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.13_qbz5n2kfra8p0\LocalCache\local-packages\Python313\site-packages\starlette\middleware\base.py", line 159, in call_next
+    raise app_exc
+  File "C:\Users\lesqu\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.13_qbz5n2kfra8p0\LocalCache\local-packages\Python313\site-packages\starlette\middleware\base.py", line 144, in coro
+    await self.app(scope, receive_or_disconnect, send_no_error)
+  File "C:\Users\lesqu\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.13_qbz5n2kfra8p0\LocalCache\local-packages\Python313\site-packages\starlette\middleware\cors.py", line 85, in __call__
+    await self.app(scope, receive, send)
+  File "C:\Users\lesqu\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.13_qbz5n2kfra8p0\LocalCache\local-packages\Python313\site-packages\starlette\middleware\base.py", line 182, in __call__
+    with recv_stream, send_stream, collapse_excgroups():
+                                   ~~~~~~~~~~~~~~~~~~^^
+  File "C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.13_3.13.1776.0_x64__qbz5n2kfra8p0\Lib\contextlib.py", line 162, in __exit__
+    self.gen.throw(value)
+    ~~~~~~~~~~~~~~^^^^^^^
+  File "C:\Users\lesqu\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.13_qbz5n2kfra8p0\LocalCache\local-packages\Python313\site-packages\starlette\_utils.py", line 83, in collapse_excgroups
+    raise exc
+  File "C:\Users\lesqu\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.13_qbz5n2kfra8p0\LocalCache\local-packages\Python313\site-packages\starlette\middleware\base.py", line 184, in __call__
+    response = await self.dispatch_func(request, call_next)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\lesqu\Documents\proyectos\hackiaton-agente-ia\backend\infrastructure\middleware\proxy_header_middleware.py", line 16, in dispatch
+    response = await call_next(request)
+               ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\lesqu\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.13_qbz5n2kfra8p0\LocalCache\local-packages\Python313\site-packages\starlette\middleware\base.py", line 159, in call_next
+    raise app_exc
+  File "C:\Users\lesqu\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.13_qbz5n2kfra8p0\LocalCache\local-packages\Python313\site-packages\starlette\middleware\base.py", line 144, in coro
+    await self.app(scope, receive_or_disconnect, send_no_error)
+  File "C:\Users\lesqu\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.13_qbz5n2kfra8p0\LocalCache\local-packages\Python313\site-packages\starlette\middleware\exceptions.py", line 63, in __call__
+    await wrap_app_handling_exceptions(self.app, conn)(scope, receive, send)
+  File "C:\Users\lesqu\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.13_qbz5n2kfra8p0\LocalCache\local-packages\Python313\site-packages\starlette\_exception_handler.py", line 53, in wrapped_app
+    raise exc
+  File "C:\Users\lesqu\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.13_qbz5n2kfra8p0\LocalCache\local-packages\Python313\site-packages\starlette\_exception_handler.py", line 42, in wrapped_app
+    await app(scope, receive, sender)
+  File "C:\Users\lesqu\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.13_qbz5n2kfra8p0\LocalCache\local-packages\Python313\site-packages\starlette\routing.py", line 716, in __call__
+    await self.middleware_stack(scope, receive, send)
+  File "C:\Users\lesqu\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.13_qbz5n2kfra8p0\LocalCache\local-packages\Python313\site-packages\starlette\routing.py", line 736, in app
+    await route.handle(scope, receive, send)
+  File "C:\Users\lesqu\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.13_qbz5n2kfra8p0\LocalCache\local-packages\Python313\site-packages\starlette\routing.py", line 290, in handle
+    await self.app(scope, receive, send)
+  File "C:\Users\lesqu\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.13_qbz5n2kfra8p0\LocalCache\local-packages\Python313\site-packages\starlette\routing.py", line 78, in app
+    await wrap_app_handling_exceptions(app, request)(scope, receive, send)
+  File "C:\Users\lesqu\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.13_qbz5n2kfra8p0\LocalCache\local-packages\Python313\site-packages\starlette\_exception_handler.py", line 53, in wrapped_app
+    raise exc
+  File "C:\Users\lesqu\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.13_qbz5n2kfra8p0\LocalCache\local-packages\Python313\site-packages\starlette\_exception_handler.py", line 42, in wrapped_app
+    await app(scope, receive, sender)
+  File "C:\Users\lesqu\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.13_qbz5n2kfra8p0\LocalCache\local-packages\Python313\site-packages\starlette\routing.py", line 75, in app
+    response = await f(request)
+               ^^^^^^^^^^^^^^^^
+  File "C:\Users\lesqu\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.13_qbz5n2kfra8p0\LocalCache\local-packages\Python313\site-packages\fastapi\routing.py", line 302, in app
+    raw_response = await run_endpoint_function(
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<3 lines>...
+    )
+    ^
+  File "C:\Users\lesqu\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.13_qbz5n2kfra8p0\LocalCache\local-packages\Python313\site-packages\fastapi\routing.py", line 213, in run_endpoint_function
+    return await dependant.call(**values)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\lesqu\Documents\proyectos\hackiaton-agente-ia\backend\api\http\routes\user_routes.py", line 48, in get_all_users
+    return await handle_paginated_request(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<7 lines>...
+    )
+    ^
+  File "C:\Users\lesqu\Documents\proyectos\hackiaton-agente-ia\backend\api\http\common\response_utils.py", line 74, in handle_paginated_request
+    items, total_count = await use_case_execute(pagination, filters, sort_params)
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\lesqu\Documents\proyectos\hackiaton-agente-ia\backend\infrastructure\logging\decorators.py", line 177, in async_wrapper
+    result, _ = await _async_execute_with_logging(
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<8 lines>...
+    )
+    ^
+  File "C:\Users\lesqu\Documents\proyectos\hackiaton-agente-ia\backend\infrastructure\logging\decorators.py", line 145, in _async_execute_with_logging
+    result = await func(*args, **kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\lesqu\Documents\proyectos\hackiaton-agente-ia\backend\infrastructure\logging\decorators.py", line 249, in async_wrapper
+    result = await func(*args, **kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\lesqu\Documents\proyectos\hackiaton-agente-ia\backend\domain\interfaces\base_use_case.py", line 63, in execute
+    entities, count = await self.repository.get_paginated(
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        pagination, filters, sort_params
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "C:\Users\lesqu\Documents\proyectos\hackiaton-agente-ia\backend\infrastructure\db\repositories\user_repository.py", line 40, in get_paginated
+    raise DomainException(
+          ~~~~~~~~~~~~~~~^
+        message=DB_NOT_INITIALIZED_MSG,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        status_code=503,
+        ^^^^^^^^^^^^^^^^
+        error_code="database_unavailable",
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+TypeError: DomainException.__init__() got an unexpected keyword argument 'status_code'
+
+[2025-08-08 20:28:11] INFO - app_setup/lifespan.py:31 in lifespan() - 👋 Shutting down application...
+[2025-08-08 20:28:54] INFO - infrastructure/logging/logging_config.py:155 in setup_logging() - Logging configured successfully
+[2025-08-08 20:28:57] WARNING - infrastructure/db/connection.py:21 in _build_mongo_client() - Forcing local MongoDB connection per settings (MONGO_FORCE_LOCAL=true)
+[2025-08-08 20:28:57] INFO - app_setup/app_configurator.py:36 in create_app() - 🚀 Creating FastAPI application: Hackiathon agents AI
+[2025-08-08 20:28:57] INFO - app_setup/app_configurator.py:99 in _configure_all_components() - ⚙️ Configuring middlewares
+[2025-08-08 20:28:57] INFO - app_setup/middlewares.py:23 in add_middlewares() - Configuring middlewares for FastAPI application
+[2025-08-08 20:28:57] INFO - app_setup/middlewares.py:27 in add_middlewares() - Configuring CORS middleware for environment: dev
+[2025-08-08 20:28:57] INFO - app_setup/middlewares.py:30 in add_middlewares() - Allowed origins: ['*']
+[2025-08-08 20:28:57] INFO - app_setup/middlewares.py:45 in add_middlewares() - Adding request logging and error tracking middleware
+[2025-08-08 20:28:57] INFO - app_setup/middlewares.py:57 in add_middlewares() - Development environment - skipping production security middlewares
+[2025-08-08 20:28:57] INFO - app_setup/middlewares.py:61 in add_middlewares() - Development mode - enabling detailed request logging
+[2025-08-08 20:28:57] INFO - app_setup/middlewares.py:63 in add_middlewares() - ✅ All middlewares configured successfully
+[2025-08-08 20:28:57] INFO - app_setup/app_configurator.py:102 in _configure_all_components() - ✅ middlewares configured successfully
+[2025-08-08 20:28:57] INFO - app_setup/app_configurator.py:99 in _configure_all_components() - ⚙️ Configuring exception_handlers
+[2025-08-08 20:28:57] INFO - app_setup/exception_handlers.py:11 in setup_exception_handlers() - Setting up standardized global exception handlers
+[2025-08-08 20:28:57] INFO - api/http/common/exception_handler.py:124 in setup_exception_handlers() - ✅ Exception handlers configured (Beanie/MongoDB style)
+[2025-08-08 20:28:57] INFO - app_setup/app_configurator.py:102 in _configure_all_components() - ✅ exception_handlers configured successfully
+[2025-08-08 20:28:57] INFO - app_setup/app_configurator.py:99 in _configure_all_components() - ⚙️ Configuring routers
+[2025-08-08 20:28:57] INFO - app_setup/routers.py:19 in add_routers() - 🔌 Starting router configuration
+[2025-08-08 20:28:57] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /app-info (1 routes) Tags: ['App Info']
+[2025-08-08 20:28:57] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /users (2 routes) Tags: ['Users']
+[2025-08-08 20:28:57] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /auth (3 routes) Tags: ['Authentication']
+[2025-08-08 20:28:57] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /files (3 routes) Tags: ['files']
+[2025-08-08 20:28:57] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /risk/analysis (2 routes) Tags: ['Risk Analysis (LLM)']
+[2025-08-08 20:28:57] INFO - app_setup/routers.py:64 in add_routers() - 🎯 Router configuration complete: 5/5 successful
+[2025-08-08 20:28:57] INFO - app_setup/app_configurator.py:102 in _configure_all_components() - ✅ routers configured successfully
+[2025-08-08 20:28:57] INFO - app_setup/app_configurator.py:129 in _log_startup_success() - ==================================================
+[2025-08-08 20:28:57] INFO - app_setup/app_configurator.py:130 in _log_startup_success() - 🎉 Hackiathon agents AI configured successfully!
+[2025-08-08 20:28:57] INFO - app_setup/app_configurator.py:131 in _log_startup_success() - 📊 Environment: dev
+[2025-08-08 20:28:57] INFO - app_setup/app_configurator.py:132 in _log_startup_success() - 🔧 Debug mode: True
+[2025-08-08 20:28:57] INFO - app_setup/app_configurator.py:133 in _log_startup_success() - ⚙️ Configured components: routers, exception_handlers, middlewares
+[2025-08-08 20:28:57] INFO - app_setup/app_configurator.py:136 in _log_startup_success() - ==================================================
+[2025-08-08 20:28:57] INFO - infrastructure/logging/logging_config.py:155 in setup_logging() - Logging configured successfully
+[2025-08-08 20:28:59] WARNING - infrastructure/db/connection.py:21 in _build_mongo_client() - Forcing local MongoDB connection per settings (MONGO_FORCE_LOCAL=true)
+[2025-08-08 20:28:59] INFO - app_setup/app_configurator.py:36 in create_app() - 🚀 Creating FastAPI application: Hackiathon agents AI
+[2025-08-08 20:28:59] INFO - app_setup/app_configurator.py:99 in _configure_all_components() - ⚙️ Configuring middlewares
+[2025-08-08 20:28:59] INFO - app_setup/middlewares.py:23 in add_middlewares() - Configuring middlewares for FastAPI application
+[2025-08-08 20:28:59] INFO - app_setup/middlewares.py:27 in add_middlewares() - Configuring CORS middleware for environment: dev
+[2025-08-08 20:28:59] INFO - app_setup/middlewares.py:30 in add_middlewares() - Allowed origins: ['*']
+[2025-08-08 20:28:59] INFO - app_setup/middlewares.py:45 in add_middlewares() - Adding request logging and error tracking middleware
+[2025-08-08 20:28:59] INFO - app_setup/middlewares.py:57 in add_middlewares() - Development environment - skipping production security middlewares
+[2025-08-08 20:28:59] INFO - app_setup/middlewares.py:61 in add_middlewares() - Development mode - enabling detailed request logging
+[2025-08-08 20:28:59] INFO - app_setup/middlewares.py:63 in add_middlewares() - ✅ All middlewares configured successfully
+[2025-08-08 20:28:59] INFO - app_setup/app_configurator.py:102 in _configure_all_components() - ✅ middlewares configured successfully
+[2025-08-08 20:28:59] INFO - app_setup/app_configurator.py:99 in _configure_all_components() - ⚙️ Configuring exception_handlers
+[2025-08-08 20:28:59] INFO - app_setup/exception_handlers.py:11 in setup_exception_handlers() - Setting up standardized global exception handlers
+[2025-08-08 20:28:59] INFO - api/http/common/exception_handler.py:124 in setup_exception_handlers() - ✅ Exception handlers configured (Beanie/MongoDB style)
+[2025-08-08 20:28:59] INFO - app_setup/app_configurator.py:102 in _configure_all_components() - ✅ exception_handlers configured successfully
+[2025-08-08 20:28:59] INFO - app_setup/app_configurator.py:99 in _configure_all_components() - ⚙️ Configuring routers
+[2025-08-08 20:28:59] INFO - app_setup/routers.py:19 in add_routers() - 🔌 Starting router configuration
+[2025-08-08 20:28:59] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /app-info (1 routes) Tags: ['App Info']
+[2025-08-08 20:28:59] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /users (2 routes) Tags: ['Users']
+[2025-08-08 20:28:59] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /auth (3 routes) Tags: ['Authentication']
+[2025-08-08 20:28:59] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /files (3 routes) Tags: ['files']
+[2025-08-08 20:28:59] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /risk/analysis (2 routes) Tags: ['Risk Analysis (LLM)']
+[2025-08-08 20:28:59] INFO - app_setup/routers.py:64 in add_routers() - 🎯 Router configuration complete: 5/5 successful
+[2025-08-08 20:28:59] INFO - app_setup/app_configurator.py:102 in _configure_all_components() - ✅ routers configured successfully
+[2025-08-08 20:28:59] INFO - app_setup/app_configurator.py:129 in _log_startup_success() - ==================================================
+[2025-08-08 20:28:59] INFO - app_setup/app_configurator.py:130 in _log_startup_success() - 🎉 Hackiathon agents AI configured successfully!
+[2025-08-08 20:28:59] INFO - app_setup/app_configurator.py:131 in _log_startup_success() - 📊 Environment: dev
+[2025-08-08 20:28:59] INFO - app_setup/app_configurator.py:132 in _log_startup_success() - 🔧 Debug mode: True
+[2025-08-08 20:28:59] INFO - app_setup/app_configurator.py:133 in _log_startup_success() - ⚙️ Configured components: routers, exception_handlers, middlewares
+[2025-08-08 20:28:59] INFO - app_setup/app_configurator.py:136 in _log_startup_success() - ==================================================
+[2025-08-08 20:28:59] INFO - app_setup/app_configurator.py:36 in create_app() - 🚀 Creating FastAPI application: Hackiathon agents AI
+[2025-08-08 20:28:59] INFO - app_setup/app_configurator.py:99 in _configure_all_components() - ⚙️ Configuring middlewares
+[2025-08-08 20:28:59] INFO - app_setup/middlewares.py:23 in add_middlewares() - Configuring middlewares for FastAPI application
+[2025-08-08 20:28:59] INFO - app_setup/middlewares.py:27 in add_middlewares() - Configuring CORS middleware for environment: dev
+[2025-08-08 20:28:59] INFO - app_setup/middlewares.py:30 in add_middlewares() - Allowed origins: ['*']
+[2025-08-08 20:28:59] INFO - app_setup/middlewares.py:45 in add_middlewares() - Adding request logging and error tracking middleware
+[2025-08-08 20:28:59] INFO - app_setup/middlewares.py:57 in add_middlewares() - Development environment - skipping production security middlewares
+[2025-08-08 20:28:59] INFO - app_setup/middlewares.py:61 in add_middlewares() - Development mode - enabling detailed request logging
+[2025-08-08 20:28:59] INFO - app_setup/middlewares.py:63 in add_middlewares() - ✅ All middlewares configured successfully
+[2025-08-08 20:28:59] INFO - app_setup/app_configurator.py:102 in _configure_all_components() - ✅ middlewares configured successfully
+[2025-08-08 20:28:59] INFO - app_setup/app_configurator.py:99 in _configure_all_components() - ⚙️ Configuring exception_handlers
+[2025-08-08 20:28:59] INFO - app_setup/exception_handlers.py:11 in setup_exception_handlers() - Setting up standardized global exception handlers
+[2025-08-08 20:28:59] INFO - api/http/common/exception_handler.py:124 in setup_exception_handlers() - ✅ Exception handlers configured (Beanie/MongoDB style)
+[2025-08-08 20:28:59] INFO - app_setup/app_configurator.py:102 in _configure_all_components() - ✅ exception_handlers configured successfully
+[2025-08-08 20:28:59] INFO - app_setup/app_configurator.py:99 in _configure_all_components() - ⚙️ Configuring routers
+[2025-08-08 20:28:59] INFO - app_setup/routers.py:19 in add_routers() - 🔌 Starting router configuration
+[2025-08-08 20:28:59] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /app-info (1 routes) Tags: ['App Info']
+[2025-08-08 20:28:59] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /users (2 routes) Tags: ['Users']
+[2025-08-08 20:28:59] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /auth (3 routes) Tags: ['Authentication']
+[2025-08-08 20:28:59] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /files (3 routes) Tags: ['files']
+[2025-08-08 20:28:59] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /risk/analysis (2 routes) Tags: ['Risk Analysis (LLM)']
+[2025-08-08 20:28:59] INFO - app_setup/routers.py:64 in add_routers() - 🎯 Router configuration complete: 5/5 successful
+[2025-08-08 20:28:59] INFO - app_setup/app_configurator.py:102 in _configure_all_components() - ✅ routers configured successfully
+[2025-08-08 20:28:59] INFO - app_setup/app_configurator.py:129 in _log_startup_success() - ==================================================
+[2025-08-08 20:28:59] INFO - app_setup/app_configurator.py:130 in _log_startup_success() - 🎉 Hackiathon agents AI configured successfully!
+[2025-08-08 20:28:59] INFO - app_setup/app_configurator.py:131 in _log_startup_success() - 📊 Environment: dev
+[2025-08-08 20:28:59] INFO - app_setup/app_configurator.py:132 in _log_startup_success() - 🔧 Debug mode: True
+[2025-08-08 20:28:59] INFO - app_setup/app_configurator.py:133 in _log_startup_success() - ⚙️ Configured components: routers, exception_handlers, middlewares
+[2025-08-08 20:28:59] INFO - app_setup/app_configurator.py:136 in _log_startup_success() - ==================================================
+[2025-08-08 20:28:59] INFO - app_setup/lifespan.py:16 in lifespan() - 🚀 Starting application...
+[2025-08-08 20:28:59] WARNING - infrastructure/db/connection.py:21 in _build_mongo_client() - Forcing local MongoDB connection per settings (MONGO_FORCE_LOCAL=true)
+[2025-08-08 20:28:59] INFO - app_setup/lifespan.py:21 in lifespan() - ✅ Beanie ODM initialized
+[2025-08-08 20:29:29] INFO - infrastructure/logging/logging_config.py:155 in setup_logging() - Logging configured successfully
+[2025-08-08 20:29:31] WARNING - infrastructure/db/connection.py:21 in _build_mongo_client() - Forcing local MongoDB connection per settings (MONGO_FORCE_LOCAL=true)
+[2025-08-08 20:29:31] INFO - app_setup/app_configurator.py:36 in create_app() - 🚀 Creating FastAPI application: Hackiathon agents AI
+[2025-08-08 20:29:31] INFO - app_setup/app_configurator.py:99 in _configure_all_components() - ⚙️ Configuring middlewares
+[2025-08-08 20:29:31] INFO - app_setup/middlewares.py:23 in add_middlewares() - Configuring middlewares for FastAPI application
+[2025-08-08 20:29:31] INFO - app_setup/middlewares.py:27 in add_middlewares() - Configuring CORS middleware for environment: dev
+[2025-08-08 20:29:31] INFO - app_setup/middlewares.py:30 in add_middlewares() - Allowed origins: ['*']
+[2025-08-08 20:29:31] INFO - app_setup/middlewares.py:45 in add_middlewares() - Adding request logging and error tracking middleware
+[2025-08-08 20:29:31] INFO - app_setup/middlewares.py:57 in add_middlewares() - Development environment - skipping production security middlewares
+[2025-08-08 20:29:31] INFO - app_setup/middlewares.py:61 in add_middlewares() - Development mode - enabling detailed request logging
+[2025-08-08 20:29:31] INFO - app_setup/middlewares.py:63 in add_middlewares() - ✅ All middlewares configured successfully
+[2025-08-08 20:29:31] INFO - app_setup/app_configurator.py:102 in _configure_all_components() - ✅ middlewares configured successfully
+[2025-08-08 20:29:31] INFO - app_setup/app_configurator.py:99 in _configure_all_components() - ⚙️ Configuring exception_handlers
+[2025-08-08 20:29:31] INFO - app_setup/exception_handlers.py:11 in setup_exception_handlers() - Setting up standardized global exception handlers
+[2025-08-08 20:29:31] INFO - api/http/common/exception_handler.py:124 in setup_exception_handlers() - ✅ Exception handlers configured (Beanie/MongoDB style)
+[2025-08-08 20:29:31] INFO - app_setup/app_configurator.py:102 in _configure_all_components() - ✅ exception_handlers configured successfully
+[2025-08-08 20:29:31] INFO - app_setup/app_configurator.py:99 in _configure_all_components() - ⚙️ Configuring routers
+[2025-08-08 20:29:31] INFO - app_setup/routers.py:19 in add_routers() - 🔌 Starting router configuration
+[2025-08-08 20:29:31] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /app-info (1 routes) Tags: ['App Info']
+[2025-08-08 20:29:31] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /users (2 routes) Tags: ['Users']
+[2025-08-08 20:29:31] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /auth (3 routes) Tags: ['Authentication']
+[2025-08-08 20:29:31] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /files (3 routes) Tags: ['files']
+[2025-08-08 20:29:31] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /risk/analysis (2 routes) Tags: ['Risk Analysis (LLM)']
+[2025-08-08 20:29:31] INFO - app_setup/routers.py:64 in add_routers() - 🎯 Router configuration complete: 5/5 successful
+[2025-08-08 20:29:31] INFO - app_setup/app_configurator.py:102 in _configure_all_components() - ✅ routers configured successfully
+[2025-08-08 20:29:31] INFO - app_setup/app_configurator.py:129 in _log_startup_success() - ==================================================
+[2025-08-08 20:29:31] INFO - app_setup/app_configurator.py:130 in _log_startup_success() - 🎉 Hackiathon agents AI configured successfully!
+[2025-08-08 20:29:31] INFO - app_setup/app_configurator.py:131 in _log_startup_success() - 📊 Environment: dev
+[2025-08-08 20:29:31] INFO - app_setup/app_configurator.py:132 in _log_startup_success() - 🔧 Debug mode: True
+[2025-08-08 20:29:31] INFO - app_setup/app_configurator.py:133 in _log_startup_success() - ⚙️ Configured components: exception_handlers, routers, middlewares
+[2025-08-08 20:29:31] INFO - app_setup/app_configurator.py:136 in _log_startup_success() - ==================================================
+[2025-08-08 20:29:32] INFO - infrastructure/logging/logging_config.py:155 in setup_logging() - Logging configured successfully
+[2025-08-08 20:29:34] WARNING - infrastructure/db/connection.py:21 in _build_mongo_client() - Forcing local MongoDB connection per settings (MONGO_FORCE_LOCAL=true)
+[2025-08-08 20:29:34] INFO - app_setup/app_configurator.py:36 in create_app() - 🚀 Creating FastAPI application: Hackiathon agents AI
+[2025-08-08 20:29:34] INFO - app_setup/app_configurator.py:99 in _configure_all_components() - ⚙️ Configuring middlewares
+[2025-08-08 20:29:34] INFO - app_setup/middlewares.py:23 in add_middlewares() - Configuring middlewares for FastAPI application
+[2025-08-08 20:29:34] INFO - app_setup/middlewares.py:27 in add_middlewares() - Configuring CORS middleware for environment: dev
+[2025-08-08 20:29:34] INFO - app_setup/middlewares.py:30 in add_middlewares() - Allowed origins: ['*']
+[2025-08-08 20:29:34] INFO - app_setup/middlewares.py:45 in add_middlewares() - Adding request logging and error tracking middleware
+[2025-08-08 20:29:34] INFO - app_setup/middlewares.py:57 in add_middlewares() - Development environment - skipping production security middlewares
+[2025-08-08 20:29:34] INFO - app_setup/middlewares.py:61 in add_middlewares() - Development mode - enabling detailed request logging
+[2025-08-08 20:29:34] INFO - app_setup/middlewares.py:63 in add_middlewares() - ✅ All middlewares configured successfully
+[2025-08-08 20:29:34] INFO - app_setup/app_configurator.py:102 in _configure_all_components() - ✅ middlewares configured successfully
+[2025-08-08 20:29:34] INFO - app_setup/app_configurator.py:99 in _configure_all_components() - ⚙️ Configuring exception_handlers
+[2025-08-08 20:29:34] INFO - app_setup/exception_handlers.py:11 in setup_exception_handlers() - Setting up standardized global exception handlers
+[2025-08-08 20:29:34] INFO - api/http/common/exception_handler.py:124 in setup_exception_handlers() - ✅ Exception handlers configured (Beanie/MongoDB style)
+[2025-08-08 20:29:34] INFO - app_setup/app_configurator.py:102 in _configure_all_components() - ✅ exception_handlers configured successfully
+[2025-08-08 20:29:34] INFO - app_setup/app_configurator.py:99 in _configure_all_components() - ⚙️ Configuring routers
+[2025-08-08 20:29:34] INFO - app_setup/routers.py:19 in add_routers() - 🔌 Starting router configuration
+[2025-08-08 20:29:34] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /app-info (1 routes) Tags: ['App Info']
+[2025-08-08 20:29:34] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /users (2 routes) Tags: ['Users']
+[2025-08-08 20:29:34] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /auth (3 routes) Tags: ['Authentication']
+[2025-08-08 20:29:34] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /files (3 routes) Tags: ['files']
+[2025-08-08 20:29:34] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /risk/analysis (2 routes) Tags: ['Risk Analysis (LLM)']
+[2025-08-08 20:29:34] INFO - app_setup/routers.py:64 in add_routers() - 🎯 Router configuration complete: 5/5 successful
+[2025-08-08 20:29:34] INFO - app_setup/app_configurator.py:102 in _configure_all_components() - ✅ routers configured successfully
+[2025-08-08 20:29:34] INFO - app_setup/app_configurator.py:129 in _log_startup_success() - ==================================================
+[2025-08-08 20:29:34] INFO - app_setup/app_configurator.py:130 in _log_startup_success() - 🎉 Hackiathon agents AI configured successfully!
+[2025-08-08 20:29:34] INFO - app_setup/app_configurator.py:131 in _log_startup_success() - 📊 Environment: dev
+[2025-08-08 20:29:34] INFO - app_setup/app_configurator.py:132 in _log_startup_success() - 🔧 Debug mode: True
+[2025-08-08 20:29:34] INFO - app_setup/app_configurator.py:133 in _log_startup_success() - ⚙️ Configured components: exception_handlers, routers, middlewares
+[2025-08-08 20:29:34] INFO - app_setup/app_configurator.py:136 in _log_startup_success() - ==================================================
+[2025-08-08 20:29:34] INFO - app_setup/app_configurator.py:36 in create_app() - 🚀 Creating FastAPI application: Hackiathon agents AI
+[2025-08-08 20:29:34] INFO - app_setup/app_configurator.py:99 in _configure_all_components() - ⚙️ Configuring middlewares
+[2025-08-08 20:29:34] INFO - app_setup/middlewares.py:23 in add_middlewares() - Configuring middlewares for FastAPI application
+[2025-08-08 20:29:34] INFO - app_setup/middlewares.py:27 in add_middlewares() - Configuring CORS middleware for environment: dev
+[2025-08-08 20:29:34] INFO - app_setup/middlewares.py:30 in add_middlewares() - Allowed origins: ['*']
+[2025-08-08 20:29:34] INFO - app_setup/middlewares.py:45 in add_middlewares() - Adding request logging and error tracking middleware
+[2025-08-08 20:29:34] INFO - app_setup/middlewares.py:57 in add_middlewares() - Development environment - skipping production security middlewares
+[2025-08-08 20:29:34] INFO - app_setup/middlewares.py:61 in add_middlewares() - Development mode - enabling detailed request logging
+[2025-08-08 20:29:34] INFO - app_setup/middlewares.py:63 in add_middlewares() - ✅ All middlewares configured successfully
+[2025-08-08 20:29:34] INFO - app_setup/app_configurator.py:102 in _configure_all_components() - ✅ middlewares configured successfully
+[2025-08-08 20:29:34] INFO - app_setup/app_configurator.py:99 in _configure_all_components() - ⚙️ Configuring exception_handlers
+[2025-08-08 20:29:34] INFO - app_setup/exception_handlers.py:11 in setup_exception_handlers() - Setting up standardized global exception handlers
+[2025-08-08 20:29:34] INFO - api/http/common/exception_handler.py:124 in setup_exception_handlers() - ✅ Exception handlers configured (Beanie/MongoDB style)
+[2025-08-08 20:29:34] INFO - app_setup/app_configurator.py:102 in _configure_all_components() - ✅ exception_handlers configured successfully
+[2025-08-08 20:29:34] INFO - app_setup/app_configurator.py:99 in _configure_all_components() - ⚙️ Configuring routers
+[2025-08-08 20:29:34] INFO - app_setup/routers.py:19 in add_routers() - 🔌 Starting router configuration
+[2025-08-08 20:29:34] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /app-info (1 routes) Tags: ['App Info']
+[2025-08-08 20:29:34] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /users (2 routes) Tags: ['Users']
+[2025-08-08 20:29:34] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /auth (3 routes) Tags: ['Authentication']
+[2025-08-08 20:29:34] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /files (3 routes) Tags: ['files']
+[2025-08-08 20:29:34] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /risk/analysis (2 routes) Tags: ['Risk Analysis (LLM)']
+[2025-08-08 20:29:34] INFO - app_setup/routers.py:64 in add_routers() - 🎯 Router configuration complete: 5/5 successful
+[2025-08-08 20:29:34] INFO - app_setup/app_configurator.py:102 in _configure_all_components() - ✅ routers configured successfully
+[2025-08-08 20:29:34] INFO - app_setup/app_configurator.py:129 in _log_startup_success() - ==================================================
+[2025-08-08 20:29:34] INFO - app_setup/app_configurator.py:130 in _log_startup_success() - 🎉 Hackiathon agents AI configured successfully!
+[2025-08-08 20:29:34] INFO - app_setup/app_configurator.py:131 in _log_startup_success() - 📊 Environment: dev
+[2025-08-08 20:29:34] INFO - app_setup/app_configurator.py:132 in _log_startup_success() - 🔧 Debug mode: True
+[2025-08-08 20:29:34] INFO - app_setup/app_configurator.py:133 in _log_startup_success() - ⚙️ Configured components: exception_handlers, routers, middlewares
+[2025-08-08 20:29:34] INFO - app_setup/app_configurator.py:136 in _log_startup_success() - ==================================================
+[2025-08-08 20:29:34] INFO - app_setup/lifespan.py:16 in lifespan() - 🚀 Starting application...
+[2025-08-08 20:29:34] WARNING - infrastructure/db/connection.py:21 in _build_mongo_client() - Forcing local MongoDB connection per settings (MONGO_FORCE_LOCAL=true)
+[2025-08-08 20:29:34] INFO - app_setup/lifespan.py:21 in lifespan() - ✅ Beanie ODM initialized
+[2025-08-08 20:29:47] INFO - infrastructure/middleware/logging_middleware.py:26 in dispatch() - [39630487] GET http://127.0.0.1:8080/users/?page=1&limit=10 - IP: 127.0.0.1 - User-Agent: Mozilla/5.0 (Windows NT; Windows NT 10.0; es-EC) W...
+[2025-08-08 20:29:47] INFO - api/http/common/response_utils.py:71 in handle_paginated_request() - GET /users - Request received - page: 1, limit: 10
+[2025-08-08 20:29:47] INFO - infrastructure/logging/decorators.py:49 in _log_message() - → GetAllUsersUseCase.execute(PaginationParams(page=1, limit=10), UserFilterParams(search=None, created_after=None, created_before=None, email=None), SortParams(sort_by=None, sort_order='asc'))
+[2025-08-08 20:29:47] WARNING - domain/interfaces/base_use_case.py:68 in execute() - No entities found with the given filters and pagination
+[2025-08-08 20:29:47] INFO - infrastructure/logging/decorators.py:49 in _log_message() - ← GetAllUsersUseCase.execute (0.031s)
+[2025-08-08 20:29:47] INFO - api/http/common/response_utils.py:75 in handle_paginated_request() - GET /users - Response: 0 items from 0 total
+[2025-08-08 20:29:47] INFO - infrastructure/middleware/logging_middleware.py:41 in dispatch() - [39630487] GET http://127.0.0.1:8080/users/?page=1&limit=10 - Status: 200 - Time: 0.041s
+[2025-08-08 20:30:04] INFO - infrastructure/middleware/logging_middleware.py:26 in dispatch() - [dcd04291] POST http://127.0.0.1:8080/auth/register - IP: 127.0.0.1 - User-Agent: Mozilla/5.0 (Windows NT; Windows NT 10.0; es-EC) W...
+[2025-08-08 20:30:04] INFO - api/http/routes/auth_routes.py:51 in register() - Registration attempt for email: user1@example.com
+[2025-08-08 20:30:04] INFO - infrastructure/logging/decorators.py:49 in _log_message() - → RegisterUserUseCase.execute
+[2025-08-08 20:30:04] INFO - application/use_cases/auth/register_user.py:29 in execute() - Registration attempt for email: user1@example.com
+[2025-08-08 20:30:04] INFO - application/use_cases/auth/register_user.py:62 in execute() - Successful registration for user: user1@example.com
+[2025-08-08 20:30:04] INFO - infrastructure/logging/decorators.py:49 in _log_message() - ← RegisterUserUseCase.execute -> UserBaseResponseDTO (0.388s)
+[2025-08-08 20:30:04] INFO - api/http/routes/auth_routes.py:56 in register() - Successful registration for user: user1@example.com
+[2025-08-08 20:30:04] INFO - infrastructure/middleware/logging_middleware.py:41 in dispatch() - [dcd04291] POST http://127.0.0.1:8080/auth/register - Status: 200 - Time: 0.414s
+[2025-08-08 20:30:04] INFO - infrastructure/middleware/logging_middleware.py:26 in dispatch() - [b4b5dd4f] POST http://127.0.0.1:8080/auth/register - IP: 127.0.0.1 - User-Agent: Mozilla/5.0 (Windows NT; Windows NT 10.0; es-EC) W...
+[2025-08-08 20:30:04] INFO - api/http/routes/auth_routes.py:51 in register() - Registration attempt for email: user1@example.com
+[2025-08-08 20:30:04] INFO - infrastructure/logging/decorators.py:49 in _log_message() - → RegisterUserUseCase.execute
+[2025-08-08 20:30:04] INFO - application/use_cases/auth/register_user.py:29 in execute() - Registration attempt for email: user1@example.com
+[2025-08-08 20:30:04] WARNING - application/use_cases/auth/register_user.py:41 in execute() - Registration failed - email already exists: user1@example.com
+[2025-08-08 20:30:04] ERROR - infrastructure/logging/decorators.py:92 in _log_execution_error() - ✗ RegisterUserUseCase.execute failed: Email already registered (0.024s)
+[2025-08-08 20:30:04] WARNING - api/http/common/exception_handler.py:20 in handle_domain_exception() - [user_already_exists] Email already registered - Path: http://127.0.0.1:8080/auth/register
+[2025-08-08 20:30:04] INFO - infrastructure/middleware/logging_middleware.py:41 in dispatch() - [b4b5dd4f] POST http://127.0.0.1:8080/auth/register - Status: 409 - Time: 0.036s
+[2025-08-08 20:30:04] INFO - infrastructure/middleware/logging_middleware.py:26 in dispatch() - [7818a678] POST http://127.0.0.1:8080/auth/login - IP: 127.0.0.1 - User-Agent: Mozilla/5.0 (Windows NT; Windows NT 10.0; es-EC) W...
+[2025-08-08 20:30:04] INFO - api/http/routes/auth_routes.py:32 in login() - Login attempt for email: user1@example.com
+[2025-08-08 20:30:04] INFO - infrastructure/logging/decorators.py:49 in _log_message() - → LoginUserUseCase.execute
+[2025-08-08 20:30:04] INFO - application/use_cases/auth/login_user.py:49 in execute() - Login attempt for email: user1@example.com
+[2025-08-08 20:30:04] INFO - application/use_cases/auth/login_user.py:70 in execute() - Successful login for user: user1@example.com
+[2025-08-08 20:30:04] INFO - application/mappers/auth/login_assembler.py:37 in assemble() - Successfully assembled login response for user: 6896a49cb85be59d5ff24d95
+[2025-08-08 20:30:04] INFO - infrastructure/logging/decorators.py:49 in _log_message() - ← LoginUserUseCase.execute -> LoginResponseDTO (0.308s)
+[2025-08-08 20:30:04] INFO - api/http/routes/auth_routes.py:36 in login() - Successful login for user: user1@example.com
+[2025-08-08 20:30:04] INFO - infrastructure/middleware/logging_middleware.py:41 in dispatch() - [7818a678] POST http://127.0.0.1:8080/auth/login - Status: 200 - Time: 0.327s
+[2025-08-08 20:30:04] INFO - infrastructure/middleware/logging_middleware.py:26 in dispatch() - [d040c959] GET http://127.0.0.1:8080/auth/me - IP: 127.0.0.1 - User-Agent: Mozilla/5.0 (Windows NT; Windows NT 10.0; es-EC) W...
+[2025-08-08 20:30:04] INFO - application/use_cases/auth/get_current_user.py:63 in execute() - User authenticated successfully: 6896a49cb85be59d5ff24d95
+[2025-08-08 20:30:04] INFO - api/http/routes/auth_routes.py:70 in get_current_user_info() - Get current user info for: user1@example.com
+[2025-08-08 20:30:04] INFO - infrastructure/middleware/logging_middleware.py:41 in dispatch() - [d040c959] GET http://127.0.0.1:8080/auth/me - Status: 200 - Time: 0.018s
+[2025-08-08 20:30:05] INFO - infrastructure/middleware/logging_middleware.py:26 in dispatch() - [ef5515f9] POST http://127.0.0.1:8080/auth/login - IP: 127.0.0.1 - User-Agent: Mozilla/5.0 (Windows NT; Windows NT 10.0; es-EC) W...
+[2025-08-08 20:30:05] INFO - api/http/routes/auth_routes.py:32 in login() - Login attempt for email: user1@example.com
+[2025-08-08 20:30:05] INFO - infrastructure/logging/decorators.py:49 in _log_message() - → LoginUserUseCase.execute
+[2025-08-08 20:30:05] INFO - application/use_cases/auth/login_user.py:49 in execute() - Login attempt for email: user1@example.com
+[2025-08-08 20:30:05] ERROR - infrastructure/logging/decorators.py:92 in _log_execution_error() - ✗ LoginUserUseCase.execute failed: Invalid credentials (0.309s)
+[2025-08-08 20:30:05] WARNING - api/http/common/exception_handler.py:20 in handle_domain_exception() - [authentication_error] Invalid credentials - Path: http://127.0.0.1:8080/auth/login
+[2025-08-08 20:30:05] INFO - infrastructure/middleware/logging_middleware.py:41 in dispatch() - [ef5515f9] POST http://127.0.0.1:8080/auth/login - Status: 401 - Time: 0.321s
+[2025-08-08 20:30:05] INFO - infrastructure/middleware/logging_middleware.py:26 in dispatch() - [7a6357f2] GET http://127.0.0.1:8080/auth/me - IP: 127.0.0.1 - User-Agent: Mozilla/5.0 (Windows NT; Windows NT 10.0; es-EC) W...
+[2025-08-08 20:30:05] WARNING - infrastructure/auth/jwt_service.py:71 in decode_token() - Token decode failed: invalid token - Not enough segments
+[2025-08-08 20:30:05] ERROR - infrastructure/logging/decorators.py:92 in _log_execution_error() - ✗ GetCurrentUserUseCase.execute failed: Invalid token (0.004s)
+[2025-08-08 20:30:05] WARNING - api/http/common/exception_handler.py:20 in handle_domain_exception() - [invalid_token] Invalid token - Path: http://127.0.0.1:8080/auth/me
+[2025-08-08 20:30:05] INFO - infrastructure/middleware/logging_middleware.py:41 in dispatch() - [7a6357f2] GET http://127.0.0.1:8080/auth/me - Status: 401 - Time: 0.014s
+[2025-08-08 20:30:38] INFO - infrastructure/middleware/logging_middleware.py:26 in dispatch() - [c3434c86] POST http://127.0.0.1:8080/auth/login - IP: 127.0.0.1 - User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWeb...
+[2025-08-08 20:30:38] INFO - api/http/routes/auth_routes.py:32 in login() - Login attempt for email: lesquel1319@gmail.com
+[2025-08-08 20:30:38] INFO - infrastructure/logging/decorators.py:49 in _log_message() - → LoginUserUseCase.execute
+[2025-08-08 20:30:38] INFO - application/use_cases/auth/login_user.py:49 in execute() - Login attempt for email: lesquel1319@gmail.com
+[2025-08-08 20:30:38] WARNING - application/use_cases/auth/login_user.py:58 in execute() - Login failed - user not found: lesquel1319@gmail.com
+[2025-08-08 20:30:38] ERROR - infrastructure/logging/decorators.py:92 in _log_execution_error() - ✗ LoginUserUseCase.execute failed: Invalid credentials (0.027s)
+[2025-08-08 20:30:38] WARNING - api/http/common/exception_handler.py:20 in handle_domain_exception() - [authentication_error] Invalid credentials - Path: http://127.0.0.1:8080/auth/login
+[2025-08-08 20:30:38] INFO - infrastructure/middleware/logging_middleware.py:41 in dispatch() - [c3434c86] POST http://127.0.0.1:8080/auth/login - Status: 401 - Time: 0.112s
+[2025-08-08 20:31:18] INFO - infrastructure/middleware/logging_middleware.py:26 in dispatch() - [3c86d46f] POST http://127.0.0.1:8080/auth/register - IP: 127.0.0.1 - User-Agent: python-requests/2.32.4...
+[2025-08-08 20:31:18] INFO - api/http/routes/auth_routes.py:51 in register() - Registration attempt for email: user4@example.com
+[2025-08-08 20:31:18] INFO - infrastructure/logging/decorators.py:49 in _log_message() - → RegisterUserUseCase.execute
+[2025-08-08 20:31:18] INFO - application/use_cases/auth/register_user.py:29 in execute() - Registration attempt for email: user4@example.com
+[2025-08-08 20:31:18] INFO - application/use_cases/auth/register_user.py:62 in execute() - Successful registration for user: user4@example.com
+[2025-08-08 20:31:18] INFO - infrastructure/logging/decorators.py:49 in _log_message() - ← RegisterUserUseCase.execute -> UserBaseResponseDTO (0.301s)
+[2025-08-08 20:31:18] INFO - api/http/routes/auth_routes.py:56 in register() - Successful registration for user: user4@example.com
+[2025-08-08 20:31:18] INFO - infrastructure/middleware/logging_middleware.py:41 in dispatch() - [3c86d46f] POST http://127.0.0.1:8080/auth/register - Status: 200 - Time: 0.308s
+[2025-08-08 20:31:49] INFO - infrastructure/middleware/logging_middleware.py:26 in dispatch() - [5036fd7d] POST http://127.0.0.1:8080/auth/register - IP: 127.0.0.1 - User-Agent: python-requests/2.32.4...
+[2025-08-08 20:31:49] INFO - api/http/routes/auth_routes.py:51 in register() - Registration attempt for email: user4@example.com
+[2025-08-08 20:31:49] INFO - infrastructure/logging/decorators.py:49 in _log_message() - → RegisterUserUseCase.execute
+[2025-08-08 20:31:49] INFO - application/use_cases/auth/register_user.py:29 in execute() - Registration attempt for email: user4@example.com
+[2025-08-08 20:31:49] WARNING - application/use_cases/auth/register_user.py:41 in execute() - Registration failed - email already exists: user4@example.com
+[2025-08-08 20:31:49] ERROR - infrastructure/logging/decorators.py:92 in _log_execution_error() - ✗ RegisterUserUseCase.execute failed: Email already registered (0.004s)
+[2025-08-08 20:31:49] WARNING - api/http/common/exception_handler.py:20 in handle_domain_exception() - [user_already_exists] Email already registered - Path: http://127.0.0.1:8080/auth/register
+[2025-08-08 20:31:49] INFO - infrastructure/middleware/logging_middleware.py:41 in dispatch() - [5036fd7d] POST http://127.0.0.1:8080/auth/register - Status: 409 - Time: 0.012s
+[2025-08-08 20:31:57] INFO - infrastructure/middleware/logging_middleware.py:26 in dispatch() - [39b8b14a] POST http://127.0.0.1:8080/auth/register - IP: 127.0.0.1 - User-Agent: python-requests/2.32.4...
+[2025-08-08 20:31:57] INFO - api/http/routes/auth_routes.py:51 in register() - Registration attempt for email: user5@example.com
+[2025-08-08 20:31:57] INFO - infrastructure/logging/decorators.py:49 in _log_message() - → RegisterUserUseCase.execute
+[2025-08-08 20:31:57] INFO - application/use_cases/auth/register_user.py:29 in execute() - Registration attempt for email: user5@example.com
+[2025-08-08 20:31:57] INFO - application/use_cases/auth/register_user.py:62 in execute() - Successful registration for user: user5@example.com
+[2025-08-08 20:31:57] INFO - infrastructure/logging/decorators.py:49 in _log_message() - ← RegisterUserUseCase.execute -> UserBaseResponseDTO (0.306s)
+[2025-08-08 20:31:57] INFO - api/http/routes/auth_routes.py:56 in register() - Successful registration for user: user5@example.com
+[2025-08-08 20:31:57] INFO - infrastructure/middleware/logging_middleware.py:41 in dispatch() - [39b8b14a] POST http://127.0.0.1:8080/auth/register - Status: 200 - Time: 0.312s
+[2025-08-08 20:32:13] INFO - infrastructure/middleware/logging_middleware.py:26 in dispatch() - [de9fe483] POST http://127.0.0.1:8080/auth/register - IP: 127.0.0.1 - User-Agent: python-requests/2.32.4...
+[2025-08-08 20:32:13] INFO - api/http/routes/auth_routes.py:51 in register() - Registration attempt for email: user5@example.com
+[2025-08-08 20:32:13] INFO - infrastructure/logging/decorators.py:49 in _log_message() - → RegisterUserUseCase.execute
+[2025-08-08 20:32:13] INFO - application/use_cases/auth/register_user.py:29 in execute() - Registration attempt for email: user5@example.com
+[2025-08-08 20:32:13] WARNING - application/use_cases/auth/register_user.py:41 in execute() - Registration failed - email already exists: user5@example.com
+[2025-08-08 20:32:13] ERROR - infrastructure/logging/decorators.py:92 in _log_execution_error() - ✗ RegisterUserUseCase.execute failed: Email already registered (0.004s)
+[2025-08-08 20:32:13] WARNING - api/http/common/exception_handler.py:20 in handle_domain_exception() - [user_already_exists] Email already registered - Path: http://127.0.0.1:8080/auth/register
+[2025-08-08 20:32:13] INFO - infrastructure/middleware/logging_middleware.py:41 in dispatch() - [de9fe483] POST http://127.0.0.1:8080/auth/register - Status: 409 - Time: 0.011s
+[2025-08-08 20:32:20] INFO - infrastructure/middleware/logging_middleware.py:26 in dispatch() - [977517ac] POST http://127.0.0.1:8080/auth/register - IP: 127.0.0.1 - User-Agent: python-requests/2.32.4...
+[2025-08-08 20:32:20] INFO - api/http/routes/auth_routes.py:51 in register() - Registration attempt for email: user6@example.com
+[2025-08-08 20:32:20] INFO - infrastructure/logging/decorators.py:49 in _log_message() - → RegisterUserUseCase.execute
+[2025-08-08 20:32:20] INFO - application/use_cases/auth/register_user.py:29 in execute() - Registration attempt for email: user6@example.com
+[2025-08-08 20:32:21] INFO - application/use_cases/auth/register_user.py:62 in execute() - Successful registration for user: user6@example.com
+[2025-08-08 20:32:21] INFO - infrastructure/logging/decorators.py:49 in _log_message() - ← RegisterUserUseCase.execute -> UserBaseResponseDTO (0.310s)
+[2025-08-08 20:32:21] INFO - api/http/routes/auth_routes.py:56 in register() - Successful registration for user: user6@example.com
+[2025-08-08 20:32:21] INFO - infrastructure/middleware/logging_middleware.py:41 in dispatch() - [977517ac] POST http://127.0.0.1:8080/auth/register - Status: 200 - Time: 0.317s
+[2025-08-08 20:32:34] INFO - infrastructure/middleware/logging_middleware.py:26 in dispatch() - [c8da8c04] POST http://127.0.0.1:8080/auth/register - IP: 127.0.0.1 - User-Agent: python-requests/2.32.4...
+[2025-08-08 20:32:34] INFO - api/http/routes/auth_routes.py:51 in register() - Registration attempt for email: user6@example.com
+[2025-08-08 20:32:34] INFO - infrastructure/logging/decorators.py:49 in _log_message() - → RegisterUserUseCase.execute
+[2025-08-08 20:32:34] INFO - application/use_cases/auth/register_user.py:29 in execute() - Registration attempt for email: user6@example.com
+[2025-08-08 20:32:34] WARNING - application/use_cases/auth/register_user.py:41 in execute() - Registration failed - email already exists: user6@example.com
+[2025-08-08 20:32:34] ERROR - infrastructure/logging/decorators.py:92 in _log_execution_error() - ✗ RegisterUserUseCase.execute failed: Email already registered (0.005s)
+[2025-08-08 20:32:34] WARNING - api/http/common/exception_handler.py:20 in handle_domain_exception() - [user_already_exists] Email already registered - Path: http://127.0.0.1:8080/auth/register
+[2025-08-08 20:32:34] INFO - infrastructure/middleware/logging_middleware.py:41 in dispatch() - [c8da8c04] POST http://127.0.0.1:8080/auth/register - Status: 409 - Time: 0.012s
+[2025-08-08 20:32:42] INFO - infrastructure/middleware/logging_middleware.py:26 in dispatch() - [9a693a8a] POST http://127.0.0.1:8080/auth/register - IP: 127.0.0.1 - User-Agent: python-requests/2.32.4...
+[2025-08-08 20:32:42] INFO - api/http/routes/auth_routes.py:51 in register() - Registration attempt for email: user7@example.com
+[2025-08-08 20:32:42] INFO - infrastructure/logging/decorators.py:49 in _log_message() - → RegisterUserUseCase.execute
+[2025-08-08 20:32:42] INFO - application/use_cases/auth/register_user.py:29 in execute() - Registration attempt for email: user7@example.com
+[2025-08-08 20:32:43] INFO - application/use_cases/auth/register_user.py:62 in execute() - Successful registration for user: user7@example.com
+[2025-08-08 20:32:43] INFO - infrastructure/logging/decorators.py:49 in _log_message() - ← RegisterUserUseCase.execute -> UserBaseResponseDTO (0.300s)
+[2025-08-08 20:32:43] INFO - api/http/routes/auth_routes.py:56 in register() - Successful registration for user: user7@example.com
+[2025-08-08 20:32:43] INFO - infrastructure/middleware/logging_middleware.py:41 in dispatch() - [9a693a8a] POST http://127.0.0.1:8080/auth/register - Status: 200 - Time: 0.307s
+[2025-08-08 20:33:08] INFO - infrastructure/middleware/logging_middleware.py:26 in dispatch() - [47b8658c] POST http://127.0.0.1:8080/auth/register - IP: 127.0.0.1 - User-Agent: python-requests/2.32.4...
+[2025-08-08 20:33:08] INFO - api/http/routes/auth_routes.py:51 in register() - Registration attempt for email: user7@example.com
+[2025-08-08 20:33:08] INFO - infrastructure/logging/decorators.py:49 in _log_message() - → RegisterUserUseCase.execute
+[2025-08-08 20:33:08] INFO - application/use_cases/auth/register_user.py:29 in execute() - Registration attempt for email: user7@example.com
+[2025-08-08 20:33:08] WARNING - application/use_cases/auth/register_user.py:41 in execute() - Registration failed - email already exists: user7@example.com
+[2025-08-08 20:33:08] ERROR - infrastructure/logging/decorators.py:92 in _log_execution_error() - ✗ RegisterUserUseCase.execute failed: Email already registered (0.007s)
+[2025-08-08 20:33:08] WARNING - api/http/common/exception_handler.py:20 in handle_domain_exception() - [user_already_exists] Email already registered - Path: http://127.0.0.1:8080/auth/register
+[2025-08-08 20:33:08] INFO - infrastructure/middleware/logging_middleware.py:41 in dispatch() - [47b8658c] POST http://127.0.0.1:8080/auth/register - Status: 409 - Time: 0.015s
+[2025-08-08 20:33:16] INFO - infrastructure/middleware/logging_middleware.py:26 in dispatch() - [7f693049] POST http://127.0.0.1:8080/auth/register - IP: 127.0.0.1 - User-Agent: python-requests/2.32.4...
+[2025-08-08 20:33:16] INFO - api/http/routes/auth_routes.py:51 in register() - Registration attempt for email: user8@example.com
+[2025-08-08 20:33:16] INFO - infrastructure/logging/decorators.py:49 in _log_message() - → RegisterUserUseCase.execute
+[2025-08-08 20:33:16] INFO - application/use_cases/auth/register_user.py:29 in execute() - Registration attempt for email: user8@example.com
+[2025-08-08 20:33:16] INFO - application/use_cases/auth/register_user.py:62 in execute() - Successful registration for user: user8@example.com
+[2025-08-08 20:33:16] INFO - infrastructure/logging/decorators.py:49 in _log_message() - ← RegisterUserUseCase.execute -> UserBaseResponseDTO (0.301s)
+[2025-08-08 20:33:16] INFO - api/http/routes/auth_routes.py:56 in register() - Successful registration for user: user8@example.com
+[2025-08-08 20:33:16] INFO - infrastructure/middleware/logging_middleware.py:41 in dispatch() - [7f693049] POST http://127.0.0.1:8080/auth/register - Status: 200 - Time: 0.308s
+[2025-08-08 20:33:32] INFO - infrastructure/middleware/logging_middleware.py:26 in dispatch() - [d5688944] POST http://127.0.0.1:8080/auth/register - IP: 127.0.0.1 - User-Agent: python-requests/2.32.4...
+[2025-08-08 20:33:32] INFO - api/http/routes/auth_routes.py:51 in register() - Registration attempt for email: user9@example.com
+[2025-08-08 20:33:32] INFO - infrastructure/logging/decorators.py:49 in _log_message() - → RegisterUserUseCase.execute
+[2025-08-08 20:33:32] INFO - application/use_cases/auth/register_user.py:29 in execute() - Registration attempt for email: user9@example.com
+[2025-08-08 20:33:33] INFO - application/use_cases/auth/register_user.py:62 in execute() - Successful registration for user: user9@example.com
+[2025-08-08 20:33:33] INFO - infrastructure/logging/decorators.py:49 in _log_message() - ← RegisterUserUseCase.execute -> UserBaseResponseDTO (0.301s)
+[2025-08-08 20:33:33] INFO - api/http/routes/auth_routes.py:56 in register() - Successful registration for user: user9@example.com
+[2025-08-08 20:33:33] INFO - infrastructure/middleware/logging_middleware.py:41 in dispatch() - [d5688944] POST http://127.0.0.1:8080/auth/register - Status: 200 - Time: 0.311s
+[2025-08-08 20:34:03] INFO - infrastructure/middleware/logging_middleware.py:26 in dispatch() - [b23a6f93] POST http://127.0.0.1:8080/auth/register - IP: 127.0.0.1 - User-Agent: python-requests/2.32.4...
+[2025-08-08 20:34:03] INFO - api/http/routes/auth_routes.py:51 in register() - Registration attempt for email: user013403181@example.com
+[2025-08-08 20:34:03] INFO - infrastructure/logging/decorators.py:49 in _log_message() - → RegisterUserUseCase.execute
+[2025-08-08 20:34:03] INFO - application/use_cases/auth/register_user.py:29 in execute() - Registration attempt for email: user013403181@example.com
+[2025-08-08 20:34:04] INFO - application/use_cases/auth/register_user.py:62 in execute() - Successful registration for user: user013403181@example.com
+[2025-08-08 20:34:04] INFO - infrastructure/logging/decorators.py:49 in _log_message() - ← RegisterUserUseCase.execute -> UserBaseResponseDTO (0.308s)
+[2025-08-08 20:34:04] INFO - api/http/routes/auth_routes.py:56 in register() - Successful registration for user: user013403181@example.com
+[2025-08-08 20:34:04] INFO - infrastructure/middleware/logging_middleware.py:41 in dispatch() - [b23a6f93] POST http://127.0.0.1:8080/auth/register - Status: 200 - Time: 0.314s
+[2025-08-08 20:34:33] INFO - infrastructure/middleware/logging_middleware.py:26 in dispatch() - [857a583a] POST http://127.0.0.1:8080/auth/register - IP: 127.0.0.1 - User-Agent: python-requests/2.32.4...
+[2025-08-08 20:34:33] INFO - api/http/routes/auth_routes.py:51 in register() - Registration attempt for email: user013433295@example.com
+[2025-08-08 20:34:33] INFO - infrastructure/logging/decorators.py:49 in _log_message() - → RegisterUserUseCase.execute
+[2025-08-08 20:34:33] INFO - application/use_cases/auth/register_user.py:29 in execute() - Registration attempt for email: user013433295@example.com
+[2025-08-08 20:34:33] INFO - application/use_cases/auth/register_user.py:62 in execute() - Successful registration for user: user013433295@example.com
+[2025-08-08 20:34:33] INFO - infrastructure/logging/decorators.py:49 in _log_message() - ← RegisterUserUseCase.execute -> UserBaseResponseDTO (0.302s)
+[2025-08-08 20:34:33] INFO - api/http/routes/auth_routes.py:56 in register() - Successful registration for user: user013433295@example.com
+[2025-08-08 20:34:33] INFO - infrastructure/middleware/logging_middleware.py:41 in dispatch() - [857a583a] POST http://127.0.0.1:8080/auth/register - Status: 200 - Time: 0.309s
+[2025-08-08 20:34:58] INFO - infrastructure/middleware/logging_middleware.py:26 in dispatch() - [05b026b5] POST http://127.0.0.1:8080/auth/register - IP: 127.0.0.1 - User-Agent: python-requests/2.32.4...
+[2025-08-08 20:34:58] INFO - api/http/routes/auth_routes.py:51 in register() - Registration attempt for email: user013458733@example.com
+[2025-08-08 20:34:58] INFO - infrastructure/logging/decorators.py:49 in _log_message() - → RegisterUserUseCase.execute
+[2025-08-08 20:34:58] INFO - application/use_cases/auth/register_user.py:29 in execute() - Registration attempt for email: user013458733@example.com
+[2025-08-08 20:34:59] INFO - application/use_cases/auth/register_user.py:62 in execute() - Successful registration for user: user013458733@example.com
+[2025-08-08 20:34:59] INFO - infrastructure/logging/decorators.py:49 in _log_message() - ← RegisterUserUseCase.execute -> UserBaseResponseDTO (0.306s)
+[2025-08-08 20:34:59] INFO - api/http/routes/auth_routes.py:56 in register() - Successful registration for user: user013458733@example.com
+[2025-08-08 20:34:59] INFO - infrastructure/middleware/logging_middleware.py:41 in dispatch() - [05b026b5] POST http://127.0.0.1:8080/auth/register - Status: 200 - Time: 0.313s
+[2025-08-08 20:35:46] INFO - infrastructure/middleware/logging_middleware.py:26 in dispatch() - [7f009758] POST http://127.0.0.1:8080/auth/register - IP: 127.0.0.1 - User-Agent: python-requests/2.32.4...
+[2025-08-08 20:35:46] INFO - api/http/routes/auth_routes.py:51 in register() - Registration attempt for email: user013546214@example.com
+[2025-08-08 20:35:46] INFO - infrastructure/logging/decorators.py:49 in _log_message() - → RegisterUserUseCase.execute
+[2025-08-08 20:35:46] INFO - application/use_cases/auth/register_user.py:29 in execute() - Registration attempt for email: user013546214@example.com
+[2025-08-08 20:35:46] INFO - application/use_cases/auth/register_user.py:62 in execute() - Successful registration for user: user013546214@example.com
+[2025-08-08 20:35:46] INFO - infrastructure/logging/decorators.py:49 in _log_message() - ← RegisterUserUseCase.execute -> UserBaseResponseDTO (0.302s)
+[2025-08-08 20:35:46] INFO - api/http/routes/auth_routes.py:56 in register() - Successful registration for user: user013546214@example.com
+[2025-08-08 20:35:46] INFO - infrastructure/middleware/logging_middleware.py:41 in dispatch() - [7f009758] POST http://127.0.0.1:8080/auth/register - Status: 200 - Time: 0.310s
+[2025-08-08 20:36:18] INFO - infrastructure/middleware/logging_middleware.py:26 in dispatch() - [354c3d06] POST http://127.0.0.1:8080/auth/register - IP: 127.0.0.1 - User-Agent: python-requests/2.32.4...
+[2025-08-08 20:36:18] INFO - api/http/routes/auth_routes.py:51 in register() - Registration attempt for email: user013618596@example.com
+[2025-08-08 20:36:18] INFO - infrastructure/logging/decorators.py:49 in _log_message() - → RegisterUserUseCase.execute
+[2025-08-08 20:36:18] INFO - application/use_cases/auth/register_user.py:29 in execute() - Registration attempt for email: user013618596@example.com
+[2025-08-08 20:36:18] INFO - application/use_cases/auth/register_user.py:62 in execute() - Successful registration for user: user013618596@example.com
+[2025-08-08 20:36:18] INFO - infrastructure/logging/decorators.py:49 in _log_message() - ← RegisterUserUseCase.execute -> UserBaseResponseDTO (0.301s)
+[2025-08-08 20:36:18] INFO - api/http/routes/auth_routes.py:56 in register() - Successful registration for user: user013618596@example.com
+[2025-08-08 20:36:18] INFO - infrastructure/middleware/logging_middleware.py:41 in dispatch() - [354c3d06] POST http://127.0.0.1:8080/auth/register - Status: 200 - Time: 0.309s
+[2025-08-08 20:36:32] INFO - infrastructure/middleware/logging_middleware.py:26 in dispatch() - [ffe9a9c0] GET http://127.0.0.1:8080/app-info/ - IP: 127.0.0.1 - User-Agent: node...
+[2025-08-08 20:36:32] INFO - api/http/routes/app_info_routes.py:18 in get_app_info() - Fetching app info
+[2025-08-08 20:36:32] INFO - infrastructure/db/repositories/app_info_repository.py:19 in get_app_info() - Fetching app info from Beanie
+[2025-08-08 20:36:32] WARNING - infrastructure/db/repositories/app_info_repository.py:22 in get_app_info() - Beanie is not initialized; returning no app info
+[2025-08-08 20:36:32] WARNING - api/http/common/exception_handler.py:20 in handle_domain_exception() - [app_info_not_found] App information not found - Path: http://127.0.0.1:8080/app-info/
+[2025-08-08 20:36:32] INFO - infrastructure/middleware/logging_middleware.py:41 in dispatch() - [ffe9a9c0] GET http://127.0.0.1:8080/app-info/ - Status: 404 - Time: 0.008s
+[2025-08-08 20:36:32] INFO - infrastructure/middleware/logging_middleware.py:26 in dispatch() - [b00da4b8] GET http://127.0.0.1:8080/app-info/ - IP: 127.0.0.1 - User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWeb...
+[2025-08-08 20:36:32] INFO - api/http/routes/app_info_routes.py:18 in get_app_info() - Fetching app info
+[2025-08-08 20:36:32] INFO - infrastructure/db/repositories/app_info_repository.py:19 in get_app_info() - Fetching app info from Beanie
+[2025-08-08 20:36:32] WARNING - infrastructure/db/repositories/app_info_repository.py:22 in get_app_info() - Beanie is not initialized; returning no app info
+[2025-08-08 20:36:32] WARNING - api/http/common/exception_handler.py:20 in handle_domain_exception() - [app_info_not_found] App information not found - Path: http://127.0.0.1:8080/app-info/
+[2025-08-08 20:36:32] INFO - infrastructure/middleware/logging_middleware.py:41 in dispatch() - [b00da4b8] GET http://127.0.0.1:8080/app-info/ - Status: 404 - Time: 0.011s
+[2025-08-08 20:36:43] INFO - infrastructure/middleware/logging_middleware.py:26 in dispatch() - [d14082af] POST http://127.0.0.1:8080/auth/login - IP: 127.0.0.1 - User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWeb...
+[2025-08-08 20:36:43] INFO - api/http/routes/auth_routes.py:32 in login() - Login attempt for email: lesquel1319@gmail.com
+[2025-08-08 20:36:43] INFO - infrastructure/logging/decorators.py:49 in _log_message() - → LoginUserUseCase.execute
+[2025-08-08 20:36:43] INFO - application/use_cases/auth/login_user.py:49 in execute() - Login attempt for email: lesquel1319@gmail.com
+[2025-08-08 20:36:43] WARNING - application/use_cases/auth/login_user.py:58 in execute() - Login failed - user not found: lesquel1319@gmail.com
+[2025-08-08 20:36:43] ERROR - infrastructure/logging/decorators.py:92 in _log_execution_error() - ✗ LoginUserUseCase.execute failed: Invalid credentials (0.016s)
+[2025-08-08 20:36:43] WARNING - api/http/common/exception_handler.py:20 in handle_domain_exception() - [authentication_error] Invalid credentials - Path: http://127.0.0.1:8080/auth/login
+[2025-08-08 20:36:43] INFO - infrastructure/middleware/logging_middleware.py:41 in dispatch() - [d14082af] POST http://127.0.0.1:8080/auth/login - Status: 401 - Time: 0.046s
+[2025-08-08 20:36:54] INFO - infrastructure/middleware/logging_middleware.py:26 in dispatch() - [65c1a297] POST http://127.0.0.1:8080/auth/register - IP: 127.0.0.1 - User-Agent: python-requests/2.32.4...
+[2025-08-08 20:36:54] INFO - api/http/routes/auth_routes.py:51 in register() - Registration attempt for email: user013654344@example.com
+[2025-08-08 20:36:54] INFO - infrastructure/logging/decorators.py:49 in _log_message() - → RegisterUserUseCase.execute
+[2025-08-08 20:36:54] INFO - application/use_cases/auth/register_user.py:29 in execute() - Registration attempt for email: user013654344@example.com
+[2025-08-08 20:36:55] INFO - application/use_cases/auth/register_user.py:62 in execute() - Successful registration for user: user013654344@example.com
+[2025-08-08 20:36:55] INFO - infrastructure/logging/decorators.py:49 in _log_message() - ← RegisterUserUseCase.execute -> UserBaseResponseDTO (0.529s)
+[2025-08-08 20:36:55] INFO - api/http/routes/auth_routes.py:56 in register() - Successful registration for user: user013654344@example.com
+[2025-08-08 20:36:55] INFO - infrastructure/middleware/logging_middleware.py:41 in dispatch() - [65c1a297] POST http://127.0.0.1:8080/auth/register - Status: 200 - Time: 0.547s
+[2025-08-08 20:37:18] INFO - infrastructure/middleware/logging_middleware.py:26 in dispatch() - [8670f704] POST http://127.0.0.1:8080/auth/register - IP: 127.0.0.1 - User-Agent: python-requests/2.32.4...
+[2025-08-08 20:37:18] INFO - api/http/routes/auth_routes.py:51 in register() - Registration attempt for email: user013718639@example.com
+[2025-08-08 20:37:18] INFO - infrastructure/logging/decorators.py:49 in _log_message() - → RegisterUserUseCase.execute
+[2025-08-08 20:37:18] INFO - application/use_cases/auth/register_user.py:29 in execute() - Registration attempt for email: user013718639@example.com
+[2025-08-08 20:37:18] INFO - application/use_cases/auth/register_user.py:62 in execute() - Successful registration for user: user013718639@example.com
+[2025-08-08 20:37:19] INFO - infrastructure/logging/decorators.py:49 in _log_message() - ← RegisterUserUseCase.execute -> UserBaseResponseDTO (0.312s)
+[2025-08-08 20:37:19] INFO - api/http/routes/auth_routes.py:56 in register() - Successful registration for user: user013718639@example.com
+[2025-08-08 20:37:19] INFO - infrastructure/middleware/logging_middleware.py:41 in dispatch() - [8670f704] POST http://127.0.0.1:8080/auth/register - Status: 200 - Time: 0.320s
+[2025-08-08 20:37:52] INFO - infrastructure/middleware/logging_middleware.py:26 in dispatch() - [4bd1e9c8] GET http://127.0.0.1:8080/app-info/ - IP: 127.0.0.1 - User-Agent: node...
+[2025-08-08 20:37:52] INFO - api/http/routes/app_info_routes.py:18 in get_app_info() - Fetching app info
+[2025-08-08 20:37:52] INFO - infrastructure/db/repositories/app_info_repository.py:19 in get_app_info() - Fetching app info from Beanie
+[2025-08-08 20:37:52] WARNING - infrastructure/db/repositories/app_info_repository.py:22 in get_app_info() - Beanie is not initialized; returning no app info
+[2025-08-08 20:37:52] WARNING - api/http/common/exception_handler.py:20 in handle_domain_exception() - [app_info_not_found] App information not found - Path: http://127.0.0.1:8080/app-info/
+[2025-08-08 20:37:52] INFO - infrastructure/middleware/logging_middleware.py:41 in dispatch() - [4bd1e9c8] GET http://127.0.0.1:8080/app-info/ - Status: 404 - Time: 0.005s
+[2025-08-08 20:37:52] INFO - infrastructure/middleware/logging_middleware.py:26 in dispatch() - [d2df66e4] GET http://127.0.0.1:8080/app-info/ - IP: 127.0.0.1 - User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWeb...
+[2025-08-08 20:37:52] INFO - api/http/routes/app_info_routes.py:18 in get_app_info() - Fetching app info
+[2025-08-08 20:37:52] INFO - infrastructure/db/repositories/app_info_repository.py:19 in get_app_info() - Fetching app info from Beanie
+[2025-08-08 20:37:52] WARNING - infrastructure/db/repositories/app_info_repository.py:22 in get_app_info() - Beanie is not initialized; returning no app info
+[2025-08-08 20:37:52] WARNING - api/http/common/exception_handler.py:20 in handle_domain_exception() - [app_info_not_found] App information not found - Path: http://127.0.0.1:8080/app-info/
+[2025-08-08 20:37:52] INFO - infrastructure/middleware/logging_middleware.py:41 in dispatch() - [d2df66e4] GET http://127.0.0.1:8080/app-info/ - Status: 404 - Time: 0.013s
+[2025-08-08 20:38:00] INFO - infrastructure/middleware/logging_middleware.py:26 in dispatch() - [db926a0d] GET http://127.0.0.1:8080/users/?page=1&limit=10&sort_order=asc - IP: 127.0.0.1 - User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWeb...
+[2025-08-08 20:38:00] INFO - api/http/common/response_utils.py:71 in handle_paginated_request() - GET /users - Request received - page: 1, limit: 10
+[2025-08-08 20:38:00] INFO - infrastructure/logging/decorators.py:49 in _log_message() - → GetAllUsersUseCase.execute(PaginationParams(page=1, limit=10), UserFilterParams(search=None, created_after=None, created_before=None, email=None), SortParams(sort_by=None, sort_order='asc'))
+[2025-08-08 20:38:00] INFO - infrastructure/logging/decorators.py:49 in _log_message() - ← GetAllUsersUseCase.execute (0.073s)
+[2025-08-08 20:38:00] INFO - api/http/common/response_utils.py:75 in handle_paginated_request() - GET /users - Response: 10 items from 14 total
+[2025-08-08 20:38:00] INFO - infrastructure/middleware/logging_middleware.py:41 in dispatch() - [db926a0d] GET http://127.0.0.1:8080/users/?page=1&limit=10&sort_order=asc - Status: 200 - Time: 0.098s
+[2025-08-08 20:38:20] INFO - infrastructure/middleware/logging_middleware.py:26 in dispatch() - [84a9f737] OPTIONS http://127.0.0.1:8080/auth/register - IP: 127.0.0.1 - User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWeb...
+[2025-08-08 20:38:20] INFO - infrastructure/middleware/logging_middleware.py:41 in dispatch() - [84a9f737] OPTIONS http://127.0.0.1:8080/auth/register - Status: 200 - Time: 0.000s
+[2025-08-08 20:38:20] INFO - infrastructure/middleware/logging_middleware.py:26 in dispatch() - [a3363525] POST http://127.0.0.1:8080/auth/register - IP: 127.0.0.1 - User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWeb...
+[2025-08-08 20:38:20] WARNING - api/http/common/exception_handler.py:31 in handle_validation_error() - Validation error: 1 field(s) - Path: http://127.0.0.1:8080/auth/register
+[2025-08-08 20:38:20] INFO - infrastructure/middleware/logging_middleware.py:41 in dispatch() - [a3363525] POST http://127.0.0.1:8080/auth/register - Status: 400 - Time: 0.015s

@@ -13,7 +13,10 @@ from infrastructure.db.beanie_models.user_document import UserDocument
 from application.common.pagination import PaginationParams
 from application.common.sort import SortParams
 from application.common.base_filter import BaseFilterParams  # type: ignore[import-not-found]
-from infrastructure.db.beanie_state import beanie_initialized
+import infrastructure.db.beanie_state as beanie_state
+from domain.exceptions import DomainException
+
+DB_NOT_INITIALIZED_MSG = "Database not initialized"
 
 
 class BeanieUserRepository(IUserRepository):
@@ -21,6 +24,20 @@ class BeanieUserRepository(IUserRepository):
 
     def __init__(self):
         self.mapper = UserPersistenceMapper()
+        # Lazy logger import to avoid circulars
+        try:  # pragma: no cover - defensive
+            from infrastructure.logging import get_logger
+
+            self.logger = get_logger("user_repository")
+        except Exception:  # pragma: no cover - fallback
+            class _Dummy:
+                def warning(self, *a, **k):  # no-op dummy logger method
+                    pass
+                def debug(self, *a, **k):  # no-op dummy logger method
+                    pass
+                def error(self, *a, **k):  # no-op dummy logger method
+                    pass
+            self.logger = _Dummy()
 
     async def get_paginated(
         self,
@@ -33,9 +50,12 @@ class BeanieUserRepository(IUserRepository):
             query = {"email": {"$regex": filters.search, "$options": "i"}}
 
         # If Beanie isn't initialized, return empty results gracefully
-        if not beanie_initialized:
-            self.logger.warning("Beanie not initialized; returning empty users list")
-            return [], 0
+        if not beanie_state.beanie_initialized:
+            raise DomainException(
+                DB_NOT_INITIALIZED_MSG,
+                503,
+                "database_unavailable",
+            )
         # total count
         try:
             total = await UserDocument.find(query).count()
@@ -63,8 +83,12 @@ class BeanieUserRepository(IUserRepository):
         return [self.mapper.to_entity(d) for d in docs], total
 
     async def get_by_id(self, entity_id: str) -> Optional[UserEntity]:
-        if not beanie_initialized:
-            return None
+        if not beanie_state.beanie_initialized:
+            raise DomainException(
+                DB_NOT_INITIALIZED_MSG,
+                503,
+                "database_unavailable",
+            )
         try:
             doc = await UserDocument.get(PydanticObjectId(entity_id))
         except CollectionWasNotInitialized:
@@ -72,17 +96,26 @@ class BeanieUserRepository(IUserRepository):
         return self.mapper.to_entity(doc) if doc else None
 
     async def get_by_email(self, email: str) -> Optional[UserEntity]:
-        if not beanie_initialized:
-            return None
+        if not beanie_state.beanie_initialized:
+            raise DomainException(
+                DB_NOT_INITIALIZED_MSG,
+                503,
+                "database_unavailable",
+            )
+        normalized = email.lower()
         try:
-            doc = await UserDocument.find_one(UserDocument.email == email)
+            doc = await UserDocument.find_one(UserDocument.email == normalized)
         except CollectionWasNotInitialized:
             return None
         return self.mapper.to_entity(doc) if doc else None
 
     async def save(self, entity: UserEntity) -> UserEntity:
-        if not beanie_initialized:
-            return entity
+        if not beanie_state.beanie_initialized:
+            raise DomainException(
+                DB_NOT_INITIALIZED_MSG,
+                503,
+                "database_unavailable",
+            )
         if entity.user_id:
             try:
                 doc = await UserDocument.get(PydanticObjectId(entity.user_id))
@@ -94,21 +127,42 @@ class BeanieUserRepository(IUserRepository):
                 doc.created_at = entity.created_at
                 await doc.save()
                 return self.mapper.to_entity(doc)
-        # create new
-        doc = UserDocument(
-            email=entity.email,
-            hashed_password=entity.hashed_password,
-            created_at=entity.created_at,
-        )
+        # create new (usar mapper para respetar lógica de created_at)
+        entity.email = entity.email.lower()
+        doc = self.mapper.to_document(entity)
         try:
+            # Asegurar created_at no sea None (fallback si default_factory no se aplicó todavía)
+            if getattr(doc, "created_at", None) is None:
+                import datetime
+                doc.created_at = datetime.datetime.now(datetime.timezone.utc)
             await doc.insert()
         except CollectionWasNotInitialized:
             return entity
+        self.logger.debug(
+            f"Inserted user document id={doc.id} created_at={doc.created_at!r}"
+        )
+        # Fallback: si por alguna razón created_at sigue siendo None, establecerlo y persistir
+        if getattr(doc, "created_at", None) is None:
+            import datetime
+            doc.created_at = datetime.datetime.now(datetime.timezone.utc)
+            try:
+                await doc.save()
+                self.logger.debug(
+                    f"Applied created_at fallback for user id={doc.id} value={doc.created_at!r}"
+                )
+            except Exception as e:  # pragma: no cover
+                self.logger.warning(
+                    f"Failed to persist created_at fallback for user id={doc.id}: {e}"
+                )
         return self.mapper.to_entity(doc)
 
     async def delete(self, entity_id: str) -> None:
-        if not beanie_initialized:
-            return None
+        if not beanie_state.beanie_initialized:
+            raise DomainException(
+                DB_NOT_INITIALIZED_MSG,
+                503,
+                "database_unavailable",
+            )
         try:
             doc = await UserDocument.get(PydanticObjectId(entity_id))
         except CollectionWasNotInitialized:
@@ -117,8 +171,12 @@ class BeanieUserRepository(IUserRepository):
             await doc.delete()
 
     async def update(self, entity_id: str, entity: UserEntity) -> UserEntity:
-        if not beanie_initialized:
-            return entity
+        if not beanie_state.beanie_initialized:
+            raise DomainException(
+                "Database not initialized",
+                503,
+                "database_unavailable",
+            )
         try:
             doc = await UserDocument.get(PydanticObjectId(entity_id))
         except CollectionWasNotInitialized:
