@@ -1,7 +1,7 @@
 from typing import Dict
 
 from application.mixins.dto_mapper_mixin import EntityToDTOMapper
-from domain.entities.company import CompanyEntity
+from domain.entities.company import CompanyEntity, CompanyAdditionalInfo
 from domain.interfaces.company_scrapper import ICompanyDataSource
 from domain.interfaces.base_use_case import BaseUseCase
 from domain.repositories.company_repository import ICompanyRepository
@@ -24,6 +24,19 @@ class GetCompanyByRucUseCase(BaseUseCase[str, CompanyResponseDTO]):
 
     async def execute(self, ruc: str) -> CompanyResponseDTO:
         raw: Dict = await self.data_source.get_company_info_by_ruc(ruc)
-        entity = CompanyEntity(**raw)
+        # Normalizamos campos nuevos
+        fetched_at = raw.pop("_fetched_at", None) or raw.get("fetched_at")
+        additional_raw = raw.get("additional")
+        additional_obj = None
+        if isinstance(additional_raw, dict):
+            try:
+                additional_obj = CompanyAdditionalInfo(**additional_raw)
+            except Exception:
+                additional_obj = None
+        entity = CompanyEntity(
+            **raw,
+            additional=additional_obj,
+            fetched_at=fetched_at,
+        )
         saved = await self.company_repo.save(entity)
         return self.company_mapper.to_dto(saved)

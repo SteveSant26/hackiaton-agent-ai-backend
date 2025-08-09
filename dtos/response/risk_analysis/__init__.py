@@ -1,2 +1,2 @@
 from .constants import NO_DATA
-from .risk_analysis_output import RiskAnalysisOutput
+from .risk_analysis_response import RiskAnalysisResponse

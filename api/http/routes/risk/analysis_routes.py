@@ -1,6 +1,6 @@
 from fastapi import APIRouter, Depends, UploadFile, File
 
-from dtos.response.risk_analysis import RiskAnalysisOutput
+from dtos.response.risk_analysis import RiskAnalysisResponse
 from infrastructure.dependencies.use_cases.risk_analysis_use_cases import (
     get_analyze_pdf_use_case,
     get_analyze_text_use_case,
@@ -12,7 +12,7 @@ from application.use_cases.risk_analysis.analyze_text_use_case import AnalyzeTex
 analysis_router = APIRouter(prefix="/risk/analysis", tags=["Risk Analysis (LLM)"])
 
 
-@analysis_router.post("/text", response_model=RiskAnalysisOutput)
+@analysis_router.post("/text", response_model=RiskAnalysisResponse)
 async def analyze_text(
     payload: dict,
     use_case: AnalyzeTextUseCase = Depends(get_analyze_text_use_case),
@@ -22,7 +22,7 @@ async def analyze_text(
     return await use_case.execute(text)
 
 
-@analysis_router.post("/pdf", response_model=RiskAnalysisOutput)
+@analysis_router.post("/pdf", response_model=RiskAnalysisResponse)
 async def analyze_pdf(
     file: UploadFile = File(...),
     use_case: AnalyzePDFUseCase = Depends(get_analyze_pdf_use_case),

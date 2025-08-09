@@ -1,6 +1,6 @@
 from pydantic import BaseModel, Field
 from typing import List, Dict
-from domain.enums import RISKLEVEL, RiskFactorImpact, RiskFactorType
+from domain.enums import RiskLevel, RiskFactorImpact, RiskFactorType
 from .constants import NO_DATA
 from .extracted_data import ExtractedData
 from .risk_factor import RiskFactor
@@ -11,11 +11,11 @@ from .normalized_numbers import NormalizedNumbers
 from .derived_ratios import DerivedRatios
 
 
-class RiskAnalysisOutput(BaseModel):
+class RiskAnalysisResponse(BaseModel):
     summary: str = Field(..., description="Document summary")
     key_data: Dict[str, str] = Field(..., description="Basic financial data as strings")
     extracted: ExtractedData
-    risk: RISKLEVEL
+    risk: RiskLevel
     risk_score: int = Field(..., ge=0, le=100)
     justification: str
     factors: List[RiskFactor]
@@ -25,7 +25,7 @@ class RiskAnalysisOutput(BaseModel):
     sources: List[SourceEvidence]
 
     @classmethod
-    def empty(cls) -> "RiskAnalysisOutput":
+    def empty(cls) -> "RiskAnalysisResponse":
         return cls(
             summary=NO_DATA,
             key_data={
@@ -39,7 +39,7 @@ class RiskAnalysisOutput(BaseModel):
                 normalized_numbers=NormalizedNumbers(),
                 derived_ratios=DerivedRatios(),
             ),
-            risk=RISKLEVEL.MEDIUM,
+            risk=RiskLevel.MEDIUM,
             risk_score=50,
             justification=NO_DATA,
             factors=[],
@@ -50,7 +50,7 @@ class RiskAnalysisOutput(BaseModel):
         )
 
     @classmethod
-    def is_invalid(cls) -> "RiskAnalysisOutput":
+    def is_invalid(cls) -> "RiskAnalysisResponse":
         return cls(
             summary="Partial analysis or unexpected output format from the LLM",
             key_data={
@@ -64,7 +64,7 @@ class RiskAnalysisOutput(BaseModel):
                 normalized_numbers=NormalizedNumbers(),
                 derived_ratios=DerivedRatios(),
             ),
-            risk=RISKLEVEL.MEDIUM,
+            risk=RiskLevel.MEDIUM,
             risk_score=50,
             justification="The model's response could not be fully validated.",
             factors=[],

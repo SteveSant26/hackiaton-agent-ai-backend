@@ -13,7 +13,7 @@ from domain.interfaces.risk_analyzer import IRiskAnalyzer
 from domain.interfaces.vector_store import IVectorStore
 from infrastructure.core.settings_config import settings
 from ..prompts.financial_risk_prompt import SYSTEM_PROMPT
-from dtos.response.risk_analysis import RiskAnalysisOutput, NO_DATA
+from dtos.response.risk_analysis import RiskAnalysisResponse, NO_DATA
 import json
 from typing import List, Dict, Any
 import hashlib
@@ -302,24 +302,24 @@ class RiskAnalysisService(IRiskAnalyzer):
             level = "alto"
         return score, level, "; ".join(rationale_parts)
 
-    def _validate_or_repair(self, data: Dict[str, Any]) -> RiskAnalysisOutput:
+    def _validate_or_repair(self, data: Dict[str, Any]) -> RiskAnalysisResponse:
         try:
-            return RiskAnalysisOutput.model_validate(data)
+            return RiskAnalysisResponse.model_validate(data)
         except Exception as e:
             # Intento de reparación mínimo: construir estructura requerida
             logger.debug(f"Repair attempt due to: {e}")
-            repaired = RiskAnalysisOutput.empty().model_dump()
+            repaired = RiskAnalysisResponse.empty().model_dump()
             for k, v in data.items():
                 if k in repaired and v is not None:
                     repaired[k] = v
             try:
-                return RiskAnalysisOutput.model_validate(repaired)
+                return RiskAnalysisResponse.model_validate(repaired)
             except Exception:
-                return RiskAnalysisOutput.is_invalid()
+                return RiskAnalysisResponse.is_invalid()
 
-    def analyze_text(self, document_text: str) -> RiskAnalysisOutput:
+    def analyze_text(self, document_text: str) -> RiskAnalysisResponse:
         if not document_text or not document_text.strip():
-            return RiskAnalysisOutput.empty()
+            return RiskAnalysisResponse.empty()
 
         doc_hash = hashlib.sha256(document_text.encode("utf-8")).hexdigest()[:12]
         logger.info(f"Starting risk analysis doc_hash={doc_hash}")
@@ -337,7 +337,7 @@ class RiskAnalysisService(IRiskAnalyzer):
         partials = self._map_chunks(chunks, retrieval_context)
         merged = self._merge_partials(partials)
         if not merged:
-            return RiskAnalysisOutput.is_invalid()
+            return RiskAnalysisResponse.is_invalid()
         refined = self._refine(merged)
         return self._validate_or_repair(refined)
     
@@ -347,15 +347,15 @@ class RiskAnalysisService(IRiskAnalyzer):
         m = re.search(r"\b(\d{13})\b", text)
         return m.group(1) if m else None
 
-    def analyze_text_with_retrieval(self, document_text: str) -> RiskAnalysisOutput:
+    def analyze_text_with_retrieval(self, document_text: str) -> RiskAnalysisResponse:
         """Versión explícita usando retrieval filtrado por RUC si se encuentra."""
         if not document_text or not document_text.strip():
-            return RiskAnalysisOutput.empty()
+            return RiskAnalysisResponse.empty()
         doc_hash = hashlib.sha256(document_text.encode("utf-8")).hexdigest()[:16]
         if doc_hash in self._cache:
             cached = self._cache[doc_hash]
             try:
-                return RiskAnalysisOutput.model_validate(cached)
+                return RiskAnalysisResponse.model_validate(cached)
             except Exception:
                 pass
         ruc = self._extract_ruc(document_text)
@@ -369,7 +369,7 @@ class RiskAnalysisService(IRiskAnalyzer):
         partials = self._map_chunks(chunks, retrieval_context)
         merged = self._merge_partials(partials)
         if not merged:
-            return RiskAnalysisOutput.is_invalid()
+            return RiskAnalysisResponse.is_invalid()
         merged.setdefault("sources", [])
         if ruc:
             merged.setdefault("missing_data", []).append("financial_statements_last_year")

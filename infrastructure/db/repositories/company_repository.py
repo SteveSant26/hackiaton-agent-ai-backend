@@ -67,7 +67,14 @@ class BeanieCompanyRepository(ICompanyRepository):
             existing.incorporation_date = entity.incorporation_date
             existing.address = entity.address
             existing.representatives = entity.representatives or []
+            existing.representative = entity.representative
             existing.source_url = entity.source_url
+            existing.additional = (
+                entity.additional.model_dump(exclude_none=True)
+                if entity.additional
+                else None
+            )
+            existing.fetched_at = entity.fetched_at
             await existing.save()
             return self.mapper.to_entity(existing)
 
@@ -93,7 +100,14 @@ class BeanieCompanyRepository(ICompanyRepository):
         doc.incorporation_date = entity.incorporation_date
         doc.address = entity.address
         doc.representatives = entity.representatives or []
+        doc.representative = entity.representative
         doc.source_url = entity.source_url
+        doc.additional = (
+            entity.additional.model_dump(exclude_none=True)
+            if entity.additional
+            else None
+        )
+        doc.fetched_at = entity.fetched_at
         await doc.save()
         return self.mapper.to_entity(doc)
 
