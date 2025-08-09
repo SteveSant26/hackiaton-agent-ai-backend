@@ -1,14 +1,16 @@
-import json
-import re
+from collections.abc import Callable
 from dataclasses import dataclass
+from datetime import datetime, timezone
+import json
 from pathlib import Path
-from typing import Dict, Any, Optional, Callable, Tuple
+import re
+from typing import Optional, Dict, Any, Tuple
 
 from playwright.async_api import (
     async_playwright,
-    TimeoutError as PlaywrightTimeoutError,
     Page,
     Browser,
+    TimeoutError as PlaywrightTimeoutError,
 )
 
 from application.mixins.logging_mixin import LoggingMixin
@@ -19,77 +21,60 @@ from .supercias import (
     none_if_no_aplica,
     normalize_date,
     SUPERCIAS_SELECTORS,
+    SuperciasScraperConfig,
 )
 
 
-@dataclass(slots=True)
-class SuperciasScraperConfig:
-    """Configuration container for SuperciasScraper.
-
-    Adding this dataclass keeps constructor backward compatible while
-    offering a single place to tweak behavior/timeouts later.
-    """
-
-    headless: bool = True
-    save_dir: Optional[Path] = Path("data/supercias_results")
-    navigation_timeout_ms: int = 20_000
-    captcha_visible_timeout_ms: int = 10_000
-    autocomplete_timeout_ms: int = 8_000
-    ocr_whitelist: str = "0123456789"
-    captcha_image_filename: str = "captcha.png"  # relative or inside save_dir
-
-
 class SuperciasScraper(ICompanyDataSource, LoggingMixin):
-    """Scraper especializado para obtener información de compañías desde Supercias.
-
-    Mantiene la funcionalidad original pero organiza la lógica en métodos
-    más pequeños y configurables. Los logs existentes se preservan y se
-    añaden algunos adicionales para facilitar el diagnóstico.
-    """
+    """Scraper especializado para obtener información de compañías desde Supercias."""
 
     BASE_URL = "https://appscvsgen.supercias.gob.ec/consultaCompanias/societario/busquedaCompanias.jsf"
-    MAX_CAPTCHA_RETRIES = 2  # mantener comportamiento original
-
-    # Selectores centralizados para fácil mantenimiento
+    MAX_CAPTCHA_RETRIES = 2
     SELECTORS = SUPERCIAS_SELECTORS
 
-    def __init__(
-        self,
-        save_dir: str | None,
-        headless: bool = True,
-        config: SuperciasScraperConfig | None = None,
-    ):
-        # Compatibilidad: permitir parámetros directos o config completa
+    def __init__(self, config: Optional[SuperciasScraperConfig] = None, **overrides):
+        """
+        Inicializa el scraper usando SIEMPRE la configuración centralizada.
+
+        Args:
+            config: Objeto SuperciasScraperConfig opcional.
+            **overrides: Campos a sobreescribir en config (e.g., headless=False, save_dir="...").
+        """
+        # Config por defecto si no viene una
         if config is None:
-            config = SuperciasScraperConfig(
-                headless=headless, save_dir=Path(save_dir) if save_dir else None
-            )
-        else:
-            # si pasan save_dir/headless además de config, priorizar explícitos
-            if save_dir is not None:
-                config.save_dir = Path(save_dir)
-            config.headless = headless if headless is not None else config.headless
+            config = SuperciasScraperConfig()
+
+        # Aplicar overrides de forma segura
+        for key, value in overrides.items():
+            if hasattr(config, key):
+                if key == "save_dir" and value is not None:
+                    value = Path(value)
+                setattr(config, key, value)
 
         self.config = config
-        self.save_dir = config.save_dir
-        if self.save_dir:
-            self.save_dir.mkdir(parents=True, exist_ok=True)
-        self.headless = config.headless
+
+        # Crear carpeta si está definida
+        if self.config.save_dir:
+            self.config.save_dir.mkdir(parents=True, exist_ok=True)
 
     # ---------------------------
     # API principal (Clean arch)
     # ---------------------------
-    async def get_company_info_by_ruc(self, ruc: str) -> Dict[str, Any]:
-        """Punto de entrada: obtiene información básica de una compañía por RUC.
-
-        Args:
-            ruc: Identificador tributario.
-        Returns:
-            Diccionario con datos básicos o información de error.
-        """
+    async def get_company_info_by_ruc(
+        self, ruc: str, *, force_refresh: bool = False
+    ) -> Dict[str, Any]:
         ruc = (ruc or "").strip()
         if not ruc:
             return {}
+
+        # 1) Intentar leer del caché si aplica
+        if not force_refresh:
+            cached = self._load_cached_if_fresh(ruc)
+            if cached is not None:
+                cached["_cache_hit"] = True
+                return cached
+
+        # 2) Scrape normal
         async with self._browser_session() as (browser, page):
             try:
                 await self._navigate_initial(page)
@@ -107,24 +92,64 @@ class SuperciasScraper(ICompanyDataSource, LoggingMixin):
                 )
                 data = await self._collect_company_data(page, ruc)
 
-            except PlaywrightTimeoutError as e:  # Specific timeout pathway
+            except PlaywrightTimeoutError as e:
                 self.logger.warning(f"Timeout obteniendo datos para RUC={ruc}: {e}")
                 data = {"tax_id": ruc, "error": "timeout"}
-            except Exception as e:  # Generic catch to keep contract stable
+            except Exception as e:
                 self.logger.error(f"Error scraping RUC={ruc}: {e}")
                 data = {"tax_id": ruc, "error": str(e)}
 
-        # Guardado opcional del JSON
-        if self.save_dir and data.get("business_name"):
-            try:
-                out_file = self.save_dir / f"{ruc}.json"
-                out_file.write_text(
-                    json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8"
-                )
-            except Exception as e:
-                self.logger.debug(f"No se pudo guardar JSON para {ruc}: {e}")
+        # 3) Guardar caché si hay nombre (o si quieres, siempre)
+        if self.config.save_dir and data:
+            self._save_cache(ruc, data)
 
         return data
+
+    # ---------------------------
+    # Caché a disco con TTL
+    # ---------------------------
+    def _cache_path(self, ruc: str) -> Optional[Path]:
+        if not self.config.save_dir:
+            return None
+        return self.config.save_dir / f"{ruc}.json"
+
+    def _load_cached_if_fresh(self, ruc: str) -> Optional[Dict[str, Any]]:
+        path = self._cache_path(ruc)
+        if not path or not path.exists():
+            return None
+        try:
+            data = json.loads(path.read_text(encoding="utf-8"))
+        except Exception:
+            return None
+
+        # si no hay timestamp, considera sin TTL (devuelve igual o invalida según prefieras)
+        ts = data.get("_fetched_at") or data.get("fetched_at")
+        if not ts:
+            return None  # o: return data
+
+        try:
+            fetched = datetime.fromisoformat(ts.replace("Z", "+00:00"))
+        except Exception:
+            return None
+
+        age = (datetime.now(timezone.utc) - fetched).total_seconds()
+        if age <= max(0, self.config.cache_ttl_seconds):
+            return data
+        return None
+
+    def _save_cache(self, ruc: str, data: Dict[str, Any]) -> None:
+        try:
+            path = self._cache_path(ruc)
+            if not path:
+                return
+            path.parent.mkdir(parents=True, exist_ok=True)
+            if self.config.embed_fetched_at:
+                data["_fetched_at"] = datetime.now(timezone.utc).isoformat()
+            path.write_text(
+                json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8"
+            )
+        except Exception as e:
+            self.logger.debug(f"No se pudo guardar JSON para {ruc}: {e}")
 
     # ---------------------------
     # Context manager helpers
@@ -162,7 +187,7 @@ class SuperciasScraper(ICompanyDataSource, LoggingMixin):
 
     async def _launch_browser(self):
         self._playwright = await async_playwright().start()
-        browser = await self._playwright.chromium.launch(headless=self.headless)
+        browser = await self._playwright.chromium.launch(headless=self.config.headless)
         page = await browser.new_page()
         return browser, page
 
@@ -491,7 +516,7 @@ class SuperciasScraper(ICompanyDataSource, LoggingMixin):
             self.__captcha_solver = CaptchaSolver(
                 logger=self.logger,
                 config=self.config,
-                save_dir=self.save_dir,
+                save_dir=self.config.save_dir,
                 image_selector=self.SELECTORS["captcha_image"],
                 input_selector=self.SELECTORS["captcha_input"],
             )
