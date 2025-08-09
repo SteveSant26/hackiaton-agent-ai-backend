@@ -22,3 +22,5 @@ EXPOSE 8080
 
 # Start FastAPI app with Uvicorn
 CMD ["uvicorn", "main:app", "--host", "0.0.0.0", "--port", "8080", "--forwarded-allow-ips='*'", "--proxy-headers"]
+
+#Cambiar el focking nombre del dockerfile
