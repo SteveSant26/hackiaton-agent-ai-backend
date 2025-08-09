@@ -579,7 +579,8 @@ class SuperciasScraper(ICompanyDataSource, LoggingMixin):
         if not for_attr:
             return None
         # Buscar por id=for_attr (esto sí es estable porque lo leemos del DOM actual)
-        return await page.query_selector(f"#{for_attr.replace(':','\\:')}")
+        safe_for_attr = for_attr.replace(":", "\\:")
+        return await page.query_selector(f"#{safe_for_attr}")
 
     async def _element_is_checked(self, el_handle) -> bool:
         if not el_handle:
