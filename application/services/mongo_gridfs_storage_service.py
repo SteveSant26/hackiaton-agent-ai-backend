@@ -17,6 +17,9 @@ from infrastructure.core import settings
 from infrastructure.db.beanie_models.file_document import FileDocument
 
 
+OFFICE_CONVERTIBLE_EXTENSIONS = {".doc", ".docx", ".xls", ".xlsx", ".ppt", ".pptx", ".odt", ".ods", ".odp", ".txt"}
+
+
 class MongoGridFSStorageService(BaseUseCase, LoggingMixin):
     """Servicio para manejar la subida de archivos usando MongoDB GridFS"""
 
@@ -67,8 +70,7 @@ class MongoGridFSStorageService(BaseUseCase, LoggingMixin):
 
             converted = False
             # Intentar conversión a PDF para tipos soportados (excepto imágenes y pdf ya)
-            office_like = {".doc", ".docx", ".xls", ".xlsx", ".ppt", ".pptx", ".odt", ".ods", ".odp", ".txt"}
-            if original_extension not in {".pdf", ".jpg", ".jpeg", ".png", ".gif", ".webp"} and original_extension in office_like:
+            if original_extension not in {".pdf", ".jpg", ".jpeg", ".png", ".gif", ".webp"} and original_extension in OFFICE_CONVERTIBLE_EXTENSIONS:
                 try:
                     pdf_bytes = self.doc_converter.to_pdf(content, file.filename or unique_filename)
                     if pdf_bytes and pdf_bytes != content:
@@ -162,11 +164,13 @@ class MongoGridFSStorageService(BaseUseCase, LoggingMixin):
             raise ValueError("El archivo debe tener un nombre")
 
         file_extension = self._get_file_extension(file.filename)
-        allowed_extensions = self.storage_settings.storage_allowed_extensions
-        if file_extension not in allowed_extensions:
+        allowed_extensions = set(self.storage_settings.storage_allowed_extensions)
+        # Asegurar que los convertibles estén aceptados aunque la config antigua no se haya refrescado
+        effective_allowed = allowed_extensions.union(OFFICE_CONVERTIBLE_EXTENSIONS)
+        if file_extension not in effective_allowed:
             raise ValueError(
                 f"Extensión de archivo no permitida: {file_extension}. "
-                f"Extensiones permitidas: {', '.join(allowed_extensions)}"
+                f"Extensiones permitidas/convertibles: {', '.join(sorted(effective_allowed))}"
             )
 
     def _get_file_extension(self, filename: Optional[str]) -> str:
