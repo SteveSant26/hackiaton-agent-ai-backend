@@ -30736,3 +30736,4 @@ AttributeError: 'dict' object has no attribute 'session_id'
 >>>>>>> 7ee1c15814b785a3c1ee761c2069da659efaed3a
 [2025-08-09 14:11:51] INFO - infrastructure/logging/logging_config.py:157 in setup_logging() - Logging configured successfully
 >>>>>>> 0e5c09ff532c0b37d3973296cd4bf2dbbae8dc2a
+[2025-08-09 14:13:47] INFO - infrastructure/logging/logging_config.py:157 in setup_logging() - Logging configured successfully
