@@ -11,7 +11,7 @@ class LoginResponseAssembler(BaseAssembler[LoginResponseDTO], LoggingMixin):
 
     def __init__(self):
         super().__init__()
-        self.user_Mapper = UserEntityToDTOMapper()
+        self.user_mapper = UserEntityToDTOMapper()
 
     def assemble(self, user: UserEntity, token: TokenResponseDTO) -> LoginResponseDTO:
         """
@@ -32,7 +32,9 @@ class LoginResponseAssembler(BaseAssembler[LoginResponseDTO], LoggingMixin):
         self.logger.debug(f"Assembling login response for user: {user.user_id}")
 
         try:
-            response = LoginResponseDTO(token=token, user=self.user_Mapper.entity_to_dto(user))
+            response = LoginResponseDTO(
+                token=token, user=self.user_mapper.entity_to_dto(user)
+            )
 
             self.logger.info(
                 f"Successfully assembled login response for user: {user.user_id}"

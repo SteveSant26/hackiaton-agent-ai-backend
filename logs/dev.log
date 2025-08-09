@@ -33075,3 +33075,1401 @@ AttributeError: 'UserCreateRequestDTO' object has no attribute 'user_id'
 [2025-08-09 13:05:02] INFO - app_setup/app_configurator.py:144 in _log_startup_success() - ⚙️ Configured components: middlewares, exception_handlers, routers
 [2025-08-09 13:05:02] INFO - app_setup/app_configurator.py:147 in _log_startup_success() - ==================================================
 [2025-08-09 13:05:02] INFO - app_setup/lifespan.py:16 in lifespan() - 🚀 Starting application...
+[2025-08-09 13:05:07] INFO - app_setup/lifespan.py:21 in lifespan() - ✅ Beanie ODM initialized
+[2025-08-09 13:05:07] INFO - infrastructure/middleware/logging_middleware.py:27 in dispatch() - [300c6948] POST http://127.0.0.1:8080/auth/register - IP: 127.0.0.1 - User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWeb...
+[2025-08-09 13:05:07] INFO - api/http/routes/auth_routes.py:51 in register() - Registration attempt for email: usuario@example.com
+[2025-08-09 13:05:07] INFO - infrastructure/logging/decorators.py:49 in _log_message() - → RegisterUserUseCase.execute
+[2025-08-09 13:05:07] INFO - application/use_cases/auth/register_user.py:32 in execute() - Registration attempt for email: usuario@example.com
+[2025-08-09 13:05:08] INFO - application/use_cases/auth/register_user.py:69 in execute() - Successful registration for user: usuario@example.com
+[2025-08-09 13:05:08] INFO - infrastructure/logging/decorators.py:49 in _log_message() - ← RegisterUserUseCase.execute -> UserBaseResponseDTO (0.622s)
+[2025-08-09 13:05:08] INFO - api/http/routes/auth_routes.py:56 in register() - Successful registration for user: usuario@example.com
+[2025-08-09 13:05:08] INFO - infrastructure/middleware/logging_middleware.py:42 in dispatch() - [300c6948] POST http://127.0.0.1:8080/auth/register - Status: 200 - Time: 0.638s
+[2025-08-09 13:05:50] INFO - app_setup/lifespan.py:31 in lifespan() - 👋 Shutting down application...
+[2025-08-09 13:05:51] INFO - infrastructure/logging/logging_config.py:155 in setup_logging() - Logging configured successfully
+[2025-08-09 13:05:54] INFO - app_setup/app_configurator.py:36 in create_app() - 🚀 Creating FastAPI application: Hackiathon agents AI
+[2025-08-09 13:05:54] INFO - app_setup/app_configurator.py:110 in _configure_all_components() - ⚙️ Configuring middlewares
+[2025-08-09 13:05:54] INFO - app_setup/middlewares.py:23 in add_middlewares() - Configuring middlewares for FastAPI application
+[2025-08-09 13:05:54] INFO - app_setup/middlewares.py:27 in add_middlewares() - Configuring CORS middleware for environment: dev
+[2025-08-09 13:05:54] INFO - app_setup/middlewares.py:30 in add_middlewares() - Allowed origins: ['*']
+[2025-08-09 13:05:54] INFO - app_setup/middlewares.py:45 in add_middlewares() - Adding request logging and error tracking middleware
+[2025-08-09 13:05:54] INFO - app_setup/middlewares.py:57 in add_middlewares() - Development environment - skipping production security middlewares
+[2025-08-09 13:05:54] INFO - app_setup/middlewares.py:61 in add_middlewares() - Development mode - enabling detailed request logging
+[2025-08-09 13:05:54] INFO - app_setup/middlewares.py:63 in add_middlewares() - ✅ All middlewares configured successfully
+[2025-08-09 13:05:54] INFO - app_setup/app_configurator.py:113 in _configure_all_components() - ✅ middlewares configured successfully
+[2025-08-09 13:05:54] INFO - app_setup/app_configurator.py:110 in _configure_all_components() - ⚙️ Configuring exception_handlers
+[2025-08-09 13:05:54] INFO - app_setup/exception_handlers.py:11 in setup_exception_handlers() - Setting up standardized global exception handlers
+[2025-08-09 13:05:54] INFO - api/http/common/exception_handler.py:124 in setup_exception_handlers() - ✅ Exception handlers configured (Beanie/MongoDB style)
+[2025-08-09 13:05:54] INFO - app_setup/app_configurator.py:113 in _configure_all_components() - ✅ exception_handlers configured successfully
+[2025-08-09 13:05:54] INFO - app_setup/app_configurator.py:110 in _configure_all_components() - ⚙️ Configuring routers
+[2025-08-09 13:05:54] INFO - app_setup/routers.py:19 in add_routers() - 🔌 Starting router configuration
+[2025-08-09 13:05:54] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /app-info (1 routes) Tags: ['App Info']
+[2025-08-09 13:05:54] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /users (2 routes) Tags: ['Users']
+[2025-08-09 13:05:54] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /auth (3 routes) Tags: ['Authentication']
+[2025-08-09 13:05:54] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /files (4 routes) Tags: ['files']
+[2025-08-09 13:05:54] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /risk/analysis (2 routes) Tags: ['Risk Analysis (LLM)']
+[2025-08-09 13:05:54] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /risk/scoring (2 routes) Tags: ['Risk Scoring (Structured)']
+[2025-08-09 13:05:54] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /risk/weights (2 routes) Tags: ['Risk Weights Config']
+[2025-08-09 13:05:54] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /companies (2 routes) Tags: ['Companies']
+[2025-08-09 13:05:54] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /agent (8 routes) Tags: ['agent']
+[2025-08-09 13:05:54] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /stt (1 routes) Tags: ['stt']
+[2025-08-09 13:05:54] INFO - app_setup/routers.py:64 in add_routers() - 🎯 Router configuration complete: 10/10 successful
+[2025-08-09 13:05:54] INFO - app_setup/app_configurator.py:113 in _configure_all_components() - ✅ routers configured successfully
+[2025-08-09 13:05:54] INFO - app_setup/app_configurator.py:140 in _log_startup_success() - ==================================================
+[2025-08-09 13:05:54] INFO - app_setup/app_configurator.py:141 in _log_startup_success() - 🎉 Hackiathon agents AI configured successfully!
+[2025-08-09 13:05:54] INFO - app_setup/app_configurator.py:142 in _log_startup_success() - 📊 Environment: dev
+[2025-08-09 13:05:54] INFO - app_setup/app_configurator.py:143 in _log_startup_success() - 🔧 Debug mode: True
+[2025-08-09 13:05:54] INFO - app_setup/app_configurator.py:144 in _log_startup_success() - ⚙️ Configured components: routers, exception_handlers, middlewares
+[2025-08-09 13:05:54] INFO - app_setup/app_configurator.py:147 in _log_startup_success() - ==================================================
+[2025-08-09 13:05:54] INFO - app_setup/app_configurator.py:36 in create_app() - 🚀 Creating FastAPI application: Hackiathon agents AI
+[2025-08-09 13:05:54] INFO - app_setup/app_configurator.py:110 in _configure_all_components() - ⚙️ Configuring middlewares
+[2025-08-09 13:05:54] INFO - app_setup/middlewares.py:23 in add_middlewares() - Configuring middlewares for FastAPI application
+[2025-08-09 13:05:54] INFO - app_setup/middlewares.py:27 in add_middlewares() - Configuring CORS middleware for environment: dev
+[2025-08-09 13:05:54] INFO - app_setup/middlewares.py:30 in add_middlewares() - Allowed origins: ['*']
+[2025-08-09 13:05:54] INFO - app_setup/middlewares.py:45 in add_middlewares() - Adding request logging and error tracking middleware
+[2025-08-09 13:05:54] INFO - app_setup/middlewares.py:57 in add_middlewares() - Development environment - skipping production security middlewares
+[2025-08-09 13:05:54] INFO - app_setup/middlewares.py:61 in add_middlewares() - Development mode - enabling detailed request logging
+[2025-08-09 13:05:54] INFO - app_setup/middlewares.py:63 in add_middlewares() - ✅ All middlewares configured successfully
+[2025-08-09 13:05:54] INFO - app_setup/app_configurator.py:113 in _configure_all_components() - ✅ middlewares configured successfully
+[2025-08-09 13:05:54] INFO - app_setup/app_configurator.py:110 in _configure_all_components() - ⚙️ Configuring exception_handlers
+[2025-08-09 13:05:54] INFO - app_setup/exception_handlers.py:11 in setup_exception_handlers() - Setting up standardized global exception handlers
+[2025-08-09 13:05:54] INFO - api/http/common/exception_handler.py:124 in setup_exception_handlers() - ✅ Exception handlers configured (Beanie/MongoDB style)
+[2025-08-09 13:05:54] INFO - app_setup/app_configurator.py:113 in _configure_all_components() - ✅ exception_handlers configured successfully
+[2025-08-09 13:05:54] INFO - app_setup/app_configurator.py:110 in _configure_all_components() - ⚙️ Configuring routers
+[2025-08-09 13:05:54] INFO - app_setup/routers.py:19 in add_routers() - 🔌 Starting router configuration
+[2025-08-09 13:05:54] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /app-info (1 routes) Tags: ['App Info']
+[2025-08-09 13:05:54] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /users (2 routes) Tags: ['Users']
+[2025-08-09 13:05:54] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /auth (3 routes) Tags: ['Authentication']
+[2025-08-09 13:05:54] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /files (4 routes) Tags: ['files']
+[2025-08-09 13:05:54] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /risk/analysis (2 routes) Tags: ['Risk Analysis (LLM)']
+[2025-08-09 13:05:54] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /risk/scoring (2 routes) Tags: ['Risk Scoring (Structured)']
+[2025-08-09 13:05:54] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /risk/weights (2 routes) Tags: ['Risk Weights Config']
+[2025-08-09 13:05:54] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /companies (2 routes) Tags: ['Companies']
+[2025-08-09 13:05:54] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /agent (8 routes) Tags: ['agent']
+[2025-08-09 13:05:54] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /stt (1 routes) Tags: ['stt']
+[2025-08-09 13:05:54] INFO - app_setup/routers.py:64 in add_routers() - 🎯 Router configuration complete: 10/10 successful
+[2025-08-09 13:05:55] INFO - app_setup/app_configurator.py:113 in _configure_all_components() - ✅ routers configured successfully
+[2025-08-09 13:05:55] INFO - app_setup/app_configurator.py:140 in _log_startup_success() - ==================================================
+[2025-08-09 13:05:55] INFO - app_setup/app_configurator.py:141 in _log_startup_success() - 🎉 Hackiathon agents AI configured successfully!
+[2025-08-09 13:05:55] INFO - app_setup/app_configurator.py:142 in _log_startup_success() - 📊 Environment: dev
+[2025-08-09 13:05:55] INFO - app_setup/app_configurator.py:143 in _log_startup_success() - 🔧 Debug mode: True
+[2025-08-09 13:05:55] INFO - app_setup/app_configurator.py:144 in _log_startup_success() - ⚙️ Configured components: routers, exception_handlers, middlewares
+[2025-08-09 13:05:55] INFO - app_setup/app_configurator.py:147 in _log_startup_success() - ==================================================
+[2025-08-09 13:05:55] INFO - app_setup/lifespan.py:16 in lifespan() - 🚀 Starting application...
+[2025-08-09 13:06:00] INFO - app_setup/lifespan.py:21 in lifespan() - ✅ Beanie ODM initialized
+[2025-08-09 13:06:02] INFO - app_setup/lifespan.py:31 in lifespan() - 👋 Shutting down application...
+[2025-08-09 13:06:04] INFO - infrastructure/logging/logging_config.py:155 in setup_logging() - Logging configured successfully
+[2025-08-09 13:06:06] INFO - app_setup/app_configurator.py:36 in create_app() - 🚀 Creating FastAPI application: Hackiathon agents AI
+[2025-08-09 13:06:06] INFO - app_setup/app_configurator.py:110 in _configure_all_components() - ⚙️ Configuring middlewares
+[2025-08-09 13:06:06] INFO - app_setup/middlewares.py:23 in add_middlewares() - Configuring middlewares for FastAPI application
+[2025-08-09 13:06:06] INFO - app_setup/middlewares.py:27 in add_middlewares() - Configuring CORS middleware for environment: dev
+[2025-08-09 13:06:06] INFO - app_setup/middlewares.py:30 in add_middlewares() - Allowed origins: ['*']
+[2025-08-09 13:06:06] INFO - app_setup/middlewares.py:45 in add_middlewares() - Adding request logging and error tracking middleware
+[2025-08-09 13:06:06] INFO - app_setup/middlewares.py:57 in add_middlewares() - Development environment - skipping production security middlewares
+[2025-08-09 13:06:06] INFO - app_setup/middlewares.py:61 in add_middlewares() - Development mode - enabling detailed request logging
+[2025-08-09 13:06:06] INFO - app_setup/middlewares.py:63 in add_middlewares() - ✅ All middlewares configured successfully
+[2025-08-09 13:06:06] INFO - app_setup/app_configurator.py:113 in _configure_all_components() - ✅ middlewares configured successfully
+[2025-08-09 13:06:06] INFO - app_setup/app_configurator.py:110 in _configure_all_components() - ⚙️ Configuring exception_handlers
+[2025-08-09 13:06:06] INFO - app_setup/exception_handlers.py:11 in setup_exception_handlers() - Setting up standardized global exception handlers
+[2025-08-09 13:06:06] INFO - api/http/common/exception_handler.py:124 in setup_exception_handlers() - ✅ Exception handlers configured (Beanie/MongoDB style)
+[2025-08-09 13:06:06] INFO - app_setup/app_configurator.py:113 in _configure_all_components() - ✅ exception_handlers configured successfully
+[2025-08-09 13:06:06] INFO - app_setup/app_configurator.py:110 in _configure_all_components() - ⚙️ Configuring routers
+[2025-08-09 13:06:06] INFO - app_setup/routers.py:19 in add_routers() - 🔌 Starting router configuration
+[2025-08-09 13:06:06] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /app-info (1 routes) Tags: ['App Info']
+[2025-08-09 13:06:06] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /users (2 routes) Tags: ['Users']
+[2025-08-09 13:06:06] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /auth (3 routes) Tags: ['Authentication']
+[2025-08-09 13:06:06] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /files (4 routes) Tags: ['files']
+[2025-08-09 13:06:06] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /risk/analysis (2 routes) Tags: ['Risk Analysis (LLM)']
+[2025-08-09 13:06:06] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /risk/scoring (2 routes) Tags: ['Risk Scoring (Structured)']
+[2025-08-09 13:06:06] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /risk/weights (2 routes) Tags: ['Risk Weights Config']
+[2025-08-09 13:06:06] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /companies (2 routes) Tags: ['Companies']
+[2025-08-09 13:06:06] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /agent (8 routes) Tags: ['agent']
+[2025-08-09 13:06:06] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /stt (1 routes) Tags: ['stt']
+[2025-08-09 13:06:06] INFO - app_setup/routers.py:64 in add_routers() - 🎯 Router configuration complete: 10/10 successful
+[2025-08-09 13:06:06] INFO - app_setup/app_configurator.py:113 in _configure_all_components() - ✅ routers configured successfully
+[2025-08-09 13:06:06] INFO - app_setup/app_configurator.py:140 in _log_startup_success() - ==================================================
+[2025-08-09 13:06:07] INFO - app_setup/app_configurator.py:141 in _log_startup_success() - 🎉 Hackiathon agents AI configured successfully!
+[2025-08-09 13:06:07] INFO - app_setup/app_configurator.py:142 in _log_startup_success() - 📊 Environment: dev
+[2025-08-09 13:06:07] INFO - app_setup/app_configurator.py:143 in _log_startup_success() - 🔧 Debug mode: True
+[2025-08-09 13:06:07] INFO - app_setup/app_configurator.py:144 in _log_startup_success() - ⚙️ Configured components: routers, middlewares, exception_handlers
+[2025-08-09 13:06:07] INFO - app_setup/app_configurator.py:147 in _log_startup_success() - ==================================================
+[2025-08-09 13:06:07] INFO - app_setup/app_configurator.py:36 in create_app() - 🚀 Creating FastAPI application: Hackiathon agents AI
+[2025-08-09 13:06:07] INFO - app_setup/app_configurator.py:110 in _configure_all_components() - ⚙️ Configuring middlewares
+[2025-08-09 13:06:07] INFO - app_setup/middlewares.py:23 in add_middlewares() - Configuring middlewares for FastAPI application
+[2025-08-09 13:06:07] INFO - app_setup/middlewares.py:27 in add_middlewares() - Configuring CORS middleware for environment: dev
+[2025-08-09 13:06:07] INFO - app_setup/middlewares.py:30 in add_middlewares() - Allowed origins: ['*']
+[2025-08-09 13:06:07] INFO - app_setup/middlewares.py:45 in add_middlewares() - Adding request logging and error tracking middleware
+[2025-08-09 13:06:07] INFO - app_setup/middlewares.py:57 in add_middlewares() - Development environment - skipping production security middlewares
+[2025-08-09 13:06:07] INFO - app_setup/middlewares.py:61 in add_middlewares() - Development mode - enabling detailed request logging
+[2025-08-09 13:06:07] INFO - app_setup/middlewares.py:63 in add_middlewares() - ✅ All middlewares configured successfully
+[2025-08-09 13:06:07] INFO - app_setup/app_configurator.py:113 in _configure_all_components() - ✅ middlewares configured successfully
+[2025-08-09 13:06:07] INFO - app_setup/app_configurator.py:110 in _configure_all_components() - ⚙️ Configuring exception_handlers
+[2025-08-09 13:06:07] INFO - app_setup/exception_handlers.py:11 in setup_exception_handlers() - Setting up standardized global exception handlers
+[2025-08-09 13:06:07] INFO - api/http/common/exception_handler.py:124 in setup_exception_handlers() - ✅ Exception handlers configured (Beanie/MongoDB style)
+[2025-08-09 13:06:07] INFO - app_setup/app_configurator.py:113 in _configure_all_components() - ✅ exception_handlers configured successfully
+[2025-08-09 13:06:07] INFO - app_setup/app_configurator.py:110 in _configure_all_components() - ⚙️ Configuring routers
+[2025-08-09 13:06:07] INFO - app_setup/routers.py:19 in add_routers() - 🔌 Starting router configuration
+[2025-08-09 13:06:07] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /app-info (1 routes) Tags: ['App Info']
+[2025-08-09 13:06:07] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /users (2 routes) Tags: ['Users']
+[2025-08-09 13:06:07] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /auth (3 routes) Tags: ['Authentication']
+[2025-08-09 13:06:07] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /files (4 routes) Tags: ['files']
+[2025-08-09 13:06:07] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /risk/analysis (2 routes) Tags: ['Risk Analysis (LLM)']
+[2025-08-09 13:06:07] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /risk/scoring (2 routes) Tags: ['Risk Scoring (Structured)']
+[2025-08-09 13:06:07] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /risk/weights (2 routes) Tags: ['Risk Weights Config']
+[2025-08-09 13:06:07] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /companies (2 routes) Tags: ['Companies']
+[2025-08-09 13:06:07] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /agent (8 routes) Tags: ['agent']
+[2025-08-09 13:06:07] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /stt (1 routes) Tags: ['stt']
+[2025-08-09 13:06:07] INFO - app_setup/routers.py:64 in add_routers() - 🎯 Router configuration complete: 10/10 successful
+[2025-08-09 13:06:07] INFO - app_setup/app_configurator.py:113 in _configure_all_components() - ✅ routers configured successfully
+[2025-08-09 13:06:07] INFO - app_setup/app_configurator.py:140 in _log_startup_success() - ==================================================
+[2025-08-09 13:06:07] INFO - app_setup/app_configurator.py:141 in _log_startup_success() - 🎉 Hackiathon agents AI configured successfully!
+[2025-08-09 13:06:07] INFO - app_setup/app_configurator.py:142 in _log_startup_success() - 📊 Environment: dev
+[2025-08-09 13:06:07] INFO - app_setup/app_configurator.py:143 in _log_startup_success() - 🔧 Debug mode: True
+[2025-08-09 13:06:07] INFO - app_setup/app_configurator.py:144 in _log_startup_success() - ⚙️ Configured components: routers, middlewares, exception_handlers
+[2025-08-09 13:06:07] INFO - app_setup/app_configurator.py:147 in _log_startup_success() - ==================================================
+[2025-08-09 13:06:07] INFO - app_setup/lifespan.py:16 in lifespan() - 🚀 Starting application...
+[2025-08-09 13:06:12] INFO - app_setup/lifespan.py:21 in lifespan() - ✅ Beanie ODM initialized
+[2025-08-09 13:06:48] INFO - infrastructure/middleware/logging_middleware.py:27 in dispatch() - [06b1d1e2] POST http://127.0.0.1:8080/auth/login - IP: 127.0.0.1 - User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWeb...
+[2025-08-09 13:06:48] INFO - api/http/routes/auth_routes.py:32 in login() - Login attempt for email: usuario@example.com
+[2025-08-09 13:06:48] INFO - infrastructure/logging/decorators.py:49 in _log_message() - → LoginUserUseCase.execute
+[2025-08-09 13:06:48] INFO - application/use_cases/auth/login_user.py:49 in execute() - Login attempt for email: usuario@example.com
+[2025-08-09 13:06:49] INFO - application/use_cases/auth/login_user.py:70 in execute() - Successful login for user: usuario@example.com
+[2025-08-09 13:06:49] INFO - application/mappers/auth/login_assembler.py:39 in assemble() - Successfully assembled login response for user: 68978dd492715df966b1858c
+[2025-08-09 13:06:49] INFO - infrastructure/logging/decorators.py:49 in _log_message() - ← LoginUserUseCase.execute -> LoginResponseDTO (0.439s)
+[2025-08-09 13:06:49] INFO - api/http/routes/auth_routes.py:36 in login() - Successful login for user: usuario@example.com
+[2025-08-09 13:06:49] INFO - infrastructure/middleware/logging_middleware.py:42 in dispatch() - [06b1d1e2] POST http://127.0.0.1:8080/auth/login - Status: 200 - Time: 0.459s
+[2025-08-09 13:07:01] INFO - infrastructure/middleware/logging_middleware.py:27 in dispatch() - [e1a8e09c] GET http://127.0.0.1:8080/users/?page=1&limit=10&sort_order=asc - IP: 127.0.0.1 - User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWeb...
+[2025-08-09 13:07:01] INFO - api/http/common/response_utils.py:71 in handle_paginated_request() - GET /users - Request received - page: 1, limit: 10
+[2025-08-09 13:07:02] ERROR - infrastructure/logging/decorators.py:92 in _log_execution_error() - ✗ GetAllUsersUseCase.execute failed: 2 validation errors for UserDocument
+username
+  Field required [type=missing, input_value={'_id': ObjectId('6896431...9hof2vxIQfCiErTa0vgfC.'}, input_type=dict]
+    For further information visit https://errors.pydantic.dev/2.11/v/missing
+role
+  Field required [type=missing, input_value={'_id': ObjectId('6896431...9hof2vxIQfCiErTa0vgfC.'}, input_type=dict]
+    For further information visit https://errors.pydantic.dev/2.11/v/missing (0.415s)
+[2025-08-09 13:07:02] ERROR - infrastructure/middleware/logging_middleware.py:58 in dispatch() - [e1a8e09c] GET http://127.0.0.1:8080/users/?page=1&limit=10&sort_order=asc - ERROR: 2 validation errors for UserDocument
+username
+  Field required [type=missing, input_value={'_id': ObjectId('6896431...9hof2vxIQfCiErTa0vgfC.'}, input_type=dict]
+    For further information visit https://errors.pydantic.dev/2.11/v/missing
+role
+  Field required [type=missing, input_value={'_id': ObjectId('6896431...9hof2vxIQfCiErTa0vgfC.'}, input_type=dict]
+    For further information visit https://errors.pydantic.dev/2.11/v/missing - Time: 0.429s
+[2025-08-09 13:07:02] ERROR - infrastructure/middleware/logging_middleware.py:61 in dispatch() - Traceback (most recent call last):
+  File "C:\Users\Bryan\OneDrive - ULEAM\Hackatons\Hackiaton\hackiaton-agent-ia\hackiaton-agent-ai-backend\.venv\Lib\site-packages\starlette\middleware\base.py", line 151, in call_next
+    message = await recv_stream.receive()
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Bryan\OneDrive - ULEAM\Hackatons\Hackiaton\hackiaton-agent-ia\hackiaton-agent-ai-backend\.venv\Lib\site-packages\anyio\streams\memory.py", line 126, in receive
+    raise EndOfStream from None
+anyio.EndOfStream
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "C:\Users\Bryan\OneDrive - ULEAM\Hackatons\Hackiaton\hackiaton-agent-ia\hackiaton-agent-ai-backend\infrastructure\middleware\logging_middleware.py", line 36, in dispatch
+    response = await call_next(request)
+               ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Bryan\OneDrive - ULEAM\Hackatons\Hackiaton\hackiaton-agent-ia\hackiaton-agent-ai-backend\.venv\Lib\site-packages\starlette\middleware\base.py", line 159, in call_next
+    raise app_exc
+  File "C:\Users\Bryan\OneDrive - ULEAM\Hackatons\Hackiaton\hackiaton-agent-ia\hackiaton-agent-ai-backend\.venv\Lib\site-packages\starlette\middleware\base.py", line 144, in coro
+    await self.app(scope, receive_or_disconnect, send_no_error)
+  File "C:\Users\Bryan\OneDrive - ULEAM\Hackatons\Hackiaton\hackiaton-agent-ia\hackiaton-agent-ai-backend\.venv\Lib\site-packages\starlette\middleware\cors.py", line 85, in __call__
+    await self.app(scope, receive, send)
+  File "C:\Users\Bryan\OneDrive - ULEAM\Hackatons\Hackiaton\hackiaton-agent-ia\hackiaton-agent-ai-backend\.venv\Lib\site-packages\starlette\middleware\base.py", line 182, in __call__
+    with recv_stream, send_stream, collapse_excgroups():
+                                   ~~~~~~~~~~~~~~~~~~^^
+  File "C:\Users\Bryan\AppData\Local\Programs\Python\Python313\Lib\contextlib.py", line 162, in __exit__
+    self.gen.throw(value)
+    ~~~~~~~~~~~~~~^^^^^^^
+  File "C:\Users\Bryan\OneDrive - ULEAM\Hackatons\Hackiaton\hackiaton-agent-ia\hackiaton-agent-ai-backend\.venv\Lib\site-packages\starlette\_utils.py", line 83, in collapse_excgroups
+    raise exc
+  File "C:\Users\Bryan\OneDrive - ULEAM\Hackatons\Hackiaton\hackiaton-agent-ia\hackiaton-agent-ai-backend\.venv\Lib\site-packages\starlette\middleware\base.py", line 184, in __call__
+    response = await self.dispatch_func(request, call_next)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Bryan\OneDrive - ULEAM\Hackatons\Hackiaton\hackiaton-agent-ia\hackiaton-agent-ai-backend\infrastructure\middleware\proxy_header_middleware.py", line 16, in dispatch
+    response = await call_next(request)
+               ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Bryan\OneDrive - ULEAM\Hackatons\Hackiaton\hackiaton-agent-ia\hackiaton-agent-ai-backend\.venv\Lib\site-packages\starlette\middleware\base.py", line 159, in call_next
+    raise app_exc
+  File "C:\Users\Bryan\OneDrive - ULEAM\Hackatons\Hackiaton\hackiaton-agent-ia\hackiaton-agent-ai-backend\.venv\Lib\site-packages\starlette\middleware\base.py", line 144, in coro
+    await self.app(scope, receive_or_disconnect, send_no_error)
+  File "C:\Users\Bryan\OneDrive - ULEAM\Hackatons\Hackiaton\hackiaton-agent-ia\hackiaton-agent-ai-backend\.venv\Lib\site-packages\starlette\middleware\exceptions.py", line 63, in __call__
+    await wrap_app_handling_exceptions(self.app, conn)(scope, receive, send)
+  File "C:\Users\Bryan\OneDrive - ULEAM\Hackatons\Hackiaton\hackiaton-agent-ia\hackiaton-agent-ai-backend\.venv\Lib\site-packages\starlette\_exception_handler.py", line 53, in wrapped_app
+    raise exc
+  File "C:\Users\Bryan\OneDrive - ULEAM\Hackatons\Hackiaton\hackiaton-agent-ia\hackiaton-agent-ai-backend\.venv\Lib\site-packages\starlette\_exception_handler.py", line 42, in wrapped_app
+    await app(scope, receive, sender)
+  File "C:\Users\Bryan\OneDrive - ULEAM\Hackatons\Hackiaton\hackiaton-agent-ia\hackiaton-agent-ai-backend\.venv\Lib\site-packages\starlette\routing.py", line 716, in __call__
+    await self.middleware_stack(scope, receive, send)
+  File "C:\Users\Bryan\OneDrive - ULEAM\Hackatons\Hackiaton\hackiaton-agent-ia\hackiaton-agent-ai-backend\.venv\Lib\site-packages\starlette\routing.py", line 736, in app
+    await route.handle(scope, receive, send)
+  File "C:\Users\Bryan\OneDrive - ULEAM\Hackatons\Hackiaton\hackiaton-agent-ia\hackiaton-agent-ai-backend\.venv\Lib\site-packages\starlette\routing.py", line 290, in handle
+    await self.app(scope, receive, send)
+  File "C:\Users\Bryan\OneDrive - ULEAM\Hackatons\Hackiaton\hackiaton-agent-ia\hackiaton-agent-ai-backend\.venv\Lib\site-packages\starlette\routing.py", line 78, in app
+    await wrap_app_handling_exceptions(app, request)(scope, receive, send)
+  File "C:\Users\Bryan\OneDrive - ULEAM\Hackatons\Hackiaton\hackiaton-agent-ia\hackiaton-agent-ai-backend\.venv\Lib\site-packages\starlette\_exception_handler.py", line 53, in wrapped_app
+    raise exc
+  File "C:\Users\Bryan\OneDrive - ULEAM\Hackatons\Hackiaton\hackiaton-agent-ia\hackiaton-agent-ai-backend\.venv\Lib\site-packages\starlette\_exception_handler.py", line 42, in wrapped_app
+    await app(scope, receive, sender)
+  File "C:\Users\Bryan\OneDrive - ULEAM\Hackatons\Hackiaton\hackiaton-agent-ia\hackiaton-agent-ai-backend\.venv\Lib\site-packages\starlette\routing.py", line 75, in app
+    response = await f(request)
+               ^^^^^^^^^^^^^^^^
+  File "C:\Users\Bryan\OneDrive - ULEAM\Hackatons\Hackiaton\hackiaton-agent-ia\hackiaton-agent-ai-backend\.venv\Lib\site-packages\fastapi\routing.py", line 302, in app
+    raw_response = await run_endpoint_function(
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<3 lines>...
+    )
+    ^
+  File "C:\Users\Bryan\OneDrive - ULEAM\Hackatons\Hackiaton\hackiaton-agent-ia\hackiaton-agent-ai-backend\.venv\Lib\site-packages\fastapi\routing.py", line 213, in run_endpoint_function
+    return await dependant.call(**values)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Bryan\OneDrive - ULEAM\Hackatons\Hackiaton\hackiaton-agent-ia\hackiaton-agent-ai-backend\api\http\routes\user_routes.py", line 48, in get_all_users
+    return await handle_paginated_request(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<7 lines>...
+    )
+    ^
+  File "C:\Users\Bryan\OneDrive - ULEAM\Hackatons\Hackiaton\hackiaton-agent-ia\hackiaton-agent-ai-backend\api\http\common\response_utils.py", line 74, in handle_paginated_request
+    items, total_count = await use_case_execute(pagination, filters, sort_params)
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Bryan\OneDrive - ULEAM\Hackatons\Hackiaton\hackiaton-agent-ia\hackiaton-agent-ai-backend\infrastructure\logging\decorators.py", line 177, in async_wrapper
+    result, _ = await _async_execute_with_logging(
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<8 lines>...
+    )
+    ^
+  File "C:\Users\Bryan\OneDrive - ULEAM\Hackatons\Hackiaton\hackiaton-agent-ia\hackiaton-agent-ai-backend\infrastructure\logging\decorators.py", line 145, in _async_execute_with_logging
+    result = await func(*args, **kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Bryan\OneDrive - ULEAM\Hackatons\Hackiaton\hackiaton-agent-ia\hackiaton-agent-ai-backend\infrastructure\logging\decorators.py", line 249, in async_wrapper
+    result = await func(*args, **kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Bryan\OneDrive - ULEAM\Hackatons\Hackiaton\hackiaton-agent-ia\hackiaton-agent-ai-backend\application\use_cases\base_use_case.py", line 64, in execute
+    entities, count = await self.repository.get_paginated(
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        pagination, filters, sort_params
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "C:\Users\Bryan\OneDrive - ULEAM\Hackatons\Hackiaton\hackiaton-agent-ia\hackiaton-agent-ai-backend\infrastructure\db\repositories\user_repository.py", line 69, in get_paginated
+    docs = await cursor.skip(skip).limit(pagination.limit).to_list()
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Bryan\OneDrive - ULEAM\Hackatons\Hackiaton\hackiaton-agent-ia\hackiaton-agent-ai-backend\.venv\Lib\site-packages\beanie\odm\queries\cursor.py", line 75, in to_list
+    parse_obj(projection, i, lazy_parse=self.lazy_parse)
+    ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Bryan\OneDrive - ULEAM\Hackatons\Hackiaton\hackiaton-agent-ia\hackiaton-agent-ai-backend\.venv\Lib\site-packages\beanie\odm\utils\parsing.py", line 146, in parse_obj
+    result = parse_model(model, data)
+  File "C:\Users\Bryan\OneDrive - ULEAM\Hackatons\Hackiaton\hackiaton-agent-ia\hackiaton-agent-ai-backend\.venv\Lib\site-packages\beanie\odm\utils\pydantic.py", line 40, in parse_model
+    return model_type.model_validate(data)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "C:\Users\Bryan\OneDrive - ULEAM\Hackatons\Hackiaton\hackiaton-agent-ia\hackiaton-agent-ai-backend\.venv\Lib\site-packages\pydantic\main.py", line 705, in model_validate
+    return cls.__pydantic_validator__.validate_python(
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^
+        obj, strict=strict, from_attributes=from_attributes, context=context, by_alias=by_alias, by_name=by_name
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+pydantic_core._pydantic_core.ValidationError: 2 validation errors for UserDocument
+username
+  Field required [type=missing, input_value={'_id': ObjectId('6896431...9hof2vxIQfCiErTa0vgfC.'}, input_type=dict]
+    For further information visit https://errors.pydantic.dev/2.11/v/missing
+role
+  Field required [type=missing, input_value={'_id': ObjectId('6896431...9hof2vxIQfCiErTa0vgfC.'}, input_type=dict]
+    For further information visit https://errors.pydantic.dev/2.11/v/missing
+
+[2025-08-09 13:07:02] ERROR - api/http/common/exception_handler.py:78 in handle_generic_exception() - Unhandled exception: ValidationError: 2 validation errors for UserDocument
+username
+  Field required [type=missing, input_value={'_id': ObjectId('6896431...9hof2vxIQfCiErTa0vgfC.'}, input_type=dict]
+    For further information visit https://errors.pydantic.dev/2.11/v/missing
+role
+  Field required [type=missing, input_value={'_id': ObjectId('6896431...9hof2vxIQfCiErTa0vgfC.'}, input_type=dict]
+    For further information visit https://errors.pydantic.dev/2.11/v/missing - Path: http://127.0.0.1:8080/users/?page=1&limit=10&sort_order=asc
+[2025-08-09 13:07:02] ERROR - api/http/common/exception_handler.py:81 in handle_generic_exception() - Traceback:   + Exception Group Traceback (most recent call last):
+  |   File "C:\Users\Bryan\OneDrive - ULEAM\Hackatons\Hackiaton\hackiaton-agent-ia\hackiaton-agent-ai-backend\.venv\Lib\site-packages\starlette\_utils.py", line 77, in collapse_excgroups
+  |     yield
+  |   File "C:\Users\Bryan\OneDrive - ULEAM\Hackatons\Hackiaton\hackiaton-agent-ia\hackiaton-agent-ai-backend\.venv\Lib\site-packages\starlette\middleware\base.py", line 183, in __call__
+  |     async with anyio.create_task_group() as task_group:
+  |                ~~~~~~~~~~~~~~~~~~~~~~~^^
+  |   File "C:\Users\Bryan\OneDrive - ULEAM\Hackatons\Hackiaton\hackiaton-agent-ia\hackiaton-agent-ai-backend\.venv\Lib\site-packages\anyio\_backends\_asyncio.py", line 772, in __aexit__
+  |     raise BaseExceptionGroup(
+  |         "unhandled errors in a TaskGroup", self._exceptions
+  |     ) from None
+  | ExceptionGroup: unhandled errors in a TaskGroup (1 sub-exception)
+  +-+---------------- 1 ----------------
+    | Traceback (most recent call last):
+    |   File "C:\Users\Bryan\OneDrive - ULEAM\Hackatons\Hackiaton\hackiaton-agent-ia\hackiaton-agent-ai-backend\.venv\Lib\site-packages\starlette\middleware\errors.py", line 164, in __call__
+    |     await self.app(scope, receive, _send)
+    |   File "C:\Users\Bryan\OneDrive - ULEAM\Hackatons\Hackiaton\hackiaton-agent-ia\hackiaton-agent-ai-backend\.venv\Lib\site-packages\starlette\middleware\base.py", line 182, in __call__
+    |     with recv_stream, send_stream, collapse_excgroups():
+    |                                    ~~~~~~~~~~~~~~~~~~^^
+    |   File "C:\Users\Bryan\AppData\Local\Programs\Python\Python313\Lib\contextlib.py", line 162, in __exit__
+    |     self.gen.throw(value)
+    |     ~~~~~~~~~~~~~~^^^^^^^
+    |   File "C:\Users\Bryan\OneDrive - ULEAM\Hackatons\Hackiaton\hackiaton-agent-ia\hackiaton-agent-ai-backend\.venv\Lib\site-packages\starlette\_utils.py", line 83, in collapse_excgroups
+    |     raise exc
+    |   File "C:\Users\Bryan\OneDrive - ULEAM\Hackatons\Hackiaton\hackiaton-agent-ia\hackiaton-agent-ai-backend\.venv\Lib\site-packages\starlette\middleware\base.py", line 184, in __call__
+    |     response = await self.dispatch_func(request, call_next)
+    |                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "C:\Users\Bryan\OneDrive - ULEAM\Hackatons\Hackiaton\hackiaton-agent-ia\hackiaton-agent-ai-backend\infrastructure\middleware\logging_middleware.py", line 36, in dispatch
+    |     response = await call_next(request)
+    |                ^^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "C:\Users\Bryan\OneDrive - ULEAM\Hackatons\Hackiaton\hackiaton-agent-ia\hackiaton-agent-ai-backend\.venv\Lib\site-packages\starlette\middleware\base.py", line 159, in call_next
+    |     raise app_exc
+    |   File "C:\Users\Bryan\OneDrive - ULEAM\Hackatons\Hackiaton\hackiaton-agent-ia\hackiaton-agent-ai-backend\.venv\Lib\site-packages\starlette\middleware\base.py", line 144, in coro
+    |     await self.app(scope, receive_or_disconnect, send_no_error)
+    |   File "C:\Users\Bryan\OneDrive - ULEAM\Hackatons\Hackiaton\hackiaton-agent-ia\hackiaton-agent-ai-backend\.venv\Lib\site-packages\starlette\middleware\cors.py", line 85, in __call__
+    |     await self.app(scope, receive, send)
+    |   File "C:\Users\Bryan\OneDrive - ULEAM\Hackatons\Hackiaton\hackiaton-agent-ia\hackiaton-agent-ai-backend\.venv\Lib\site-packages\starlette\middleware\base.py", line 182, in __call__
+    |     with recv_stream, send_stream, collapse_excgroups():
+    |                                    ~~~~~~~~~~~~~~~~~~^^
+    |   File "C:\Users\Bryan\AppData\Local\Programs\Python\Python313\Lib\contextlib.py", line 162, in __exit__
+    |     self.gen.throw(value)
+    |     ~~~~~~~~~~~~~~^^^^^^^
+    |   File "C:\Users\Bryan\OneDrive - ULEAM\Hackatons\Hackiaton\hackiaton-agent-ia\hackiaton-agent-ai-backend\.venv\Lib\site-packages\starlette\_utils.py", line 83, in collapse_excgroups
+    |     raise exc
+    |   File "C:\Users\Bryan\OneDrive - ULEAM\Hackatons\Hackiaton\hackiaton-agent-ia\hackiaton-agent-ai-backend\.venv\Lib\site-packages\starlette\middleware\base.py", line 184, in __call__
+    |     response = await self.dispatch_func(request, call_next)
+    |                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "C:\Users\Bryan\OneDrive - ULEAM\Hackatons\Hackiaton\hackiaton-agent-ia\hackiaton-agent-ai-backend\infrastructure\middleware\proxy_header_middleware.py", line 16, in dispatch
+    |     response = await call_next(request)
+    |                ^^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "C:\Users\Bryan\OneDrive - ULEAM\Hackatons\Hackiaton\hackiaton-agent-ia\hackiaton-agent-ai-backend\.venv\Lib\site-packages\starlette\middleware\base.py", line 159, in call_next
+    |     raise app_exc
+    |   File "C:\Users\Bryan\OneDrive - ULEAM\Hackatons\Hackiaton\hackiaton-agent-ia\hackiaton-agent-ai-backend\.venv\Lib\site-packages\starlette\middleware\base.py", line 144, in coro
+    |     await self.app(scope, receive_or_disconnect, send_no_error)
+    |   File "C:\Users\Bryan\OneDrive - ULEAM\Hackatons\Hackiaton\hackiaton-agent-ia\hackiaton-agent-ai-backend\.venv\Lib\site-packages\starlette\middleware\exceptions.py", line 63, in __call__
+    |     await wrap_app_handling_exceptions(self.app, conn)(scope, receive, send)
+    |   File "C:\Users\Bryan\OneDrive - ULEAM\Hackatons\Hackiaton\hackiaton-agent-ia\hackiaton-agent-ai-backend\.venv\Lib\site-packages\starlette\_exception_handler.py", line 53, in wrapped_app
+    |     raise exc
+    |   File "C:\Users\Bryan\OneDrive - ULEAM\Hackatons\Hackiaton\hackiaton-agent-ia\hackiaton-agent-ai-backend\.venv\Lib\site-packages\starlette\_exception_handler.py", line 42, in wrapped_app
+    |     await app(scope, receive, sender)
+    |   File "C:\Users\Bryan\OneDrive - ULEAM\Hackatons\Hackiaton\hackiaton-agent-ia\hackiaton-agent-ai-backend\.venv\Lib\site-packages\starlette\routing.py", line 716, in __call__
+    |     await self.middleware_stack(scope, receive, send)
+    |   File "C:\Users\Bryan\OneDrive - ULEAM\Hackatons\Hackiaton\hackiaton-agent-ia\hackiaton-agent-ai-backend\.venv\Lib\site-packages\starlette\routing.py", line 736, in app
+    |     await route.handle(scope, receive, send)
+    |   File "C:\Users\Bryan\OneDrive - ULEAM\Hackatons\Hackiaton\hackiaton-agent-ia\hackiaton-agent-ai-backend\.venv\Lib\site-packages\starlette\routing.py", line 290, in handle
+    |     await self.app(scope, receive, send)
+    |   File "C:\Users\Bryan\OneDrive - ULEAM\Hackatons\Hackiaton\hackiaton-agent-ia\hackiaton-agent-ai-backend\.venv\Lib\site-packages\starlette\routing.py", line 78, in app
+    |     await wrap_app_handling_exceptions(app, request)(scope, receive, send)
+    |   File "C:\Users\Bryan\OneDrive - ULEAM\Hackatons\Hackiaton\hackiaton-agent-ia\hackiaton-agent-ai-backend\.venv\Lib\site-packages\starlette\_exception_handler.py", line 53, in wrapped_app
+    |     raise exc
+    |   File "C:\Users\Bryan\OneDrive - ULEAM\Hackatons\Hackiaton\hackiaton-agent-ia\hackiaton-agent-ai-backend\.venv\Lib\site-packages\starlette\_exception_handler.py", line 42, in wrapped_app
+    |     await app(scope, receive, sender)
+    |   File "C:\Users\Bryan\OneDrive - ULEAM\Hackatons\Hackiaton\hackiaton-agent-ia\hackiaton-agent-ai-backend\.venv\Lib\site-packages\starlette\routing.py", line 75, in app
+    |     response = await f(request)
+    |                ^^^^^^^^^^^^^^^^
+    |   File "C:\Users\Bryan\OneDrive - ULEAM\Hackatons\Hackiaton\hackiaton-agent-ia\hackiaton-agent-ai-backend\.venv\Lib\site-packages\fastapi\routing.py", line 302, in app
+    |     raw_response = await run_endpoint_function(
+    |                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |     ...<3 lines>...
+    |     )
+    |     ^
+    |   File "C:\Users\Bryan\OneDrive - ULEAM\Hackatons\Hackiaton\hackiaton-agent-ia\hackiaton-agent-ai-backend\.venv\Lib\site-packages\fastapi\routing.py", line 213, in run_endpoint_function
+    |     return await dependant.call(**values)
+    |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "C:\Users\Bryan\OneDrive - ULEAM\Hackatons\Hackiaton\hackiaton-agent-ia\hackiaton-agent-ai-backend\api\http\routes\user_routes.py", line 48, in get_all_users
+    |     return await handle_paginated_request(
+    |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |     ...<7 lines>...
+    |     )
+    |     ^
+    |   File "C:\Users\Bryan\OneDrive - ULEAM\Hackatons\Hackiaton\hackiaton-agent-ia\hackiaton-agent-ai-backend\api\http\common\response_utils.py", line 74, in handle_paginated_request
+    |     items, total_count = await use_case_execute(pagination, filters, sort_params)
+    |                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "C:\Users\Bryan\OneDrive - ULEAM\Hackatons\Hackiaton\hackiaton-agent-ia\hackiaton-agent-ai-backend\infrastructure\logging\decorators.py", line 177, in async_wrapper
+    |     result, _ = await _async_execute_with_logging(
+    |                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |     ...<8 lines>...
+    |     )
+    |     ^
+    |   File "C:\Users\Bryan\OneDrive - ULEAM\Hackatons\Hackiaton\hackiaton-agent-ia\hackiaton-agent-ai-backend\infrastructure\logging\decorators.py", line 145, in _async_execute_with_logging
+    |     result = await func(*args, **kwargs)
+    |              ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "C:\Users\Bryan\OneDrive - ULEAM\Hackatons\Hackiaton\hackiaton-agent-ia\hackiaton-agent-ai-backend\infrastructure\logging\decorators.py", line 249, in async_wrapper
+    |     result = await func(*args, **kwargs)
+    |              ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "C:\Users\Bryan\OneDrive - ULEAM\Hackatons\Hackiaton\hackiaton-agent-ia\hackiaton-agent-ai-backend\application\use_cases\base_use_case.py", line 64, in execute
+    |     entities, count = await self.repository.get_paginated(
+    |                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |         pagination, filters, sort_params
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |     )
+    |     ^
+    |   File "C:\Users\Bryan\OneDrive - ULEAM\Hackatons\Hackiaton\hackiaton-agent-ia\hackiaton-agent-ai-backend\infrastructure\db\repositories\user_repository.py", line 69, in get_paginated
+    |     docs = await cursor.skip(skip).limit(pagination.limit).to_list()
+    |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "C:\Users\Bryan\OneDrive - ULEAM\Hackatons\Hackiaton\hackiaton-agent-ia\hackiaton-agent-ai-backend\.venv\Lib\site-packages\beanie\odm\queries\cursor.py", line 75, in to_list
+    |     parse_obj(projection, i, lazy_parse=self.lazy_parse)
+    |     ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "C:\Users\Bryan\OneDrive - ULEAM\Hackatons\Hackiaton\hackiaton-agent-ia\hackiaton-agent-ai-backend\.venv\Lib\site-packages\beanie\odm\utils\parsing.py", line 146, in parse_obj
+    |     result = parse_model(model, data)
+    |   File "C:\Users\Bryan\OneDrive - ULEAM\Hackatons\Hackiaton\hackiaton-agent-ia\hackiaton-agent-ai-backend\.venv\Lib\site-packages\beanie\odm\utils\pydantic.py", line 40, in parse_model
+    |     return model_type.model_validate(data)
+    |            ~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+    |   File "C:\Users\Bryan\OneDrive - ULEAM\Hackatons\Hackiaton\hackiaton-agent-ia\hackiaton-agent-ai-backend\.venv\Lib\site-packages\pydantic\main.py", line 705, in model_validate
+    |     return cls.__pydantic_validator__.validate_python(
+    |            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^
+    |         obj, strict=strict, from_attributes=from_attributes, context=context, by_alias=by_alias, by_name=by_name
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |     )
+    |     ^
+    | pydantic_core._pydantic_core.ValidationError: 2 validation errors for UserDocument
+    | username
+    |   Field required [type=missing, input_value={'_id': ObjectId('6896431...9hof2vxIQfCiErTa0vgfC.'}, input_type=dict]
+    |     For further information visit https://errors.pydantic.dev/2.11/v/missing
+    | role
+    |   Field required [type=missing, input_value={'_id': ObjectId('6896431...9hof2vxIQfCiErTa0vgfC.'}, input_type=dict]
+    |     For further information visit https://errors.pydantic.dev/2.11/v/missing
+    +------------------------------------
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "C:\Users\Bryan\OneDrive - ULEAM\Hackatons\Hackiaton\hackiaton-agent-ia\hackiaton-agent-ai-backend\.venv\Lib\site-packages\starlette\middleware\errors.py", line 164, in __call__
+    await self.app(scope, receive, _send)
+  File "C:\Users\Bryan\OneDrive - ULEAM\Hackatons\Hackiaton\hackiaton-agent-ia\hackiaton-agent-ai-backend\.venv\Lib\site-packages\starlette\middleware\base.py", line 182, in __call__
+    with recv_stream, send_stream, collapse_excgroups():
+                                   ~~~~~~~~~~~~~~~~~~^^
+  File "C:\Users\Bryan\AppData\Local\Programs\Python\Python313\Lib\contextlib.py", line 162, in __exit__
+    self.gen.throw(value)
+    ~~~~~~~~~~~~~~^^^^^^^
+  File "C:\Users\Bryan\OneDrive - ULEAM\Hackatons\Hackiaton\hackiaton-agent-ia\hackiaton-agent-ai-backend\.venv\Lib\site-packages\starlette\_utils.py", line 83, in collapse_excgroups
+    raise exc
+  File "C:\Users\Bryan\OneDrive - ULEAM\Hackatons\Hackiaton\hackiaton-agent-ia\hackiaton-agent-ai-backend\.venv\Lib\site-packages\starlette\middleware\base.py", line 184, in __call__
+    response = await self.dispatch_func(request, call_next)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Bryan\OneDrive - ULEAM\Hackatons\Hackiaton\hackiaton-agent-ia\hackiaton-agent-ai-backend\infrastructure\middleware\logging_middleware.py", line 36, in dispatch
+    response = await call_next(request)
+               ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Bryan\OneDrive - ULEAM\Hackatons\Hackiaton\hackiaton-agent-ia\hackiaton-agent-ai-backend\.venv\Lib\site-packages\starlette\middleware\base.py", line 159, in call_next
+    raise app_exc
+  File "C:\Users\Bryan\OneDrive - ULEAM\Hackatons\Hackiaton\hackiaton-agent-ia\hackiaton-agent-ai-backend\.venv\Lib\site-packages\starlette\middleware\base.py", line 144, in coro
+    await self.app(scope, receive_or_disconnect, send_no_error)
+  File "C:\Users\Bryan\OneDrive - ULEAM\Hackatons\Hackiaton\hackiaton-agent-ia\hackiaton-agent-ai-backend\.venv\Lib\site-packages\starlette\middleware\cors.py", line 85, in __call__
+    await self.app(scope, receive, send)
+  File "C:\Users\Bryan\OneDrive - ULEAM\Hackatons\Hackiaton\hackiaton-agent-ia\hackiaton-agent-ai-backend\.venv\Lib\site-packages\starlette\middleware\base.py", line 182, in __call__
+    with recv_stream, send_stream, collapse_excgroups():
+                                   ~~~~~~~~~~~~~~~~~~^^
+  File "C:\Users\Bryan\AppData\Local\Programs\Python\Python313\Lib\contextlib.py", line 162, in __exit__
+    self.gen.throw(value)
+    ~~~~~~~~~~~~~~^^^^^^^
+  File "C:\Users\Bryan\OneDrive - ULEAM\Hackatons\Hackiaton\hackiaton-agent-ia\hackiaton-agent-ai-backend\.venv\Lib\site-packages\starlette\_utils.py", line 83, in collapse_excgroups
+    raise exc
+  File "C:\Users\Bryan\OneDrive - ULEAM\Hackatons\Hackiaton\hackiaton-agent-ia\hackiaton-agent-ai-backend\.venv\Lib\site-packages\starlette\middleware\base.py", line 184, in __call__
+    response = await self.dispatch_func(request, call_next)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Bryan\OneDrive - ULEAM\Hackatons\Hackiaton\hackiaton-agent-ia\hackiaton-agent-ai-backend\infrastructure\middleware\proxy_header_middleware.py", line 16, in dispatch
+    response = await call_next(request)
+               ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Bryan\OneDrive - ULEAM\Hackatons\Hackiaton\hackiaton-agent-ia\hackiaton-agent-ai-backend\.venv\Lib\site-packages\starlette\middleware\base.py", line 159, in call_next
+    raise app_exc
+  File "C:\Users\Bryan\OneDrive - ULEAM\Hackatons\Hackiaton\hackiaton-agent-ia\hackiaton-agent-ai-backend\.venv\Lib\site-packages\starlette\middleware\base.py", line 144, in coro
+    await self.app(scope, receive_or_disconnect, send_no_error)
+  File "C:\Users\Bryan\OneDrive - ULEAM\Hackatons\Hackiaton\hackiaton-agent-ia\hackiaton-agent-ai-backend\.venv\Lib\site-packages\starlette\middleware\exceptions.py", line 63, in __call__
+    await wrap_app_handling_exceptions(self.app, conn)(scope, receive, send)
+  File "C:\Users\Bryan\OneDrive - ULEAM\Hackatons\Hackiaton\hackiaton-agent-ia\hackiaton-agent-ai-backend\.venv\Lib\site-packages\starlette\_exception_handler.py", line 53, in wrapped_app
+    raise exc
+  File "C:\Users\Bryan\OneDrive - ULEAM\Hackatons\Hackiaton\hackiaton-agent-ia\hackiaton-agent-ai-backend\.venv\Lib\site-packages\starlette\_exception_handler.py", line 42, in wrapped_app
+    await app(scope, receive, sender)
+  File "C:\Users\Bryan\OneDrive - ULEAM\Hackatons\Hackiaton\hackiaton-agent-ia\hackiaton-agent-ai-backend\.venv\Lib\site-packages\starlette\routing.py", line 716, in __call__
+    await self.middleware_stack(scope, receive, send)
+  File "C:\Users\Bryan\OneDrive - ULEAM\Hackatons\Hackiaton\hackiaton-agent-ia\hackiaton-agent-ai-backend\.venv\Lib\site-packages\starlette\routing.py", line 736, in app
+    await route.handle(scope, receive, send)
+  File "C:\Users\Bryan\OneDrive - ULEAM\Hackatons\Hackiaton\hackiaton-agent-ia\hackiaton-agent-ai-backend\.venv\Lib\site-packages\starlette\routing.py", line 290, in handle
+    await self.app(scope, receive, send)
+  File "C:\Users\Bryan\OneDrive - ULEAM\Hackatons\Hackiaton\hackiaton-agent-ia\hackiaton-agent-ai-backend\.venv\Lib\site-packages\starlette\routing.py", line 78, in app
+    await wrap_app_handling_exceptions(app, request)(scope, receive, send)
+  File "C:\Users\Bryan\OneDrive - ULEAM\Hackatons\Hackiaton\hackiaton-agent-ia\hackiaton-agent-ai-backend\.venv\Lib\site-packages\starlette\_exception_handler.py", line 53, in wrapped_app
+    raise exc
+  File "C:\Users\Bryan\OneDrive - ULEAM\Hackatons\Hackiaton\hackiaton-agent-ia\hackiaton-agent-ai-backend\.venv\Lib\site-packages\starlette\_exception_handler.py", line 42, in wrapped_app
+    await app(scope, receive, sender)
+  File "C:\Users\Bryan\OneDrive - ULEAM\Hackatons\Hackiaton\hackiaton-agent-ia\hackiaton-agent-ai-backend\.venv\Lib\site-packages\starlette\routing.py", line 75, in app
+    response = await f(request)
+               ^^^^^^^^^^^^^^^^
+  File "C:\Users\Bryan\OneDrive - ULEAM\Hackatons\Hackiaton\hackiaton-agent-ia\hackiaton-agent-ai-backend\.venv\Lib\site-packages\fastapi\routing.py", line 302, in app
+    raw_response = await run_endpoint_function(
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<3 lines>...
+    )
+    ^
+  File "C:\Users\Bryan\OneDrive - ULEAM\Hackatons\Hackiaton\hackiaton-agent-ia\hackiaton-agent-ai-backend\.venv\Lib\site-packages\fastapi\routing.py", line 213, in run_endpoint_function
+    return await dependant.call(**values)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Bryan\OneDrive - ULEAM\Hackatons\Hackiaton\hackiaton-agent-ia\hackiaton-agent-ai-backend\api\http\routes\user_routes.py", line 48, in get_all_users
+    return await handle_paginated_request(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<7 lines>...
+    )
+    ^
+  File "C:\Users\Bryan\OneDrive - ULEAM\Hackatons\Hackiaton\hackiaton-agent-ia\hackiaton-agent-ai-backend\api\http\common\response_utils.py", line 74, in handle_paginated_request
+    items, total_count = await use_case_execute(pagination, filters, sort_params)
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Bryan\OneDrive - ULEAM\Hackatons\Hackiaton\hackiaton-agent-ia\hackiaton-agent-ai-backend\infrastructure\logging\decorators.py", line 177, in async_wrapper
+    result, _ = await _async_execute_with_logging(
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<8 lines>...
+    )
+    ^
+  File "C:\Users\Bryan\OneDrive - ULEAM\Hackatons\Hackiaton\hackiaton-agent-ia\hackiaton-agent-ai-backend\infrastructure\logging\decorators.py", line 145, in _async_execute_with_logging
+    result = await func(*args, **kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Bryan\OneDrive - ULEAM\Hackatons\Hackiaton\hackiaton-agent-ia\hackiaton-agent-ai-backend\infrastructure\logging\decorators.py", line 249, in async_wrapper
+    result = await func(*args, **kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Bryan\OneDrive - ULEAM\Hackatons\Hackiaton\hackiaton-agent-ia\hackiaton-agent-ai-backend\application\use_cases\base_use_case.py", line 64, in execute
+    entities, count = await self.repository.get_paginated(
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        pagination, filters, sort_params
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "C:\Users\Bryan\OneDrive - ULEAM\Hackatons\Hackiaton\hackiaton-agent-ia\hackiaton-agent-ai-backend\infrastructure\db\repositories\user_repository.py", line 69, in get_paginated
+    docs = await cursor.skip(skip).limit(pagination.limit).to_list()
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Bryan\OneDrive - ULEAM\Hackatons\Hackiaton\hackiaton-agent-ia\hackiaton-agent-ai-backend\.venv\Lib\site-packages\beanie\odm\queries\cursor.py", line 75, in to_list
+    parse_obj(projection, i, lazy_parse=self.lazy_parse)
+    ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Bryan\OneDrive - ULEAM\Hackatons\Hackiaton\hackiaton-agent-ia\hackiaton-agent-ai-backend\.venv\Lib\site-packages\beanie\odm\utils\parsing.py", line 146, in parse_obj
+    result = parse_model(model, data)
+  File "C:\Users\Bryan\OneDrive - ULEAM\Hackatons\Hackiaton\hackiaton-agent-ia\hackiaton-agent-ai-backend\.venv\Lib\site-packages\beanie\odm\utils\pydantic.py", line 40, in parse_model
+    return model_type.model_validate(data)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "C:\Users\Bryan\OneDrive - ULEAM\Hackatons\Hackiaton\hackiaton-agent-ia\hackiaton-agent-ai-backend\.venv\Lib\site-packages\pydantic\main.py", line 705, in model_validate
+    return cls.__pydantic_validator__.validate_python(
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^
+        obj, strict=strict, from_attributes=from_attributes, context=context, by_alias=by_alias, by_name=by_name
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+pydantic_core._pydantic_core.ValidationError: 2 validation errors for UserDocument
+username
+  Field required [type=missing, input_value={'_id': ObjectId('6896431...9hof2vxIQfCiErTa0vgfC.'}, input_type=dict]
+    For further information visit https://errors.pydantic.dev/2.11/v/missing
+role
+  Field required [type=missing, input_value={'_id': ObjectId('6896431...9hof2vxIQfCiErTa0vgfC.'}, input_type=dict]
+    For further information visit https://errors.pydantic.dev/2.11/v/missing
+
+[2025-08-09 13:08:52] INFO - app_setup/lifespan.py:31 in lifespan() - 👋 Shutting down application...
+[2025-08-09 13:08:54] INFO - infrastructure/logging/logging_config.py:155 in setup_logging() - Logging configured successfully
+[2025-08-09 13:08:55] INFO - infrastructure/logging/logging_config.py:155 in setup_logging() - Logging configured successfully
+[2025-08-09 13:08:57] INFO - infrastructure/logging/logging_config.py:155 in setup_logging() - Logging configured successfully
+[2025-08-09 13:09:00] INFO - app_setup/app_configurator.py:36 in create_app() - 🚀 Creating FastAPI application: Hackiathon agents AI
+[2025-08-09 13:09:00] INFO - app_setup/app_configurator.py:110 in _configure_all_components() - ⚙️ Configuring middlewares
+[2025-08-09 13:09:00] INFO - app_setup/middlewares.py:23 in add_middlewares() - Configuring middlewares for FastAPI application
+[2025-08-09 13:09:00] INFO - app_setup/middlewares.py:27 in add_middlewares() - Configuring CORS middleware for environment: dev
+[2025-08-09 13:09:00] INFO - app_setup/middlewares.py:30 in add_middlewares() - Allowed origins: ['*']
+[2025-08-09 13:09:00] INFO - app_setup/middlewares.py:45 in add_middlewares() - Adding request logging and error tracking middleware
+[2025-08-09 13:09:00] INFO - app_setup/middlewares.py:57 in add_middlewares() - Development environment - skipping production security middlewares
+[2025-08-09 13:09:00] INFO - app_setup/middlewares.py:61 in add_middlewares() - Development mode - enabling detailed request logging
+[2025-08-09 13:09:00] INFO - app_setup/middlewares.py:63 in add_middlewares() - ✅ All middlewares configured successfully
+[2025-08-09 13:09:00] INFO - app_setup/app_configurator.py:113 in _configure_all_components() - ✅ middlewares configured successfully
+[2025-08-09 13:09:00] INFO - app_setup/app_configurator.py:110 in _configure_all_components() - ⚙️ Configuring exception_handlers
+[2025-08-09 13:09:00] INFO - app_setup/exception_handlers.py:11 in setup_exception_handlers() - Setting up standardized global exception handlers
+[2025-08-09 13:09:00] INFO - api/http/common/exception_handler.py:124 in setup_exception_handlers() - ✅ Exception handlers configured (Beanie/MongoDB style)
+[2025-08-09 13:09:00] INFO - app_setup/app_configurator.py:113 in _configure_all_components() - ✅ exception_handlers configured successfully
+[2025-08-09 13:09:00] INFO - app_setup/app_configurator.py:110 in _configure_all_components() - ⚙️ Configuring routers
+[2025-08-09 13:09:00] INFO - app_setup/routers.py:19 in add_routers() - 🔌 Starting router configuration
+[2025-08-09 13:09:00] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /app-info (1 routes) Tags: ['App Info']
+[2025-08-09 13:09:00] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /users (2 routes) Tags: ['Users']
+[2025-08-09 13:09:00] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /auth (3 routes) Tags: ['Authentication']
+[2025-08-09 13:09:00] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /files (4 routes) Tags: ['files']
+[2025-08-09 13:09:00] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /risk/analysis (2 routes) Tags: ['Risk Analysis (LLM)']
+[2025-08-09 13:09:00] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /risk/scoring (2 routes) Tags: ['Risk Scoring (Structured)']
+[2025-08-09 13:09:00] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /risk/weights (2 routes) Tags: ['Risk Weights Config']
+[2025-08-09 13:09:00] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /companies (2 routes) Tags: ['Companies']
+[2025-08-09 13:09:00] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /agent (8 routes) Tags: ['agent']
+[2025-08-09 13:09:00] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /stt (1 routes) Tags: ['stt']
+[2025-08-09 13:09:00] INFO - app_setup/routers.py:64 in add_routers() - 🎯 Router configuration complete: 10/10 successful
+[2025-08-09 13:09:00] INFO - app_setup/app_configurator.py:113 in _configure_all_components() - ✅ routers configured successfully
+[2025-08-09 13:09:00] INFO - app_setup/app_configurator.py:140 in _log_startup_success() - ==================================================
+[2025-08-09 13:09:00] INFO - app_setup/app_configurator.py:141 in _log_startup_success() - 🎉 Hackiathon agents AI configured successfully!
+[2025-08-09 13:09:00] INFO - app_setup/app_configurator.py:142 in _log_startup_success() - 📊 Environment: dev
+[2025-08-09 13:09:00] INFO - app_setup/app_configurator.py:143 in _log_startup_success() - 🔧 Debug mode: True
+[2025-08-09 13:09:00] INFO - app_setup/app_configurator.py:144 in _log_startup_success() - ⚙️ Configured components: middlewares, exception_handlers, routers
+[2025-08-09 13:09:00] INFO - app_setup/app_configurator.py:147 in _log_startup_success() - ==================================================
+[2025-08-09 13:09:00] INFO - app_setup/app_configurator.py:36 in create_app() - 🚀 Creating FastAPI application: Hackiathon agents AI
+[2025-08-09 13:09:00] INFO - app_setup/app_configurator.py:110 in _configure_all_components() - ⚙️ Configuring middlewares
+[2025-08-09 13:09:00] INFO - app_setup/middlewares.py:23 in add_middlewares() - Configuring middlewares for FastAPI application
+[2025-08-09 13:09:00] INFO - app_setup/middlewares.py:27 in add_middlewares() - Configuring CORS middleware for environment: dev
+[2025-08-09 13:09:00] INFO - app_setup/middlewares.py:30 in add_middlewares() - Allowed origins: ['*']
+[2025-08-09 13:09:00] INFO - app_setup/middlewares.py:45 in add_middlewares() - Adding request logging and error tracking middleware
+[2025-08-09 13:09:00] INFO - app_setup/middlewares.py:57 in add_middlewares() - Development environment - skipping production security middlewares
+[2025-08-09 13:09:00] INFO - app_setup/middlewares.py:61 in add_middlewares() - Development mode - enabling detailed request logging
+[2025-08-09 13:09:00] INFO - app_setup/middlewares.py:63 in add_middlewares() - ✅ All middlewares configured successfully
+[2025-08-09 13:09:00] INFO - app_setup/app_configurator.py:113 in _configure_all_components() - ✅ middlewares configured successfully
+[2025-08-09 13:09:00] INFO - app_setup/app_configurator.py:110 in _configure_all_components() - ⚙️ Configuring exception_handlers
+[2025-08-09 13:09:00] INFO - app_setup/exception_handlers.py:11 in setup_exception_handlers() - Setting up standardized global exception handlers
+[2025-08-09 13:09:00] INFO - api/http/common/exception_handler.py:124 in setup_exception_handlers() - ✅ Exception handlers configured (Beanie/MongoDB style)
+[2025-08-09 13:09:00] INFO - app_setup/app_configurator.py:113 in _configure_all_components() - ✅ exception_handlers configured successfully
+[2025-08-09 13:09:00] INFO - app_setup/app_configurator.py:110 in _configure_all_components() - ⚙️ Configuring routers
+[2025-08-09 13:09:00] INFO - app_setup/routers.py:19 in add_routers() - 🔌 Starting router configuration
+[2025-08-09 13:09:00] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /app-info (1 routes) Tags: ['App Info']
+[2025-08-09 13:09:00] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /users (2 routes) Tags: ['Users']
+[2025-08-09 13:09:00] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /auth (3 routes) Tags: ['Authentication']
+[2025-08-09 13:09:00] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /files (4 routes) Tags: ['files']
+[2025-08-09 13:09:00] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /risk/analysis (2 routes) Tags: ['Risk Analysis (LLM)']
+[2025-08-09 13:09:00] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /risk/scoring (2 routes) Tags: ['Risk Scoring (Structured)']
+[2025-08-09 13:09:00] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /risk/weights (2 routes) Tags: ['Risk Weights Config']
+[2025-08-09 13:09:00] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /companies (2 routes) Tags: ['Companies']
+[2025-08-09 13:09:00] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /agent (8 routes) Tags: ['agent']
+[2025-08-09 13:09:00] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /stt (1 routes) Tags: ['stt']
+[2025-08-09 13:09:00] INFO - app_setup/routers.py:64 in add_routers() - 🎯 Router configuration complete: 10/10 successful
+[2025-08-09 13:09:00] INFO - app_setup/app_configurator.py:113 in _configure_all_components() - ✅ routers configured successfully
+[2025-08-09 13:09:00] INFO - app_setup/app_configurator.py:140 in _log_startup_success() - ==================================================
+[2025-08-09 13:09:00] INFO - app_setup/app_configurator.py:141 in _log_startup_success() - 🎉 Hackiathon agents AI configured successfully!
+[2025-08-09 13:09:00] INFO - app_setup/app_configurator.py:142 in _log_startup_success() - 📊 Environment: dev
+[2025-08-09 13:09:00] INFO - app_setup/app_configurator.py:143 in _log_startup_success() - 🔧 Debug mode: True
+[2025-08-09 13:09:00] INFO - app_setup/app_configurator.py:144 in _log_startup_success() - ⚙️ Configured components: middlewares, exception_handlers, routers
+[2025-08-09 13:09:00] INFO - app_setup/app_configurator.py:147 in _log_startup_success() - ==================================================
+[2025-08-09 13:09:00] INFO - app_setup/lifespan.py:16 in lifespan() - 🚀 Starting application...
+[2025-08-09 13:09:06] INFO - app_setup/lifespan.py:21 in lifespan() - ✅ Beanie ODM initialized
+[2025-08-09 13:09:07] INFO - infrastructure/logging/logging_config.py:155 in setup_logging() - Logging configured successfully
+[2025-08-09 13:09:07] INFO - infrastructure/logging/logging_config.py:155 in setup_logging() - Logging configured successfully
+[2025-08-09 13:09:11] INFO - infrastructure/logging/logging_config.py:155 in setup_logging() - Logging configured successfully
+[2025-08-09 13:09:18] INFO - infrastructure/logging/logging_config.py:155 in setup_logging() - Logging configured successfully
+[2025-08-09 13:09:23] INFO - infrastructure/logging/logging_config.py:155 in setup_logging() - Logging configured successfully
+[2025-08-09 13:09:26] INFO - app_setup/app_configurator.py:36 in create_app() - 🚀 Creating FastAPI application: Hackiathon agents AI
+[2025-08-09 13:09:26] INFO - app_setup/app_configurator.py:110 in _configure_all_components() - ⚙️ Configuring middlewares
+[2025-08-09 13:09:26] INFO - app_setup/middlewares.py:23 in add_middlewares() - Configuring middlewares for FastAPI application
+[2025-08-09 13:09:26] INFO - app_setup/middlewares.py:27 in add_middlewares() - Configuring CORS middleware for environment: dev
+[2025-08-09 13:09:26] INFO - app_setup/middlewares.py:30 in add_middlewares() - Allowed origins: ['*']
+[2025-08-09 13:09:26] INFO - app_setup/middlewares.py:45 in add_middlewares() - Adding request logging and error tracking middleware
+[2025-08-09 13:09:26] INFO - app_setup/middlewares.py:57 in add_middlewares() - Development environment - skipping production security middlewares
+[2025-08-09 13:09:26] INFO - app_setup/middlewares.py:61 in add_middlewares() - Development mode - enabling detailed request logging
+[2025-08-09 13:09:26] INFO - app_setup/middlewares.py:63 in add_middlewares() - ✅ All middlewares configured successfully
+[2025-08-09 13:09:26] INFO - app_setup/app_configurator.py:113 in _configure_all_components() - ✅ middlewares configured successfully
+[2025-08-09 13:09:26] INFO - app_setup/app_configurator.py:110 in _configure_all_components() - ⚙️ Configuring exception_handlers
+[2025-08-09 13:09:26] INFO - app_setup/exception_handlers.py:11 in setup_exception_handlers() - Setting up standardized global exception handlers
+[2025-08-09 13:09:26] INFO - api/http/common/exception_handler.py:124 in setup_exception_handlers() - ✅ Exception handlers configured (Beanie/MongoDB style)
+[2025-08-09 13:09:26] INFO - app_setup/app_configurator.py:113 in _configure_all_components() - ✅ exception_handlers configured successfully
+[2025-08-09 13:09:26] INFO - app_setup/app_configurator.py:110 in _configure_all_components() - ⚙️ Configuring routers
+[2025-08-09 13:09:26] INFO - app_setup/routers.py:19 in add_routers() - 🔌 Starting router configuration
+[2025-08-09 13:09:26] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /app-info (1 routes) Tags: ['App Info']
+[2025-08-09 13:09:26] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /users (2 routes) Tags: ['Users']
+[2025-08-09 13:09:26] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /auth (3 routes) Tags: ['Authentication']
+[2025-08-09 13:09:26] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /files (4 routes) Tags: ['files']
+[2025-08-09 13:09:26] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /risk/analysis (2 routes) Tags: ['Risk Analysis (LLM)']
+[2025-08-09 13:09:26] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /risk/scoring (2 routes) Tags: ['Risk Scoring (Structured)']
+[2025-08-09 13:09:26] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /risk/weights (2 routes) Tags: ['Risk Weights Config']
+[2025-08-09 13:09:26] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /companies (2 routes) Tags: ['Companies']
+[2025-08-09 13:09:26] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /agent (8 routes) Tags: ['agent']
+[2025-08-09 13:09:26] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /stt (1 routes) Tags: ['stt']
+[2025-08-09 13:09:26] INFO - app_setup/routers.py:64 in add_routers() - 🎯 Router configuration complete: 10/10 successful
+[2025-08-09 13:09:26] INFO - app_setup/app_configurator.py:113 in _configure_all_components() - ✅ routers configured successfully
+[2025-08-09 13:09:26] INFO - app_setup/app_configurator.py:140 in _log_startup_success() - ==================================================
+[2025-08-09 13:09:26] INFO - app_setup/app_configurator.py:141 in _log_startup_success() - 🎉 Hackiathon agents AI configured successfully!
+[2025-08-09 13:09:26] INFO - app_setup/app_configurator.py:142 in _log_startup_success() - 📊 Environment: dev
+[2025-08-09 13:09:26] INFO - app_setup/app_configurator.py:143 in _log_startup_success() - 🔧 Debug mode: True
+[2025-08-09 13:09:26] INFO - app_setup/app_configurator.py:144 in _log_startup_success() - ⚙️ Configured components: middlewares, exception_handlers, routers
+[2025-08-09 13:09:26] INFO - app_setup/app_configurator.py:147 in _log_startup_success() - ==================================================
+[2025-08-09 13:09:26] INFO - app_setup/app_configurator.py:36 in create_app() - 🚀 Creating FastAPI application: Hackiathon agents AI
+[2025-08-09 13:09:26] INFO - app_setup/app_configurator.py:110 in _configure_all_components() - ⚙️ Configuring middlewares
+[2025-08-09 13:09:26] INFO - app_setup/middlewares.py:23 in add_middlewares() - Configuring middlewares for FastAPI application
+[2025-08-09 13:09:26] INFO - app_setup/middlewares.py:27 in add_middlewares() - Configuring CORS middleware for environment: dev
+[2025-08-09 13:09:26] INFO - app_setup/middlewares.py:30 in add_middlewares() - Allowed origins: ['*']
+[2025-08-09 13:09:26] INFO - app_setup/middlewares.py:45 in add_middlewares() - Adding request logging and error tracking middleware
+[2025-08-09 13:09:26] INFO - app_setup/middlewares.py:57 in add_middlewares() - Development environment - skipping production security middlewares
+[2025-08-09 13:09:26] INFO - app_setup/middlewares.py:61 in add_middlewares() - Development mode - enabling detailed request logging
+[2025-08-09 13:09:26] INFO - app_setup/middlewares.py:63 in add_middlewares() - ✅ All middlewares configured successfully
+[2025-08-09 13:09:26] INFO - app_setup/app_configurator.py:113 in _configure_all_components() - ✅ middlewares configured successfully
+[2025-08-09 13:09:26] INFO - app_setup/app_configurator.py:110 in _configure_all_components() - ⚙️ Configuring exception_handlers
+[2025-08-09 13:09:26] INFO - app_setup/exception_handlers.py:11 in setup_exception_handlers() - Setting up standardized global exception handlers
+[2025-08-09 13:09:26] INFO - api/http/common/exception_handler.py:124 in setup_exception_handlers() - ✅ Exception handlers configured (Beanie/MongoDB style)
+[2025-08-09 13:09:26] INFO - app_setup/app_configurator.py:113 in _configure_all_components() - ✅ exception_handlers configured successfully
+[2025-08-09 13:09:26] INFO - app_setup/app_configurator.py:110 in _configure_all_components() - ⚙️ Configuring routers
+[2025-08-09 13:09:26] INFO - app_setup/routers.py:19 in add_routers() - 🔌 Starting router configuration
+[2025-08-09 13:09:26] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /app-info (1 routes) Tags: ['App Info']
+[2025-08-09 13:09:26] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /users (2 routes) Tags: ['Users']
+[2025-08-09 13:09:26] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /auth (3 routes) Tags: ['Authentication']
+[2025-08-09 13:09:26] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /files (4 routes) Tags: ['files']
+[2025-08-09 13:09:26] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /risk/analysis (2 routes) Tags: ['Risk Analysis (LLM)']
+[2025-08-09 13:09:26] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /risk/scoring (2 routes) Tags: ['Risk Scoring (Structured)']
+[2025-08-09 13:09:26] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /risk/weights (2 routes) Tags: ['Risk Weights Config']
+[2025-08-09 13:09:26] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /companies (2 routes) Tags: ['Companies']
+[2025-08-09 13:09:26] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /agent (8 routes) Tags: ['agent']
+[2025-08-09 13:09:26] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /stt (1 routes) Tags: ['stt']
+[2025-08-09 13:09:26] INFO - app_setup/routers.py:64 in add_routers() - 🎯 Router configuration complete: 10/10 successful
+[2025-08-09 13:09:26] INFO - app_setup/app_configurator.py:113 in _configure_all_components() - ✅ routers configured successfully
+[2025-08-09 13:09:26] INFO - app_setup/app_configurator.py:140 in _log_startup_success() - ==================================================
+[2025-08-09 13:09:26] INFO - app_setup/app_configurator.py:141 in _log_startup_success() - 🎉 Hackiathon agents AI configured successfully!
+[2025-08-09 13:09:26] INFO - app_setup/app_configurator.py:142 in _log_startup_success() - 📊 Environment: dev
+[2025-08-09 13:09:26] INFO - app_setup/app_configurator.py:143 in _log_startup_success() - 🔧 Debug mode: True
+[2025-08-09 13:09:26] INFO - app_setup/app_configurator.py:144 in _log_startup_success() - ⚙️ Configured components: middlewares, exception_handlers, routers
+[2025-08-09 13:09:26] INFO - app_setup/app_configurator.py:147 in _log_startup_success() - ==================================================
+[2025-08-09 13:09:26] INFO - app_setup/lifespan.py:16 in lifespan() - 🚀 Starting application...
+[2025-08-09 13:09:32] INFO - app_setup/lifespan.py:21 in lifespan() - ✅ Beanie ODM initialized
+[2025-08-09 13:09:32] INFO - infrastructure/middleware/logging_middleware.py:27 in dispatch() - [d2a50550] GET http://127.0.0.1:8080/users/?page=1&limit=10&sort_order=asc - IP: 127.0.0.1 - User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWeb...
+[2025-08-09 13:09:32] INFO - api/http/common/response_utils.py:71 in handle_paginated_request() - GET /users - Request received - page: 1, limit: 10
+[2025-08-09 13:09:32] ERROR - infrastructure/logging/decorators.py:92 in _log_execution_error() - ✗ GetAllUsersUseCase.execute failed: 1 validation error for UserDocument
+username
+  Field required [type=missing, input_value={'_id': ObjectId('6896431...9hof2vxIQfCiErTa0vgfC.'}, input_type=dict]
+    For further information visit https://errors.pydantic.dev/2.11/v/missing (0.375s)
+[2025-08-09 13:09:32] ERROR - infrastructure/middleware/logging_middleware.py:58 in dispatch() - [d2a50550] GET http://127.0.0.1:8080/users/?page=1&limit=10&sort_order=asc - ERROR: 1 validation error for UserDocument
+username
+  Field required [type=missing, input_value={'_id': ObjectId('6896431...9hof2vxIQfCiErTa0vgfC.'}, input_type=dict]
+    For further information visit https://errors.pydantic.dev/2.11/v/missing - Time: 0.382s
+[2025-08-09 13:09:32] ERROR - infrastructure/middleware/logging_middleware.py:61 in dispatch() - Traceback (most recent call last):
+  File "C:\Users\Bryan\OneDrive - ULEAM\Hackatons\Hackiaton\hackiaton-agent-ia\hackiaton-agent-ai-backend\.venv\Lib\site-packages\starlette\middleware\base.py", line 151, in call_next
+    message = await recv_stream.receive()
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Bryan\OneDrive - ULEAM\Hackatons\Hackiaton\hackiaton-agent-ia\hackiaton-agent-ai-backend\.venv\Lib\site-packages\anyio\streams\memory.py", line 126, in receive
+    raise EndOfStream from None
+anyio.EndOfStream
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "C:\Users\Bryan\OneDrive - ULEAM\Hackatons\Hackiaton\hackiaton-agent-ia\hackiaton-agent-ai-backend\infrastructure\middleware\logging_middleware.py", line 36, in dispatch
+    response = await call_next(request)
+               ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Bryan\OneDrive - ULEAM\Hackatons\Hackiaton\hackiaton-agent-ia\hackiaton-agent-ai-backend\.venv\Lib\site-packages\starlette\middleware\base.py", line 159, in call_next
+    raise app_exc
+  File "C:\Users\Bryan\OneDrive - ULEAM\Hackatons\Hackiaton\hackiaton-agent-ia\hackiaton-agent-ai-backend\.venv\Lib\site-packages\starlette\middleware\base.py", line 144, in coro
+    await self.app(scope, receive_or_disconnect, send_no_error)
+  File "C:\Users\Bryan\OneDrive - ULEAM\Hackatons\Hackiaton\hackiaton-agent-ia\hackiaton-agent-ai-backend\.venv\Lib\site-packages\starlette\middleware\cors.py", line 85, in __call__
+    await self.app(scope, receive, send)
+  File "C:\Users\Bryan\OneDrive - ULEAM\Hackatons\Hackiaton\hackiaton-agent-ia\hackiaton-agent-ai-backend\.venv\Lib\site-packages\starlette\middleware\base.py", line 182, in __call__
+    with recv_stream, send_stream, collapse_excgroups():
+                                   ~~~~~~~~~~~~~~~~~~^^
+  File "C:\Users\Bryan\AppData\Local\Programs\Python\Python313\Lib\contextlib.py", line 162, in __exit__
+    self.gen.throw(value)
+    ~~~~~~~~~~~~~~^^^^^^^
+  File "C:\Users\Bryan\OneDrive - ULEAM\Hackatons\Hackiaton\hackiaton-agent-ia\hackiaton-agent-ai-backend\.venv\Lib\site-packages\starlette\_utils.py", line 83, in collapse_excgroups
+    raise exc
+  File "C:\Users\Bryan\OneDrive - ULEAM\Hackatons\Hackiaton\hackiaton-agent-ia\hackiaton-agent-ai-backend\.venv\Lib\site-packages\starlette\middleware\base.py", line 184, in __call__
+    response = await self.dispatch_func(request, call_next)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Bryan\OneDrive - ULEAM\Hackatons\Hackiaton\hackiaton-agent-ia\hackiaton-agent-ai-backend\infrastructure\middleware\proxy_header_middleware.py", line 16, in dispatch
+    response = await call_next(request)
+               ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Bryan\OneDrive - ULEAM\Hackatons\Hackiaton\hackiaton-agent-ia\hackiaton-agent-ai-backend\.venv\Lib\site-packages\starlette\middleware\base.py", line 159, in call_next
+    raise app_exc
+  File "C:\Users\Bryan\OneDrive - ULEAM\Hackatons\Hackiaton\hackiaton-agent-ia\hackiaton-agent-ai-backend\.venv\Lib\site-packages\starlette\middleware\base.py", line 144, in coro
+    await self.app(scope, receive_or_disconnect, send_no_error)
+  File "C:\Users\Bryan\OneDrive - ULEAM\Hackatons\Hackiaton\hackiaton-agent-ia\hackiaton-agent-ai-backend\.venv\Lib\site-packages\starlette\middleware\exceptions.py", line 63, in __call__
+    await wrap_app_handling_exceptions(self.app, conn)(scope, receive, send)
+  File "C:\Users\Bryan\OneDrive - ULEAM\Hackatons\Hackiaton\hackiaton-agent-ia\hackiaton-agent-ai-backend\.venv\Lib\site-packages\starlette\_exception_handler.py", line 53, in wrapped_app
+    raise exc
+  File "C:\Users\Bryan\OneDrive - ULEAM\Hackatons\Hackiaton\hackiaton-agent-ia\hackiaton-agent-ai-backend\.venv\Lib\site-packages\starlette\_exception_handler.py", line 42, in wrapped_app
+    await app(scope, receive, sender)
+  File "C:\Users\Bryan\OneDrive - ULEAM\Hackatons\Hackiaton\hackiaton-agent-ia\hackiaton-agent-ai-backend\.venv\Lib\site-packages\starlette\routing.py", line 716, in __call__
+    await self.middleware_stack(scope, receive, send)
+  File "C:\Users\Bryan\OneDrive - ULEAM\Hackatons\Hackiaton\hackiaton-agent-ia\hackiaton-agent-ai-backend\.venv\Lib\site-packages\starlette\routing.py", line 736, in app
+    await route.handle(scope, receive, send)
+  File "C:\Users\Bryan\OneDrive - ULEAM\Hackatons\Hackiaton\hackiaton-agent-ia\hackiaton-agent-ai-backend\.venv\Lib\site-packages\starlette\routing.py", line 290, in handle
+    await self.app(scope, receive, send)
+  File "C:\Users\Bryan\OneDrive - ULEAM\Hackatons\Hackiaton\hackiaton-agent-ia\hackiaton-agent-ai-backend\.venv\Lib\site-packages\starlette\routing.py", line 78, in app
+    await wrap_app_handling_exceptions(app, request)(scope, receive, send)
+  File "C:\Users\Bryan\OneDrive - ULEAM\Hackatons\Hackiaton\hackiaton-agent-ia\hackiaton-agent-ai-backend\.venv\Lib\site-packages\starlette\_exception_handler.py", line 53, in wrapped_app
+    raise exc
+  File "C:\Users\Bryan\OneDrive - ULEAM\Hackatons\Hackiaton\hackiaton-agent-ia\hackiaton-agent-ai-backend\.venv\Lib\site-packages\starlette\_exception_handler.py", line 42, in wrapped_app
+    await app(scope, receive, sender)
+  File "C:\Users\Bryan\OneDrive - ULEAM\Hackatons\Hackiaton\hackiaton-agent-ia\hackiaton-agent-ai-backend\.venv\Lib\site-packages\starlette\routing.py", line 75, in app
+    response = await f(request)
+               ^^^^^^^^^^^^^^^^
+  File "C:\Users\Bryan\OneDrive - ULEAM\Hackatons\Hackiaton\hackiaton-agent-ia\hackiaton-agent-ai-backend\.venv\Lib\site-packages\fastapi\routing.py", line 302, in app
+    raw_response = await run_endpoint_function(
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<3 lines>...
+    )
+    ^
+  File "C:\Users\Bryan\OneDrive - ULEAM\Hackatons\Hackiaton\hackiaton-agent-ia\hackiaton-agent-ai-backend\.venv\Lib\site-packages\fastapi\routing.py", line 213, in run_endpoint_function
+    return await dependant.call(**values)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Bryan\OneDrive - ULEAM\Hackatons\Hackiaton\hackiaton-agent-ia\hackiaton-agent-ai-backend\api\http\routes\user_routes.py", line 48, in get_all_users
+    return await handle_paginated_request(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<7 lines>...
+    )
+    ^
+  File "C:\Users\Bryan\OneDrive - ULEAM\Hackatons\Hackiaton\hackiaton-agent-ia\hackiaton-agent-ai-backend\api\http\common\response_utils.py", line 74, in handle_paginated_request
+    items, total_count = await use_case_execute(pagination, filters, sort_params)
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Bryan\OneDrive - ULEAM\Hackatons\Hackiaton\hackiaton-agent-ia\hackiaton-agent-ai-backend\infrastructure\logging\decorators.py", line 177, in async_wrapper
+    result, _ = await _async_execute_with_logging(
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<8 lines>...
+    )
+    ^
+  File "C:\Users\Bryan\OneDrive - ULEAM\Hackatons\Hackiaton\hackiaton-agent-ia\hackiaton-agent-ai-backend\infrastructure\logging\decorators.py", line 145, in _async_execute_with_logging
+    result = await func(*args, **kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Bryan\OneDrive - ULEAM\Hackatons\Hackiaton\hackiaton-agent-ia\hackiaton-agent-ai-backend\infrastructure\logging\decorators.py", line 249, in async_wrapper
+    result = await func(*args, **kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Bryan\OneDrive - ULEAM\Hackatons\Hackiaton\hackiaton-agent-ia\hackiaton-agent-ai-backend\application\use_cases\base_use_case.py", line 64, in execute
+    entities, count = await self.repository.get_paginated(
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        pagination, filters, sort_params
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "C:\Users\Bryan\OneDrive - ULEAM\Hackatons\Hackiaton\hackiaton-agent-ia\hackiaton-agent-ai-backend\infrastructure\db\repositories\user_repository.py", line 69, in get_paginated
+    docs = await cursor.skip(skip).limit(pagination.limit).to_list()
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Bryan\OneDrive - ULEAM\Hackatons\Hackiaton\hackiaton-agent-ia\hackiaton-agent-ai-backend\.venv\Lib\site-packages\beanie\odm\queries\cursor.py", line 75, in to_list
+    parse_obj(projection, i, lazy_parse=self.lazy_parse)
+    ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Bryan\OneDrive - ULEAM\Hackatons\Hackiaton\hackiaton-agent-ia\hackiaton-agent-ai-backend\.venv\Lib\site-packages\beanie\odm\utils\parsing.py", line 146, in parse_obj
+    result = parse_model(model, data)
+  File "C:\Users\Bryan\OneDrive - ULEAM\Hackatons\Hackiaton\hackiaton-agent-ia\hackiaton-agent-ai-backend\.venv\Lib\site-packages\beanie\odm\utils\pydantic.py", line 40, in parse_model
+    return model_type.model_validate(data)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "C:\Users\Bryan\OneDrive - ULEAM\Hackatons\Hackiaton\hackiaton-agent-ia\hackiaton-agent-ai-backend\.venv\Lib\site-packages\pydantic\main.py", line 705, in model_validate
+    return cls.__pydantic_validator__.validate_python(
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^
+        obj, strict=strict, from_attributes=from_attributes, context=context, by_alias=by_alias, by_name=by_name
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+pydantic_core._pydantic_core.ValidationError: 1 validation error for UserDocument
+username
+  Field required [type=missing, input_value={'_id': ObjectId('6896431...9hof2vxIQfCiErTa0vgfC.'}, input_type=dict]
+    For further information visit https://errors.pydantic.dev/2.11/v/missing
+
+[2025-08-09 13:09:32] ERROR - api/http/common/exception_handler.py:78 in handle_generic_exception() - Unhandled exception: ValidationError: 1 validation error for UserDocument
+username
+  Field required [type=missing, input_value={'_id': ObjectId('6896431...9hof2vxIQfCiErTa0vgfC.'}, input_type=dict]
+    For further information visit https://errors.pydantic.dev/2.11/v/missing - Path: http://127.0.0.1:8080/users/?page=1&limit=10&sort_order=asc
+[2025-08-09 13:09:32] ERROR - api/http/common/exception_handler.py:81 in handle_generic_exception() - Traceback:   + Exception Group Traceback (most recent call last):
+  |   File "C:\Users\Bryan\OneDrive - ULEAM\Hackatons\Hackiaton\hackiaton-agent-ia\hackiaton-agent-ai-backend\.venv\Lib\site-packages\starlette\_utils.py", line 77, in collapse_excgroups
+  |     yield
+  |   File "C:\Users\Bryan\OneDrive - ULEAM\Hackatons\Hackiaton\hackiaton-agent-ia\hackiaton-agent-ai-backend\.venv\Lib\site-packages\starlette\middleware\base.py", line 183, in __call__
+  |     async with anyio.create_task_group() as task_group:
+  |                ~~~~~~~~~~~~~~~~~~~~~~~^^
+  |   File "C:\Users\Bryan\OneDrive - ULEAM\Hackatons\Hackiaton\hackiaton-agent-ia\hackiaton-agent-ai-backend\.venv\Lib\site-packages\anyio\_backends\_asyncio.py", line 772, in __aexit__
+  |     raise BaseExceptionGroup(
+  |         "unhandled errors in a TaskGroup", self._exceptions
+  |     ) from None
+  | ExceptionGroup: unhandled errors in a TaskGroup (1 sub-exception)
+  +-+---------------- 1 ----------------
+    | Traceback (most recent call last):
+    |   File "C:\Users\Bryan\OneDrive - ULEAM\Hackatons\Hackiaton\hackiaton-agent-ia\hackiaton-agent-ai-backend\.venv\Lib\site-packages\starlette\middleware\errors.py", line 164, in __call__
+    |     await self.app(scope, receive, _send)
+    |   File "C:\Users\Bryan\OneDrive - ULEAM\Hackatons\Hackiaton\hackiaton-agent-ia\hackiaton-agent-ai-backend\.venv\Lib\site-packages\starlette\middleware\base.py", line 182, in __call__
+    |     with recv_stream, send_stream, collapse_excgroups():
+    |                                    ~~~~~~~~~~~~~~~~~~^^
+    |   File "C:\Users\Bryan\AppData\Local\Programs\Python\Python313\Lib\contextlib.py", line 162, in __exit__
+    |     self.gen.throw(value)
+    |     ~~~~~~~~~~~~~~^^^^^^^
+    |   File "C:\Users\Bryan\OneDrive - ULEAM\Hackatons\Hackiaton\hackiaton-agent-ia\hackiaton-agent-ai-backend\.venv\Lib\site-packages\starlette\_utils.py", line 83, in collapse_excgroups
+    |     raise exc
+    |   File "C:\Users\Bryan\OneDrive - ULEAM\Hackatons\Hackiaton\hackiaton-agent-ia\hackiaton-agent-ai-backend\.venv\Lib\site-packages\starlette\middleware\base.py", line 184, in __call__
+    |     response = await self.dispatch_func(request, call_next)
+    |                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "C:\Users\Bryan\OneDrive - ULEAM\Hackatons\Hackiaton\hackiaton-agent-ia\hackiaton-agent-ai-backend\infrastructure\middleware\logging_middleware.py", line 36, in dispatch
+    |     response = await call_next(request)
+    |                ^^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "C:\Users\Bryan\OneDrive - ULEAM\Hackatons\Hackiaton\hackiaton-agent-ia\hackiaton-agent-ai-backend\.venv\Lib\site-packages\starlette\middleware\base.py", line 159, in call_next
+    |     raise app_exc
+    |   File "C:\Users\Bryan\OneDrive - ULEAM\Hackatons\Hackiaton\hackiaton-agent-ia\hackiaton-agent-ai-backend\.venv\Lib\site-packages\starlette\middleware\base.py", line 144, in coro
+    |     await self.app(scope, receive_or_disconnect, send_no_error)
+    |   File "C:\Users\Bryan\OneDrive - ULEAM\Hackatons\Hackiaton\hackiaton-agent-ia\hackiaton-agent-ai-backend\.venv\Lib\site-packages\starlette\middleware\cors.py", line 85, in __call__
+    |     await self.app(scope, receive, send)
+    |   File "C:\Users\Bryan\OneDrive - ULEAM\Hackatons\Hackiaton\hackiaton-agent-ia\hackiaton-agent-ai-backend\.venv\Lib\site-packages\starlette\middleware\base.py", line 182, in __call__
+    |     with recv_stream, send_stream, collapse_excgroups():
+    |                                    ~~~~~~~~~~~~~~~~~~^^
+    |   File "C:\Users\Bryan\AppData\Local\Programs\Python\Python313\Lib\contextlib.py", line 162, in __exit__
+    |     self.gen.throw(value)
+    |     ~~~~~~~~~~~~~~^^^^^^^
+    |   File "C:\Users\Bryan\OneDrive - ULEAM\Hackatons\Hackiaton\hackiaton-agent-ia\hackiaton-agent-ai-backend\.venv\Lib\site-packages\starlette\_utils.py", line 83, in collapse_excgroups
+    |     raise exc
+    |   File "C:\Users\Bryan\OneDrive - ULEAM\Hackatons\Hackiaton\hackiaton-agent-ia\hackiaton-agent-ai-backend\.venv\Lib\site-packages\starlette\middleware\base.py", line 184, in __call__
+    |     response = await self.dispatch_func(request, call_next)
+    |                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "C:\Users\Bryan\OneDrive - ULEAM\Hackatons\Hackiaton\hackiaton-agent-ia\hackiaton-agent-ai-backend\infrastructure\middleware\proxy_header_middleware.py", line 16, in dispatch
+    |     response = await call_next(request)
+    |                ^^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "C:\Users\Bryan\OneDrive - ULEAM\Hackatons\Hackiaton\hackiaton-agent-ia\hackiaton-agent-ai-backend\.venv\Lib\site-packages\starlette\middleware\base.py", line 159, in call_next
+    |     raise app_exc
+    |   File "C:\Users\Bryan\OneDrive - ULEAM\Hackatons\Hackiaton\hackiaton-agent-ia\hackiaton-agent-ai-backend\.venv\Lib\site-packages\starlette\middleware\base.py", line 144, in coro
+    |     await self.app(scope, receive_or_disconnect, send_no_error)
+    |   File "C:\Users\Bryan\OneDrive - ULEAM\Hackatons\Hackiaton\hackiaton-agent-ia\hackiaton-agent-ai-backend\.venv\Lib\site-packages\starlette\middleware\exceptions.py", line 63, in __call__
+    |     await wrap_app_handling_exceptions(self.app, conn)(scope, receive, send)
+    |   File "C:\Users\Bryan\OneDrive - ULEAM\Hackatons\Hackiaton\hackiaton-agent-ia\hackiaton-agent-ai-backend\.venv\Lib\site-packages\starlette\_exception_handler.py", line 53, in wrapped_app
+    |     raise exc
+    |   File "C:\Users\Bryan\OneDrive - ULEAM\Hackatons\Hackiaton\hackiaton-agent-ia\hackiaton-agent-ai-backend\.venv\Lib\site-packages\starlette\_exception_handler.py", line 42, in wrapped_app
+    |     await app(scope, receive, sender)
+    |   File "C:\Users\Bryan\OneDrive - ULEAM\Hackatons\Hackiaton\hackiaton-agent-ia\hackiaton-agent-ai-backend\.venv\Lib\site-packages\starlette\routing.py", line 716, in __call__
+    |     await self.middleware_stack(scope, receive, send)
+    |   File "C:\Users\Bryan\OneDrive - ULEAM\Hackatons\Hackiaton\hackiaton-agent-ia\hackiaton-agent-ai-backend\.venv\Lib\site-packages\starlette\routing.py", line 736, in app
+    |     await route.handle(scope, receive, send)
+    |   File "C:\Users\Bryan\OneDrive - ULEAM\Hackatons\Hackiaton\hackiaton-agent-ia\hackiaton-agent-ai-backend\.venv\Lib\site-packages\starlette\routing.py", line 290, in handle
+    |     await self.app(scope, receive, send)
+    |   File "C:\Users\Bryan\OneDrive - ULEAM\Hackatons\Hackiaton\hackiaton-agent-ia\hackiaton-agent-ai-backend\.venv\Lib\site-packages\starlette\routing.py", line 78, in app
+    |     await wrap_app_handling_exceptions(app, request)(scope, receive, send)
+    |   File "C:\Users\Bryan\OneDrive - ULEAM\Hackatons\Hackiaton\hackiaton-agent-ia\hackiaton-agent-ai-backend\.venv\Lib\site-packages\starlette\_exception_handler.py", line 53, in wrapped_app
+    |     raise exc
+    |   File "C:\Users\Bryan\OneDrive - ULEAM\Hackatons\Hackiaton\hackiaton-agent-ia\hackiaton-agent-ai-backend\.venv\Lib\site-packages\starlette\_exception_handler.py", line 42, in wrapped_app
+    |     await app(scope, receive, sender)
+    |   File "C:\Users\Bryan\OneDrive - ULEAM\Hackatons\Hackiaton\hackiaton-agent-ia\hackiaton-agent-ai-backend\.venv\Lib\site-packages\starlette\routing.py", line 75, in app
+    |     response = await f(request)
+    |                ^^^^^^^^^^^^^^^^
+    |   File "C:\Users\Bryan\OneDrive - ULEAM\Hackatons\Hackiaton\hackiaton-agent-ia\hackiaton-agent-ai-backend\.venv\Lib\site-packages\fastapi\routing.py", line 302, in app
+    |     raw_response = await run_endpoint_function(
+    |                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |     ...<3 lines>...
+    |     )
+    |     ^
+    |   File "C:\Users\Bryan\OneDrive - ULEAM\Hackatons\Hackiaton\hackiaton-agent-ia\hackiaton-agent-ai-backend\.venv\Lib\site-packages\fastapi\routing.py", line 213, in run_endpoint_function
+    |     return await dependant.call(**values)
+    |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "C:\Users\Bryan\OneDrive - ULEAM\Hackatons\Hackiaton\hackiaton-agent-ia\hackiaton-agent-ai-backend\api\http\routes\user_routes.py", line 48, in get_all_users
+    |     return await handle_paginated_request(
+    |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |     ...<7 lines>...
+    |     )
+    |     ^
+    |   File "C:\Users\Bryan\OneDrive - ULEAM\Hackatons\Hackiaton\hackiaton-agent-ia\hackiaton-agent-ai-backend\api\http\common\response_utils.py", line 74, in handle_paginated_request
+    |     items, total_count = await use_case_execute(pagination, filters, sort_params)
+    |                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "C:\Users\Bryan\OneDrive - ULEAM\Hackatons\Hackiaton\hackiaton-agent-ia\hackiaton-agent-ai-backend\infrastructure\logging\decorators.py", line 177, in async_wrapper
+    |     result, _ = await _async_execute_with_logging(
+    |                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |     ...<8 lines>...
+    |     )
+    |     ^
+    |   File "C:\Users\Bryan\OneDrive - ULEAM\Hackatons\Hackiaton\hackiaton-agent-ia\hackiaton-agent-ai-backend\infrastructure\logging\decorators.py", line 145, in _async_execute_with_logging
+    |     result = await func(*args, **kwargs)
+    |              ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "C:\Users\Bryan\OneDrive - ULEAM\Hackatons\Hackiaton\hackiaton-agent-ia\hackiaton-agent-ai-backend\infrastructure\logging\decorators.py", line 249, in async_wrapper
+    |     result = await func(*args, **kwargs)
+    |              ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "C:\Users\Bryan\OneDrive - ULEAM\Hackatons\Hackiaton\hackiaton-agent-ia\hackiaton-agent-ai-backend\application\use_cases\base_use_case.py", line 64, in execute
+    |     entities, count = await self.repository.get_paginated(
+    |                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |         pagination, filters, sort_params
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |     )
+    |     ^
+    |   File "C:\Users\Bryan\OneDrive - ULEAM\Hackatons\Hackiaton\hackiaton-agent-ia\hackiaton-agent-ai-backend\infrastructure\db\repositories\user_repository.py", line 69, in get_paginated
+    |     docs = await cursor.skip(skip).limit(pagination.limit).to_list()
+    |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "C:\Users\Bryan\OneDrive - ULEAM\Hackatons\Hackiaton\hackiaton-agent-ia\hackiaton-agent-ai-backend\.venv\Lib\site-packages\beanie\odm\queries\cursor.py", line 75, in to_list
+    |     parse_obj(projection, i, lazy_parse=self.lazy_parse)
+    |     ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "C:\Users\Bryan\OneDrive - ULEAM\Hackatons\Hackiaton\hackiaton-agent-ia\hackiaton-agent-ai-backend\.venv\Lib\site-packages\beanie\odm\utils\parsing.py", line 146, in parse_obj
+    |     result = parse_model(model, data)
+    |   File "C:\Users\Bryan\OneDrive - ULEAM\Hackatons\Hackiaton\hackiaton-agent-ia\hackiaton-agent-ai-backend\.venv\Lib\site-packages\beanie\odm\utils\pydantic.py", line 40, in parse_model
+    |     return model_type.model_validate(data)
+    |            ~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+    |   File "C:\Users\Bryan\OneDrive - ULEAM\Hackatons\Hackiaton\hackiaton-agent-ia\hackiaton-agent-ai-backend\.venv\Lib\site-packages\pydantic\main.py", line 705, in model_validate
+    |     return cls.__pydantic_validator__.validate_python(
+    |            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^
+    |         obj, strict=strict, from_attributes=from_attributes, context=context, by_alias=by_alias, by_name=by_name
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |     )
+    |     ^
+    | pydantic_core._pydantic_core.ValidationError: 1 validation error for UserDocument
+    | username
+    |   Field required [type=missing, input_value={'_id': ObjectId('6896431...9hof2vxIQfCiErTa0vgfC.'}, input_type=dict]
+    |     For further information visit https://errors.pydantic.dev/2.11/v/missing
+    +------------------------------------
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "C:\Users\Bryan\OneDrive - ULEAM\Hackatons\Hackiaton\hackiaton-agent-ia\hackiaton-agent-ai-backend\.venv\Lib\site-packages\starlette\middleware\errors.py", line 164, in __call__
+    await self.app(scope, receive, _send)
+  File "C:\Users\Bryan\OneDrive - ULEAM\Hackatons\Hackiaton\hackiaton-agent-ia\hackiaton-agent-ai-backend\.venv\Lib\site-packages\starlette\middleware\base.py", line 182, in __call__
+    with recv_stream, send_stream, collapse_excgroups():
+                                   ~~~~~~~~~~~~~~~~~~^^
+  File "C:\Users\Bryan\AppData\Local\Programs\Python\Python313\Lib\contextlib.py", line 162, in __exit__
+    self.gen.throw(value)
+    ~~~~~~~~~~~~~~^^^^^^^
+  File "C:\Users\Bryan\OneDrive - ULEAM\Hackatons\Hackiaton\hackiaton-agent-ia\hackiaton-agent-ai-backend\.venv\Lib\site-packages\starlette\_utils.py", line 83, in collapse_excgroups
+    raise exc
+  File "C:\Users\Bryan\OneDrive - ULEAM\Hackatons\Hackiaton\hackiaton-agent-ia\hackiaton-agent-ai-backend\.venv\Lib\site-packages\starlette\middleware\base.py", line 184, in __call__
+    response = await self.dispatch_func(request, call_next)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Bryan\OneDrive - ULEAM\Hackatons\Hackiaton\hackiaton-agent-ia\hackiaton-agent-ai-backend\infrastructure\middleware\logging_middleware.py", line 36, in dispatch
+    response = await call_next(request)
+               ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Bryan\OneDrive - ULEAM\Hackatons\Hackiaton\hackiaton-agent-ia\hackiaton-agent-ai-backend\.venv\Lib\site-packages\starlette\middleware\base.py", line 159, in call_next
+    raise app_exc
+  File "C:\Users\Bryan\OneDrive - ULEAM\Hackatons\Hackiaton\hackiaton-agent-ia\hackiaton-agent-ai-backend\.venv\Lib\site-packages\starlette\middleware\base.py", line 144, in coro
+    await self.app(scope, receive_or_disconnect, send_no_error)
+  File "C:\Users\Bryan\OneDrive - ULEAM\Hackatons\Hackiaton\hackiaton-agent-ia\hackiaton-agent-ai-backend\.venv\Lib\site-packages\starlette\middleware\cors.py", line 85, in __call__
+    await self.app(scope, receive, send)
+  File "C:\Users\Bryan\OneDrive - ULEAM\Hackatons\Hackiaton\hackiaton-agent-ia\hackiaton-agent-ai-backend\.venv\Lib\site-packages\starlette\middleware\base.py", line 182, in __call__
+    with recv_stream, send_stream, collapse_excgroups():
+                                   ~~~~~~~~~~~~~~~~~~^^
+  File "C:\Users\Bryan\AppData\Local\Programs\Python\Python313\Lib\contextlib.py", line 162, in __exit__
+    self.gen.throw(value)
+    ~~~~~~~~~~~~~~^^^^^^^
+  File "C:\Users\Bryan\OneDrive - ULEAM\Hackatons\Hackiaton\hackiaton-agent-ia\hackiaton-agent-ai-backend\.venv\Lib\site-packages\starlette\_utils.py", line 83, in collapse_excgroups
+    raise exc
+  File "C:\Users\Bryan\OneDrive - ULEAM\Hackatons\Hackiaton\hackiaton-agent-ia\hackiaton-agent-ai-backend\.venv\Lib\site-packages\starlette\middleware\base.py", line 184, in __call__
+    response = await self.dispatch_func(request, call_next)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Bryan\OneDrive - ULEAM\Hackatons\Hackiaton\hackiaton-agent-ia\hackiaton-agent-ai-backend\infrastructure\middleware\proxy_header_middleware.py", line 16, in dispatch
+    response = await call_next(request)
+               ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Bryan\OneDrive - ULEAM\Hackatons\Hackiaton\hackiaton-agent-ia\hackiaton-agent-ai-backend\.venv\Lib\site-packages\starlette\middleware\base.py", line 159, in call_next
+    raise app_exc
+  File "C:\Users\Bryan\OneDrive - ULEAM\Hackatons\Hackiaton\hackiaton-agent-ia\hackiaton-agent-ai-backend\.venv\Lib\site-packages\starlette\middleware\base.py", line 144, in coro
+    await self.app(scope, receive_or_disconnect, send_no_error)
+  File "C:\Users\Bryan\OneDrive - ULEAM\Hackatons\Hackiaton\hackiaton-agent-ia\hackiaton-agent-ai-backend\.venv\Lib\site-packages\starlette\middleware\exceptions.py", line 63, in __call__
+    await wrap_app_handling_exceptions(self.app, conn)(scope, receive, send)
+  File "C:\Users\Bryan\OneDrive - ULEAM\Hackatons\Hackiaton\hackiaton-agent-ia\hackiaton-agent-ai-backend\.venv\Lib\site-packages\starlette\_exception_handler.py", line 53, in wrapped_app
+    raise exc
+  File "C:\Users\Bryan\OneDrive - ULEAM\Hackatons\Hackiaton\hackiaton-agent-ia\hackiaton-agent-ai-backend\.venv\Lib\site-packages\starlette\_exception_handler.py", line 42, in wrapped_app
+    await app(scope, receive, sender)
+  File "C:\Users\Bryan\OneDrive - ULEAM\Hackatons\Hackiaton\hackiaton-agent-ia\hackiaton-agent-ai-backend\.venv\Lib\site-packages\starlette\routing.py", line 716, in __call__
+    await self.middleware_stack(scope, receive, send)
+  File "C:\Users\Bryan\OneDrive - ULEAM\Hackatons\Hackiaton\hackiaton-agent-ia\hackiaton-agent-ai-backend\.venv\Lib\site-packages\starlette\routing.py", line 736, in app
+    await route.handle(scope, receive, send)
+  File "C:\Users\Bryan\OneDrive - ULEAM\Hackatons\Hackiaton\hackiaton-agent-ia\hackiaton-agent-ai-backend\.venv\Lib\site-packages\starlette\routing.py", line 290, in handle
+    await self.app(scope, receive, send)
+  File "C:\Users\Bryan\OneDrive - ULEAM\Hackatons\Hackiaton\hackiaton-agent-ia\hackiaton-agent-ai-backend\.venv\Lib\site-packages\starlette\routing.py", line 78, in app
+    await wrap_app_handling_exceptions(app, request)(scope, receive, send)
+  File "C:\Users\Bryan\OneDrive - ULEAM\Hackatons\Hackiaton\hackiaton-agent-ia\hackiaton-agent-ai-backend\.venv\Lib\site-packages\starlette\_exception_handler.py", line 53, in wrapped_app
+    raise exc
+  File "C:\Users\Bryan\OneDrive - ULEAM\Hackatons\Hackiaton\hackiaton-agent-ia\hackiaton-agent-ai-backend\.venv\Lib\site-packages\starlette\_exception_handler.py", line 42, in wrapped_app
+    await app(scope, receive, sender)
+  File "C:\Users\Bryan\OneDrive - ULEAM\Hackatons\Hackiaton\hackiaton-agent-ia\hackiaton-agent-ai-backend\.venv\Lib\site-packages\starlette\routing.py", line 75, in app
+    response = await f(request)
+               ^^^^^^^^^^^^^^^^
+  File "C:\Users\Bryan\OneDrive - ULEAM\Hackatons\Hackiaton\hackiaton-agent-ia\hackiaton-agent-ai-backend\.venv\Lib\site-packages\fastapi\routing.py", line 302, in app
+    raw_response = await run_endpoint_function(
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<3 lines>...
+    )
+    ^
+  File "C:\Users\Bryan\OneDrive - ULEAM\Hackatons\Hackiaton\hackiaton-agent-ia\hackiaton-agent-ai-backend\.venv\Lib\site-packages\fastapi\routing.py", line 213, in run_endpoint_function
+    return await dependant.call(**values)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Bryan\OneDrive - ULEAM\Hackatons\Hackiaton\hackiaton-agent-ia\hackiaton-agent-ai-backend\api\http\routes\user_routes.py", line 48, in get_all_users
+    return await handle_paginated_request(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<7 lines>...
+    )
+    ^
+  File "C:\Users\Bryan\OneDrive - ULEAM\Hackatons\Hackiaton\hackiaton-agent-ia\hackiaton-agent-ai-backend\api\http\common\response_utils.py", line 74, in handle_paginated_request
+    items, total_count = await use_case_execute(pagination, filters, sort_params)
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Bryan\OneDrive - ULEAM\Hackatons\Hackiaton\hackiaton-agent-ia\hackiaton-agent-ai-backend\infrastructure\logging\decorators.py", line 177, in async_wrapper
+    result, _ = await _async_execute_with_logging(
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<8 lines>...
+    )
+    ^
+  File "C:\Users\Bryan\OneDrive - ULEAM\Hackatons\Hackiaton\hackiaton-agent-ia\hackiaton-agent-ai-backend\infrastructure\logging\decorators.py", line 145, in _async_execute_with_logging
+    result = await func(*args, **kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Bryan\OneDrive - ULEAM\Hackatons\Hackiaton\hackiaton-agent-ia\hackiaton-agent-ai-backend\infrastructure\logging\decorators.py", line 249, in async_wrapper
+    result = await func(*args, **kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Bryan\OneDrive - ULEAM\Hackatons\Hackiaton\hackiaton-agent-ia\hackiaton-agent-ai-backend\application\use_cases\base_use_case.py", line 64, in execute
+    entities, count = await self.repository.get_paginated(
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        pagination, filters, sort_params
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "C:\Users\Bryan\OneDrive - ULEAM\Hackatons\Hackiaton\hackiaton-agent-ia\hackiaton-agent-ai-backend\infrastructure\db\repositories\user_repository.py", line 69, in get_paginated
+    docs = await cursor.skip(skip).limit(pagination.limit).to_list()
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Bryan\OneDrive - ULEAM\Hackatons\Hackiaton\hackiaton-agent-ia\hackiaton-agent-ai-backend\.venv\Lib\site-packages\beanie\odm\queries\cursor.py", line 75, in to_list
+    parse_obj(projection, i, lazy_parse=self.lazy_parse)
+    ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Bryan\OneDrive - ULEAM\Hackatons\Hackiaton\hackiaton-agent-ia\hackiaton-agent-ai-backend\.venv\Lib\site-packages\beanie\odm\utils\parsing.py", line 146, in parse_obj
+    result = parse_model(model, data)
+  File "C:\Users\Bryan\OneDrive - ULEAM\Hackatons\Hackiaton\hackiaton-agent-ia\hackiaton-agent-ai-backend\.venv\Lib\site-packages\beanie\odm\utils\pydantic.py", line 40, in parse_model
+    return model_type.model_validate(data)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "C:\Users\Bryan\OneDrive - ULEAM\Hackatons\Hackiaton\hackiaton-agent-ia\hackiaton-agent-ai-backend\.venv\Lib\site-packages\pydantic\main.py", line 705, in model_validate
+    return cls.__pydantic_validator__.validate_python(
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^
+        obj, strict=strict, from_attributes=from_attributes, context=context, by_alias=by_alias, by_name=by_name
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+pydantic_core._pydantic_core.ValidationError: 1 validation error for UserDocument
+username
+  Field required [type=missing, input_value={'_id': ObjectId('6896431...9hof2vxIQfCiErTa0vgfC.'}, input_type=dict]
+    For further information visit https://errors.pydantic.dev/2.11/v/missing
+
+[2025-08-09 13:11:33] INFO - infrastructure/middleware/logging_middleware.py:27 in dispatch() - [eb5bb318] GET http://127.0.0.1:8080/users/?page=1&limit=10&sort_order=asc - IP: 127.0.0.1 - User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWeb...
+[2025-08-09 13:11:33] INFO - api/http/common/response_utils.py:71 in handle_paginated_request() - GET /users - Request received - page: 1, limit: 10
+[2025-08-09 13:11:33] INFO - api/http/common/response_utils.py:75 in handle_paginated_request() - GET /users - Response: 2 items from 2 total
+[2025-08-09 13:11:33] ERROR - infrastructure/middleware/logging_middleware.py:58 in dispatch() - [eb5bb318] GET http://127.0.0.1:8080/users/?page=1&limit=10&sort_order=asc - ERROR: Error calling function `serialize_dt`: AttributeError: 'NoneType' object has no attribute 'tzinfo' - Time: 0.388s
+[2025-08-09 13:11:33] ERROR - infrastructure/middleware/logging_middleware.py:61 in dispatch() - Traceback (most recent call last):
+  File "C:\Users\Bryan\OneDrive - ULEAM\Hackatons\Hackiaton\hackiaton-agent-ia\hackiaton-agent-ai-backend\dtos\response\time_stamp_base.py", line 19, in serialize_dt
+    if v.tzinfo is None:
+       ^^^^^^^^
+AttributeError: 'NoneType' object has no attribute 'tzinfo'
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "C:\Users\Bryan\OneDrive - ULEAM\Hackatons\Hackiaton\hackiaton-agent-ia\hackiaton-agent-ai-backend\infrastructure\middleware\logging_middleware.py", line 36, in dispatch
+    response = await call_next(request)
+               ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Bryan\OneDrive - ULEAM\Hackatons\Hackiaton\hackiaton-agent-ia\hackiaton-agent-ai-backend\.venv\Lib\site-packages\starlette\middleware\base.py", line 159, in call_next
+    raise app_exc
+  File "C:\Users\Bryan\OneDrive - ULEAM\Hackatons\Hackiaton\hackiaton-agent-ia\hackiaton-agent-ai-backend\.venv\Lib\site-packages\starlette\middleware\base.py", line 144, in coro
+    await self.app(scope, receive_or_disconnect, send_no_error)
+  File "C:\Users\Bryan\OneDrive - ULEAM\Hackatons\Hackiaton\hackiaton-agent-ia\hackiaton-agent-ai-backend\.venv\Lib\site-packages\starlette\middleware\cors.py", line 85, in __call__
+    await self.app(scope, receive, send)
+  File "C:\Users\Bryan\OneDrive - ULEAM\Hackatons\Hackiaton\hackiaton-agent-ia\hackiaton-agent-ai-backend\.venv\Lib\site-packages\starlette\middleware\base.py", line 182, in __call__
+    with recv_stream, send_stream, collapse_excgroups():
+                                   ~~~~~~~~~~~~~~~~~~^^
+  File "C:\Users\Bryan\AppData\Local\Programs\Python\Python313\Lib\contextlib.py", line 162, in __exit__
+    self.gen.throw(value)
+    ~~~~~~~~~~~~~~^^^^^^^
+  File "C:\Users\Bryan\OneDrive - ULEAM\Hackatons\Hackiaton\hackiaton-agent-ia\hackiaton-agent-ai-backend\.venv\Lib\site-packages\starlette\_utils.py", line 83, in collapse_excgroups
+    raise exc
+  File "C:\Users\Bryan\OneDrive - ULEAM\Hackatons\Hackiaton\hackiaton-agent-ia\hackiaton-agent-ai-backend\.venv\Lib\site-packages\starlette\middleware\base.py", line 184, in __call__
+    response = await self.dispatch_func(request, call_next)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Bryan\OneDrive - ULEAM\Hackatons\Hackiaton\hackiaton-agent-ia\hackiaton-agent-ai-backend\infrastructure\middleware\proxy_header_middleware.py", line 16, in dispatch
+    response = await call_next(request)
+               ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Bryan\OneDrive - ULEAM\Hackatons\Hackiaton\hackiaton-agent-ia\hackiaton-agent-ai-backend\.venv\Lib\site-packages\starlette\middleware\base.py", line 159, in call_next
+    raise app_exc
+  File "C:\Users\Bryan\OneDrive - ULEAM\Hackatons\Hackiaton\hackiaton-agent-ia\hackiaton-agent-ai-backend\.venv\Lib\site-packages\starlette\middleware\base.py", line 144, in coro
+    await self.app(scope, receive_or_disconnect, send_no_error)
+  File "C:\Users\Bryan\OneDrive - ULEAM\Hackatons\Hackiaton\hackiaton-agent-ia\hackiaton-agent-ai-backend\.venv\Lib\site-packages\starlette\middleware\exceptions.py", line 63, in __call__
+    await wrap_app_handling_exceptions(self.app, conn)(scope, receive, send)
+  File "C:\Users\Bryan\OneDrive - ULEAM\Hackatons\Hackiaton\hackiaton-agent-ia\hackiaton-agent-ai-backend\.venv\Lib\site-packages\starlette\_exception_handler.py", line 53, in wrapped_app
+    raise exc
+  File "C:\Users\Bryan\OneDrive - ULEAM\Hackatons\Hackiaton\hackiaton-agent-ia\hackiaton-agent-ai-backend\.venv\Lib\site-packages\starlette\_exception_handler.py", line 42, in wrapped_app
+    await app(scope, receive, sender)
+  File "C:\Users\Bryan\OneDrive - ULEAM\Hackatons\Hackiaton\hackiaton-agent-ia\hackiaton-agent-ai-backend\.venv\Lib\site-packages\starlette\routing.py", line 716, in __call__
+    await self.middleware_stack(scope, receive, send)
+  File "C:\Users\Bryan\OneDrive - ULEAM\Hackatons\Hackiaton\hackiaton-agent-ia\hackiaton-agent-ai-backend\.venv\Lib\site-packages\starlette\routing.py", line 736, in app
+    await route.handle(scope, receive, send)
+  File "C:\Users\Bryan\OneDrive - ULEAM\Hackatons\Hackiaton\hackiaton-agent-ia\hackiaton-agent-ai-backend\.venv\Lib\site-packages\starlette\routing.py", line 290, in handle
+    await self.app(scope, receive, send)
+  File "C:\Users\Bryan\OneDrive - ULEAM\Hackatons\Hackiaton\hackiaton-agent-ia\hackiaton-agent-ai-backend\.venv\Lib\site-packages\starlette\routing.py", line 78, in app
+    await wrap_app_handling_exceptions(app, request)(scope, receive, send)
+  File "C:\Users\Bryan\OneDrive - ULEAM\Hackatons\Hackiaton\hackiaton-agent-ia\hackiaton-agent-ai-backend\.venv\Lib\site-packages\starlette\_exception_handler.py", line 53, in wrapped_app
+    raise exc
+  File "C:\Users\Bryan\OneDrive - ULEAM\Hackatons\Hackiaton\hackiaton-agent-ia\hackiaton-agent-ai-backend\.venv\Lib\site-packages\starlette\_exception_handler.py", line 42, in wrapped_app
+    await app(scope, receive, sender)
+  File "C:\Users\Bryan\OneDrive - ULEAM\Hackatons\Hackiaton\hackiaton-agent-ia\hackiaton-agent-ai-backend\.venv\Lib\site-packages\starlette\routing.py", line 75, in app
+    response = await f(request)
+               ^^^^^^^^^^^^^^^^
+  File "C:\Users\Bryan\OneDrive - ULEAM\Hackatons\Hackiaton\hackiaton-agent-ia\hackiaton-agent-ai-backend\.venv\Lib\site-packages\fastapi\routing.py", line 328, in app
+    content = await serialize_response(
+              ^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<9 lines>...
+    )
+    ^
+  File "C:\Users\Bryan\OneDrive - ULEAM\Hackatons\Hackiaton\hackiaton-agent-ia\hackiaton-agent-ai-backend\.venv\Lib\site-packages\fastapi\routing.py", line 182, in serialize_response
+    return field.serialize(
+           ~~~~~~~~~~~~~~~^
+        value,
+        ^^^^^^
+    ...<5 lines>...
+        exclude_none=exclude_none,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "C:\Users\Bryan\OneDrive - ULEAM\Hackatons\Hackiaton\hackiaton-agent-ia\hackiaton-agent-ai-backend\.venv\Lib\site-packages\fastapi\_compat.py", line 152, in serialize
+    return self._type_adapter.dump_python(
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^
+        value,
+        ^^^^^^
+    ...<6 lines>...
+        exclude_none=exclude_none,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "C:\Users\Bryan\OneDrive - ULEAM\Hackatons\Hackiaton\hackiaton-agent-ia\hackiaton-agent-ai-backend\.venv\Lib\site-packages\pydantic\type_adapter.py", line 572, in dump_python
+    return self.serializer.to_python(
+           ~~~~~~~~~~~~~~~~~~~~~~~~~^
+        instance,
+        ^^^^^^^^^
+    ...<11 lines>...
+        context=context,
+        ^^^^^^^^^^^^^^^^
+    )
+    ^
+pydantic_core._pydantic_core.PydanticSerializationError: Error calling function `serialize_dt`: AttributeError: 'NoneType' object has no attribute 'tzinfo'
+
+[2025-08-09 13:11:33] ERROR - api/http/common/exception_handler.py:78 in handle_generic_exception() - Unhandled exception: PydanticSerializationError: Error calling function `serialize_dt`: AttributeError: 'NoneType' object has no attribute 'tzinfo' - Path: http://127.0.0.1:8080/users/?page=1&limit=10&sort_order=asc
+[2025-08-09 13:11:33] ERROR - api/http/common/exception_handler.py:81 in handle_generic_exception() - Traceback: Traceback (most recent call last):
+  File "C:\Users\Bryan\OneDrive - ULEAM\Hackatons\Hackiaton\hackiaton-agent-ia\hackiaton-agent-ai-backend\dtos\response\time_stamp_base.py", line 19, in serialize_dt
+    if v.tzinfo is None:
+       ^^^^^^^^
+AttributeError: 'NoneType' object has no attribute 'tzinfo'
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "C:\Users\Bryan\OneDrive - ULEAM\Hackatons\Hackiaton\hackiaton-agent-ia\hackiaton-agent-ai-backend\.venv\Lib\site-packages\starlette\middleware\errors.py", line 164, in __call__
+    await self.app(scope, receive, _send)
+  File "C:\Users\Bryan\OneDrive - ULEAM\Hackatons\Hackiaton\hackiaton-agent-ia\hackiaton-agent-ai-backend\.venv\Lib\site-packages\starlette\middleware\base.py", line 182, in __call__
+    with recv_stream, send_stream, collapse_excgroups():
+                                   ~~~~~~~~~~~~~~~~~~^^
+  File "C:\Users\Bryan\AppData\Local\Programs\Python\Python313\Lib\contextlib.py", line 162, in __exit__
+    self.gen.throw(value)
+    ~~~~~~~~~~~~~~^^^^^^^
+  File "C:\Users\Bryan\OneDrive - ULEAM\Hackatons\Hackiaton\hackiaton-agent-ia\hackiaton-agent-ai-backend\.venv\Lib\site-packages\starlette\_utils.py", line 83, in collapse_excgroups
+    raise exc
+  File "C:\Users\Bryan\OneDrive - ULEAM\Hackatons\Hackiaton\hackiaton-agent-ia\hackiaton-agent-ai-backend\.venv\Lib\site-packages\starlette\middleware\base.py", line 184, in __call__
+    response = await self.dispatch_func(request, call_next)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Bryan\OneDrive - ULEAM\Hackatons\Hackiaton\hackiaton-agent-ia\hackiaton-agent-ai-backend\infrastructure\middleware\logging_middleware.py", line 36, in dispatch
+    response = await call_next(request)
+               ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Bryan\OneDrive - ULEAM\Hackatons\Hackiaton\hackiaton-agent-ia\hackiaton-agent-ai-backend\.venv\Lib\site-packages\starlette\middleware\base.py", line 159, in call_next
+    raise app_exc
+  File "C:\Users\Bryan\OneDrive - ULEAM\Hackatons\Hackiaton\hackiaton-agent-ia\hackiaton-agent-ai-backend\.venv\Lib\site-packages\starlette\middleware\base.py", line 144, in coro
+    await self.app(scope, receive_or_disconnect, send_no_error)
+  File "C:\Users\Bryan\OneDrive - ULEAM\Hackatons\Hackiaton\hackiaton-agent-ia\hackiaton-agent-ai-backend\.venv\Lib\site-packages\starlette\middleware\cors.py", line 85, in __call__
+    await self.app(scope, receive, send)
+  File "C:\Users\Bryan\OneDrive - ULEAM\Hackatons\Hackiaton\hackiaton-agent-ia\hackiaton-agent-ai-backend\.venv\Lib\site-packages\starlette\middleware\base.py", line 182, in __call__
+    with recv_stream, send_stream, collapse_excgroups():
+                                   ~~~~~~~~~~~~~~~~~~^^
+  File "C:\Users\Bryan\AppData\Local\Programs\Python\Python313\Lib\contextlib.py", line 162, in __exit__
+    self.gen.throw(value)
+    ~~~~~~~~~~~~~~^^^^^^^
+  File "C:\Users\Bryan\OneDrive - ULEAM\Hackatons\Hackiaton\hackiaton-agent-ia\hackiaton-agent-ai-backend\.venv\Lib\site-packages\starlette\_utils.py", line 83, in collapse_excgroups
+    raise exc
+  File "C:\Users\Bryan\OneDrive - ULEAM\Hackatons\Hackiaton\hackiaton-agent-ia\hackiaton-agent-ai-backend\.venv\Lib\site-packages\starlette\middleware\base.py", line 184, in __call__
+    response = await self.dispatch_func(request, call_next)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Bryan\OneDrive - ULEAM\Hackatons\Hackiaton\hackiaton-agent-ia\hackiaton-agent-ai-backend\infrastructure\middleware\proxy_header_middleware.py", line 16, in dispatch
+    response = await call_next(request)
+               ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Bryan\OneDrive - ULEAM\Hackatons\Hackiaton\hackiaton-agent-ia\hackiaton-agent-ai-backend\.venv\Lib\site-packages\starlette\middleware\base.py", line 159, in call_next
+    raise app_exc
+  File "C:\Users\Bryan\OneDrive - ULEAM\Hackatons\Hackiaton\hackiaton-agent-ia\hackiaton-agent-ai-backend\.venv\Lib\site-packages\starlette\middleware\base.py", line 144, in coro
+    await self.app(scope, receive_or_disconnect, send_no_error)
+  File "C:\Users\Bryan\OneDrive - ULEAM\Hackatons\Hackiaton\hackiaton-agent-ia\hackiaton-agent-ai-backend\.venv\Lib\site-packages\starlette\middleware\exceptions.py", line 63, in __call__
+    await wrap_app_handling_exceptions(self.app, conn)(scope, receive, send)
+  File "C:\Users\Bryan\OneDrive - ULEAM\Hackatons\Hackiaton\hackiaton-agent-ia\hackiaton-agent-ai-backend\.venv\Lib\site-packages\starlette\_exception_handler.py", line 53, in wrapped_app
+    raise exc
+  File "C:\Users\Bryan\OneDrive - ULEAM\Hackatons\Hackiaton\hackiaton-agent-ia\hackiaton-agent-ai-backend\.venv\Lib\site-packages\starlette\_exception_handler.py", line 42, in wrapped_app
+    await app(scope, receive, sender)
+  File "C:\Users\Bryan\OneDrive - ULEAM\Hackatons\Hackiaton\hackiaton-agent-ia\hackiaton-agent-ai-backend\.venv\Lib\site-packages\starlette\routing.py", line 716, in __call__
+    await self.middleware_stack(scope, receive, send)
+  File "C:\Users\Bryan\OneDrive - ULEAM\Hackatons\Hackiaton\hackiaton-agent-ia\hackiaton-agent-ai-backend\.venv\Lib\site-packages\starlette\routing.py", line 736, in app
+    await route.handle(scope, receive, send)
+  File "C:\Users\Bryan\OneDrive - ULEAM\Hackatons\Hackiaton\hackiaton-agent-ia\hackiaton-agent-ai-backend\.venv\Lib\site-packages\starlette\routing.py", line 290, in handle
+    await self.app(scope, receive, send)
+  File "C:\Users\Bryan\OneDrive - ULEAM\Hackatons\Hackiaton\hackiaton-agent-ia\hackiaton-agent-ai-backend\.venv\Lib\site-packages\starlette\routing.py", line 78, in app
+    await wrap_app_handling_exceptions(app, request)(scope, receive, send)
+  File "C:\Users\Bryan\OneDrive - ULEAM\Hackatons\Hackiaton\hackiaton-agent-ia\hackiaton-agent-ai-backend\.venv\Lib\site-packages\starlette\_exception_handler.py", line 53, in wrapped_app
+    raise exc
+  File "C:\Users\Bryan\OneDrive - ULEAM\Hackatons\Hackiaton\hackiaton-agent-ia\hackiaton-agent-ai-backend\.venv\Lib\site-packages\starlette\_exception_handler.py", line 42, in wrapped_app
+    await app(scope, receive, sender)
+  File "C:\Users\Bryan\OneDrive - ULEAM\Hackatons\Hackiaton\hackiaton-agent-ia\hackiaton-agent-ai-backend\.venv\Lib\site-packages\starlette\routing.py", line 75, in app
+    response = await f(request)
+               ^^^^^^^^^^^^^^^^
+  File "C:\Users\Bryan\OneDrive - ULEAM\Hackatons\Hackiaton\hackiaton-agent-ia\hackiaton-agent-ai-backend\.venv\Lib\site-packages\fastapi\routing.py", line 328, in app
+    content = await serialize_response(
+              ^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<9 lines>...
+    )
+    ^
+  File "C:\Users\Bryan\OneDrive - ULEAM\Hackatons\Hackiaton\hackiaton-agent-ia\hackiaton-agent-ai-backend\.venv\Lib\site-packages\fastapi\routing.py", line 182, in serialize_response
+    return field.serialize(
+           ~~~~~~~~~~~~~~~^
+        value,
+        ^^^^^^
+    ...<5 lines>...
+        exclude_none=exclude_none,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "C:\Users\Bryan\OneDrive - ULEAM\Hackatons\Hackiaton\hackiaton-agent-ia\hackiaton-agent-ai-backend\.venv\Lib\site-packages\fastapi\_compat.py", line 152, in serialize
+    return self._type_adapter.dump_python(
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^
+        value,
+        ^^^^^^
+    ...<6 lines>...
+        exclude_none=exclude_none,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "C:\Users\Bryan\OneDrive - ULEAM\Hackatons\Hackiaton\hackiaton-agent-ia\hackiaton-agent-ai-backend\.venv\Lib\site-packages\pydantic\type_adapter.py", line 572, in dump_python
+    return self.serializer.to_python(
+           ~~~~~~~~~~~~~~~~~~~~~~~~~^
+        instance,
+        ^^^^^^^^^
+    ...<11 lines>...
+        context=context,
+        ^^^^^^^^^^^^^^^^
+    )
+    ^
+pydantic_core._pydantic_core.PydanticSerializationError: Error calling function `serialize_dt`: AttributeError: 'NoneType' object has no attribute 'tzinfo'
+
+[2025-08-09 13:12:40] INFO - app_setup/lifespan.py:31 in lifespan() - 👋 Shutting down application...
+[2025-08-09 13:12:41] INFO - infrastructure/logging/logging_config.py:155 in setup_logging() - Logging configured successfully
+[2025-08-09 13:12:43] INFO - infrastructure/logging/logging_config.py:155 in setup_logging() - Logging configured successfully
+[2025-08-09 13:12:46] INFO - app_setup/app_configurator.py:36 in create_app() - 🚀 Creating FastAPI application: Hackiathon agents AI
+[2025-08-09 13:12:46] INFO - app_setup/app_configurator.py:110 in _configure_all_components() - ⚙️ Configuring middlewares
+[2025-08-09 13:12:46] INFO - app_setup/middlewares.py:23 in add_middlewares() - Configuring middlewares for FastAPI application
+[2025-08-09 13:12:46] INFO - app_setup/middlewares.py:27 in add_middlewares() - Configuring CORS middleware for environment: dev
+[2025-08-09 13:12:46] INFO - app_setup/middlewares.py:30 in add_middlewares() - Allowed origins: ['*']
+[2025-08-09 13:12:46] INFO - app_setup/middlewares.py:45 in add_middlewares() - Adding request logging and error tracking middleware
+[2025-08-09 13:12:46] INFO - app_setup/middlewares.py:57 in add_middlewares() - Development environment - skipping production security middlewares
+[2025-08-09 13:12:46] INFO - app_setup/middlewares.py:61 in add_middlewares() - Development mode - enabling detailed request logging
+[2025-08-09 13:12:46] INFO - app_setup/middlewares.py:63 in add_middlewares() - ✅ All middlewares configured successfully
+[2025-08-09 13:12:46] INFO - app_setup/app_configurator.py:113 in _configure_all_components() - ✅ middlewares configured successfully
+[2025-08-09 13:12:46] INFO - app_setup/app_configurator.py:110 in _configure_all_components() - ⚙️ Configuring exception_handlers
+[2025-08-09 13:12:46] INFO - app_setup/exception_handlers.py:11 in setup_exception_handlers() - Setting up standardized global exception handlers
+[2025-08-09 13:12:46] INFO - api/http/common/exception_handler.py:124 in setup_exception_handlers() - ✅ Exception handlers configured (Beanie/MongoDB style)
+[2025-08-09 13:12:46] INFO - app_setup/app_configurator.py:113 in _configure_all_components() - ✅ exception_handlers configured successfully
+[2025-08-09 13:12:46] INFO - app_setup/app_configurator.py:110 in _configure_all_components() - ⚙️ Configuring routers
+[2025-08-09 13:12:46] INFO - app_setup/routers.py:19 in add_routers() - 🔌 Starting router configuration
+[2025-08-09 13:12:46] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /app-info (1 routes) Tags: ['App Info']
+[2025-08-09 13:12:46] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /users (2 routes) Tags: ['Users']
+[2025-08-09 13:12:46] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /auth (3 routes) Tags: ['Authentication']
+[2025-08-09 13:12:46] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /files (4 routes) Tags: ['files']
+[2025-08-09 13:12:46] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /risk/analysis (2 routes) Tags: ['Risk Analysis (LLM)']
+[2025-08-09 13:12:46] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /risk/scoring (2 routes) Tags: ['Risk Scoring (Structured)']
+[2025-08-09 13:12:46] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /risk/weights (2 routes) Tags: ['Risk Weights Config']
+[2025-08-09 13:12:46] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /companies (2 routes) Tags: ['Companies']
+[2025-08-09 13:12:46] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /agent (8 routes) Tags: ['agent']
+[2025-08-09 13:12:46] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /stt (1 routes) Tags: ['stt']
+[2025-08-09 13:12:46] INFO - app_setup/routers.py:64 in add_routers() - 🎯 Router configuration complete: 10/10 successful
+[2025-08-09 13:12:46] INFO - app_setup/app_configurator.py:113 in _configure_all_components() - ✅ routers configured successfully
+[2025-08-09 13:12:46] INFO - app_setup/app_configurator.py:140 in _log_startup_success() - ==================================================
+[2025-08-09 13:12:46] INFO - app_setup/app_configurator.py:141 in _log_startup_success() - 🎉 Hackiathon agents AI configured successfully!
+[2025-08-09 13:12:46] INFO - app_setup/app_configurator.py:142 in _log_startup_success() - 📊 Environment: dev
+[2025-08-09 13:12:46] INFO - app_setup/app_configurator.py:143 in _log_startup_success() - 🔧 Debug mode: True
+[2025-08-09 13:12:46] INFO - app_setup/app_configurator.py:144 in _log_startup_success() - ⚙️ Configured components: routers, middlewares, exception_handlers
+[2025-08-09 13:12:46] INFO - app_setup/app_configurator.py:147 in _log_startup_success() - ==================================================
+[2025-08-09 13:12:46] INFO - app_setup/app_configurator.py:36 in create_app() - 🚀 Creating FastAPI application: Hackiathon agents AI
+[2025-08-09 13:12:46] INFO - app_setup/app_configurator.py:110 in _configure_all_components() - ⚙️ Configuring middlewares
+[2025-08-09 13:12:46] INFO - app_setup/middlewares.py:23 in add_middlewares() - Configuring middlewares for FastAPI application
+[2025-08-09 13:12:46] INFO - app_setup/middlewares.py:27 in add_middlewares() - Configuring CORS middleware for environment: dev
+[2025-08-09 13:12:46] INFO - app_setup/middlewares.py:30 in add_middlewares() - Allowed origins: ['*']
+[2025-08-09 13:12:46] INFO - app_setup/middlewares.py:45 in add_middlewares() - Adding request logging and error tracking middleware
+[2025-08-09 13:12:46] INFO - app_setup/middlewares.py:57 in add_middlewares() - Development environment - skipping production security middlewares
+[2025-08-09 13:12:46] INFO - app_setup/middlewares.py:61 in add_middlewares() - Development mode - enabling detailed request logging
+[2025-08-09 13:12:46] INFO - app_setup/middlewares.py:63 in add_middlewares() - ✅ All middlewares configured successfully
+[2025-08-09 13:12:46] INFO - app_setup/app_configurator.py:113 in _configure_all_components() - ✅ middlewares configured successfully
+[2025-08-09 13:12:46] INFO - app_setup/app_configurator.py:110 in _configure_all_components() - ⚙️ Configuring exception_handlers
+[2025-08-09 13:12:46] INFO - app_setup/exception_handlers.py:11 in setup_exception_handlers() - Setting up standardized global exception handlers
+[2025-08-09 13:12:46] INFO - api/http/common/exception_handler.py:124 in setup_exception_handlers() - ✅ Exception handlers configured (Beanie/MongoDB style)
+[2025-08-09 13:12:46] INFO - app_setup/app_configurator.py:113 in _configure_all_components() - ✅ exception_handlers configured successfully
+[2025-08-09 13:12:46] INFO - app_setup/app_configurator.py:110 in _configure_all_components() - ⚙️ Configuring routers
+[2025-08-09 13:12:46] INFO - app_setup/routers.py:19 in add_routers() - 🔌 Starting router configuration
+[2025-08-09 13:12:46] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /app-info (1 routes) Tags: ['App Info']
+[2025-08-09 13:12:46] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /users (2 routes) Tags: ['Users']
+[2025-08-09 13:12:46] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /auth (3 routes) Tags: ['Authentication']
+[2025-08-09 13:12:46] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /files (4 routes) Tags: ['files']
+[2025-08-09 13:12:46] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /risk/analysis (2 routes) Tags: ['Risk Analysis (LLM)']
+[2025-08-09 13:12:46] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /risk/scoring (2 routes) Tags: ['Risk Scoring (Structured)']
+[2025-08-09 13:12:46] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /risk/weights (2 routes) Tags: ['Risk Weights Config']
+[2025-08-09 13:12:46] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /companies (2 routes) Tags: ['Companies']
+[2025-08-09 13:12:46] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /agent (8 routes) Tags: ['agent']
+[2025-08-09 13:12:46] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /stt (1 routes) Tags: ['stt']
+[2025-08-09 13:12:46] INFO - app_setup/routers.py:64 in add_routers() - 🎯 Router configuration complete: 10/10 successful
+[2025-08-09 13:12:46] INFO - app_setup/app_configurator.py:113 in _configure_all_components() - ✅ routers configured successfully
+[2025-08-09 13:12:46] INFO - app_setup/app_configurator.py:140 in _log_startup_success() - ==================================================
+[2025-08-09 13:12:46] INFO - app_setup/app_configurator.py:141 in _log_startup_success() - 🎉 Hackiathon agents AI configured successfully!
+[2025-08-09 13:12:46] INFO - app_setup/app_configurator.py:142 in _log_startup_success() - 📊 Environment: dev
+[2025-08-09 13:12:46] INFO - app_setup/app_configurator.py:143 in _log_startup_success() - 🔧 Debug mode: True
+[2025-08-09 13:12:46] INFO - app_setup/app_configurator.py:144 in _log_startup_success() - ⚙️ Configured components: routers, middlewares, exception_handlers
+[2025-08-09 13:12:46] INFO - app_setup/app_configurator.py:147 in _log_startup_success() - ==================================================
+[2025-08-09 13:12:46] INFO - app_setup/lifespan.py:16 in lifespan() - 🚀 Starting application...
+[2025-08-09 13:12:54] INFO - app_setup/lifespan.py:21 in lifespan() - ✅ Beanie ODM initialized
+[2025-08-09 13:12:54] INFO - infrastructure/middleware/logging_middleware.py:27 in dispatch() - [ff9b8082] GET http://127.0.0.1:8080/users/?page=1&limit=10&sort_order=asc - IP: 127.0.0.1 - User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWeb...
+[2025-08-09 13:12:54] INFO - api/http/common/response_utils.py:71 in handle_paginated_request() - GET /users - Request received - page: 1, limit: 10
+[2025-08-09 13:12:55] INFO - api/http/common/response_utils.py:75 in handle_paginated_request() - GET /users - Response: 2 items from 2 total
+[2025-08-09 13:12:55] INFO - infrastructure/middleware/logging_middleware.py:42 in dispatch() - [ff9b8082] GET http://127.0.0.1:8080/users/?page=1&limit=10&sort_order=asc - Status: 200 - Time: 0.383s

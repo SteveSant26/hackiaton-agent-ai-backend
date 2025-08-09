@@ -15,6 +15,8 @@ class TimeStampBase(BaseModel):
 
     @field_serializer("created_at")
     def serialize_dt(self, v: datetime.datetime):  # pragma: no cover - simple formatting
+        if v is None:
+            return None 
         # ISO 8601 con timezone Z
         if v.tzinfo is None:
             v = v.replace(tzinfo=datetime.timezone.utc)
