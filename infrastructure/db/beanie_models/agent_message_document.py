@@ -6,6 +6,8 @@ from typing import List, Literal, Optional
 from beanie import Document
 from pydantic import Field
 
+from domain.enums.conversation_roles import ConversationRole
+
 
 def _now():
     return datetime.datetime.now(datetime.timezone.utc)
@@ -14,7 +16,7 @@ def _now():
 class AgentMessageDocument(Document):
     session_id: str
     user_id: str
-    role: Literal["user", "agent"]
+    role: ConversationRole
     content: str
     created_at: datetime.datetime = Field(default_factory=_now)
     file_ids: List[str] = Field(default_factory=list)

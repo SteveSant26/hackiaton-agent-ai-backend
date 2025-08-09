@@ -1,4 +1,6 @@
 <<<<<<< HEAD
+=======
+<<<<<<< HEAD
 [2025-08-09 13:41:13] INFO - infrastructure/middleware/logging_middleware.py:28 in dispatch() - [abe0e4d5] GET http://127.0.0.1:8080/app-info - IP: 127.0.0.1 - User-Agent: node...
 [2025-08-09 13:41:13] INFO - infrastructure/middleware/logging_middleware.py:43 in dispatch() - [abe0e4d5] GET http://127.0.0.1:8080/app-info - Status: 307 - Time: 0.001s
 [2025-08-09 13:41:13] INFO - infrastructure/middleware/logging_middleware.py:28 in dispatch() - [ab1bbf79] GET http://127.0.0.1:8080/app-info/ - IP: 127.0.0.1 - User-Agent: node...
@@ -31973,6 +31975,7 @@ username
 [2025-08-09 14:27:14] INFO - infrastructure/logging/decorators.py:49 in _log_message() - ← LoginUserUseCase.execute -> LoginResponseDTO (0.425s)
 [2025-08-09 14:27:14] INFO - api/http/routes/auth_routes.py:37 in login() - Successful login for user: lesquel1319@gmail.com
 [2025-08-09 14:27:14] INFO - infrastructure/middleware/logging_middleware.py:43 in dispatch() - [1ed3dafd] POST http://localhost:8080/auth/login - Status: 200 - Time: 0.467s
+<<<<<<< HEAD
 [2025-08-09 14:27:51] INFO - infrastructure/middleware/logging_middleware.py:28 in dispatch() - [c38e77c1] POST http://localhost:8080/auth/register - IP: 127.0.0.1 - User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWeb...
 [2025-08-09 14:27:51] WARNING - api/http/common/exception_handler.py:33 in handle_validation_error() - Validation error: 2 field(s) - Path: http://localhost:8080/auth/register
 [2025-08-09 14:27:51] INFO - infrastructure/middleware/logging_middleware.py:43 in dispatch() - [c38e77c1] POST http://localhost:8080/auth/register - Status: 400 - Time: 0.032s
@@ -32100,3 +32103,6 @@ username
 [2025-08-09 14:32:10] WARNING - infrastructure/db/connection.py:21 in _build_mongo_client() - Forcing local MongoDB connection per settings (MONGO_FORCE_LOCAL=true)
 [2025-08-09 14:32:10] INFO - app_setup/lifespan.py:22 in lifespan() - ✅ Beanie ODM initialized
 [2025-08-09 15:04:44] INFO - app_setup/lifespan.py:32 in lifespan() - 👋 Shutting down application...
+=======
+>>>>>>> e89b1a40330c3de5f81996e9512eb706407f594a
+>>>>>>> e32edba08f8bf1938bd66f7c7c9395a85dba3ce5

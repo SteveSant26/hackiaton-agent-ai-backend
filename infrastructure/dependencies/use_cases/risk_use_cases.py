@@ -6,16 +6,13 @@ from motor.motor_asyncio import AsyncIOMotorDatabase
 from application.services.risk_scoring_service import RiskScoringService
 from application.use_cases.risk_scoring_use_cases import (
     ComputeRiskScoreUseCase, SimulateRiskUseCase)
-from domain.interfaces.retriever import IRetriever
 from infrastructure.db.connection import get_mongo_db
-from infrastructure.dependencies.services import get_rag_retriever
 from infrastructure.mongo.risk_weights_repository import \
     MongoRiskWeightsRepository
 from infrastructure.scrappers.supercias_scrapper import SuperciasScraper
 
 
 async def get_scoring_service(
-    retriever: Annotated[IRetriever, Depends(get_rag_retriever)],
     db: Annotated[AsyncIOMotorDatabase, Depends(get_mongo_db)],
 ) -> RiskScoringService:
     scraper = SuperciasScraper()
@@ -23,7 +20,7 @@ async def get_scoring_service(
     weights_cfg = await repo.get_active()
     weights = weights_cfg.apply() if weights_cfg else None
     return RiskScoringService(
-        weights=weights, company_data_source=scraper, retriever=retriever
+        weights=weights, company_data_source=scraper, retriever=None
     )
 
 

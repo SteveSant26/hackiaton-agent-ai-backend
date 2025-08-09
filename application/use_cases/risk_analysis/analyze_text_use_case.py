@@ -1,33 +1,18 @@
 import re
-
-from application.services.risk_analysis_service.risk_analysis_service import \
-    RiskAnalysisService
+from application.services.risk_analysis_service.risk_analysis_service import RiskAnalysisService
 from application.use_cases.base_use_case import BaseUseCase
-from domain.interfaces.retriever import IRetriever
 from dtos.response.risk_analysis import RiskAnalysisResponse
 
 
 class AnalyzeTextUseCase(BaseUseCase[str, RiskAnalysisResponse]):
-    def __init__(
-        self, service: RiskAnalysisService, retriever: IRetriever | None = None
-    ):
+    def __init__(self, service: RiskAnalysisService):
         super().__init__()
         self.service = service
-        self.retriever = retriever
 
     async def execute(self, text: str) -> RiskAnalysisResponse:
         txt = (text or "").strip()
         if not txt:
             return RiskAnalysisResponse.empty()
-        if self.retriever and hasattr(self.service, "analyze_text_with_context"):
-            ruc = self._extract_ruc(txt)
-            query = txt[:250]
-            context = ""
-            if ruc:
-                context = self.retriever.build_company_context(ruc, query, k=5)
-            if not context:
-                context = self.retriever.build_context(query, k=5)
-            return self.service.analyze_text_with_context(txt, context)
         return self.service.analyze_text(txt)
 
     def _extract_ruc(self, text: str) -> str | None:

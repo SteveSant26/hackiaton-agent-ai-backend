@@ -1,34 +1,11 @@
 from __future__ import annotations
 
-"""Dependency providers for RAG retrieval components.
+"""(Deprecated) RAG retrieval dependency providers removed.
 
-Creates (and caches) a single VectorStoreService instance and exposes a
-FastAPI-friendly provider for the IRetriever implementation (RAGRetrievalService).
+This module is kept as a thin shim so existing imports don't break. All previous
+providers (get_vector_store_service, get_rag_retriever) have been removed to
+reduce unused code. Any new retrieval should depend directly on VectorAugmentationService
+or a future slim retriever adapter.
 """
-from functools import lru_cache
-from typing import Annotated
 
-from fastapi import Depends
-
-from application.services.rag_retrieval_service import RAGRetrievalService
-from domain.interfaces.retriever import IRetriever
-from infrastructure.vectorstore.vector_store_service import VectorStoreService
-
-
-@lru_cache(maxsize=1)
-def get_vector_store_service() -> VectorStoreService:
-    """Return a singleton VectorStoreService (cached in-process)."""
-    return VectorStoreService()
-
-
-def get_rag_retriever(
-    store: Annotated[VectorStoreService, Depends(get_vector_store_service)]
-) -> IRetriever:
-    """FastAPI dependency that returns an IRetriever backed by the vector store."""
-    return RAGRetrievalService(store=store)
-
-
-__all__ = [
-    "get_vector_store_service",
-    "get_rag_retriever",
-]
+__all__: list[str] = []
