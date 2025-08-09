@@ -1,5 +1,5 @@
 from application.mixins.dto_mapper_mixin import EntityToDTOMapper
-from domain.interfaces.base_use_case import BasePaginatedUseCase
+from application.use_cases.base_use_case import BasePaginatedUseCase
 from domain.repositories.company_repository import ICompanyRepository
 from dtos.response.company.company_response_dto import CompanyResponseDTO
 
