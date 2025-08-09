@@ -546,7 +546,8 @@ class SuperciasScraper(ICompanyDataSource, LoggingMixin):
             return
 
         # Esperar a que el panel quede visible
-        panel_sel = f"#{panel_id.replace(':','\\:')}"
+        safe_panel_id = panel_id.replace(":", "\\:")
+        panel_sel = f"#{safe_panel_id}"
         await page.wait_for_function(
             """
             (sel) => {
