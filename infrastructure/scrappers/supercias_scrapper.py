@@ -31,8 +31,7 @@ class SuperciasScraperConfig:
     """
 
     headless: bool = True
-    save_dir: Optional[Path] = None
-    # Future tunables
+    save_dir: Optional[Path] = Path("data/supercias_results")
     navigation_timeout_ms: int = 20_000
     captcha_visible_timeout_ms: int = 10_000
     autocomplete_timeout_ms: int = 8_000
@@ -56,7 +55,7 @@ class SuperciasScraper(ICompanyDataSource, LoggingMixin):
 
     def __init__(
         self,
-        save_dir: str | None = None,
+        save_dir: str | None,
         headless: bool = True,
         config: SuperciasScraperConfig | None = None,
     ):
@@ -107,7 +106,6 @@ class SuperciasScraper(ICompanyDataSource, LoggingMixin):
                     timeout=self.config.navigation_timeout_ms,
                 )
                 data = await self._collect_company_data(page, ruc)
-                print(f"Datos obtenidos para RUC={ruc}: {data}")
 
             except PlaywrightTimeoutError as e:  # Specific timeout pathway
                 self.logger.warning(f"Timeout obteniendo datos para RUC={ruc}: {e}")
