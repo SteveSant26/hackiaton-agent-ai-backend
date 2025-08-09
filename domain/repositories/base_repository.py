@@ -22,11 +22,6 @@ class IReadOnlyRepository(ABC, Generic[EntityType, FilterType, ModelType]):
     async def get_by_id(self, entity_id: str) -> Optional[EntityType]:
         """Obtiene una entidad por ID."""
 
-    # Nota: Para repositorios no ORM (p.ej. Mongo), este método no aplica.
-    # Se mantiene por compatibilidad con implementaciones ORM.
-    def _model_to_entity(self, model: ModelType) -> EntityType:  # type: ignore[empty-body]
-        ...
-
 
 class IWriteOnlyRepository(ABC, Generic[EntityType, ModelType]):
     """Repositorio de escritura para operaciones de modificación."""
@@ -43,10 +38,6 @@ class IWriteOnlyRepository(ABC, Generic[EntityType, ModelType]):
     async def update(self, entity_id: str, entity: EntityType) -> EntityType:
         """Actualiza una entidad."""
 
-    # Nota: Para repositorios no ORM (p.ej. Mongo), este método no aplica.
-    # Se mantiene por compatibilidad con implementaciones ORM.
-    def _entity_to_model(self, entity: EntityType) -> ModelType:  # type: ignore[empty-body]
-        ...
 
 
 class IBaseRepository(

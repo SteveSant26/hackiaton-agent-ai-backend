@@ -1,4 +1,5 @@
 import time
+import traceback
 import uuid
 
 from application.mixins.logging_mixin import LoggingMixin
@@ -57,6 +58,7 @@ class LoggingMiddleware(BaseHTTPMiddleware, LoggingMixin):
             self.logger.error(
                 f"[{request_id}] {method} {url} - ERROR: {str(e)} - Time: {process_time:.3f}s"
             )
+            self.logger.error(traceback.format_exc())
 
             # Re-lanzar la excepción
             raise

@@ -1,7 +1,15 @@
 from __future__ import annotations
+from typing import cast
 
 from beanie import init_beanie
+
+
 from motor.motor_asyncio import AsyncIOMotorClient
+
+from infrastructure.db.beanie_models.agent_session_document import AgentSessionDocument
+
+from .config import get_mongo_uri
+from .beanie_models import AppInfoDocument, UserDocument
 from .connection import _build_mongo_client
 from infrastructure.core import settings
 import logging
@@ -10,7 +18,6 @@ from .beanie_models import (
     UserDocument,
     FileDocument,
 )
-from infrastructure.db.beanie_models.agent_session_document import AgentSessionDocument
 from infrastructure.db.beanie_models.agent_message_document import AgentMessageDocument
 from infrastructure.core import settings
 
@@ -24,7 +31,10 @@ async def init_beanie_odm(*, client: AsyncIOMotorClient | None = None) -> None:
         try:
             await client.admin.command("ping")
         except Exception as e:
-            if settings.app_settings.is_development() and settings.database_settings.mongo_fallback_local:
+            if (
+                settings.app_settings.is_development()
+                and settings.database_settings.mongo_fallback_local
+            ):
                 logger.warning(
                     f"MongoDB ping failed on primary client ({e}); attempting fallback to local mongodb://127.0.0.1:27017"
                 )
@@ -44,7 +54,7 @@ async def init_beanie_odm(*, client: AsyncIOMotorClient | None = None) -> None:
     db = client[db_name]
 
     await init_beanie(
-        database=db,
+        database=db,  # type: ignore
         document_models=[
             UserDocument,
             AppInfoDocument,

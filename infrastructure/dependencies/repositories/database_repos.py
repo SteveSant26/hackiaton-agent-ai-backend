@@ -7,10 +7,12 @@ configurados con las conexiones de base de datos apropiadas.
 
 from domain.repositories import IUserRepository
 from domain.repositories.app_info_repository import IAppInfoRepository
+from domain.repositories.company_repository import ICompanyRepository
 from fastapi import Depends
 from infrastructure.db.repositories import (
     BeanieUserRepository,
     BeanieAppInfoRepository,
+    BeanieCompanyRepository,
 )
 
 
@@ -41,8 +43,14 @@ def get_app_info_repository() -> IAppInfoRepository:
     return BeanieAppInfoRepository()
 
 
+def get_company_repository() -> ICompanyRepository:
+    """Proveedor para el repositorio de empresas."""
+    return BeanieCompanyRepository()
+
+
 # Exportar todos los proveedores
 __all__ = [
     "get_user_repository",
     "get_app_info_repository",
+    "get_company_repository",
 ]

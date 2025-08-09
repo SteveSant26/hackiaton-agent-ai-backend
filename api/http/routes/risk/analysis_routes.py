@@ -1,32 +1,34 @@
 from fastapi import APIRouter, Depends, UploadFile, File
 
-from application.llm.schemas import RiskAnalysisOutput
-from infrastructure.dependencies.services.risk_analysis_service import (
-    get_risk_analysis_service,
+from dtos.response.risk_analysis import RiskAnalysisResponse
+from infrastructure.dependencies.use_cases.risk_analysis_use_cases import (
+    get_analyze_pdf_use_case,
+    get_analyze_text_use_case,
 )
-from application.llm.risk_analysis_service import RiskAnalysisService
-import tempfile
+from application.use_cases.risk_analysis.analyze_pdf_use_case import AnalyzePDFUseCase
+from application.use_cases.risk_analysis.analyze_text_use_case import AnalyzeTextUseCase
 
 
 analysis_router = APIRouter(prefix="/risk/analysis", tags=["Risk Analysis (LLM)"])
 
 
-@analysis_router.post("/text", response_model=RiskAnalysisOutput)
-def analyze_text(
+@analysis_router.post("/text", response_model=RiskAnalysisResponse)
+async def analyze_text(
     payload: dict,
-    service: RiskAnalysisService = Depends(get_risk_analysis_service),
+    use_case: AnalyzeTextUseCase = Depends(get_analyze_text_use_case),
 ):
+    print(f"Received payload: {payload}")
     text = payload.get("text", "")
-    return service.analyze_text(text)
+    return await use_case.execute(text)
 
 
-@analysis_router.post("/pdf", response_model=RiskAnalysisOutput)
-def analyze_pdf(
+@analysis_router.post("/pdf", response_model=RiskAnalysisResponse)
+async def analyze_pdf(
     file: UploadFile = File(...),
-    service: RiskAnalysisService = Depends(get_risk_analysis_service),
+    use_case: AnalyzePDFUseCase = Depends(get_analyze_pdf_use_case),
 ):
+    # Leer bytes directamente y delegar al caso de uso que utiliza IPDFHandler
+    pdf_bytes = file.file.read()
+    return await use_case.execute(pdf_bytes)
 
-    with tempfile.NamedTemporaryFile(delete=True, suffix=".pdf") as tmp:
-        tmp.write(file.file.read())
-        tmp.flush()
-        return service.analyze_pdf(tmp.name)
+

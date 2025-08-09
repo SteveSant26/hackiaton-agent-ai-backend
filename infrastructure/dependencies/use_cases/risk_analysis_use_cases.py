@@ -1,0 +1,36 @@
+from fastapi import Depends
+
+from application.llm.risk_analysis_service import RiskAnalysisService
+from application.use_cases.risk_analysis.analyze_pdf_use_case import AnalyzePDFUseCase
+from application.use_cases.risk_analysis.analyze_text_use_case import AnalyzeTextUseCase
+from domain.interfaces import IPDFHandler
+from infrastructure.handlers.pdf_handler import PDFHandler
+from infrastructure.dependencies.services.risk_analysis_service import (
+    get_risk_analysis_service,
+)
+
+
+def get_pdf_handler() -> IPDFHandler:
+    return PDFHandler()
+
+
+def get_analyze_text_use_case(
+    service: RiskAnalysisService = Depends(get_risk_analysis_service),
+) -> AnalyzeTextUseCase:
+    return AnalyzeTextUseCase(service=service)
+
+
+def get_analyze_pdf_use_case(
+    service: RiskAnalysisService = Depends(get_risk_analysis_service),
+    pdf_handler: IPDFHandler = Depends(get_pdf_handler),
+) -> AnalyzePDFUseCase:
+    return AnalyzePDFUseCase(service=service, pdf_handler=pdf_handler)
+
+
+
+
+__all__ = [
+    "get_analyze_text_use_case",
+    "get_analyze_pdf_use_case",
+    "get_pdf_handler",
+]

@@ -1,2 +1,3 @@
 from .user_repository import BeanieUserRepository
 from .app_info_repository import BeanieAppInfoRepository
+from .company_repository import BeanieCompanyRepository
