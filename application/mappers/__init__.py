@@ -10,6 +10,7 @@ from .auth import *
 from .user import *
 
 from .app_info import AppInfoEntityToDTOMapper
+from .company.company_response_mapper import CompanyEntityToDTOMapper
 
 __all__ = [
     # User Mappers
@@ -22,4 +23,5 @@ __all__ = [
     # Assemblers
     "LoginResponseAssembler",
     "AppInfoEntityToDTOMapper",
+    "CompanyEntityToDTOMapper",
 ]

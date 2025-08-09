@@ -3,7 +3,7 @@ from typing import Optional, Dict
 
 
 
-class Finance(BaseModel):
+class FinanceEntity(BaseModel):
     tax_id: str
     period: int
     sales: Optional[float]

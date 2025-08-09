@@ -16,7 +16,7 @@ class BaseUseCase(ABC, Generic[InputType, ReturnType], LoggingMixin):
         super().__init__()
 
     @abstractmethod
-    def execute(self, *args, **kwargs) -> ReturnType:
+    async def execute(self, *args, **kwargs) -> ReturnType:
         """Ejecuta el caso de uso."""
 
 

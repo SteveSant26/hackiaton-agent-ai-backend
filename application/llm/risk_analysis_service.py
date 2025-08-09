@@ -5,13 +5,13 @@ from langchain_openai import ChatOpenAI
 from langchain.prompts import ChatPromptTemplate
 from langchain_core.output_parsers import StrOutputParser
 from langchain.text_splitter import RecursiveCharacterTextSplitter
-from langchain_community.document_loaders import PyPDFLoader
 
 from tenacity import retry, stop_after_attempt, wait_exponential
 
+from domain.enums.risk_level import RiskLevel
 from infrastructure.core.settings_config import settings
 from ..prompts.financial_risk_prompt import SYSTEM_PROMPT
-from .schemas import RiskAnalysisOutput, NO_DATA
+from dtos.response.risk_analysis_response import RiskAnalysisOutput, NO_DATA
 
 
 class RiskAnalysisService:
@@ -64,21 +64,4 @@ class RiskAnalysisService:
             return RiskAnalysisOutput.model_validate_json(json_str)
         except Exception:
             # Devolver estructura mínima con mensaje
-            return RiskAnalysisOutput(
-                resumen="Análisis parcial o formato inesperado de salida del LLM",
-                datos_clave={
-                    "ventas": NO_DATA,
-                    "flujo_caja": NO_DATA,
-                    "activos": NO_DATA,
-                    "pasivos": NO_DATA,
-                },
-                riesgo="medio",
-                justificacion="No se pudo validar completamente la respuesta del modelo.",
-            )
-
-    def analyze_pdf(self, file_path: str) -> RiskAnalysisOutput:
-
-        loader = PyPDFLoader(file_path)
-        pages = loader.load()
-        text = "\n\n".join(doc.page_content for doc in pages)
-        return self.analyze_text(text)
+            return RiskAnalysisOutput.is_invalid()

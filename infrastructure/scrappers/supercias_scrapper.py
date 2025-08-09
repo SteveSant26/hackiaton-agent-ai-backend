@@ -1,10 +1,10 @@
 from typing import Dict
 from playwright.async_api import async_playwright
 
-from domain.interfaces.company_scrapper import CompanyDataSource
+from domain.interfaces.company_scrapper import ICompanyDataSource
 
 
-class SuperciasScraper(CompanyDataSource):
+class SuperciasScraper(ICompanyDataSource):
     async def get_company_info_by_ruc(self, ruc: str) -> Dict:
         async with async_playwright() as p:
             browser = await p.chromium.launch(headless=True)
