@@ -34,10 +34,14 @@ class UserEntityToDTOMapper(
         )
 
         try:
+            # Ensure required string fields are non-None to satisfy Pydantic validators
+            safe_username = entity.username or ""
+            safe_email = entity.email or ""
+
             dto = UserBaseResponseDTO(
                 user_id=str(entity.user_id or ""),
-                username=entity.username,
-                email=entity.email,
+                username=safe_username,
+                email=safe_email,
                 role=entity.role,
                 created_at=entity.created_at or None,
             )
