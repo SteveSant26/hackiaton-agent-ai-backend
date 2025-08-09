@@ -12,6 +12,8 @@ RUN apt-get update && \
     rm -rf /var/lib/apt/lists/*
 
 
+    
+
 # Copiar dependencias primero para aprovechar la cache
 COPY requirements.txt .
 
