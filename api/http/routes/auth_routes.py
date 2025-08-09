@@ -37,18 +37,23 @@ async def login(
 
 @auth_router.post(
     "/register",
-    response_model=UserBaseResponseDTO,
+    response_model=LoginResponseDTO,
     summary="Registrar nuevo usuario",
 )
 async def register(
     user_data: UserCreateRequestDTO,
     register_use_case: RegisterUserUseCase = Depends(get_register_user_use_case),
-) -> UserBaseResponseDTO:
+    login_use_case: LoginUserUseCase = Depends(get_login_use_case),
+) -> LoginResponseDTO:
     """Registra un usuario nuevo y retorna su representación básica."""
     logger.info("[POST /auth/register] email=%s", user_data.email)
     created = await register_use_case.execute(user_data)
-    logger.info("[POST /auth/register] created user_id=%s", getattr(created, "id", None))
-    return created
+    logger.info(
+        "[POST /auth/register] created user_id=%s", getattr(created, "id", None)
+    )
+    login_request = LoginRequestDTO(email=user_data.email, password=user_data.password)
+
+    return await login_use_case.execute(login_request)
 
 
 @auth_router.get(

@@ -50,7 +50,7 @@ class LoginUserUseCase(BaseUseCase[LoginRequestDTO, LoginResponseDTO]):
             f"User lookup result for {login_request.email}: {'Found' if user else 'Not found'}"
         )
 
-        if not user:
+        if not user or not user.user_id:
             self.logger.warning(f"Login failed - user not found: {login_request.email}")
             raise AuthenticationError("Invalid credentials")
 
@@ -59,6 +59,7 @@ class LoginUserUseCase(BaseUseCase[LoginRequestDTO, LoginResponseDTO]):
 
         # Generar token
         self.logger.debug(f"Generating token for user: {user.email}")
+
         token_data = self.token_provider.create_access_token(
             TokenData(sub=user.user_id)
         )
