@@ -3,7 +3,7 @@ from typing import Dict
 from application.mixins.dto_mapper_mixin import EntityToDTOMapper
 from domain.entities.company import CompanyEntity, CompanyAdditionalInfo
 from domain.interfaces.company_scrapper import ICompanyDataSource
-from domain.interfaces.base_use_case import BaseUseCase
+from application.use_cases.base_use_case import BaseUseCase
 from domain.repositories.company_repository import ICompanyRepository
 from dtos.response.company.company_response_dto import CompanyResponseDTO
 

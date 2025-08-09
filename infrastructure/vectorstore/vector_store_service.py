@@ -1,64 +1,241 @@
 from __future__ import annotations
 from pathlib import Path
-from typing import List, Iterable, Optional
-from langchain_community.vectorstores import Chroma
-from langchain_openai import OpenAIEmbeddings
-from langchain.schema import Document
+from typing import List, Iterable, Optional, Dict, Tuple
+import os, json, hashlib
+import numpy as np  # type: ignore
+
 from infrastructure.core.settings_config import settings
 from domain.interfaces.vector_store import IVectorStore
-import os
+
+try:  # langchain / chroma optional
+    from langchain_chroma import Chroma
+    from langchain_openai import OpenAIEmbeddings
+    from langchain_core.documents import Document
+except Exception:  # pragma: no cover
+    Chroma = None  # type: ignore
+    OpenAIEmbeddings = None  # type: ignore
+    Document = object  # type: ignore
 
 
 class VectorStoreService(IVectorStore):
-    """Implementación Chroma de IVectorStore para soporte RAG.
+    """Servicio unificado de Vector Store.
 
-    Thin wrapper que desacopla la capa de aplicación del proveedor específico
-    de embeddings / vector store y facilita mocking en tests.
+    Características combinadas:
+    - Modo Chroma + OpenAIEmbeddings (si dependencias y API key presentes).
+    - Fallback local ligero (hash embeddings + persistencia npz por sesión) sin dependencias externas.
+    - API de IVectorStore (add_texts, add_documents, similarity_search, filtros por ruc y context builders).
+    - Métodos legacy para agente conversacional: add_document(session_id, file_id, chunks) y
+      similarity_search(session_id, query, top_k) que devuelven (snippet, score).
     """
 
-    def __init__(self, persist_path: Optional[Path] = None):
+    def __init__(self, persist_path: Optional[Path] = None, embedding_model: Optional[str] = None):
         self.agent_settings = settings.agent_settings
         self.path = persist_path or self.agent_settings.vectorstore_path
         self.path.mkdir(parents=True, exist_ok=True)
-        self._embeddings = OpenAIEmbeddings(model=self.agent_settings.embedding_model)
-        self._store = Chroma(
-            collection_name="risk_context",
-            embedding_function=self._embeddings,
-            persist_directory=str(self.path),
-        )
+        self.embedding_model = embedding_model or self.agent_settings.embedding_model
+        self._mode = "local"
+        self._store = None
+        self._embeddings = None
+        self._memory: Dict[str, Dict[str, List]] = {}
 
+        # Intentar modo avanzado (Chroma + OpenAI)
+        if (
+            Chroma is not None
+            and OpenAIEmbeddings is not None
+            and os.getenv("OPENAI_API_KEY")
+        ):
+            try:
+                self._embeddings = OpenAIEmbeddings(model=self.embedding_model)
+                self._store = Chroma(
+                    collection_name="risk_context",
+                    embedding_function=self._embeddings,
+                    persist_directory=str(self.path),
+                )
+                self._mode = "chroma"
+            except Exception:  # pragma: no cover
+                self._mode = "local"
+
+    # ---------------- API IVectorStore (modo cromático o local) ---------------- #
     def add_texts(self, texts: List[str], metadatas: Optional[List[dict]] = None) -> None:
         metadatas = metadatas or [{} for _ in texts]
-        self._store.add_texts(texts=texts, metadatas=metadatas)
-        self._store.persist()
+        if self._mode == "chroma" and self._store is not None:
+            self._store.add_texts(texts=texts, metadatas=metadatas)
+        else:  # local: asignamos a una sesión global "__all__"
+            self.add_document("__all__", file_id="manual", chunks=texts)
 
-    def add_documents(self, docs: Iterable[Document]) -> None:
-        self._store.add_documents(list(docs))
-        self._store.persist()
+    def add_documents(self, docs: Iterable[Document]) -> None:  # type: ignore[override]
+        if self._mode != "chroma" or self._store is None:
+            for d in docs:
+                self.add_document("__all__", file_id="doc", chunks=[getattr(d, "page_content", str(d))])
+            return
+        docs_list = list(docs)
+        contents = [getattr(d, "page_content", str(d)) for d in docs_list]
+        metas = [getattr(d, "metadata", {}) or {} for d in docs_list]
+        ids_raw = [m.get("doc_id") for m in metas]
+        if any(ids_raw):
+            ids = [str(i) if i else f"auto-{idx}" for idx, i in enumerate(ids_raw)]
+            self._store.add_texts(contents, metadatas=metas, ids=ids)
+        else:
+            self._store.add_texts(contents, metadatas=metas)
 
-    def similarity_search(self, query: str, k: int = 5) -> List[Document]:
-        return self._store.similarity_search(query, k=k)
+    def similarity_search(self, query: str, k: int = 5):  # type: ignore[override]
+        if self._mode == "chroma" and self._store is not None:
+            return self._store.similarity_search(query, k=k)
+        # local: agregamos todos los embeddings de todas las sesiones
+        combined_vectors = []
+        metas: List[Dict] = []
+        for store in self._memory.values():
+            for v, m in zip(store.get("embeddings", []), store.get("metas", [])):
+                combined_vectors.append(v)
+                metas.append(m)
+        if not combined_vectors:
+            return []
+        qvec = self._hash_embed(query)
+        q_norm = np.linalg.norm(qvec) or 1.0
+        sims = []
+        for idx, v in enumerate(combined_vectors):
+            denom = (np.linalg.norm(v) or 1.0) * q_norm
+            sims.append((idx, float(np.dot(v, qvec) / denom)))
+        sims.sort(key=lambda x: x[1], reverse=True)
+        # crear objetos Document mínimos compatibles
+        result = []
+        for idx, _score in sims[:k]:
+            meta = metas[idx]
+            class _Doc:  # simple stub
+                page_content = meta.get("text", "")
+                metadata = {k: v for k, v in meta.items() if k != "text"}
+            result.append(_Doc())
+        return result
 
-    def similarity_search_by_ruc(
-        self, ruc: str, query: str, k: int = 5
-    ) -> List[Document]:
-        """Filtra resultados que coincidan con el RUC exacto (si metadata lo contiene)."""
-        docs = self._store.similarity_search(query, k=20)
-        filtered = [d for d in docs if (d.metadata or {}).get("ruc") == ruc]
+    def similarity_search_by_ruc(self, ruc: str, query: str, k: int = 5):  # type: ignore[override]
+        if self._mode == "chroma" and self._store is not None:
+            try:
+                return self._store.similarity_search(query, k=k, filter={"ruc": ruc})  # type: ignore[arg-type]
+            except Exception:  # pragma: no cover
+                pass
+            docs = self._store.similarity_search(query, k=20)
+            filtered = [d for d in docs if (getattr(d, "metadata", None) or {}).get("ruc") == ruc]
+            return filtered[:k] if filtered else docs[:k]
+        # local: post filtro sobre metadata
+        docs = self.similarity_search(query, k=20)
+        filtered = [d for d in docs if (getattr(d, "metadata", None) or {}).get("ruc") == ruc]
         return filtered[:k] if filtered else docs[:k]
 
     def as_retrieval_context_for_ruc(self, ruc: str, query: str, k: int = 5) -> str:
         docs = self.similarity_search_by_ruc(ruc, query, k=k)
         blocks = []
         for i, d in enumerate(docs):
-            meta = {k: v for k, v in (d.metadata or {}).items() if v}
-            blocks.append(f"[DOC#{i}] {d.page_content}\nMETA: {meta}")
+            metadata = getattr(d, "metadata", {}) or {}
+            page_content = getattr(d, "page_content", "")
+            meta = {k: v for k, v in metadata.items() if v}
+            blocks.append(f"[DOC#{i}] {page_content}\nMETA: {meta}")
         return "\n\n".join(blocks)
 
     def as_retrieval_context(self, query: str, k: int = 5) -> str:
         docs = self.similarity_search(query, k=k)
         blocks = []
         for i, d in enumerate(docs):
-            meta = {k: v for k, v in (d.metadata or {}).items() if v}
-            blocks.append(f"[DOC#{i}] {d.page_content}\nMETA: {meta}")
+            metadata = getattr(d, "metadata", {}) or {}
+            page_content = getattr(d, "page_content", "")
+            meta = {k: v for k, v in metadata.items() if v}
+            blocks.append(f"[DOC#{i}] {page_content}\nMETA: {meta}")
         return "\n\n".join(blocks)
+
+    # ---------------- Legacy session-based API (para agente) ---------------- #
+    def add_document(self, session_id: str, file_id: str, chunks: List[str]) -> int:
+        if not chunks:
+            return 0
+        if self._mode == "chroma" and self._store is not None:
+            metas = [{"session_id": session_id, "file_id": file_id, "chunk": i} for i in range(len(chunks))]
+            self._store.add_texts(chunks, metadatas=metas)
+            return len(chunks)
+        store = self._ensure_session_store(session_id)
+        vectors = [self._hash_embed(c) for c in chunks]
+        for vec, text in zip(vectors, chunks):
+            store["embeddings"].append(vec)
+            store["metas"].append({"file_id": file_id, "text": text})
+        self._persist_session(session_id)
+        return len(chunks)
+
+    def similarity_search_session(self, session_id: str, query: str, top_k: int = 4) -> List[Tuple[str, float]]:
+        if self._mode == "chroma" and self._store is not None:
+            # filtramos por metadata session_id si existe
+            try:
+                docs = self._store.similarity_search(query, k=top_k * 3, filter={"session_id": session_id})  # type: ignore[arg-type]
+            except Exception:  # pragma: no cover
+                docs = self._store.similarity_search(query, k=top_k * 3)
+            scored = []
+            for d in docs:
+                text = getattr(d, "page_content", "")
+                scored.append((text[:350], 0.0))  # Chroma ya ordena; score no expuesto fácilmente aquí
+            return scored[:top_k]
+        store = self._memory.get(session_id)
+        if not store or not store.get("embeddings"):
+            return []
+        qvec = self._hash_embed(query)
+        q_norm = np.linalg.norm(qvec) or 1.0
+        sims: List[Tuple[int, float]] = []
+        for idx, v in enumerate(store["embeddings"]):
+            denom = (np.linalg.norm(v) or 1.0) * q_norm
+            sims.append((idx, float(np.dot(v, qvec) / denom)))
+        sims.sort(key=lambda x: x[1], reverse=True)
+        results: List[Tuple[str, float]] = []
+        for idx, score in sims[:top_k]:
+            meta = store["metas"][idx]
+            snippet = meta["text"][:350]
+            results.append((snippet, score))
+        return results
+
+    # ---------------- Local fallback helpers ---------------- #
+    def _ensure_session_store(self, session_id: str):
+        if session_id not in self._memory:
+            self._memory[session_id] = {"embeddings": [], "metas": []}
+            self._load_session(session_id)
+        return self._memory[session_id]
+
+    def _hash_embed(self, text: str, dims: int = 384) -> np.ndarray:
+        h = hashlib.sha256(text.encode("utf-8")).digest()
+        needed = dims
+        buf = (h * ((needed // len(h)) + 1))[:needed]
+        arr = np.frombuffer(buf, dtype=np.uint8).astype(np.float32)
+        arr = (arr - arr.mean()) / (arr.std() + 1e-6)
+        return arr
+
+    def _session_file(self, session_id: str) -> Path:
+        return self.path / f"{session_id}.npz"
+
+    def _persist_session(self, session_id: str) -> None:
+        if self._mode != "local":
+            return
+        store = self._memory.get(session_id)
+        if not store:
+            return
+        try:
+            embs = (
+                np.stack(store["embeddings"]) if store["embeddings"] else np.zeros((0, 384), dtype=np.float32)
+            )
+            metas_json = json.dumps(store["metas"], ensure_ascii=False)
+            np.savez_compressed(self._session_file(session_id), embeddings=embs, metas=metas_json)
+        except Exception:  # pragma: no cover
+            pass
+
+    def _load_session(self, session_id: str) -> None:
+        if self._mode != "local":
+            return
+        f = self._session_file(session_id)
+        if not f.exists():
+            return
+        try:
+            data = np.load(f, allow_pickle=False)
+            embs = data.get("embeddings")
+            metas_json = data.get("metas").item()  # type: ignore
+            metas = json.loads(metas_json)
+            self._memory[session_id]["embeddings"] = [np.array(v, dtype=np.float32) for v in embs]
+            self._memory[session_id]["metas"] = metas
+        except Exception:  # pragma: no cover
+            return
+
+    # Utilidad para tests o diagnósticos
+    @property
+    def mode(self) -> str:
+        return self._mode

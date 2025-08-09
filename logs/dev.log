@@ -1,4 +1,5 @@
 <<<<<<< HEAD
+<<<<<<< HEAD
 [2025-08-08 17:05:26] INFO - infrastructure/logging/logging_config.py:155 in setup_logging() - Logging configured successfully
 [2025-08-08 17:05:36] INFO - app_setup/app_configurator.py:36 in create_app() - 🚀 Creating FastAPI application: Hackiathon agents AI
 [2025-08-08 17:05:36] INFO - app_setup/app_configurator.py:99 in _configure_all_components() - ⚙️ Configuring middlewares
@@ -27567,3 +27568,5 @@ AttributeError: 'dict' object has no attribute 'session_id'
 [2025-08-09 09:39:52] WARNING - infrastructure/db/connection.py:21 in _build_mongo_client() - Forcing local MongoDB connection per settings (MONGO_FORCE_LOCAL=true)
 [2025-08-09 09:39:52] INFO - app_setup/lifespan.py:21 in lifespan() - ✅ Beanie ODM initialized
 [2025-08-09 09:40:06] INFO - app_setup/lifespan.py:31 in lifespan() - 👋 Shutting down application...
+=======
+>>>>>>> 1a5c5e9f141ad389d45fc7b1619d909a5be92af2

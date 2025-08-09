@@ -1,6 +1,7 @@
 from application.mixins import EntityToDTOMapper
 from domain.exceptions import InvalidTokenError, UserNotFoundError
-from domain.interfaces import BaseUseCase, ITokenProvider
+from domain.interfaces import ITokenProvider
+from application.use_cases.base_use_case import BaseUseCase
 from domain.repositories import IUserRepository
 from dtos.response.user import UserBaseResponseDTO
 from infrastructure.logging import log_execution, log_performance
