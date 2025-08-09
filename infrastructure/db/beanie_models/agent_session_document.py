@@ -21,9 +21,6 @@ class AgentSessionDocument(Document):
     summary: Optional[str] = Field(
         default=None, description="Resumen incremental de la conversación"
     )
-    persona: Optional[str] = Field(
-        default=None, description="System prompt / persona específica de la sesión"
-    )
 
     class Settings:
         name = "agent_sessions"

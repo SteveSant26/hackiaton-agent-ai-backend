@@ -148,7 +148,9 @@ class SendAgentMessageUseCase(BaseUseCase):
     def _resolve_persona_summary(
         self, session: AgentSessionEntity, agent_cfg
     ) -> Tuple[str, str]:
-        return session.persona or agent_cfg.default_persona, session.summary or ""
+    # Siempre usamos la persona por defecto para evitar divergencias entre sesiones.
+    # Ignoramos cualquier persona almacenada previamente en la sesión.
+    return agent_cfg.default_persona, session.summary or ""
 
     async def _generate_response(
         self,

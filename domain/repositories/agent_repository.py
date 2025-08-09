@@ -34,7 +34,6 @@ class IAgentRepository(ABC):
         user_id: str,
         session_id: str,
         *,
-        persona: str | None = None,
         reset_summary: bool = False,
         summary_override: str | None = None,
     ) -> AgentSessionEntity: ...
