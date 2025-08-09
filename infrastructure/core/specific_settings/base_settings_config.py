@@ -15,6 +15,6 @@ class BaseSettingsConfig(BaseSettings):
         if env_file_name.exists():
             load_dotenv(dotenv_path=env_file_name, override=True)
         else:
-            raise FileNotFoundError(f"No .env file found for  {prefix}")
+            print(f"⚠️ No .env file found for {prefix}, relying on OS environment variables")
 
         return cls()

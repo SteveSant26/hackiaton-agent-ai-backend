@@ -546,7 +546,8 @@ class SuperciasScraper(ICompanyDataSource, LoggingMixin):
             return
 
         # Esperar a que el panel quede visible
-        panel_sel = f"#{panel_id.replace(':','\\:')}"
+        safe_panel_id = panel_id.replace(":", "\\:")
+        panel_sel = f"#{safe_panel_id}"
         await page.wait_for_function(
             """
             (sel) => {
@@ -578,7 +579,8 @@ class SuperciasScraper(ICompanyDataSource, LoggingMixin):
         if not for_attr:
             return None
         # Buscar por id=for_attr (esto sí es estable porque lo leemos del DOM actual)
-        return await page.query_selector(f"#{for_attr.replace(':','\\:')}")
+        safe_for_attr = for_attr.replace(":", "\\:")
+        return await page.query_selector(f"#{safe_for_attr}")
 
     async def _element_is_checked(self, el_handle) -> bool:
         if not el_handle:

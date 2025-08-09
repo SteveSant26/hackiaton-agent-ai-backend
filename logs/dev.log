@@ -28768,6 +28768,7 @@ AttributeError: 'dict' object has no attribute 'session_id'
 [2025-08-09 10:46:11] INFO - infrastructure/middleware/logging_middleware.py:27 in dispatch() - [74ffef67] GET http://127.0.0.1:8080/agent/sessions - IP: 127.0.0.1 - User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWeb...
 [2025-08-09 10:46:11] INFO - application/use_cases/auth/get_current_user.py:64 in execute() - User authenticated successfully: 6896a94fb85be59d5ff24da3
 [2025-08-09 10:46:11] INFO - infrastructure/middleware/logging_middleware.py:42 in dispatch() - [74ffef67] GET http://127.0.0.1:8080/agent/sessions - Status: 200 - Time: 0.029s
+<<<<<<< HEAD
 [2025-08-09 12:18:14] INFO - infrastructure/middleware/logging_middleware.py:27 in dispatch() - [9a21e3a9] OPTIONS http://127.0.0.1:8080/agent/sessions - IP: 127.0.0.1 - User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWeb...
 [2025-08-09 12:18:14] INFO - infrastructure/middleware/logging_middleware.py:42 in dispatch() - [9a21e3a9] OPTIONS http://127.0.0.1:8080/agent/sessions - Status: 200 - Time: 0.013s
 [2025-08-09 12:18:14] INFO - infrastructure/middleware/logging_middleware.py:27 in dispatch() - [abc87d0e] GET http://127.0.0.1:8080/agent/sessions - IP: 127.0.0.1 - User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWeb...
@@ -29405,3 +29406,608 @@ AttributeError: 'dict' object has no attribute 'session_id'
 [2025-08-09 13:30:55] INFO - application/use_cases/auth/get_current_user.py:64 in execute() - User authenticated successfully: 6896a94fb85be59d5ff24da3
 [2025-08-09 13:30:55] INFO - infrastructure/middleware/logging_middleware.py:42 in dispatch() - [a87b7d36] GET http://127.0.0.1:8080/agent/sessions - Status: 200 - Time: 0.032s
 [2025-08-09 13:31:24] INFO - app_setup/lifespan.py:31 in lifespan() - 👋 Shutting down application...
+=======
+[2025-08-09 12:02:07] INFO - infrastructure/logging/logging_config.py:155 in setup_logging() - Logging configured successfully
+[2025-08-09 12:02:14] WARNING - infrastructure/db/connection.py:68 in _build_mongo_client() - Mongo primary connection failed (Unknown option: ssl_cert_reqs. Did you mean one of (sockettimeoutms, heartbeatfrequencyms, localthresholdms) or maybe a camelCase version of one? Refer to docstring.); falling back to local MongoDB at mongodb+srv://bryanmenoscal2005:AhkSIVGT0lmTIxiC@hackiaton-agent-ia.ypk80cq.mongodb.net/?retryWrites=true&w=majority&appName=hackiaton-agent-ia
+[2025-08-09 12:02:16] INFO - app_setup/app_configurator.py:36 in create_app() - 🚀 Creating FastAPI application: Hackiathon agents AI
+[2025-08-09 12:02:16] INFO - app_setup/app_configurator.py:110 in _configure_all_components() - ⚙️ Configuring middlewares
+[2025-08-09 12:02:16] INFO - app_setup/middlewares.py:23 in add_middlewares() - Configuring middlewares for FastAPI application
+[2025-08-09 12:02:16] INFO - app_setup/middlewares.py:27 in add_middlewares() - Configuring CORS middleware for environment: dev
+[2025-08-09 12:02:16] INFO - app_setup/middlewares.py:30 in add_middlewares() - Allowed origins: ['*']
+[2025-08-09 12:02:16] INFO - app_setup/middlewares.py:45 in add_middlewares() - Adding request logging and error tracking middleware
+[2025-08-09 12:02:16] INFO - app_setup/middlewares.py:57 in add_middlewares() - Development environment - skipping production security middlewares
+[2025-08-09 12:02:16] INFO - app_setup/middlewares.py:61 in add_middlewares() - Development mode - enabling detailed request logging
+[2025-08-09 12:02:16] INFO - app_setup/middlewares.py:63 in add_middlewares() - ✅ All middlewares configured successfully
+[2025-08-09 12:02:16] INFO - app_setup/app_configurator.py:113 in _configure_all_components() - ✅ middlewares configured successfully
+[2025-08-09 12:02:16] INFO - app_setup/app_configurator.py:110 in _configure_all_components() - ⚙️ Configuring exception_handlers
+[2025-08-09 12:02:16] INFO - app_setup/exception_handlers.py:11 in setup_exception_handlers() - Setting up standardized global exception handlers
+[2025-08-09 12:02:16] INFO - api/http/common/exception_handler.py:124 in setup_exception_handlers() - ✅ Exception handlers configured (Beanie/MongoDB style)
+[2025-08-09 12:02:16] INFO - app_setup/app_configurator.py:113 in _configure_all_components() - ✅ exception_handlers configured successfully
+[2025-08-09 12:02:16] INFO - app_setup/app_configurator.py:110 in _configure_all_components() - ⚙️ Configuring routers
+[2025-08-09 12:02:16] INFO - app_setup/routers.py:19 in add_routers() - 🔌 Starting router configuration
+[2025-08-09 12:02:16] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /app-info (1 routes) Tags: ['App Info']
+[2025-08-09 12:02:16] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /users (2 routes) Tags: ['Users']
+[2025-08-09 12:02:16] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /auth (3 routes) Tags: ['Authentication']
+[2025-08-09 12:02:16] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /files (4 routes) Tags: ['files']
+[2025-08-09 12:02:16] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /risk/analysis (2 routes) Tags: ['Risk Analysis (LLM)']
+[2025-08-09 12:02:16] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /risk/scoring (2 routes) Tags: ['Risk Scoring (Structured)']
+[2025-08-09 12:02:16] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /risk/weights (2 routes) Tags: ['Risk Weights Config']
+[2025-08-09 12:02:16] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /companies (2 routes) Tags: ['Companies']
+[2025-08-09 12:02:16] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /agent (8 routes) Tags: ['agent']
+[2025-08-09 12:02:16] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /stt (1 routes) Tags: ['stt']
+[2025-08-09 12:02:16] INFO - app_setup/routers.py:64 in add_routers() - 🎯 Router configuration complete: 10/10 successful
+[2025-08-09 12:02:16] INFO - app_setup/app_configurator.py:113 in _configure_all_components() - ✅ routers configured successfully
+[2025-08-09 12:02:16] INFO - app_setup/app_configurator.py:140 in _log_startup_success() - ==================================================
+[2025-08-09 12:02:16] INFO - app_setup/app_configurator.py:141 in _log_startup_success() - 🎉 Hackiathon agents AI configured successfully!
+[2025-08-09 12:02:16] INFO - app_setup/app_configurator.py:142 in _log_startup_success() - 📊 Environment: dev
+[2025-08-09 12:02:16] INFO - app_setup/app_configurator.py:143 in _log_startup_success() - 🔧 Debug mode: True
+[2025-08-09 12:02:16] INFO - app_setup/app_configurator.py:144 in _log_startup_success() - ⚙️ Configured components: exception_handlers, routers, middlewares
+[2025-08-09 12:02:16] INFO - app_setup/app_configurator.py:147 in _log_startup_success() - ==================================================
+[2025-08-09 12:02:16] INFO - infrastructure/logging/logging_config.py:155 in setup_logging() - Logging configured successfully
+[2025-08-09 12:02:19] WARNING - infrastructure/db/connection.py:68 in _build_mongo_client() - Mongo primary connection failed (Unknown option: ssl_cert_reqs. Did you mean one of (sockettimeoutms, heartbeatfrequencyms, localthresholdms) or maybe a camelCase version of one? Refer to docstring.); falling back to local MongoDB at mongodb+srv://bryanmenoscal2005:AhkSIVGT0lmTIxiC@hackiaton-agent-ia.ypk80cq.mongodb.net/?retryWrites=true&w=majority&appName=hackiaton-agent-ia
+[2025-08-09 12:02:19] INFO - app_setup/app_configurator.py:36 in create_app() - 🚀 Creating FastAPI application: Hackiathon agents AI
+[2025-08-09 12:02:19] INFO - app_setup/app_configurator.py:110 in _configure_all_components() - ⚙️ Configuring middlewares
+[2025-08-09 12:02:19] INFO - app_setup/middlewares.py:23 in add_middlewares() - Configuring middlewares for FastAPI application
+[2025-08-09 12:02:19] INFO - app_setup/middlewares.py:27 in add_middlewares() - Configuring CORS middleware for environment: dev
+[2025-08-09 12:02:19] INFO - app_setup/middlewares.py:30 in add_middlewares() - Allowed origins: ['*']
+[2025-08-09 12:02:19] INFO - app_setup/middlewares.py:45 in add_middlewares() - Adding request logging and error tracking middleware
+[2025-08-09 12:02:19] INFO - app_setup/middlewares.py:57 in add_middlewares() - Development environment - skipping production security middlewares
+[2025-08-09 12:02:19] INFO - app_setup/middlewares.py:61 in add_middlewares() - Development mode - enabling detailed request logging
+[2025-08-09 12:02:19] INFO - app_setup/middlewares.py:63 in add_middlewares() - ✅ All middlewares configured successfully
+[2025-08-09 12:02:19] INFO - app_setup/app_configurator.py:113 in _configure_all_components() - ✅ middlewares configured successfully
+[2025-08-09 12:02:19] INFO - app_setup/app_configurator.py:110 in _configure_all_components() - ⚙️ Configuring exception_handlers
+[2025-08-09 12:02:19] INFO - app_setup/exception_handlers.py:11 in setup_exception_handlers() - Setting up standardized global exception handlers
+[2025-08-09 12:02:19] INFO - api/http/common/exception_handler.py:124 in setup_exception_handlers() - ✅ Exception handlers configured (Beanie/MongoDB style)
+[2025-08-09 12:02:19] INFO - app_setup/app_configurator.py:113 in _configure_all_components() - ✅ exception_handlers configured successfully
+[2025-08-09 12:02:19] INFO - app_setup/app_configurator.py:110 in _configure_all_components() - ⚙️ Configuring routers
+[2025-08-09 12:02:19] INFO - app_setup/routers.py:19 in add_routers() - 🔌 Starting router configuration
+[2025-08-09 12:02:19] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /app-info (1 routes) Tags: ['App Info']
+[2025-08-09 12:02:19] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /users (2 routes) Tags: ['Users']
+[2025-08-09 12:02:20] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /auth (3 routes) Tags: ['Authentication']
+[2025-08-09 12:02:20] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /files (4 routes) Tags: ['files']
+[2025-08-09 12:02:20] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /risk/analysis (2 routes) Tags: ['Risk Analysis (LLM)']
+[2025-08-09 12:02:20] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /risk/scoring (2 routes) Tags: ['Risk Scoring (Structured)']
+[2025-08-09 12:02:20] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /risk/weights (2 routes) Tags: ['Risk Weights Config']
+[2025-08-09 12:02:20] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /companies (2 routes) Tags: ['Companies']
+[2025-08-09 12:02:20] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /agent (8 routes) Tags: ['agent']
+[2025-08-09 12:02:20] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /stt (1 routes) Tags: ['stt']
+[2025-08-09 12:02:20] INFO - app_setup/routers.py:64 in add_routers() - 🎯 Router configuration complete: 10/10 successful
+[2025-08-09 12:02:20] INFO - app_setup/app_configurator.py:113 in _configure_all_components() - ✅ routers configured successfully
+[2025-08-09 12:02:20] INFO - app_setup/app_configurator.py:140 in _log_startup_success() - ==================================================
+[2025-08-09 12:02:20] INFO - app_setup/app_configurator.py:141 in _log_startup_success() - 🎉 Hackiathon agents AI configured successfully!
+[2025-08-09 12:02:20] INFO - app_setup/app_configurator.py:142 in _log_startup_success() - 📊 Environment: dev
+[2025-08-09 12:02:20] INFO - app_setup/app_configurator.py:143 in _log_startup_success() - 🔧 Debug mode: True
+[2025-08-09 12:02:20] INFO - app_setup/app_configurator.py:144 in _log_startup_success() - ⚙️ Configured components: exception_handlers, routers, middlewares
+[2025-08-09 12:02:20] INFO - app_setup/app_configurator.py:147 in _log_startup_success() - ==================================================
+[2025-08-09 12:02:20] INFO - app_setup/app_configurator.py:36 in create_app() - 🚀 Creating FastAPI application: Hackiathon agents AI
+[2025-08-09 12:02:20] INFO - app_setup/app_configurator.py:110 in _configure_all_components() - ⚙️ Configuring middlewares
+[2025-08-09 12:02:20] INFO - app_setup/middlewares.py:23 in add_middlewares() - Configuring middlewares for FastAPI application
+[2025-08-09 12:02:20] INFO - app_setup/middlewares.py:27 in add_middlewares() - Configuring CORS middleware for environment: dev
+[2025-08-09 12:02:20] INFO - app_setup/middlewares.py:30 in add_middlewares() - Allowed origins: ['*']
+[2025-08-09 12:02:20] INFO - app_setup/middlewares.py:45 in add_middlewares() - Adding request logging and error tracking middleware
+[2025-08-09 12:02:20] INFO - app_setup/middlewares.py:57 in add_middlewares() - Development environment - skipping production security middlewares
+[2025-08-09 12:02:20] INFO - app_setup/middlewares.py:61 in add_middlewares() - Development mode - enabling detailed request logging
+[2025-08-09 12:02:20] INFO - app_setup/middlewares.py:63 in add_middlewares() - ✅ All middlewares configured successfully
+[2025-08-09 12:02:20] INFO - app_setup/app_configurator.py:113 in _configure_all_components() - ✅ middlewares configured successfully
+[2025-08-09 12:02:20] INFO - app_setup/app_configurator.py:110 in _configure_all_components() - ⚙️ Configuring exception_handlers
+[2025-08-09 12:02:20] INFO - app_setup/exception_handlers.py:11 in setup_exception_handlers() - Setting up standardized global exception handlers
+[2025-08-09 12:02:20] INFO - api/http/common/exception_handler.py:124 in setup_exception_handlers() - ✅ Exception handlers configured (Beanie/MongoDB style)
+[2025-08-09 12:02:20] INFO - app_setup/app_configurator.py:113 in _configure_all_components() - ✅ exception_handlers configured successfully
+[2025-08-09 12:02:20] INFO - app_setup/app_configurator.py:110 in _configure_all_components() - ⚙️ Configuring routers
+[2025-08-09 12:02:20] INFO - app_setup/routers.py:19 in add_routers() - 🔌 Starting router configuration
+[2025-08-09 12:02:20] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /app-info (1 routes) Tags: ['App Info']
+[2025-08-09 12:02:20] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /users (2 routes) Tags: ['Users']
+[2025-08-09 12:02:20] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /auth (3 routes) Tags: ['Authentication']
+[2025-08-09 12:02:20] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /files (4 routes) Tags: ['files']
+[2025-08-09 12:02:20] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /risk/analysis (2 routes) Tags: ['Risk Analysis (LLM)']
+[2025-08-09 12:02:20] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /risk/scoring (2 routes) Tags: ['Risk Scoring (Structured)']
+[2025-08-09 12:02:20] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /risk/weights (2 routes) Tags: ['Risk Weights Config']
+[2025-08-09 12:02:20] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /companies (2 routes) Tags: ['Companies']
+[2025-08-09 12:02:20] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /agent (8 routes) Tags: ['agent']
+[2025-08-09 12:02:20] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /stt (1 routes) Tags: ['stt']
+[2025-08-09 12:02:20] INFO - app_setup/routers.py:64 in add_routers() - 🎯 Router configuration complete: 10/10 successful
+[2025-08-09 12:02:20] INFO - app_setup/app_configurator.py:113 in _configure_all_components() - ✅ routers configured successfully
+[2025-08-09 12:02:20] INFO - app_setup/app_configurator.py:140 in _log_startup_success() - ==================================================
+[2025-08-09 12:02:20] INFO - app_setup/app_configurator.py:141 in _log_startup_success() - 🎉 Hackiathon agents AI configured successfully!
+[2025-08-09 12:02:20] INFO - app_setup/app_configurator.py:142 in _log_startup_success() - 📊 Environment: dev
+[2025-08-09 12:02:20] INFO - app_setup/app_configurator.py:143 in _log_startup_success() - 🔧 Debug mode: True
+[2025-08-09 12:02:20] INFO - app_setup/app_configurator.py:144 in _log_startup_success() - ⚙️ Configured components: exception_handlers, routers, middlewares
+[2025-08-09 12:02:20] INFO - app_setup/app_configurator.py:147 in _log_startup_success() - ==================================================
+[2025-08-09 12:02:20] INFO - app_setup/lifespan.py:16 in lifespan() - 🚀 Starting application...
+[2025-08-09 12:02:20] WARNING - infrastructure/db/connection.py:68 in _build_mongo_client() - Mongo primary connection failed (Unknown option: ssl_cert_reqs. Did you mean one of (sockettimeoutms, heartbeatfrequencyms, localthresholdms) or maybe a camelCase version of one? Refer to docstring.); falling back to local MongoDB at mongodb+srv://bryanmenoscal2005:AhkSIVGT0lmTIxiC@hackiaton-agent-ia.ypk80cq.mongodb.net/?retryWrites=true&w=majority&appName=hackiaton-agent-ia
+[2025-08-09 12:02:26] INFO - app_setup/lifespan.py:21 in lifespan() - ✅ Beanie ODM initialized
+[2025-08-09 12:02:29] INFO - app_setup/lifespan.py:31 in lifespan() - 👋 Shutting down application...
+[2025-08-09 12:02:30] INFO - infrastructure/logging/logging_config.py:155 in setup_logging() - Logging configured successfully
+[2025-08-09 12:02:31] INFO - infrastructure/logging/logging_config.py:155 in setup_logging() - Logging configured successfully
+[2025-08-09 12:02:34] WARNING - infrastructure/db/connection.py:68 in _build_mongo_client() - Mongo primary connection failed (Unknown option: ssl_cert_reqs. Did you mean one of (sockettimeoutms, heartbeatfrequencyms, localthresholdms) or maybe a camelCase version of one? Refer to docstring.); falling back to local MongoDB at mongodb+srv://bryanmenoscal2005:AhkSIVGT0lmTIxiC@hackiaton-agent-ia.ypk80cq.mongodb.net/?retryWrites=true&w=majority&appName=hackiaton-agent-ia
+[2025-08-09 12:02:34] INFO - app_setup/app_configurator.py:36 in create_app() - 🚀 Creating FastAPI application: Hackiathon agents AI
+[2025-08-09 12:02:34] INFO - app_setup/app_configurator.py:110 in _configure_all_components() - ⚙️ Configuring middlewares
+[2025-08-09 12:02:34] INFO - app_setup/middlewares.py:23 in add_middlewares() - Configuring middlewares for FastAPI application
+[2025-08-09 12:02:34] INFO - app_setup/middlewares.py:27 in add_middlewares() - Configuring CORS middleware for environment: dev
+[2025-08-09 12:02:34] INFO - app_setup/middlewares.py:30 in add_middlewares() - Allowed origins: ['*']
+[2025-08-09 12:02:34] INFO - app_setup/middlewares.py:45 in add_middlewares() - Adding request logging and error tracking middleware
+[2025-08-09 12:02:34] INFO - app_setup/middlewares.py:57 in add_middlewares() - Development environment - skipping production security middlewares
+[2025-08-09 12:02:34] INFO - app_setup/middlewares.py:61 in add_middlewares() - Development mode - enabling detailed request logging
+[2025-08-09 12:02:34] INFO - app_setup/middlewares.py:63 in add_middlewares() - ✅ All middlewares configured successfully
+[2025-08-09 12:02:34] INFO - app_setup/app_configurator.py:113 in _configure_all_components() - ✅ middlewares configured successfully
+[2025-08-09 12:02:34] INFO - app_setup/app_configurator.py:110 in _configure_all_components() - ⚙️ Configuring exception_handlers
+[2025-08-09 12:02:34] INFO - app_setup/exception_handlers.py:11 in setup_exception_handlers() - Setting up standardized global exception handlers
+[2025-08-09 12:02:34] INFO - api/http/common/exception_handler.py:124 in setup_exception_handlers() - ✅ Exception handlers configured (Beanie/MongoDB style)
+[2025-08-09 12:02:34] INFO - app_setup/app_configurator.py:113 in _configure_all_components() - ✅ exception_handlers configured successfully
+[2025-08-09 12:02:34] INFO - app_setup/app_configurator.py:110 in _configure_all_components() - ⚙️ Configuring routers
+[2025-08-09 12:02:34] INFO - app_setup/routers.py:19 in add_routers() - 🔌 Starting router configuration
+[2025-08-09 12:02:34] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /app-info (1 routes) Tags: ['App Info']
+[2025-08-09 12:02:34] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /users (2 routes) Tags: ['Users']
+[2025-08-09 12:02:34] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /auth (3 routes) Tags: ['Authentication']
+[2025-08-09 12:02:34] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /files (4 routes) Tags: ['files']
+[2025-08-09 12:02:34] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /risk/analysis (2 routes) Tags: ['Risk Analysis (LLM)']
+[2025-08-09 12:02:34] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /risk/scoring (2 routes) Tags: ['Risk Scoring (Structured)']
+[2025-08-09 12:02:34] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /risk/weights (2 routes) Tags: ['Risk Weights Config']
+[2025-08-09 12:02:34] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /companies (2 routes) Tags: ['Companies']
+[2025-08-09 12:02:34] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /agent (8 routes) Tags: ['agent']
+[2025-08-09 12:02:34] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /stt (1 routes) Tags: ['stt']
+[2025-08-09 12:02:34] INFO - app_setup/routers.py:64 in add_routers() - 🎯 Router configuration complete: 10/10 successful
+[2025-08-09 12:02:34] INFO - app_setup/app_configurator.py:113 in _configure_all_components() - ✅ routers configured successfully
+[2025-08-09 12:02:34] INFO - app_setup/app_configurator.py:140 in _log_startup_success() - ==================================================
+[2025-08-09 12:02:34] INFO - app_setup/app_configurator.py:141 in _log_startup_success() - 🎉 Hackiathon agents AI configured successfully!
+[2025-08-09 12:02:34] INFO - app_setup/app_configurator.py:142 in _log_startup_success() - 📊 Environment: dev
+[2025-08-09 12:02:34] INFO - app_setup/app_configurator.py:143 in _log_startup_success() - 🔧 Debug mode: True
+[2025-08-09 12:02:34] INFO - app_setup/app_configurator.py:144 in _log_startup_success() - ⚙️ Configured components: middlewares, routers, exception_handlers
+[2025-08-09 12:02:34] INFO - app_setup/app_configurator.py:147 in _log_startup_success() - ==================================================
+[2025-08-09 12:02:34] INFO - app_setup/app_configurator.py:36 in create_app() - 🚀 Creating FastAPI application: Hackiathon agents AI
+[2025-08-09 12:02:34] INFO - app_setup/app_configurator.py:110 in _configure_all_components() - ⚙️ Configuring middlewares
+[2025-08-09 12:02:34] INFO - app_setup/middlewares.py:23 in add_middlewares() - Configuring middlewares for FastAPI application
+[2025-08-09 12:02:34] INFO - app_setup/middlewares.py:27 in add_middlewares() - Configuring CORS middleware for environment: dev
+[2025-08-09 12:02:34] INFO - app_setup/middlewares.py:30 in add_middlewares() - Allowed origins: ['*']
+[2025-08-09 12:02:34] INFO - app_setup/middlewares.py:45 in add_middlewares() - Adding request logging and error tracking middleware
+[2025-08-09 12:02:34] INFO - app_setup/middlewares.py:57 in add_middlewares() - Development environment - skipping production security middlewares
+[2025-08-09 12:02:34] INFO - app_setup/middlewares.py:61 in add_middlewares() - Development mode - enabling detailed request logging
+[2025-08-09 12:02:34] INFO - app_setup/middlewares.py:63 in add_middlewares() - ✅ All middlewares configured successfully
+[2025-08-09 12:02:34] INFO - app_setup/app_configurator.py:113 in _configure_all_components() - ✅ middlewares configured successfully
+[2025-08-09 12:02:34] INFO - app_setup/app_configurator.py:110 in _configure_all_components() - ⚙️ Configuring exception_handlers
+[2025-08-09 12:02:34] INFO - app_setup/exception_handlers.py:11 in setup_exception_handlers() - Setting up standardized global exception handlers
+[2025-08-09 12:02:34] INFO - api/http/common/exception_handler.py:124 in setup_exception_handlers() - ✅ Exception handlers configured (Beanie/MongoDB style)
+[2025-08-09 12:02:34] INFO - app_setup/app_configurator.py:113 in _configure_all_components() - ✅ exception_handlers configured successfully
+[2025-08-09 12:02:34] INFO - app_setup/app_configurator.py:110 in _configure_all_components() - ⚙️ Configuring routers
+[2025-08-09 12:02:34] INFO - app_setup/routers.py:19 in add_routers() - 🔌 Starting router configuration
+[2025-08-09 12:02:34] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /app-info (1 routes) Tags: ['App Info']
+[2025-08-09 12:02:34] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /users (2 routes) Tags: ['Users']
+[2025-08-09 12:02:34] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /auth (3 routes) Tags: ['Authentication']
+[2025-08-09 12:02:34] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /files (4 routes) Tags: ['files']
+[2025-08-09 12:02:34] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /risk/analysis (2 routes) Tags: ['Risk Analysis (LLM)']
+[2025-08-09 12:02:34] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /risk/scoring (2 routes) Tags: ['Risk Scoring (Structured)']
+[2025-08-09 12:02:34] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /risk/weights (2 routes) Tags: ['Risk Weights Config']
+[2025-08-09 12:02:34] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /companies (2 routes) Tags: ['Companies']
+[2025-08-09 12:02:34] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /agent (8 routes) Tags: ['agent']
+[2025-08-09 12:02:34] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /stt (1 routes) Tags: ['stt']
+[2025-08-09 12:02:34] INFO - app_setup/routers.py:64 in add_routers() - 🎯 Router configuration complete: 10/10 successful
+[2025-08-09 12:02:34] INFO - app_setup/app_configurator.py:113 in _configure_all_components() - ✅ routers configured successfully
+[2025-08-09 12:02:34] INFO - app_setup/app_configurator.py:140 in _log_startup_success() - ==================================================
+[2025-08-09 12:02:34] INFO - app_setup/app_configurator.py:141 in _log_startup_success() - 🎉 Hackiathon agents AI configured successfully!
+[2025-08-09 12:02:34] INFO - app_setup/app_configurator.py:142 in _log_startup_success() - 📊 Environment: dev
+[2025-08-09 12:02:34] INFO - app_setup/app_configurator.py:143 in _log_startup_success() - 🔧 Debug mode: True
+[2025-08-09 12:02:34] INFO - app_setup/app_configurator.py:144 in _log_startup_success() - ⚙️ Configured components: middlewares, routers, exception_handlers
+[2025-08-09 12:02:34] INFO - app_setup/app_configurator.py:147 in _log_startup_success() - ==================================================
+[2025-08-09 12:02:34] INFO - app_setup/lifespan.py:16 in lifespan() - 🚀 Starting application...
+[2025-08-09 12:02:35] WARNING - infrastructure/db/connection.py:68 in _build_mongo_client() - Mongo primary connection failed (Unknown option: ssl_cert_reqs. Did you mean one of (sockettimeoutms, heartbeatfrequencyms, localthresholdms) or maybe a camelCase version of one? Refer to docstring.); falling back to local MongoDB at mongodb+srv://bryanmenoscal2005:AhkSIVGT0lmTIxiC@hackiaton-agent-ia.ypk80cq.mongodb.net/?retryWrites=true&w=majority&appName=hackiaton-agent-ia
+[2025-08-09 12:02:40] INFO - app_setup/lifespan.py:21 in lifespan() - ✅ Beanie ODM initialized
+[2025-08-09 12:03:16] INFO - app_setup/lifespan.py:31 in lifespan() - 👋 Shutting down application...
+[2025-08-09 12:03:19] INFO - infrastructure/logging/logging_config.py:155 in setup_logging() - Logging configured successfully
+[2025-08-09 12:03:21] WARNING - infrastructure/db/connection.py:68 in _build_mongo_client() - Mongo primary connection failed (Unknown option: ssl_cert_reqs. Did you mean one of (sockettimeoutms, heartbeatfrequencyms, localthresholdms) or maybe a camelCase version of one? Refer to docstring.); falling back to local MongoDB at mongodb+srv://bryanmenoscal2005:AhkSIVGT0lmTIxiC@hackiaton-agent-ia.ypk80cq.mongodb.net/?retryWrites=true&w=majority&appName=hackiaton-agent-ia
+[2025-08-09 12:03:22] INFO - app_setup/app_configurator.py:36 in create_app() - 🚀 Creating FastAPI application: Hackiathon agents AI
+[2025-08-09 12:03:22] INFO - app_setup/app_configurator.py:110 in _configure_all_components() - ⚙️ Configuring middlewares
+[2025-08-09 12:03:22] INFO - app_setup/middlewares.py:23 in add_middlewares() - Configuring middlewares for FastAPI application
+[2025-08-09 12:03:22] INFO - app_setup/middlewares.py:27 in add_middlewares() - Configuring CORS middleware for environment: dev
+[2025-08-09 12:03:22] INFO - app_setup/middlewares.py:30 in add_middlewares() - Allowed origins: ['*']
+[2025-08-09 12:03:22] INFO - app_setup/middlewares.py:45 in add_middlewares() - Adding request logging and error tracking middleware
+[2025-08-09 12:03:22] INFO - app_setup/middlewares.py:57 in add_middlewares() - Development environment - skipping production security middlewares
+[2025-08-09 12:03:22] INFO - app_setup/middlewares.py:61 in add_middlewares() - Development mode - enabling detailed request logging
+[2025-08-09 12:03:22] INFO - app_setup/middlewares.py:63 in add_middlewares() - ✅ All middlewares configured successfully
+[2025-08-09 12:03:22] INFO - app_setup/app_configurator.py:113 in _configure_all_components() - ✅ middlewares configured successfully
+[2025-08-09 12:03:22] INFO - app_setup/app_configurator.py:110 in _configure_all_components() - ⚙️ Configuring exception_handlers
+[2025-08-09 12:03:22] INFO - app_setup/exception_handlers.py:11 in setup_exception_handlers() - Setting up standardized global exception handlers
+[2025-08-09 12:03:22] INFO - api/http/common/exception_handler.py:124 in setup_exception_handlers() - ✅ Exception handlers configured (Beanie/MongoDB style)
+[2025-08-09 12:03:22] INFO - app_setup/app_configurator.py:113 in _configure_all_components() - ✅ exception_handlers configured successfully
+[2025-08-09 12:03:22] INFO - app_setup/app_configurator.py:110 in _configure_all_components() - ⚙️ Configuring routers
+[2025-08-09 12:03:22] INFO - app_setup/routers.py:19 in add_routers() - 🔌 Starting router configuration
+[2025-08-09 12:03:22] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /app-info (1 routes) Tags: ['App Info']
+[2025-08-09 12:03:22] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /users (2 routes) Tags: ['Users']
+[2025-08-09 12:03:22] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /auth (3 routes) Tags: ['Authentication']
+[2025-08-09 12:03:22] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /files (4 routes) Tags: ['files']
+[2025-08-09 12:03:22] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /risk/analysis (2 routes) Tags: ['Risk Analysis (LLM)']
+[2025-08-09 12:03:22] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /risk/scoring (2 routes) Tags: ['Risk Scoring (Structured)']
+[2025-08-09 12:03:22] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /risk/weights (2 routes) Tags: ['Risk Weights Config']
+[2025-08-09 12:03:22] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /companies (2 routes) Tags: ['Companies']
+[2025-08-09 12:03:22] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /agent (8 routes) Tags: ['agent']
+[2025-08-09 12:03:22] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /stt (1 routes) Tags: ['stt']
+[2025-08-09 12:03:22] INFO - app_setup/routers.py:64 in add_routers() - 🎯 Router configuration complete: 10/10 successful
+[2025-08-09 12:03:22] INFO - app_setup/app_configurator.py:113 in _configure_all_components() - ✅ routers configured successfully
+[2025-08-09 12:03:22] INFO - app_setup/app_configurator.py:140 in _log_startup_success() - ==================================================
+[2025-08-09 12:03:22] INFO - app_setup/app_configurator.py:141 in _log_startup_success() - 🎉 Hackiathon agents AI configured successfully!
+[2025-08-09 12:03:22] INFO - app_setup/app_configurator.py:142 in _log_startup_success() - 📊 Environment: dev
+[2025-08-09 12:03:22] INFO - app_setup/app_configurator.py:143 in _log_startup_success() - 🔧 Debug mode: True
+[2025-08-09 12:03:22] INFO - app_setup/app_configurator.py:144 in _log_startup_success() - ⚙️ Configured components: middlewares, routers, exception_handlers
+[2025-08-09 12:03:22] INFO - app_setup/app_configurator.py:147 in _log_startup_success() - ==================================================
+[2025-08-09 12:03:22] INFO - app_setup/lifespan.py:16 in lifespan() - 🚀 Starting application...
+[2025-08-09 12:03:22] WARNING - infrastructure/db/connection.py:68 in _build_mongo_client() - Mongo primary connection failed (Unknown option: ssl_cert_reqs. Did you mean one of (sockettimeoutms, heartbeatfrequencyms, localthresholdms) or maybe a camelCase version of one? Refer to docstring.); falling back to local MongoDB at mongodb+srv://bryanmenoscal2005:AhkSIVGT0lmTIxiC@hackiaton-agent-ia.ypk80cq.mongodb.net/?retryWrites=true&w=majority&appName=hackiaton-agent-ia
+[2025-08-09 12:03:28] INFO - app_setup/lifespan.py:21 in lifespan() - ✅ Beanie ODM initialized
+[2025-08-09 12:03:33] INFO - app_setup/lifespan.py:31 in lifespan() - 👋 Shutting down application...
+[2025-08-09 12:03:35] INFO - infrastructure/logging/logging_config.py:155 in setup_logging() - Logging configured successfully
+[2025-08-09 12:03:38] WARNING - infrastructure/db/connection.py:68 in _build_mongo_client() - Mongo primary connection failed (Unknown option: ssl_cert_reqs. Did you mean one of (sockettimeoutms, heartbeatfrequencyms, localthresholdms) or maybe a camelCase version of one? Refer to docstring.); falling back to local MongoDB at mongodb+srv://bryanmenoscal2005:AhkSIVGT0lmTIxiC@hackiaton-agent-ia.ypk80cq.mongodb.net/?retryWrites=true&w=majority&appName=hackiaton-agent-ia
+[2025-08-09 12:03:38] INFO - app_setup/app_configurator.py:36 in create_app() - 🚀 Creating FastAPI application: Hackiathon agents AI
+[2025-08-09 12:03:38] INFO - app_setup/app_configurator.py:110 in _configure_all_components() - ⚙️ Configuring middlewares
+[2025-08-09 12:03:38] INFO - app_setup/middlewares.py:23 in add_middlewares() - Configuring middlewares for FastAPI application
+[2025-08-09 12:03:38] INFO - app_setup/middlewares.py:27 in add_middlewares() - Configuring CORS middleware for environment: dev
+[2025-08-09 12:03:38] INFO - app_setup/middlewares.py:30 in add_middlewares() - Allowed origins: ['*']
+[2025-08-09 12:03:38] INFO - app_setup/middlewares.py:45 in add_middlewares() - Adding request logging and error tracking middleware
+[2025-08-09 12:03:38] INFO - app_setup/middlewares.py:57 in add_middlewares() - Development environment - skipping production security middlewares
+[2025-08-09 12:03:38] INFO - app_setup/middlewares.py:61 in add_middlewares() - Development mode - enabling detailed request logging
+[2025-08-09 12:03:38] INFO - app_setup/middlewares.py:63 in add_middlewares() - ✅ All middlewares configured successfully
+[2025-08-09 12:03:38] INFO - app_setup/app_configurator.py:113 in _configure_all_components() - ✅ middlewares configured successfully
+[2025-08-09 12:03:38] INFO - app_setup/app_configurator.py:110 in _configure_all_components() - ⚙️ Configuring exception_handlers
+[2025-08-09 12:03:38] INFO - app_setup/exception_handlers.py:11 in setup_exception_handlers() - Setting up standardized global exception handlers
+[2025-08-09 12:03:38] INFO - api/http/common/exception_handler.py:124 in setup_exception_handlers() - ✅ Exception handlers configured (Beanie/MongoDB style)
+[2025-08-09 12:03:38] INFO - app_setup/app_configurator.py:113 in _configure_all_components() - ✅ exception_handlers configured successfully
+[2025-08-09 12:03:38] INFO - app_setup/app_configurator.py:110 in _configure_all_components() - ⚙️ Configuring routers
+[2025-08-09 12:03:38] INFO - app_setup/routers.py:19 in add_routers() - 🔌 Starting router configuration
+[2025-08-09 12:03:38] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /app-info (1 routes) Tags: ['App Info']
+[2025-08-09 12:03:38] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /users (2 routes) Tags: ['Users']
+[2025-08-09 12:03:38] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /auth (3 routes) Tags: ['Authentication']
+[2025-08-09 12:03:38] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /files (4 routes) Tags: ['files']
+[2025-08-09 12:03:38] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /risk/analysis (2 routes) Tags: ['Risk Analysis (LLM)']
+[2025-08-09 12:03:38] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /risk/scoring (2 routes) Tags: ['Risk Scoring (Structured)']
+[2025-08-09 12:03:38] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /risk/weights (2 routes) Tags: ['Risk Weights Config']
+[2025-08-09 12:03:38] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /companies (2 routes) Tags: ['Companies']
+[2025-08-09 12:03:38] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /agent (8 routes) Tags: ['agent']
+[2025-08-09 12:03:38] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /stt (1 routes) Tags: ['stt']
+[2025-08-09 12:03:38] INFO - app_setup/routers.py:64 in add_routers() - 🎯 Router configuration complete: 10/10 successful
+[2025-08-09 12:03:38] INFO - app_setup/app_configurator.py:113 in _configure_all_components() - ✅ routers configured successfully
+[2025-08-09 12:03:38] INFO - app_setup/app_configurator.py:140 in _log_startup_success() - ==================================================
+[2025-08-09 12:03:38] INFO - app_setup/app_configurator.py:141 in _log_startup_success() - 🎉 Hackiathon agents AI configured successfully!
+[2025-08-09 12:03:38] INFO - app_setup/app_configurator.py:142 in _log_startup_success() - 📊 Environment: dev
+[2025-08-09 12:03:38] INFO - app_setup/app_configurator.py:143 in _log_startup_success() - 🔧 Debug mode: True
+[2025-08-09 12:03:38] INFO - app_setup/app_configurator.py:144 in _log_startup_success() - ⚙️ Configured components: routers, middlewares, exception_handlers
+[2025-08-09 12:03:38] INFO - app_setup/app_configurator.py:147 in _log_startup_success() - ==================================================
+[2025-08-09 12:03:38] INFO - app_setup/lifespan.py:16 in lifespan() - 🚀 Starting application...
+[2025-08-09 12:03:39] WARNING - infrastructure/db/connection.py:68 in _build_mongo_client() - Mongo primary connection failed (Unknown option: ssl_cert_reqs. Did you mean one of (sockettimeoutms, heartbeatfrequencyms, localthresholdms) or maybe a camelCase version of one? Refer to docstring.); falling back to local MongoDB at mongodb+srv://bryanmenoscal2005:AhkSIVGT0lmTIxiC@hackiaton-agent-ia.ypk80cq.mongodb.net/?retryWrites=true&w=majority&appName=hackiaton-agent-ia
+[2025-08-09 12:03:44] INFO - app_setup/lifespan.py:21 in lifespan() - ✅ Beanie ODM initialized
+[2025-08-09 12:05:14] INFO - app_setup/lifespan.py:31 in lifespan() - 👋 Shutting down application...
+[2025-08-09 12:05:15] INFO - infrastructure/logging/logging_config.py:155 in setup_logging() - Logging configured successfully
+[2025-08-09 12:05:18] INFO - app_setup/app_configurator.py:36 in create_app() - 🚀 Creating FastAPI application: Hackiathon agents AI
+[2025-08-09 12:05:18] INFO - app_setup/app_configurator.py:110 in _configure_all_components() - ⚙️ Configuring middlewares
+[2025-08-09 12:05:18] INFO - app_setup/middlewares.py:23 in add_middlewares() - Configuring middlewares for FastAPI application
+[2025-08-09 12:05:18] INFO - app_setup/middlewares.py:27 in add_middlewares() - Configuring CORS middleware for environment: dev
+[2025-08-09 12:05:18] INFO - app_setup/middlewares.py:30 in add_middlewares() - Allowed origins: ['*']
+[2025-08-09 12:05:18] INFO - app_setup/middlewares.py:45 in add_middlewares() - Adding request logging and error tracking middleware
+[2025-08-09 12:05:18] INFO - app_setup/middlewares.py:57 in add_middlewares() - Development environment - skipping production security middlewares
+[2025-08-09 12:05:18] INFO - app_setup/middlewares.py:61 in add_middlewares() - Development mode - enabling detailed request logging
+[2025-08-09 12:05:18] INFO - app_setup/middlewares.py:63 in add_middlewares() - ✅ All middlewares configured successfully
+[2025-08-09 12:05:18] INFO - app_setup/app_configurator.py:113 in _configure_all_components() - ✅ middlewares configured successfully
+[2025-08-09 12:05:18] INFO - app_setup/app_configurator.py:110 in _configure_all_components() - ⚙️ Configuring exception_handlers
+[2025-08-09 12:05:18] INFO - app_setup/exception_handlers.py:11 in setup_exception_handlers() - Setting up standardized global exception handlers
+[2025-08-09 12:05:18] INFO - api/http/common/exception_handler.py:124 in setup_exception_handlers() - ✅ Exception handlers configured (Beanie/MongoDB style)
+[2025-08-09 12:05:18] INFO - app_setup/app_configurator.py:113 in _configure_all_components() - ✅ exception_handlers configured successfully
+[2025-08-09 12:05:18] INFO - app_setup/app_configurator.py:110 in _configure_all_components() - ⚙️ Configuring routers
+[2025-08-09 12:05:18] INFO - app_setup/routers.py:19 in add_routers() - 🔌 Starting router configuration
+[2025-08-09 12:05:18] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /app-info (1 routes) Tags: ['App Info']
+[2025-08-09 12:05:18] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /users (2 routes) Tags: ['Users']
+[2025-08-09 12:05:18] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /auth (3 routes) Tags: ['Authentication']
+[2025-08-09 12:05:18] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /files (4 routes) Tags: ['files']
+[2025-08-09 12:05:18] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /risk/analysis (2 routes) Tags: ['Risk Analysis (LLM)']
+[2025-08-09 12:05:18] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /risk/scoring (2 routes) Tags: ['Risk Scoring (Structured)']
+[2025-08-09 12:05:18] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /risk/weights (2 routes) Tags: ['Risk Weights Config']
+[2025-08-09 12:05:18] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /companies (2 routes) Tags: ['Companies']
+[2025-08-09 12:05:18] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /agent (8 routes) Tags: ['agent']
+[2025-08-09 12:05:18] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /stt (1 routes) Tags: ['stt']
+[2025-08-09 12:05:18] INFO - app_setup/routers.py:64 in add_routers() - 🎯 Router configuration complete: 10/10 successful
+[2025-08-09 12:05:18] INFO - app_setup/app_configurator.py:113 in _configure_all_components() - ✅ routers configured successfully
+[2025-08-09 12:05:18] INFO - app_setup/app_configurator.py:140 in _log_startup_success() - ==================================================
+[2025-08-09 12:05:18] INFO - app_setup/app_configurator.py:141 in _log_startup_success() - 🎉 Hackiathon agents AI configured successfully!
+[2025-08-09 12:05:18] INFO - app_setup/app_configurator.py:142 in _log_startup_success() - 📊 Environment: dev
+[2025-08-09 12:05:18] INFO - app_setup/app_configurator.py:143 in _log_startup_success() - 🔧 Debug mode: True
+[2025-08-09 12:05:18] INFO - app_setup/app_configurator.py:144 in _log_startup_success() - ⚙️ Configured components: routers, exception_handlers, middlewares
+[2025-08-09 12:05:18] INFO - app_setup/app_configurator.py:147 in _log_startup_success() - ==================================================
+[2025-08-09 12:05:18] INFO - app_setup/lifespan.py:16 in lifespan() - 🚀 Starting application...
+[2025-08-09 12:05:25] INFO - infrastructure/logging/logging_config.py:155 in setup_logging() - Logging configured successfully
+[2025-08-09 12:05:28] INFO - app_setup/app_configurator.py:36 in create_app() - 🚀 Creating FastAPI application: Hackiathon agents AI
+[2025-08-09 12:05:28] INFO - app_setup/app_configurator.py:110 in _configure_all_components() - ⚙️ Configuring middlewares
+[2025-08-09 12:05:28] INFO - app_setup/middlewares.py:23 in add_middlewares() - Configuring middlewares for FastAPI application
+[2025-08-09 12:05:28] INFO - app_setup/middlewares.py:27 in add_middlewares() - Configuring CORS middleware for environment: dev
+[2025-08-09 12:05:28] INFO - app_setup/middlewares.py:30 in add_middlewares() - Allowed origins: ['*']
+[2025-08-09 12:05:28] INFO - app_setup/middlewares.py:45 in add_middlewares() - Adding request logging and error tracking middleware
+[2025-08-09 12:05:28] INFO - app_setup/middlewares.py:57 in add_middlewares() - Development environment - skipping production security middlewares
+[2025-08-09 12:05:28] INFO - app_setup/middlewares.py:61 in add_middlewares() - Development mode - enabling detailed request logging
+[2025-08-09 12:05:28] INFO - app_setup/middlewares.py:63 in add_middlewares() - ✅ All middlewares configured successfully
+[2025-08-09 12:05:28] INFO - app_setup/app_configurator.py:113 in _configure_all_components() - ✅ middlewares configured successfully
+[2025-08-09 12:05:28] INFO - app_setup/app_configurator.py:110 in _configure_all_components() - ⚙️ Configuring exception_handlers
+[2025-08-09 12:05:28] INFO - app_setup/exception_handlers.py:11 in setup_exception_handlers() - Setting up standardized global exception handlers
+[2025-08-09 12:05:28] INFO - api/http/common/exception_handler.py:124 in setup_exception_handlers() - ✅ Exception handlers configured (Beanie/MongoDB style)
+[2025-08-09 12:05:28] INFO - app_setup/app_configurator.py:113 in _configure_all_components() - ✅ exception_handlers configured successfully
+[2025-08-09 12:05:28] INFO - app_setup/app_configurator.py:110 in _configure_all_components() - ⚙️ Configuring routers
+[2025-08-09 12:05:28] INFO - app_setup/routers.py:19 in add_routers() - 🔌 Starting router configuration
+[2025-08-09 12:05:28] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /app-info (1 routes) Tags: ['App Info']
+[2025-08-09 12:05:28] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /users (2 routes) Tags: ['Users']
+[2025-08-09 12:05:28] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /auth (3 routes) Tags: ['Authentication']
+[2025-08-09 12:05:28] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /files (4 routes) Tags: ['files']
+[2025-08-09 12:05:28] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /risk/analysis (2 routes) Tags: ['Risk Analysis (LLM)']
+[2025-08-09 12:05:28] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /risk/scoring (2 routes) Tags: ['Risk Scoring (Structured)']
+[2025-08-09 12:05:28] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /risk/weights (2 routes) Tags: ['Risk Weights Config']
+[2025-08-09 12:05:28] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /companies (2 routes) Tags: ['Companies']
+[2025-08-09 12:05:28] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /agent (8 routes) Tags: ['agent']
+[2025-08-09 12:05:28] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /stt (1 routes) Tags: ['stt']
+[2025-08-09 12:05:28] INFO - app_setup/routers.py:64 in add_routers() - 🎯 Router configuration complete: 10/10 successful
+[2025-08-09 12:05:28] INFO - app_setup/app_configurator.py:113 in _configure_all_components() - ✅ routers configured successfully
+[2025-08-09 12:05:28] INFO - app_setup/app_configurator.py:140 in _log_startup_success() - ==================================================
+[2025-08-09 12:05:28] INFO - app_setup/app_configurator.py:141 in _log_startup_success() - 🎉 Hackiathon agents AI configured successfully!
+[2025-08-09 12:05:28] INFO - app_setup/app_configurator.py:142 in _log_startup_success() - 📊 Environment: dev
+[2025-08-09 12:05:28] INFO - app_setup/app_configurator.py:143 in _log_startup_success() - 🔧 Debug mode: True
+[2025-08-09 12:05:28] INFO - app_setup/app_configurator.py:144 in _log_startup_success() - ⚙️ Configured components: exception_handlers, routers, middlewares
+[2025-08-09 12:05:28] INFO - app_setup/app_configurator.py:147 in _log_startup_success() - ==================================================
+[2025-08-09 12:05:28] INFO - app_setup/lifespan.py:16 in lifespan() - 🚀 Starting application...
+[2025-08-09 12:05:35] INFO - app_setup/lifespan.py:21 in lifespan() - ✅ Beanie ODM initialized
+[2025-08-09 12:05:42] INFO - app_setup/lifespan.py:31 in lifespan() - 👋 Shutting down application...
+[2025-08-09 12:05:43] INFO - infrastructure/logging/logging_config.py:155 in setup_logging() - Logging configured successfully
+[2025-08-09 12:05:46] INFO - app_setup/app_configurator.py:36 in create_app() - 🚀 Creating FastAPI application: Hackiathon agents AI
+[2025-08-09 12:05:46] INFO - app_setup/app_configurator.py:110 in _configure_all_components() - ⚙️ Configuring middlewares
+[2025-08-09 12:05:46] INFO - app_setup/middlewares.py:23 in add_middlewares() - Configuring middlewares for FastAPI application
+[2025-08-09 12:05:46] INFO - app_setup/middlewares.py:27 in add_middlewares() - Configuring CORS middleware for environment: dev
+[2025-08-09 12:05:46] INFO - app_setup/middlewares.py:30 in add_middlewares() - Allowed origins: ['*']
+[2025-08-09 12:05:46] INFO - app_setup/middlewares.py:45 in add_middlewares() - Adding request logging and error tracking middleware
+[2025-08-09 12:05:46] INFO - app_setup/middlewares.py:57 in add_middlewares() - Development environment - skipping production security middlewares
+[2025-08-09 12:05:46] INFO - app_setup/middlewares.py:61 in add_middlewares() - Development mode - enabling detailed request logging
+[2025-08-09 12:05:46] INFO - app_setup/middlewares.py:63 in add_middlewares() - ✅ All middlewares configured successfully
+[2025-08-09 12:05:46] INFO - app_setup/app_configurator.py:113 in _configure_all_components() - ✅ middlewares configured successfully
+[2025-08-09 12:05:46] INFO - app_setup/app_configurator.py:110 in _configure_all_components() - ⚙️ Configuring exception_handlers
+[2025-08-09 12:05:46] INFO - app_setup/exception_handlers.py:11 in setup_exception_handlers() - Setting up standardized global exception handlers
+[2025-08-09 12:05:46] INFO - api/http/common/exception_handler.py:124 in setup_exception_handlers() - ✅ Exception handlers configured (Beanie/MongoDB style)
+[2025-08-09 12:05:46] INFO - app_setup/app_configurator.py:113 in _configure_all_components() - ✅ exception_handlers configured successfully
+[2025-08-09 12:05:46] INFO - app_setup/app_configurator.py:110 in _configure_all_components() - ⚙️ Configuring routers
+[2025-08-09 12:05:46] INFO - app_setup/routers.py:19 in add_routers() - 🔌 Starting router configuration
+[2025-08-09 12:05:46] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /app-info (1 routes) Tags: ['App Info']
+[2025-08-09 12:05:46] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /users (2 routes) Tags: ['Users']
+[2025-08-09 12:05:46] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /auth (3 routes) Tags: ['Authentication']
+[2025-08-09 12:05:46] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /files (4 routes) Tags: ['files']
+[2025-08-09 12:05:46] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /risk/analysis (2 routes) Tags: ['Risk Analysis (LLM)']
+[2025-08-09 12:05:46] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /risk/scoring (2 routes) Tags: ['Risk Scoring (Structured)']
+[2025-08-09 12:05:46] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /risk/weights (2 routes) Tags: ['Risk Weights Config']
+[2025-08-09 12:05:46] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /companies (2 routes) Tags: ['Companies']
+[2025-08-09 12:05:46] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /agent (8 routes) Tags: ['agent']
+[2025-08-09 12:05:46] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /stt (1 routes) Tags: ['stt']
+[2025-08-09 12:05:46] INFO - app_setup/routers.py:64 in add_routers() - 🎯 Router configuration complete: 10/10 successful
+[2025-08-09 12:05:46] INFO - app_setup/app_configurator.py:113 in _configure_all_components() - ✅ routers configured successfully
+[2025-08-09 12:05:46] INFO - app_setup/app_configurator.py:140 in _log_startup_success() - ==================================================
+[2025-08-09 12:05:46] INFO - app_setup/app_configurator.py:141 in _log_startup_success() - 🎉 Hackiathon agents AI configured successfully!
+[2025-08-09 12:05:46] INFO - app_setup/app_configurator.py:142 in _log_startup_success() - 📊 Environment: dev
+[2025-08-09 12:05:46] INFO - app_setup/app_configurator.py:143 in _log_startup_success() - 🔧 Debug mode: True
+[2025-08-09 12:05:46] INFO - app_setup/app_configurator.py:144 in _log_startup_success() - ⚙️ Configured components: middlewares, routers, exception_handlers
+[2025-08-09 12:05:46] INFO - app_setup/app_configurator.py:147 in _log_startup_success() - ==================================================
+[2025-08-09 12:05:46] INFO - app_setup/lifespan.py:16 in lifespan() - 🚀 Starting application...
+[2025-08-09 12:05:52] INFO - app_setup/lifespan.py:21 in lifespan() - ✅ Beanie ODM initialized
+[2025-08-09 12:06:41] INFO - app_setup/lifespan.py:31 in lifespan() - 👋 Shutting down application...
+[2025-08-09 12:06:43] INFO - infrastructure/logging/logging_config.py:155 in setup_logging() - Logging configured successfully
+[2025-08-09 12:06:46] INFO - app_setup/app_configurator.py:36 in create_app() - 🚀 Creating FastAPI application: Hackiathon agents AI
+[2025-08-09 12:06:46] INFO - app_setup/app_configurator.py:110 in _configure_all_components() - ⚙️ Configuring middlewares
+[2025-08-09 12:06:46] INFO - app_setup/middlewares.py:23 in add_middlewares() - Configuring middlewares for FastAPI application
+[2025-08-09 12:06:46] INFO - app_setup/middlewares.py:27 in add_middlewares() - Configuring CORS middleware for environment: dev
+[2025-08-09 12:06:46] INFO - app_setup/middlewares.py:30 in add_middlewares() - Allowed origins: ['*']
+[2025-08-09 12:06:46] INFO - app_setup/middlewares.py:45 in add_middlewares() - Adding request logging and error tracking middleware
+[2025-08-09 12:06:46] INFO - app_setup/middlewares.py:57 in add_middlewares() - Development environment - skipping production security middlewares
+[2025-08-09 12:06:46] INFO - app_setup/middlewares.py:61 in add_middlewares() - Development mode - enabling detailed request logging
+[2025-08-09 12:06:46] INFO - app_setup/middlewares.py:63 in add_middlewares() - ✅ All middlewares configured successfully
+[2025-08-09 12:06:46] INFO - app_setup/app_configurator.py:113 in _configure_all_components() - ✅ middlewares configured successfully
+[2025-08-09 12:06:46] INFO - app_setup/app_configurator.py:110 in _configure_all_components() - ⚙️ Configuring exception_handlers
+[2025-08-09 12:06:46] INFO - app_setup/exception_handlers.py:11 in setup_exception_handlers() - Setting up standardized global exception handlers
+[2025-08-09 12:06:46] INFO - api/http/common/exception_handler.py:124 in setup_exception_handlers() - ✅ Exception handlers configured (Beanie/MongoDB style)
+[2025-08-09 12:06:46] INFO - app_setup/app_configurator.py:113 in _configure_all_components() - ✅ exception_handlers configured successfully
+[2025-08-09 12:06:46] INFO - app_setup/app_configurator.py:110 in _configure_all_components() - ⚙️ Configuring routers
+[2025-08-09 12:06:46] INFO - app_setup/routers.py:19 in add_routers() - 🔌 Starting router configuration
+[2025-08-09 12:06:46] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /app-info (1 routes) Tags: ['App Info']
+[2025-08-09 12:06:46] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /users (2 routes) Tags: ['Users']
+[2025-08-09 12:06:46] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /auth (3 routes) Tags: ['Authentication']
+[2025-08-09 12:06:46] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /files (4 routes) Tags: ['files']
+[2025-08-09 12:06:46] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /risk/analysis (2 routes) Tags: ['Risk Analysis (LLM)']
+[2025-08-09 12:06:46] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /risk/scoring (2 routes) Tags: ['Risk Scoring (Structured)']
+[2025-08-09 12:06:46] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /risk/weights (2 routes) Tags: ['Risk Weights Config']
+[2025-08-09 12:06:46] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /companies (2 routes) Tags: ['Companies']
+[2025-08-09 12:06:46] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /agent (8 routes) Tags: ['agent']
+[2025-08-09 12:06:46] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /stt (1 routes) Tags: ['stt']
+[2025-08-09 12:06:46] INFO - app_setup/routers.py:64 in add_routers() - 🎯 Router configuration complete: 10/10 successful
+[2025-08-09 12:06:46] INFO - app_setup/app_configurator.py:113 in _configure_all_components() - ✅ routers configured successfully
+[2025-08-09 12:06:46] INFO - app_setup/app_configurator.py:140 in _log_startup_success() - ==================================================
+[2025-08-09 12:06:46] INFO - app_setup/app_configurator.py:141 in _log_startup_success() - 🎉 Hackiathon agents AI configured successfully!
+[2025-08-09 12:06:46] INFO - app_setup/app_configurator.py:142 in _log_startup_success() - 📊 Environment: dev
+[2025-08-09 12:06:46] INFO - app_setup/app_configurator.py:143 in _log_startup_success() - 🔧 Debug mode: True
+[2025-08-09 12:06:46] INFO - app_setup/app_configurator.py:144 in _log_startup_success() - ⚙️ Configured components: middlewares, routers, exception_handlers
+[2025-08-09 12:06:46] INFO - app_setup/app_configurator.py:147 in _log_startup_success() - ==================================================
+[2025-08-09 12:06:46] INFO - app_setup/lifespan.py:16 in lifespan() - 🚀 Starting application...
+[2025-08-09 12:06:52] INFO - app_setup/lifespan.py:21 in lifespan() - ✅ Beanie ODM initialized
+[2025-08-09 12:07:23] INFO - app_setup/lifespan.py:31 in lifespan() - 👋 Shutting down application...
+[2025-08-09 12:07:25] INFO - infrastructure/logging/logging_config.py:155 in setup_logging() - Logging configured successfully
+[2025-08-09 12:07:28] INFO - app_setup/app_configurator.py:36 in create_app() - 🚀 Creating FastAPI application: Hackiathon agents AI
+[2025-08-09 12:07:28] INFO - app_setup/app_configurator.py:110 in _configure_all_components() - ⚙️ Configuring middlewares
+[2025-08-09 12:07:28] INFO - app_setup/middlewares.py:23 in add_middlewares() - Configuring middlewares for FastAPI application
+[2025-08-09 12:07:28] INFO - app_setup/middlewares.py:27 in add_middlewares() - Configuring CORS middleware for environment: dev
+[2025-08-09 12:07:28] INFO - app_setup/middlewares.py:30 in add_middlewares() - Allowed origins: ['*']
+[2025-08-09 12:07:28] INFO - app_setup/middlewares.py:45 in add_middlewares() - Adding request logging and error tracking middleware
+[2025-08-09 12:07:28] INFO - app_setup/middlewares.py:57 in add_middlewares() - Development environment - skipping production security middlewares
+[2025-08-09 12:07:28] INFO - app_setup/middlewares.py:61 in add_middlewares() - Development mode - enabling detailed request logging
+[2025-08-09 12:07:28] INFO - app_setup/middlewares.py:63 in add_middlewares() - ✅ All middlewares configured successfully
+[2025-08-09 12:07:28] INFO - app_setup/app_configurator.py:113 in _configure_all_components() - ✅ middlewares configured successfully
+[2025-08-09 12:07:28] INFO - app_setup/app_configurator.py:110 in _configure_all_components() - ⚙️ Configuring exception_handlers
+[2025-08-09 12:07:28] INFO - app_setup/exception_handlers.py:11 in setup_exception_handlers() - Setting up standardized global exception handlers
+[2025-08-09 12:07:28] INFO - api/http/common/exception_handler.py:124 in setup_exception_handlers() - ✅ Exception handlers configured (Beanie/MongoDB style)
+[2025-08-09 12:07:28] INFO - app_setup/app_configurator.py:113 in _configure_all_components() - ✅ exception_handlers configured successfully
+[2025-08-09 12:07:28] INFO - app_setup/app_configurator.py:110 in _configure_all_components() - ⚙️ Configuring routers
+[2025-08-09 12:07:28] INFO - app_setup/routers.py:19 in add_routers() - 🔌 Starting router configuration
+[2025-08-09 12:07:28] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /app-info (1 routes) Tags: ['App Info']
+[2025-08-09 12:07:28] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /users (2 routes) Tags: ['Users']
+[2025-08-09 12:07:28] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /auth (3 routes) Tags: ['Authentication']
+[2025-08-09 12:07:28] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /files (4 routes) Tags: ['files']
+[2025-08-09 12:07:28] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /risk/analysis (2 routes) Tags: ['Risk Analysis (LLM)']
+[2025-08-09 12:07:28] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /risk/scoring (2 routes) Tags: ['Risk Scoring (Structured)']
+[2025-08-09 12:07:28] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /risk/weights (2 routes) Tags: ['Risk Weights Config']
+[2025-08-09 12:07:28] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /companies (2 routes) Tags: ['Companies']
+[2025-08-09 12:07:28] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /agent (8 routes) Tags: ['agent']
+[2025-08-09 12:07:28] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /stt (1 routes) Tags: ['stt']
+[2025-08-09 12:07:28] INFO - app_setup/routers.py:64 in add_routers() - 🎯 Router configuration complete: 10/10 successful
+[2025-08-09 12:07:28] INFO - app_setup/app_configurator.py:113 in _configure_all_components() - ✅ routers configured successfully
+[2025-08-09 12:07:28] INFO - app_setup/app_configurator.py:140 in _log_startup_success() - ==================================================
+[2025-08-09 12:07:28] INFO - app_setup/app_configurator.py:141 in _log_startup_success() - 🎉 Hackiathon agents AI configured successfully!
+[2025-08-09 12:07:28] INFO - app_setup/app_configurator.py:142 in _log_startup_success() - 📊 Environment: dev
+[2025-08-09 12:07:28] INFO - app_setup/app_configurator.py:143 in _log_startup_success() - 🔧 Debug mode: True
+[2025-08-09 12:07:28] INFO - app_setup/app_configurator.py:144 in _log_startup_success() - ⚙️ Configured components: exception_handlers, routers, middlewares
+[2025-08-09 12:07:28] INFO - app_setup/app_configurator.py:147 in _log_startup_success() - ==================================================
+[2025-08-09 12:07:28] INFO - app_setup/lifespan.py:16 in lifespan() - 🚀 Starting application...
+[2025-08-09 12:07:35] INFO - app_setup/lifespan.py:21 in lifespan() - ✅ Beanie ODM initialized
+[2025-08-09 12:07:39] INFO - infrastructure/logging/logging_config.py:155 in setup_logging() - Logging configured successfully
+[2025-08-09 12:07:42] INFO - app_setup/app_configurator.py:36 in create_app() - 🚀 Creating FastAPI application: Hackiathon agents AI
+[2025-08-09 12:07:42] INFO - app_setup/app_configurator.py:110 in _configure_all_components() - ⚙️ Configuring middlewares
+[2025-08-09 12:07:42] INFO - app_setup/middlewares.py:23 in add_middlewares() - Configuring middlewares for FastAPI application
+[2025-08-09 12:07:42] INFO - app_setup/middlewares.py:27 in add_middlewares() - Configuring CORS middleware for environment: dev
+[2025-08-09 12:07:42] INFO - app_setup/middlewares.py:30 in add_middlewares() - Allowed origins: ['*']
+[2025-08-09 12:07:42] INFO - app_setup/middlewares.py:45 in add_middlewares() - Adding request logging and error tracking middleware
+[2025-08-09 12:07:42] INFO - app_setup/middlewares.py:57 in add_middlewares() - Development environment - skipping production security middlewares
+[2025-08-09 12:07:42] INFO - app_setup/middlewares.py:61 in add_middlewares() - Development mode - enabling detailed request logging
+[2025-08-09 12:07:42] INFO - app_setup/middlewares.py:63 in add_middlewares() - ✅ All middlewares configured successfully
+[2025-08-09 12:07:42] INFO - app_setup/app_configurator.py:113 in _configure_all_components() - ✅ middlewares configured successfully
+[2025-08-09 12:07:42] INFO - app_setup/app_configurator.py:110 in _configure_all_components() - ⚙️ Configuring exception_handlers
+[2025-08-09 12:07:42] INFO - app_setup/exception_handlers.py:11 in setup_exception_handlers() - Setting up standardized global exception handlers
+[2025-08-09 12:07:42] INFO - api/http/common/exception_handler.py:124 in setup_exception_handlers() - ✅ Exception handlers configured (Beanie/MongoDB style)
+[2025-08-09 12:07:42] INFO - app_setup/app_configurator.py:113 in _configure_all_components() - ✅ exception_handlers configured successfully
+[2025-08-09 12:07:42] INFO - app_setup/app_configurator.py:110 in _configure_all_components() - ⚙️ Configuring routers
+[2025-08-09 12:07:42] INFO - app_setup/routers.py:19 in add_routers() - 🔌 Starting router configuration
+[2025-08-09 12:07:42] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /app-info (1 routes) Tags: ['App Info']
+[2025-08-09 12:07:42] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /users (2 routes) Tags: ['Users']
+[2025-08-09 12:07:42] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /auth (3 routes) Tags: ['Authentication']
+[2025-08-09 12:07:42] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /files (4 routes) Tags: ['files']
+[2025-08-09 12:07:42] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /risk/analysis (2 routes) Tags: ['Risk Analysis (LLM)']
+[2025-08-09 12:07:42] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /risk/scoring (2 routes) Tags: ['Risk Scoring (Structured)']
+[2025-08-09 12:07:42] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /risk/weights (2 routes) Tags: ['Risk Weights Config']
+[2025-08-09 12:07:42] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /companies (2 routes) Tags: ['Companies']
+[2025-08-09 12:07:42] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /agent (8 routes) Tags: ['agent']
+[2025-08-09 12:07:42] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /stt (1 routes) Tags: ['stt']
+[2025-08-09 12:07:42] INFO - app_setup/routers.py:64 in add_routers() - 🎯 Router configuration complete: 10/10 successful
+[2025-08-09 12:07:42] INFO - app_setup/app_configurator.py:113 in _configure_all_components() - ✅ routers configured successfully
+[2025-08-09 12:07:42] INFO - app_setup/app_configurator.py:140 in _log_startup_success() - ==================================================
+[2025-08-09 12:07:42] INFO - app_setup/app_configurator.py:141 in _log_startup_success() - 🎉 Hackiathon agents AI configured successfully!
+[2025-08-09 12:07:42] INFO - app_setup/app_configurator.py:142 in _log_startup_success() - 📊 Environment: dev
+[2025-08-09 12:07:42] INFO - app_setup/app_configurator.py:143 in _log_startup_success() - 🔧 Debug mode: True
+[2025-08-09 12:07:42] INFO - app_setup/app_configurator.py:144 in _log_startup_success() - ⚙️ Configured components: exception_handlers, routers, middlewares
+[2025-08-09 12:07:42] INFO - app_setup/app_configurator.py:147 in _log_startup_success() - ==================================================
+[2025-08-09 12:07:42] INFO - app_setup/lifespan.py:16 in lifespan() - 🚀 Starting application...
+[2025-08-09 12:07:48] INFO - app_setup/lifespan.py:21 in lifespan() - ✅ Beanie ODM initialized
+[2025-08-09 12:07:50] INFO - infrastructure/logging/logging_config.py:155 in setup_logging() - Logging configured successfully
+[2025-08-09 12:07:53] INFO - app_setup/app_configurator.py:36 in create_app() - 🚀 Creating FastAPI application: Hackiathon agents AI
+[2025-08-09 12:07:53] INFO - app_setup/app_configurator.py:110 in _configure_all_components() - ⚙️ Configuring middlewares
+[2025-08-09 12:07:53] INFO - app_setup/middlewares.py:23 in add_middlewares() - Configuring middlewares for FastAPI application
+[2025-08-09 12:07:53] INFO - app_setup/middlewares.py:27 in add_middlewares() - Configuring CORS middleware for environment: dev
+[2025-08-09 12:07:53] INFO - app_setup/middlewares.py:30 in add_middlewares() - Allowed origins: ['*']
+[2025-08-09 12:07:53] INFO - app_setup/middlewares.py:45 in add_middlewares() - Adding request logging and error tracking middleware
+[2025-08-09 12:07:53] INFO - app_setup/middlewares.py:57 in add_middlewares() - Development environment - skipping production security middlewares
+[2025-08-09 12:07:53] INFO - app_setup/middlewares.py:61 in add_middlewares() - Development mode - enabling detailed request logging
+[2025-08-09 12:07:53] INFO - app_setup/middlewares.py:63 in add_middlewares() - ✅ All middlewares configured successfully
+[2025-08-09 12:07:53] INFO - app_setup/app_configurator.py:113 in _configure_all_components() - ✅ middlewares configured successfully
+[2025-08-09 12:07:53] INFO - app_setup/app_configurator.py:110 in _configure_all_components() - ⚙️ Configuring exception_handlers
+[2025-08-09 12:07:53] INFO - app_setup/exception_handlers.py:11 in setup_exception_handlers() - Setting up standardized global exception handlers
+[2025-08-09 12:07:53] INFO - api/http/common/exception_handler.py:124 in setup_exception_handlers() - ✅ Exception handlers configured (Beanie/MongoDB style)
+[2025-08-09 12:07:53] INFO - app_setup/app_configurator.py:113 in _configure_all_components() - ✅ exception_handlers configured successfully
+[2025-08-09 12:07:53] INFO - app_setup/app_configurator.py:110 in _configure_all_components() - ⚙️ Configuring routers
+[2025-08-09 12:07:53] INFO - app_setup/routers.py:19 in add_routers() - 🔌 Starting router configuration
+[2025-08-09 12:07:53] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /app-info (1 routes) Tags: ['App Info']
+[2025-08-09 12:07:53] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /users (2 routes) Tags: ['Users']
+[2025-08-09 12:07:53] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /auth (3 routes) Tags: ['Authentication']
+[2025-08-09 12:07:53] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /files (4 routes) Tags: ['files']
+[2025-08-09 12:07:53] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /risk/analysis (2 routes) Tags: ['Risk Analysis (LLM)']
+[2025-08-09 12:07:53] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /risk/scoring (2 routes) Tags: ['Risk Scoring (Structured)']
+[2025-08-09 12:07:53] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /risk/weights (2 routes) Tags: ['Risk Weights Config']
+[2025-08-09 12:07:53] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /companies (2 routes) Tags: ['Companies']
+[2025-08-09 12:07:53] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /agent (8 routes) Tags: ['agent']
+[2025-08-09 12:07:53] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /stt (1 routes) Tags: ['stt']
+[2025-08-09 12:07:53] INFO - app_setup/routers.py:64 in add_routers() - 🎯 Router configuration complete: 10/10 successful
+[2025-08-09 12:07:53] INFO - app_setup/app_configurator.py:113 in _configure_all_components() - ✅ routers configured successfully
+[2025-08-09 12:07:53] INFO - app_setup/app_configurator.py:140 in _log_startup_success() - ==================================================
+[2025-08-09 12:07:53] INFO - app_setup/app_configurator.py:141 in _log_startup_success() - 🎉 Hackiathon agents AI configured successfully!
+[2025-08-09 12:07:53] INFO - app_setup/app_configurator.py:142 in _log_startup_success() - 📊 Environment: dev
+[2025-08-09 12:07:53] INFO - app_setup/app_configurator.py:143 in _log_startup_success() - 🔧 Debug mode: True
+[2025-08-09 12:07:53] INFO - app_setup/app_configurator.py:144 in _log_startup_success() - ⚙️ Configured components: routers, exception_handlers, middlewares
+[2025-08-09 12:07:53] INFO - app_setup/app_configurator.py:147 in _log_startup_success() - ==================================================
+[2025-08-09 12:07:53] INFO - app_setup/lifespan.py:16 in lifespan() - 🚀 Starting application...
+[2025-08-09 12:07:59] INFO - app_setup/lifespan.py:21 in lifespan() - ✅ Beanie ODM initialized
+[2025-08-09 12:08:00] INFO - infrastructure/logging/logging_config.py:155 in setup_logging() - Logging configured successfully
+[2025-08-09 12:08:03] INFO - app_setup/app_configurator.py:36 in create_app() - 🚀 Creating FastAPI application: Hackiathon agents AI
+[2025-08-09 12:08:03] INFO - app_setup/app_configurator.py:110 in _configure_all_components() - ⚙️ Configuring middlewares
+[2025-08-09 12:08:03] INFO - app_setup/middlewares.py:23 in add_middlewares() - Configuring middlewares for FastAPI application
+[2025-08-09 12:08:03] INFO - app_setup/middlewares.py:27 in add_middlewares() - Configuring CORS middleware for environment: dev
+[2025-08-09 12:08:03] INFO - app_setup/middlewares.py:30 in add_middlewares() - Allowed origins: ['*']
+[2025-08-09 12:08:03] INFO - app_setup/middlewares.py:45 in add_middlewares() - Adding request logging and error tracking middleware
+[2025-08-09 12:08:03] INFO - app_setup/middlewares.py:57 in add_middlewares() - Development environment - skipping production security middlewares
+[2025-08-09 12:08:03] INFO - app_setup/middlewares.py:61 in add_middlewares() - Development mode - enabling detailed request logging
+[2025-08-09 12:08:03] INFO - app_setup/middlewares.py:63 in add_middlewares() - ✅ All middlewares configured successfully
+[2025-08-09 12:08:03] INFO - app_setup/app_configurator.py:113 in _configure_all_components() - ✅ middlewares configured successfully
+[2025-08-09 12:08:03] INFO - app_setup/app_configurator.py:110 in _configure_all_components() - ⚙️ Configuring exception_handlers
+[2025-08-09 12:08:03] INFO - app_setup/exception_handlers.py:11 in setup_exception_handlers() - Setting up standardized global exception handlers
+[2025-08-09 12:08:03] INFO - api/http/common/exception_handler.py:124 in setup_exception_handlers() - ✅ Exception handlers configured (Beanie/MongoDB style)
+[2025-08-09 12:08:03] INFO - app_setup/app_configurator.py:113 in _configure_all_components() - ✅ exception_handlers configured successfully
+[2025-08-09 12:08:03] INFO - app_setup/app_configurator.py:110 in _configure_all_components() - ⚙️ Configuring routers
+[2025-08-09 12:08:03] INFO - app_setup/routers.py:19 in add_routers() - 🔌 Starting router configuration
+[2025-08-09 12:08:03] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /app-info (1 routes) Tags: ['App Info']
+[2025-08-09 12:08:03] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /users (2 routes) Tags: ['Users']
+[2025-08-09 12:08:03] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /auth (3 routes) Tags: ['Authentication']
+[2025-08-09 12:08:03] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /files (4 routes) Tags: ['files']
+[2025-08-09 12:08:03] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /risk/analysis (2 routes) Tags: ['Risk Analysis (LLM)']
+[2025-08-09 12:08:03] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /risk/scoring (2 routes) Tags: ['Risk Scoring (Structured)']
+[2025-08-09 12:08:03] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /risk/weights (2 routes) Tags: ['Risk Weights Config']
+[2025-08-09 12:08:03] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /companies (2 routes) Tags: ['Companies']
+[2025-08-09 12:08:03] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /agent (8 routes) Tags: ['agent']
+[2025-08-09 12:08:03] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /stt (1 routes) Tags: ['stt']
+[2025-08-09 12:08:03] INFO - app_setup/routers.py:64 in add_routers() - 🎯 Router configuration complete: 10/10 successful
+[2025-08-09 12:08:03] INFO - app_setup/app_configurator.py:113 in _configure_all_components() - ✅ routers configured successfully
+[2025-08-09 12:08:03] INFO - app_setup/app_configurator.py:140 in _log_startup_success() - ==================================================
+[2025-08-09 12:08:03] INFO - app_setup/app_configurator.py:141 in _log_startup_success() - 🎉 Hackiathon agents AI configured successfully!
+[2025-08-09 12:08:03] INFO - app_setup/app_configurator.py:142 in _log_startup_success() - 📊 Environment: dev
+[2025-08-09 12:08:03] INFO - app_setup/app_configurator.py:143 in _log_startup_success() - 🔧 Debug mode: True
+[2025-08-09 12:08:03] INFO - app_setup/app_configurator.py:144 in _log_startup_success() - ⚙️ Configured components: routers, middlewares, exception_handlers
+[2025-08-09 12:08:03] INFO - app_setup/app_configurator.py:147 in _log_startup_success() - ==================================================
+[2025-08-09 12:08:03] INFO - app_setup/lifespan.py:16 in lifespan() - 🚀 Starting application...
+[2025-08-09 12:08:09] INFO - app_setup/lifespan.py:21 in lifespan() - ✅ Beanie ODM initialized
+[2025-08-09 12:08:44] INFO - app_setup/lifespan.py:31 in lifespan() - 👋 Shutting down application...
+[2025-08-09 12:08:45] INFO - infrastructure/logging/logging_config.py:155 in setup_logging() - Logging configured successfully
+[2025-08-09 12:08:49] INFO - app_setup/app_configurator.py:36 in create_app() - 🚀 Creating FastAPI application: Hackiathon agents AI
+[2025-08-09 12:08:49] INFO - app_setup/app_configurator.py:110 in _configure_all_components() - ⚙️ Configuring middlewares
+[2025-08-09 12:08:49] INFO - app_setup/middlewares.py:23 in add_middlewares() - Configuring middlewares for FastAPI application
+[2025-08-09 12:08:49] INFO - app_setup/middlewares.py:27 in add_middlewares() - Configuring CORS middleware for environment: dev
+[2025-08-09 12:08:49] INFO - app_setup/middlewares.py:30 in add_middlewares() - Allowed origins: ['*']
+[2025-08-09 12:08:49] INFO - app_setup/middlewares.py:45 in add_middlewares() - Adding request logging and error tracking middleware
+[2025-08-09 12:08:49] INFO - app_setup/middlewares.py:57 in add_middlewares() - Development environment - skipping production security middlewares
+[2025-08-09 12:08:49] INFO - app_setup/middlewares.py:61 in add_middlewares() - Development mode - enabling detailed request logging
+[2025-08-09 12:08:49] INFO - app_setup/middlewares.py:63 in add_middlewares() - ✅ All middlewares configured successfully
+[2025-08-09 12:08:49] INFO - app_setup/app_configurator.py:113 in _configure_all_components() - ✅ middlewares configured successfully
+[2025-08-09 12:08:49] INFO - app_setup/app_configurator.py:110 in _configure_all_components() - ⚙️ Configuring exception_handlers
+[2025-08-09 12:08:49] INFO - app_setup/exception_handlers.py:11 in setup_exception_handlers() - Setting up standardized global exception handlers
+[2025-08-09 12:08:49] INFO - api/http/common/exception_handler.py:124 in setup_exception_handlers() - ✅ Exception handlers configured (Beanie/MongoDB style)
+[2025-08-09 12:08:49] INFO - app_setup/app_configurator.py:113 in _configure_all_components() - ✅ exception_handlers configured successfully
+[2025-08-09 12:08:49] INFO - app_setup/app_configurator.py:110 in _configure_all_components() - ⚙️ Configuring routers
+[2025-08-09 12:08:49] INFO - app_setup/routers.py:19 in add_routers() - 🔌 Starting router configuration
+[2025-08-09 12:08:49] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /app-info (1 routes) Tags: ['App Info']
+[2025-08-09 12:08:49] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /users (2 routes) Tags: ['Users']
+[2025-08-09 12:08:49] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /auth (3 routes) Tags: ['Authentication']
+[2025-08-09 12:08:49] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /files (4 routes) Tags: ['files']
+[2025-08-09 12:08:49] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /risk/analysis (2 routes) Tags: ['Risk Analysis (LLM)']
+[2025-08-09 12:08:49] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /risk/scoring (2 routes) Tags: ['Risk Scoring (Structured)']
+[2025-08-09 12:08:49] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /risk/weights (2 routes) Tags: ['Risk Weights Config']
+[2025-08-09 12:08:49] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /companies (2 routes) Tags: ['Companies']
+[2025-08-09 12:08:49] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /agent (8 routes) Tags: ['agent']
+[2025-08-09 12:08:49] INFO - app_setup/routers.py:42 in add_routers() - ✅ Router configured: /stt (1 routes) Tags: ['stt']
+[2025-08-09 12:08:49] INFO - app_setup/routers.py:64 in add_routers() - 🎯 Router configuration complete: 10/10 successful
+[2025-08-09 12:08:49] INFO - app_setup/app_configurator.py:113 in _configure_all_components() - ✅ routers configured successfully
+[2025-08-09 12:08:49] INFO - app_setup/app_configurator.py:140 in _log_startup_success() - ==================================================
+[2025-08-09 12:08:49] INFO - app_setup/app_configurator.py:141 in _log_startup_success() - 🎉 Hackiathon agents AI configured successfully!
+[2025-08-09 12:08:49] INFO - app_setup/app_configurator.py:142 in _log_startup_success() - 📊 Environment: dev
+[2025-08-09 12:08:49] INFO - app_setup/app_configurator.py:143 in _log_startup_success() - 🔧 Debug mode: True
+[2025-08-09 12:08:49] INFO - app_setup/app_configurator.py:144 in _log_startup_success() - ⚙️ Configured components: middlewares, exception_handlers, routers
+[2025-08-09 12:08:49] INFO - app_setup/app_configurator.py:147 in _log_startup_success() - ==================================================
+[2025-08-09 12:08:49] INFO - app_setup/lifespan.py:16 in lifespan() - 🚀 Starting application...
+[2025-08-09 12:08:56] INFO - app_setup/lifespan.py:21 in lifespan() - ✅ Beanie ODM initialized
+[2025-08-09 12:16:16] INFO - app_setup/lifespan.py:31 in lifespan() - 👋 Shutting down application...
+[2025-08-09 12:16:23] INFO - infrastructure/logging/logging_config.py:155 in setup_logging() - Logging configured successfully
+>>>>>>> 87edebc253516468190610edd5db8ebc63ea77ff
