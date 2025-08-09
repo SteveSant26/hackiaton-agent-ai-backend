@@ -28768,3 +28768,640 @@ AttributeError: 'dict' object has no attribute 'session_id'
 [2025-08-09 10:46:11] INFO - infrastructure/middleware/logging_middleware.py:27 in dispatch() - [74ffef67] GET http://127.0.0.1:8080/agent/sessions - IP: 127.0.0.1 - User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWeb...
 [2025-08-09 10:46:11] INFO - application/use_cases/auth/get_current_user.py:64 in execute() - User authenticated successfully: 6896a94fb85be59d5ff24da3
 [2025-08-09 10:46:11] INFO - infrastructure/middleware/logging_middleware.py:42 in dispatch() - [74ffef67] GET http://127.0.0.1:8080/agent/sessions - Status: 200 - Time: 0.029s
+[2025-08-09 12:18:14] INFO - infrastructure/middleware/logging_middleware.py:27 in dispatch() - [9a21e3a9] OPTIONS http://127.0.0.1:8080/agent/sessions - IP: 127.0.0.1 - User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWeb...
+[2025-08-09 12:18:14] INFO - infrastructure/middleware/logging_middleware.py:42 in dispatch() - [9a21e3a9] OPTIONS http://127.0.0.1:8080/agent/sessions - Status: 200 - Time: 0.013s
+[2025-08-09 12:18:14] INFO - infrastructure/middleware/logging_middleware.py:27 in dispatch() - [abc87d0e] GET http://127.0.0.1:8080/agent/sessions - IP: 127.0.0.1 - User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWeb...
+[2025-08-09 12:18:14] INFO - application/use_cases/auth/get_current_user.py:64 in execute() - User authenticated successfully: 6896a94fb85be59d5ff24da3
+[2025-08-09 12:18:14] INFO - infrastructure/middleware/logging_middleware.py:42 in dispatch() - [abc87d0e] GET http://127.0.0.1:8080/agent/sessions - Status: 200 - Time: 0.212s
+[2025-08-09 12:19:32] INFO - infrastructure/middleware/logging_middleware.py:27 in dispatch() - [63c2a7bd] GET http://127.0.0.1:8080/agent/sessions/20250809152047/messages - IP: 127.0.0.1 - User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWeb...
+[2025-08-09 12:19:32] INFO - infrastructure/middleware/logging_middleware.py:27 in dispatch() - [d4c608a8] GET http://127.0.0.1:8080/agent/sessions - IP: 127.0.0.1 - User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWeb...
+[2025-08-09 12:19:32] INFO - application/use_cases/auth/get_current_user.py:64 in execute() - User authenticated successfully: 6896a94fb85be59d5ff24da3
+[2025-08-09 12:19:32] INFO - application/use_cases/auth/get_current_user.py:64 in execute() - User authenticated successfully: 6896a94fb85be59d5ff24da3
+[2025-08-09 12:19:32] INFO - infrastructure/middleware/logging_middleware.py:42 in dispatch() - [63c2a7bd] GET http://127.0.0.1:8080/agent/sessions/20250809152047/messages - Status: 200 - Time: 0.098s
+[2025-08-09 12:19:32] INFO - infrastructure/middleware/logging_middleware.py:42 in dispatch() - [d4c608a8] GET http://127.0.0.1:8080/agent/sessions - Status: 200 - Time: 0.101s
+[2025-08-09 12:19:37] INFO - infrastructure/middleware/logging_middleware.py:27 in dispatch() - [afdffffd] GET http://127.0.0.1:8080/agent/sessions/20250809152047/messages - IP: 127.0.0.1 - User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWeb...
+[2025-08-09 12:19:37] INFO - infrastructure/middleware/logging_middleware.py:27 in dispatch() - [fb2ab06c] GET http://127.0.0.1:8080/agent/sessions - IP: 127.0.0.1 - User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWeb...
+[2025-08-09 12:19:37] INFO - application/use_cases/auth/get_current_user.py:64 in execute() - User authenticated successfully: 6896a94fb85be59d5ff24da3
+[2025-08-09 12:19:37] INFO - application/use_cases/auth/get_current_user.py:64 in execute() - User authenticated successfully: 6896a94fb85be59d5ff24da3
+[2025-08-09 12:19:37] INFO - infrastructure/middleware/logging_middleware.py:42 in dispatch() - [afdffffd] GET http://127.0.0.1:8080/agent/sessions/20250809152047/messages - Status: 200 - Time: 0.078s
+[2025-08-09 12:19:37] INFO - infrastructure/middleware/logging_middleware.py:42 in dispatch() - [fb2ab06c] GET http://127.0.0.1:8080/agent/sessions - Status: 200 - Time: 0.082s
+[2025-08-09 12:19:38] INFO - infrastructure/middleware/logging_middleware.py:27 in dispatch() - [83ca832c] GET http://127.0.0.1:8080/agent/sessions - IP: 127.0.0.1 - User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWeb...
+[2025-08-09 12:19:38] INFO - application/use_cases/auth/get_current_user.py:64 in execute() - User authenticated successfully: 6896a94fb85be59d5ff24da3
+[2025-08-09 12:19:38] INFO - infrastructure/middleware/logging_middleware.py:42 in dispatch() - [83ca832c] GET http://127.0.0.1:8080/agent/sessions - Status: 200 - Time: 0.034s
+[2025-08-09 12:19:41] INFO - infrastructure/middleware/logging_middleware.py:27 in dispatch() - [201173ce] GET http://127.0.0.1:8080/agent/sessions/20250809152047/messages - IP: 127.0.0.1 - User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWeb...
+[2025-08-09 12:19:41] INFO - application/use_cases/auth/get_current_user.py:64 in execute() - User authenticated successfully: 6896a94fb85be59d5ff24da3
+[2025-08-09 12:19:41] INFO - infrastructure/middleware/logging_middleware.py:42 in dispatch() - [201173ce] GET http://127.0.0.1:8080/agent/sessions/20250809152047/messages - Status: 200 - Time: 0.028s
+[2025-08-09 12:22:08] INFO - infrastructure/middleware/logging_middleware.py:27 in dispatch() - [4a81d1fa] OPTIONS http://127.0.0.1:8080/agent/sessions/20250809152047/messages - IP: 127.0.0.1 - User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWeb...
+[2025-08-09 12:22:08] INFO - infrastructure/middleware/logging_middleware.py:42 in dispatch() - [4a81d1fa] OPTIONS http://127.0.0.1:8080/agent/sessions/20250809152047/messages - Status: 200 - Time: 0.004s
+[2025-08-09 12:22:08] INFO - infrastructure/middleware/logging_middleware.py:27 in dispatch() - [e605ba4c] GET http://127.0.0.1:8080/agent/sessions - IP: 127.0.0.1 - User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWeb...
+[2025-08-09 12:22:08] INFO - infrastructure/middleware/logging_middleware.py:27 in dispatch() - [aaba9f61] GET http://127.0.0.1:8080/agent/sessions/20250809152047/messages - IP: 127.0.0.1 - User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWeb...
+[2025-08-09 12:22:08] INFO - application/use_cases/auth/get_current_user.py:64 in execute() - User authenticated successfully: 6896a94fb85be59d5ff24da3
+[2025-08-09 12:22:08] INFO - application/use_cases/auth/get_current_user.py:64 in execute() - User authenticated successfully: 6896a94fb85be59d5ff24da3
+[2025-08-09 12:22:08] INFO - infrastructure/middleware/logging_middleware.py:42 in dispatch() - [aaba9f61] GET http://127.0.0.1:8080/agent/sessions/20250809152047/messages - Status: 200 - Time: 0.064s
+[2025-08-09 12:22:08] INFO - infrastructure/middleware/logging_middleware.py:42 in dispatch() - [e605ba4c] GET http://127.0.0.1:8080/agent/sessions - Status: 200 - Time: 0.085s
+[2025-08-09 12:22:09] INFO - infrastructure/middleware/logging_middleware.py:27 in dispatch() - [010e8219] GET http://127.0.0.1:8080/agent/sessions - IP: 127.0.0.1 - User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWeb...
+[2025-08-09 12:22:09] INFO - application/use_cases/auth/get_current_user.py:64 in execute() - User authenticated successfully: 6896a94fb85be59d5ff24da3
+[2025-08-09 12:22:09] INFO - infrastructure/middleware/logging_middleware.py:42 in dispatch() - [010e8219] GET http://127.0.0.1:8080/agent/sessions - Status: 200 - Time: 0.047s
+[2025-08-09 12:22:12] INFO - infrastructure/middleware/logging_middleware.py:27 in dispatch() - [1f7b12ee] GET http://127.0.0.1:8080/agent/sessions - IP: 127.0.0.1 - User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWeb...
+[2025-08-09 12:22:12] INFO - application/use_cases/auth/get_current_user.py:64 in execute() - User authenticated successfully: 6896a94fb85be59d5ff24da3
+[2025-08-09 12:22:12] INFO - infrastructure/middleware/logging_middleware.py:42 in dispatch() - [1f7b12ee] GET http://127.0.0.1:8080/agent/sessions - Status: 200 - Time: 0.040s
+[2025-08-09 12:22:13] INFO - infrastructure/middleware/logging_middleware.py:27 in dispatch() - [7ab5e497] GET http://127.0.0.1:8080/agent/sessions/20250809152047/messages - IP: 127.0.0.1 - User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWeb...
+[2025-08-09 12:22:13] INFO - infrastructure/middleware/logging_middleware.py:27 in dispatch() - [975f8996] GET http://127.0.0.1:8080/agent/sessions - IP: 127.0.0.1 - User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWeb...
+[2025-08-09 12:22:13] INFO - application/use_cases/auth/get_current_user.py:64 in execute() - User authenticated successfully: 6896a94fb85be59d5ff24da3
+[2025-08-09 12:22:13] INFO - application/use_cases/auth/get_current_user.py:64 in execute() - User authenticated successfully: 6896a94fb85be59d5ff24da3
+[2025-08-09 12:22:13] INFO - infrastructure/middleware/logging_middleware.py:42 in dispatch() - [7ab5e497] GET http://127.0.0.1:8080/agent/sessions/20250809152047/messages - Status: 200 - Time: 0.072s
+[2025-08-09 12:22:13] INFO - infrastructure/middleware/logging_middleware.py:42 in dispatch() - [975f8996] GET http://127.0.0.1:8080/agent/sessions - Status: 200 - Time: 0.077s
+[2025-08-09 12:22:14] INFO - infrastructure/middleware/logging_middleware.py:27 in dispatch() - [db2e12a7] GET http://127.0.0.1:8080/agent/sessions - IP: 127.0.0.1 - User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWeb...
+[2025-08-09 12:22:14] INFO - application/use_cases/auth/get_current_user.py:64 in execute() - User authenticated successfully: 6896a94fb85be59d5ff24da3
+[2025-08-09 12:22:14] INFO - infrastructure/middleware/logging_middleware.py:42 in dispatch() - [db2e12a7] GET http://127.0.0.1:8080/agent/sessions - Status: 200 - Time: 0.028s
+[2025-08-09 12:22:15] INFO - infrastructure/middleware/logging_middleware.py:27 in dispatch() - [5406dcbb] GET http://127.0.0.1:8080/agent/sessions/20250809152047/messages - IP: 127.0.0.1 - User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWeb...
+[2025-08-09 12:22:15] INFO - infrastructure/middleware/logging_middleware.py:27 in dispatch() - [62fc9ec8] GET http://127.0.0.1:8080/agent/sessions - IP: 127.0.0.1 - User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWeb...
+[2025-08-09 12:22:15] INFO - application/use_cases/auth/get_current_user.py:64 in execute() - User authenticated successfully: 6896a94fb85be59d5ff24da3
+[2025-08-09 12:22:15] INFO - application/use_cases/auth/get_current_user.py:64 in execute() - User authenticated successfully: 6896a94fb85be59d5ff24da3
+[2025-08-09 12:22:15] INFO - infrastructure/middleware/logging_middleware.py:42 in dispatch() - [62fc9ec8] GET http://127.0.0.1:8080/agent/sessions - Status: 200 - Time: 0.145s
+[2025-08-09 12:22:15] INFO - infrastructure/middleware/logging_middleware.py:42 in dispatch() - [5406dcbb] GET http://127.0.0.1:8080/agent/sessions/20250809152047/messages - Status: 200 - Time: 0.180s
+[2025-08-09 12:22:17] INFO - infrastructure/middleware/logging_middleware.py:27 in dispatch() - [671096ec] OPTIONS http://127.0.0.1:8080/agent/sessions/20250809152047 - IP: 127.0.0.1 - User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWeb...
+[2025-08-09 12:22:17] INFO - infrastructure/middleware/logging_middleware.py:42 in dispatch() - [671096ec] OPTIONS http://127.0.0.1:8080/agent/sessions/20250809152047 - Status: 200 - Time: 0.001s
+[2025-08-09 12:22:17] INFO - infrastructure/middleware/logging_middleware.py:27 in dispatch() - [f205ecdc] DELETE http://127.0.0.1:8080/agent/sessions/20250809152047 - IP: 127.0.0.1 - User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWeb...
+[2025-08-09 12:22:17] INFO - application/use_cases/auth/get_current_user.py:64 in execute() - User authenticated successfully: 6896a94fb85be59d5ff24da3
+[2025-08-09 12:22:17] INFO - infrastructure/middleware/logging_middleware.py:42 in dispatch() - [f205ecdc] DELETE http://127.0.0.1:8080/agent/sessions/20250809152047 - Status: 200 - Time: 0.084s
+[2025-08-09 12:22:17] INFO - infrastructure/middleware/logging_middleware.py:27 in dispatch() - [df325b80] GET http://127.0.0.1:8080/agent/sessions - IP: 127.0.0.1 - User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWeb...
+[2025-08-09 12:22:17] INFO - application/use_cases/auth/get_current_user.py:64 in execute() - User authenticated successfully: 6896a94fb85be59d5ff24da3
+[2025-08-09 12:22:17] INFO - infrastructure/middleware/logging_middleware.py:42 in dispatch() - [df325b80] GET http://127.0.0.1:8080/agent/sessions - Status: 200 - Time: 0.044s
+[2025-08-09 12:22:19] INFO - infrastructure/middleware/logging_middleware.py:27 in dispatch() - [03e1282b] GET http://127.0.0.1:8080/agent/sessions - IP: 127.0.0.1 - User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWeb...
+[2025-08-09 12:22:19] INFO - application/use_cases/auth/get_current_user.py:64 in execute() - User authenticated successfully: 6896a94fb85be59d5ff24da3
+[2025-08-09 12:22:19] INFO - infrastructure/middleware/logging_middleware.py:42 in dispatch() - [03e1282b] GET http://127.0.0.1:8080/agent/sessions - Status: 200 - Time: 0.041s
+[2025-08-09 12:22:22] INFO - infrastructure/middleware/logging_middleware.py:27 in dispatch() - [9ed6e6b2] OPTIONS http://127.0.0.1:8080/agent/message/stream - IP: 127.0.0.1 - User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWeb...
+[2025-08-09 12:22:22] INFO - infrastructure/middleware/logging_middleware.py:42 in dispatch() - [9ed6e6b2] OPTIONS http://127.0.0.1:8080/agent/message/stream - Status: 200 - Time: 0.001s
+[2025-08-09 12:22:22] INFO - infrastructure/middleware/logging_middleware.py:27 in dispatch() - [20d6738c] POST http://127.0.0.1:8080/agent/message/stream - IP: 127.0.0.1 - User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWeb...
+[2025-08-09 12:22:23] INFO - application/use_cases/auth/get_current_user.py:64 in execute() - User authenticated successfully: 6896a94fb85be59d5ff24da3
+[2025-08-09 12:22:23] INFO - infrastructure/middleware/logging_middleware.py:42 in dispatch() - [20d6738c] POST http://127.0.0.1:8080/agent/message/stream - Status: 200 - Time: 0.349s
+[2025-08-09 12:22:32] INFO - infrastructure/middleware/logging_middleware.py:27 in dispatch() - [05de9052] GET http://127.0.0.1:8080/agent/sessions - IP: 127.0.0.1 - User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWeb...
+[2025-08-09 12:22:32] INFO - application/use_cases/auth/get_current_user.py:64 in execute() - User authenticated successfully: 6896a94fb85be59d5ff24da3
+[2025-08-09 12:22:32] INFO - infrastructure/middleware/logging_middleware.py:42 in dispatch() - [05de9052] GET http://127.0.0.1:8080/agent/sessions - Status: 200 - Time: 0.024s
+[2025-08-09 12:22:32] INFO - infrastructure/middleware/logging_middleware.py:27 in dispatch() - [771b0670] GET http://127.0.0.1:8080/agent/sessions - IP: 127.0.0.1 - User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWeb...
+[2025-08-09 12:22:32] INFO - application/use_cases/auth/get_current_user.py:64 in execute() - User authenticated successfully: 6896a94fb85be59d5ff24da3
+[2025-08-09 12:22:32] INFO - infrastructure/middleware/logging_middleware.py:42 in dispatch() - [771b0670] GET http://127.0.0.1:8080/agent/sessions - Status: 200 - Time: 0.023s
+[2025-08-09 12:22:32] INFO - infrastructure/middleware/logging_middleware.py:27 in dispatch() - [bae46617] GET http://127.0.0.1:8080/agent/sessions - IP: 127.0.0.1 - User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWeb...
+[2025-08-09 12:22:32] INFO - application/use_cases/auth/get_current_user.py:64 in execute() - User authenticated successfully: 6896a94fb85be59d5ff24da3
+[2025-08-09 12:22:32] INFO - infrastructure/middleware/logging_middleware.py:42 in dispatch() - [bae46617] GET http://127.0.0.1:8080/agent/sessions - Status: 200 - Time: 0.030s
+[2025-08-09 12:22:32] INFO - infrastructure/middleware/logging_middleware.py:27 in dispatch() - [e60c09ed] GET http://127.0.0.1:8080/agent/sessions - IP: 127.0.0.1 - User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWeb...
+[2025-08-09 12:22:32] INFO - application/use_cases/auth/get_current_user.py:64 in execute() - User authenticated successfully: 6896a94fb85be59d5ff24da3
+[2025-08-09 12:22:32] INFO - infrastructure/middleware/logging_middleware.py:42 in dispatch() - [e60c09ed] GET http://127.0.0.1:8080/agent/sessions - Status: 200 - Time: 0.027s
+[2025-08-09 12:22:32] INFO - infrastructure/middleware/logging_middleware.py:27 in dispatch() - [be973ee5] GET http://127.0.0.1:8080/agent/sessions - IP: 127.0.0.1 - User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWeb...
+[2025-08-09 12:22:32] INFO - application/use_cases/auth/get_current_user.py:64 in execute() - User authenticated successfully: 6896a94fb85be59d5ff24da3
+[2025-08-09 12:22:32] INFO - infrastructure/middleware/logging_middleware.py:42 in dispatch() - [be973ee5] GET http://127.0.0.1:8080/agent/sessions - Status: 200 - Time: 0.044s
+[2025-08-09 12:22:32] INFO - infrastructure/middleware/logging_middleware.py:27 in dispatch() - [f718a03e] GET http://127.0.0.1:8080/agent/sessions - IP: 127.0.0.1 - User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWeb...
+[2025-08-09 12:22:32] INFO - application/use_cases/auth/get_current_user.py:64 in execute() - User authenticated successfully: 6896a94fb85be59d5ff24da3
+[2025-08-09 12:22:32] INFO - infrastructure/middleware/logging_middleware.py:42 in dispatch() - [f718a03e] GET http://127.0.0.1:8080/agent/sessions - Status: 200 - Time: 0.037s
+[2025-08-09 12:22:32] INFO - infrastructure/middleware/logging_middleware.py:27 in dispatch() - [5f595328] GET http://127.0.0.1:8080/agent/sessions - IP: 127.0.0.1 - User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWeb...
+[2025-08-09 12:22:32] INFO - application/use_cases/auth/get_current_user.py:64 in execute() - User authenticated successfully: 6896a94fb85be59d5ff24da3
+[2025-08-09 12:22:32] INFO - infrastructure/middleware/logging_middleware.py:42 in dispatch() - [5f595328] GET http://127.0.0.1:8080/agent/sessions - Status: 200 - Time: 0.044s
+[2025-08-09 12:22:32] INFO - infrastructure/middleware/logging_middleware.py:27 in dispatch() - [351b8486] GET http://127.0.0.1:8080/agent/sessions - IP: 127.0.0.1 - User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWeb...
+[2025-08-09 12:22:32] INFO - application/use_cases/auth/get_current_user.py:64 in execute() - User authenticated successfully: 6896a94fb85be59d5ff24da3
+[2025-08-09 12:22:32] INFO - infrastructure/middleware/logging_middleware.py:42 in dispatch() - [351b8486] GET http://127.0.0.1:8080/agent/sessions - Status: 200 - Time: 0.037s
+[2025-08-09 12:22:32] INFO - infrastructure/middleware/logging_middleware.py:27 in dispatch() - [65580420] GET http://127.0.0.1:8080/agent/sessions - IP: 127.0.0.1 - User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWeb...
+[2025-08-09 12:22:33] INFO - application/use_cases/auth/get_current_user.py:64 in execute() - User authenticated successfully: 6896a94fb85be59d5ff24da3
+[2025-08-09 12:22:33] INFO - infrastructure/middleware/logging_middleware.py:42 in dispatch() - [65580420] GET http://127.0.0.1:8080/agent/sessions - Status: 200 - Time: 0.042s
+[2025-08-09 12:22:33] INFO - infrastructure/middleware/logging_middleware.py:27 in dispatch() - [0585e8f0] GET http://127.0.0.1:8080/agent/sessions - IP: 127.0.0.1 - User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWeb...
+[2025-08-09 12:22:33] INFO - application/use_cases/auth/get_current_user.py:64 in execute() - User authenticated successfully: 6896a94fb85be59d5ff24da3
+[2025-08-09 12:22:33] INFO - infrastructure/middleware/logging_middleware.py:42 in dispatch() - [0585e8f0] GET http://127.0.0.1:8080/agent/sessions - Status: 200 - Time: 0.047s
+[2025-08-09 12:22:33] INFO - infrastructure/middleware/logging_middleware.py:27 in dispatch() - [b43cd184] GET http://127.0.0.1:8080/agent/sessions - IP: 127.0.0.1 - User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWeb...
+[2025-08-09 12:22:33] INFO - application/use_cases/auth/get_current_user.py:64 in execute() - User authenticated successfully: 6896a94fb85be59d5ff24da3
+[2025-08-09 12:22:33] INFO - infrastructure/middleware/logging_middleware.py:42 in dispatch() - [b43cd184] GET http://127.0.0.1:8080/agent/sessions - Status: 200 - Time: 0.045s
+[2025-08-09 12:22:33] INFO - infrastructure/middleware/logging_middleware.py:27 in dispatch() - [566080f7] GET http://127.0.0.1:8080/agent/sessions - IP: 127.0.0.1 - User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWeb...
+[2025-08-09 12:22:33] INFO - application/use_cases/auth/get_current_user.py:64 in execute() - User authenticated successfully: 6896a94fb85be59d5ff24da3
+[2025-08-09 12:22:33] INFO - infrastructure/middleware/logging_middleware.py:42 in dispatch() - [566080f7] GET http://127.0.0.1:8080/agent/sessions - Status: 200 - Time: 0.032s
+[2025-08-09 12:22:33] INFO - infrastructure/middleware/logging_middleware.py:27 in dispatch() - [023069ee] GET http://127.0.0.1:8080/agent/sessions - IP: 127.0.0.1 - User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWeb...
+[2025-08-09 12:22:33] INFO - application/use_cases/auth/get_current_user.py:64 in execute() - User authenticated successfully: 6896a94fb85be59d5ff24da3
+[2025-08-09 12:22:33] INFO - infrastructure/middleware/logging_middleware.py:42 in dispatch() - [023069ee] GET http://127.0.0.1:8080/agent/sessions - Status: 200 - Time: 0.030s
+[2025-08-09 12:22:33] INFO - infrastructure/middleware/logging_middleware.py:27 in dispatch() - [5b24d014] GET http://127.0.0.1:8080/agent/sessions - IP: 127.0.0.1 - User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWeb...
+[2025-08-09 12:22:33] INFO - application/use_cases/auth/get_current_user.py:64 in execute() - User authenticated successfully: 6896a94fb85be59d5ff24da3
+[2025-08-09 12:22:33] INFO - infrastructure/middleware/logging_middleware.py:42 in dispatch() - [5b24d014] GET http://127.0.0.1:8080/agent/sessions - Status: 200 - Time: 0.036s
+[2025-08-09 12:22:33] INFO - infrastructure/middleware/logging_middleware.py:27 in dispatch() - [dc4b3255] GET http://127.0.0.1:8080/agent/sessions - IP: 127.0.0.1 - User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWeb...
+[2025-08-09 12:22:33] INFO - application/use_cases/auth/get_current_user.py:64 in execute() - User authenticated successfully: 6896a94fb85be59d5ff24da3
+[2025-08-09 12:22:33] INFO - infrastructure/middleware/logging_middleware.py:42 in dispatch() - [dc4b3255] GET http://127.0.0.1:8080/agent/sessions - Status: 200 - Time: 0.029s
+[2025-08-09 12:22:33] INFO - infrastructure/middleware/logging_middleware.py:27 in dispatch() - [2c071810] GET http://127.0.0.1:8080/agent/sessions - IP: 127.0.0.1 - User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWeb...
+[2025-08-09 12:22:33] INFO - application/use_cases/auth/get_current_user.py:64 in execute() - User authenticated successfully: 6896a94fb85be59d5ff24da3
+[2025-08-09 12:22:33] INFO - infrastructure/middleware/logging_middleware.py:42 in dispatch() - [2c071810] GET http://127.0.0.1:8080/agent/sessions - Status: 200 - Time: 0.030s
+[2025-08-09 12:22:33] INFO - infrastructure/middleware/logging_middleware.py:27 in dispatch() - [b111a039] GET http://127.0.0.1:8080/agent/sessions - IP: 127.0.0.1 - User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWeb...
+[2025-08-09 12:22:33] INFO - application/use_cases/auth/get_current_user.py:64 in execute() - User authenticated successfully: 6896a94fb85be59d5ff24da3
+[2025-08-09 12:22:33] INFO - infrastructure/middleware/logging_middleware.py:42 in dispatch() - [b111a039] GET http://127.0.0.1:8080/agent/sessions - Status: 200 - Time: 0.043s
+[2025-08-09 12:22:33] INFO - infrastructure/middleware/logging_middleware.py:27 in dispatch() - [2feb82cd] GET http://127.0.0.1:8080/agent/sessions - IP: 127.0.0.1 - User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWeb...
+[2025-08-09 12:22:33] INFO - application/use_cases/auth/get_current_user.py:64 in execute() - User authenticated successfully: 6896a94fb85be59d5ff24da3
+[2025-08-09 12:22:33] INFO - infrastructure/middleware/logging_middleware.py:42 in dispatch() - [2feb82cd] GET http://127.0.0.1:8080/agent/sessions - Status: 200 - Time: 0.028s
+[2025-08-09 12:22:33] INFO - infrastructure/middleware/logging_middleware.py:27 in dispatch() - [71fb8998] GET http://127.0.0.1:8080/agent/sessions - IP: 127.0.0.1 - User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWeb...
+[2025-08-09 12:22:33] INFO - application/use_cases/auth/get_current_user.py:64 in execute() - User authenticated successfully: 6896a94fb85be59d5ff24da3
+[2025-08-09 12:22:33] INFO - infrastructure/middleware/logging_middleware.py:42 in dispatch() - [71fb8998] GET http://127.0.0.1:8080/agent/sessions - Status: 200 - Time: 0.034s
+[2025-08-09 12:22:33] INFO - infrastructure/middleware/logging_middleware.py:27 in dispatch() - [beca23b6] GET http://127.0.0.1:8080/agent/sessions - IP: 127.0.0.1 - User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWeb...
+[2025-08-09 12:22:33] INFO - application/use_cases/auth/get_current_user.py:64 in execute() - User authenticated successfully: 6896a94fb85be59d5ff24da3
+[2025-08-09 12:22:33] INFO - infrastructure/middleware/logging_middleware.py:42 in dispatch() - [beca23b6] GET http://127.0.0.1:8080/agent/sessions - Status: 200 - Time: 0.022s
+[2025-08-09 12:22:33] INFO - infrastructure/middleware/logging_middleware.py:27 in dispatch() - [ab92469d] GET http://127.0.0.1:8080/agent/sessions - IP: 127.0.0.1 - User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWeb...
+[2025-08-09 12:22:33] INFO - application/use_cases/auth/get_current_user.py:64 in execute() - User authenticated successfully: 6896a94fb85be59d5ff24da3
+[2025-08-09 12:22:33] INFO - infrastructure/middleware/logging_middleware.py:42 in dispatch() - [ab92469d] GET http://127.0.0.1:8080/agent/sessions - Status: 200 - Time: 0.040s
+[2025-08-09 12:22:33] INFO - infrastructure/middleware/logging_middleware.py:27 in dispatch() - [182158aa] GET http://127.0.0.1:8080/agent/sessions - IP: 127.0.0.1 - User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWeb...
+[2025-08-09 12:22:33] INFO - application/use_cases/auth/get_current_user.py:64 in execute() - User authenticated successfully: 6896a94fb85be59d5ff24da3
+[2025-08-09 12:22:33] INFO - infrastructure/middleware/logging_middleware.py:42 in dispatch() - [182158aa] GET http://127.0.0.1:8080/agent/sessions - Status: 200 - Time: 0.035s
+[2025-08-09 12:22:33] INFO - infrastructure/middleware/logging_middleware.py:27 in dispatch() - [e76965b2] GET http://127.0.0.1:8080/agent/sessions - IP: 127.0.0.1 - User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWeb...
+[2025-08-09 12:22:33] INFO - application/use_cases/auth/get_current_user.py:64 in execute() - User authenticated successfully: 6896a94fb85be59d5ff24da3
+[2025-08-09 12:22:33] INFO - infrastructure/middleware/logging_middleware.py:42 in dispatch() - [e76965b2] GET http://127.0.0.1:8080/agent/sessions - Status: 200 - Time: 0.027s
+[2025-08-09 12:22:33] INFO - infrastructure/middleware/logging_middleware.py:27 in dispatch() - [2820ff11] GET http://127.0.0.1:8080/agent/sessions - IP: 127.0.0.1 - User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWeb...
+[2025-08-09 12:22:33] INFO - application/use_cases/auth/get_current_user.py:64 in execute() - User authenticated successfully: 6896a94fb85be59d5ff24da3
+[2025-08-09 12:22:33] INFO - infrastructure/middleware/logging_middleware.py:42 in dispatch() - [2820ff11] GET http://127.0.0.1:8080/agent/sessions - Status: 200 - Time: 0.028s
+[2025-08-09 12:22:33] INFO - infrastructure/middleware/logging_middleware.py:27 in dispatch() - [0fcafb67] GET http://127.0.0.1:8080/agent/sessions - IP: 127.0.0.1 - User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWeb...
+[2025-08-09 12:22:33] INFO - application/use_cases/auth/get_current_user.py:64 in execute() - User authenticated successfully: 6896a94fb85be59d5ff24da3
+[2025-08-09 12:22:33] INFO - infrastructure/middleware/logging_middleware.py:42 in dispatch() - [0fcafb67] GET http://127.0.0.1:8080/agent/sessions - Status: 200 - Time: 0.025s
+[2025-08-09 12:22:33] INFO - infrastructure/middleware/logging_middleware.py:27 in dispatch() - [a8d4e9de] GET http://127.0.0.1:8080/agent/sessions - IP: 127.0.0.1 - User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWeb...
+[2025-08-09 12:22:33] INFO - application/use_cases/auth/get_current_user.py:64 in execute() - User authenticated successfully: 6896a94fb85be59d5ff24da3
+[2025-08-09 12:22:33] INFO - infrastructure/middleware/logging_middleware.py:42 in dispatch() - [a8d4e9de] GET http://127.0.0.1:8080/agent/sessions - Status: 200 - Time: 0.023s
+[2025-08-09 12:22:33] INFO - infrastructure/middleware/logging_middleware.py:27 in dispatch() - [9dc04955] GET http://127.0.0.1:8080/agent/sessions - IP: 127.0.0.1 - User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWeb...
+[2025-08-09 12:22:33] INFO - application/use_cases/auth/get_current_user.py:64 in execute() - User authenticated successfully: 6896a94fb85be59d5ff24da3
+[2025-08-09 12:22:33] INFO - infrastructure/middleware/logging_middleware.py:42 in dispatch() - [9dc04955] GET http://127.0.0.1:8080/agent/sessions - Status: 200 - Time: 0.036s
+[2025-08-09 12:22:33] INFO - infrastructure/middleware/logging_middleware.py:27 in dispatch() - [d5b5580e] GET http://127.0.0.1:8080/agent/sessions - IP: 127.0.0.1 - User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWeb...
+[2025-08-09 12:22:33] INFO - application/use_cases/auth/get_current_user.py:64 in execute() - User authenticated successfully: 6896a94fb85be59d5ff24da3
+[2025-08-09 12:22:33] INFO - infrastructure/middleware/logging_middleware.py:42 in dispatch() - [d5b5580e] GET http://127.0.0.1:8080/agent/sessions - Status: 200 - Time: 0.032s
+[2025-08-09 12:22:33] INFO - infrastructure/middleware/logging_middleware.py:27 in dispatch() - [3cd1fcf1] GET http://127.0.0.1:8080/agent/sessions - IP: 127.0.0.1 - User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWeb...
+[2025-08-09 12:22:33] INFO - application/use_cases/auth/get_current_user.py:64 in execute() - User authenticated successfully: 6896a94fb85be59d5ff24da3
+[2025-08-09 12:22:33] INFO - infrastructure/middleware/logging_middleware.py:42 in dispatch() - [3cd1fcf1] GET http://127.0.0.1:8080/agent/sessions - Status: 200 - Time: 0.035s
+[2025-08-09 12:22:33] INFO - infrastructure/middleware/logging_middleware.py:27 in dispatch() - [52d778a8] GET http://127.0.0.1:8080/agent/sessions - IP: 127.0.0.1 - User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWeb...
+[2025-08-09 12:22:34] INFO - application/use_cases/auth/get_current_user.py:64 in execute() - User authenticated successfully: 6896a94fb85be59d5ff24da3
+[2025-08-09 12:22:34] INFO - infrastructure/middleware/logging_middleware.py:42 in dispatch() - [52d778a8] GET http://127.0.0.1:8080/agent/sessions - Status: 200 - Time: 0.033s
+[2025-08-09 12:22:34] INFO - infrastructure/middleware/logging_middleware.py:27 in dispatch() - [8a3cd9c4] GET http://127.0.0.1:8080/agent/sessions - IP: 127.0.0.1 - User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWeb...
+[2025-08-09 12:22:34] INFO - application/use_cases/auth/get_current_user.py:64 in execute() - User authenticated successfully: 6896a94fb85be59d5ff24da3
+[2025-08-09 12:22:34] INFO - infrastructure/middleware/logging_middleware.py:42 in dispatch() - [8a3cd9c4] GET http://127.0.0.1:8080/agent/sessions - Status: 200 - Time: 0.040s
+[2025-08-09 12:22:34] INFO - infrastructure/middleware/logging_middleware.py:27 in dispatch() - [554085c8] GET http://127.0.0.1:8080/agent/sessions - IP: 127.0.0.1 - User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWeb...
+[2025-08-09 12:22:34] INFO - application/use_cases/auth/get_current_user.py:64 in execute() - User authenticated successfully: 6896a94fb85be59d5ff24da3
+[2025-08-09 12:22:34] INFO - infrastructure/middleware/logging_middleware.py:42 in dispatch() - [554085c8] GET http://127.0.0.1:8080/agent/sessions - Status: 200 - Time: 0.024s
+[2025-08-09 12:22:34] INFO - infrastructure/middleware/logging_middleware.py:27 in dispatch() - [932bc3a2] GET http://127.0.0.1:8080/agent/sessions - IP: 127.0.0.1 - User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWeb...
+[2025-08-09 12:22:34] INFO - application/use_cases/auth/get_current_user.py:64 in execute() - User authenticated successfully: 6896a94fb85be59d5ff24da3
+[2025-08-09 12:22:34] INFO - infrastructure/middleware/logging_middleware.py:42 in dispatch() - [932bc3a2] GET http://127.0.0.1:8080/agent/sessions - Status: 200 - Time: 0.027s
+[2025-08-09 12:22:34] INFO - infrastructure/middleware/logging_middleware.py:27 in dispatch() - [c4091ecd] GET http://127.0.0.1:8080/agent/sessions - IP: 127.0.0.1 - User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWeb...
+[2025-08-09 12:22:34] INFO - application/use_cases/auth/get_current_user.py:64 in execute() - User authenticated successfully: 6896a94fb85be59d5ff24da3
+[2025-08-09 12:22:34] INFO - infrastructure/middleware/logging_middleware.py:42 in dispatch() - [c4091ecd] GET http://127.0.0.1:8080/agent/sessions - Status: 200 - Time: 0.034s
+[2025-08-09 12:22:34] INFO - infrastructure/middleware/logging_middleware.py:27 in dispatch() - [845cea70] GET http://127.0.0.1:8080/agent/sessions - IP: 127.0.0.1 - User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWeb...
+[2025-08-09 12:22:34] INFO - application/use_cases/auth/get_current_user.py:64 in execute() - User authenticated successfully: 6896a94fb85be59d5ff24da3
+[2025-08-09 12:22:34] INFO - infrastructure/middleware/logging_middleware.py:42 in dispatch() - [845cea70] GET http://127.0.0.1:8080/agent/sessions - Status: 200 - Time: 0.034s
+[2025-08-09 12:22:34] INFO - infrastructure/middleware/logging_middleware.py:27 in dispatch() - [91b555d9] GET http://127.0.0.1:8080/agent/sessions - IP: 127.0.0.1 - User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWeb...
+[2025-08-09 12:22:34] INFO - application/use_cases/auth/get_current_user.py:64 in execute() - User authenticated successfully: 6896a94fb85be59d5ff24da3
+[2025-08-09 12:22:34] INFO - infrastructure/middleware/logging_middleware.py:42 in dispatch() - [91b555d9] GET http://127.0.0.1:8080/agent/sessions - Status: 200 - Time: 0.029s
+[2025-08-09 12:22:35] INFO - infrastructure/middleware/logging_middleware.py:27 in dispatch() - [2df477cd] GET http://127.0.0.1:8080/agent/sessions/20250809152047/messages - IP: 127.0.0.1 - User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWeb...
+[2025-08-09 12:22:35] INFO - application/use_cases/auth/get_current_user.py:64 in execute() - User authenticated successfully: 6896a94fb85be59d5ff24da3
+[2025-08-09 12:22:35] INFO - infrastructure/middleware/logging_middleware.py:42 in dispatch() - [2df477cd] GET http://127.0.0.1:8080/agent/sessions/20250809152047/messages - Status: 200 - Time: 0.043s
+[2025-08-09 12:22:38] INFO - infrastructure/middleware/logging_middleware.py:27 in dispatch() - [b77d0ea6] GET http://127.0.0.1:8080/agent/sessions - IP: 127.0.0.1 - User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWeb...
+[2025-08-09 12:22:38] INFO - application/use_cases/auth/get_current_user.py:64 in execute() - User authenticated successfully: 6896a94fb85be59d5ff24da3
+[2025-08-09 12:22:38] INFO - infrastructure/middleware/logging_middleware.py:42 in dispatch() - [b77d0ea6] GET http://127.0.0.1:8080/agent/sessions - Status: 200 - Time: 0.034s
+[2025-08-09 12:25:02] INFO - infrastructure/middleware/logging_middleware.py:27 in dispatch() - [febb172e] GET http://localhost:8080/docs - IP: 127.0.0.1 - User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWeb...
+[2025-08-09 12:25:02] INFO - infrastructure/middleware/logging_middleware.py:42 in dispatch() - [febb172e] GET http://localhost:8080/docs - Status: 200 - Time: 0.002s
+[2025-08-09 12:25:02] INFO - infrastructure/middleware/logging_middleware.py:27 in dispatch() - [4ffd5582] GET http://localhost:8080/openapi.json - IP: 127.0.0.1 - User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWeb...
+[2025-08-09 12:25:03] INFO - infrastructure/middleware/logging_middleware.py:42 in dispatch() - [4ffd5582] GET http://localhost:8080/openapi.json - Status: 200 - Time: 0.135s
+[2025-08-09 12:26:03] INFO - infrastructure/middleware/logging_middleware.py:27 in dispatch() - [f551a2ba] GET http://localhost:8080/app-info/ - IP: 127.0.0.1 - User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWeb...
+[2025-08-09 12:26:03] INFO - api/http/routes/app_info_routes.py:18 in get_app_info() - Fetching app info
+[2025-08-09 12:26:03] INFO - infrastructure/db/repositories/app_info_repository.py:19 in get_app_info() - Fetching app info from Beanie
+[2025-08-09 12:26:03] WARNING - infrastructure/db/repositories/app_info_repository.py:22 in get_app_info() - Beanie is not initialized; returning no app info
+[2025-08-09 12:26:03] WARNING - api/http/common/exception_handler.py:20 in handle_domain_exception() - [app_info_not_found] App information not found - Path: http://localhost:8080/app-info/
+[2025-08-09 12:26:03] INFO - infrastructure/middleware/logging_middleware.py:42 in dispatch() - [f551a2ba] GET http://localhost:8080/app-info/ - Status: 404 - Time: 0.022s
+[2025-08-09 12:27:50] INFO - infrastructure/middleware/logging_middleware.py:27 in dispatch() - [2126922d] GET http://127.0.0.1:8080/agent/sessions - IP: 127.0.0.1 - User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWeb...
+[2025-08-09 12:27:50] INFO - infrastructure/middleware/logging_middleware.py:27 in dispatch() - [b482b036] OPTIONS http://127.0.0.1:8080/auth/me - IP: 127.0.0.1 - User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWeb...
+[2025-08-09 12:27:50] INFO - infrastructure/middleware/logging_middleware.py:42 in dispatch() - [b482b036] OPTIONS http://127.0.0.1:8080/auth/me - Status: 200 - Time: 0.001s
+[2025-08-09 12:27:50] INFO - infrastructure/middleware/logging_middleware.py:27 in dispatch() - [fa2d604c] OPTIONS http://127.0.0.1:8080/auth/me - IP: 127.0.0.1 - User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWeb...
+[2025-08-09 12:27:50] INFO - infrastructure/middleware/logging_middleware.py:27 in dispatch() - [345fdcdf] GET http://127.0.0.1:8080/agent/sessions/20250809152047/messages - IP: 127.0.0.1 - User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWeb...
+[2025-08-09 12:27:50] INFO - infrastructure/middleware/logging_middleware.py:27 in dispatch() - [a7e96c00] GET http://127.0.0.1:8080/auth/me - IP: 127.0.0.1 - User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWeb...
+[2025-08-09 12:27:50] INFO - infrastructure/middleware/logging_middleware.py:42 in dispatch() - [fa2d604c] OPTIONS http://127.0.0.1:8080/auth/me - Status: 200 - Time: 0.010s
+[2025-08-09 12:27:50] INFO - application/use_cases/auth/get_current_user.py:64 in execute() - User authenticated successfully: 6896a94fb85be59d5ff24da3
+[2025-08-09 12:27:50] INFO - application/use_cases/auth/get_current_user.py:64 in execute() - User authenticated successfully: 6896a94fb85be59d5ff24da3
+[2025-08-09 12:27:50] INFO - api/http/routes/auth_routes.py:70 in get_current_user_info() - Get current user info for: lesquel1319@gmail.com
+[2025-08-09 12:27:50] INFO - application/use_cases/auth/get_current_user.py:64 in execute() - User authenticated successfully: 6896a94fb85be59d5ff24da3
+[2025-08-09 12:27:50] INFO - infrastructure/middleware/logging_middleware.py:42 in dispatch() - [a7e96c00] GET http://127.0.0.1:8080/auth/me - Status: 200 - Time: 0.062s
+[2025-08-09 12:27:50] INFO - infrastructure/middleware/logging_middleware.py:42 in dispatch() - [2126922d] GET http://127.0.0.1:8080/agent/sessions - Status: 200 - Time: 0.089s
+[2025-08-09 12:27:50] INFO - infrastructure/middleware/logging_middleware.py:27 in dispatch() - [8b1ab735] GET http://127.0.0.1:8080/auth/me - IP: 127.0.0.1 - User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWeb...
+[2025-08-09 12:27:50] INFO - infrastructure/middleware/logging_middleware.py:27 in dispatch() - [05456565] GET http://127.0.0.1:8080/agent/sessions - IP: 127.0.0.1 - User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWeb...
+[2025-08-09 12:27:50] INFO - infrastructure/middleware/logging_middleware.py:42 in dispatch() - [345fdcdf] GET http://127.0.0.1:8080/agent/sessions/20250809152047/messages - Status: 200 - Time: 0.085s
+[2025-08-09 12:27:50] INFO - application/use_cases/auth/get_current_user.py:64 in execute() - User authenticated successfully: 6896a94fb85be59d5ff24da3
+[2025-08-09 12:27:50] INFO - api/http/routes/auth_routes.py:70 in get_current_user_info() - Get current user info for: lesquel1319@gmail.com
+[2025-08-09 12:27:50] INFO - application/use_cases/auth/get_current_user.py:64 in execute() - User authenticated successfully: 6896a94fb85be59d5ff24da3
+[2025-08-09 12:27:50] INFO - infrastructure/middleware/logging_middleware.py:42 in dispatch() - [8b1ab735] GET http://127.0.0.1:8080/auth/me - Status: 200 - Time: 0.058s
+[2025-08-09 12:27:50] INFO - infrastructure/middleware/logging_middleware.py:42 in dispatch() - [05456565] GET http://127.0.0.1:8080/agent/sessions - Status: 200 - Time: 0.057s
+[2025-08-09 12:28:03] INFO - infrastructure/middleware/logging_middleware.py:27 in dispatch() - [fb3a0be1] GET http://127.0.0.1:8080/agent/sessions - IP: 127.0.0.1 - User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWeb...
+[2025-08-09 12:28:03] INFO - application/use_cases/auth/get_current_user.py:64 in execute() - User authenticated successfully: 6896a94fb85be59d5ff24da3
+[2025-08-09 12:28:03] INFO - infrastructure/middleware/logging_middleware.py:42 in dispatch() - [fb3a0be1] GET http://127.0.0.1:8080/agent/sessions - Status: 200 - Time: 0.028s
+[2025-08-09 12:28:04] INFO - infrastructure/middleware/logging_middleware.py:27 in dispatch() - [c87fed8c] GET http://127.0.0.1:8080/agent/sessions/20250809152047/messages - IP: 127.0.0.1 - User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWeb...
+[2025-08-09 12:28:04] INFO - infrastructure/middleware/logging_middleware.py:27 in dispatch() - [a5c37cdb] GET http://127.0.0.1:8080/agent/sessions - IP: 127.0.0.1 - User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWeb...
+[2025-08-09 12:28:04] INFO - application/use_cases/auth/get_current_user.py:64 in execute() - User authenticated successfully: 6896a94fb85be59d5ff24da3
+[2025-08-09 12:28:04] INFO - application/use_cases/auth/get_current_user.py:64 in execute() - User authenticated successfully: 6896a94fb85be59d5ff24da3
+[2025-08-09 12:28:04] INFO - infrastructure/middleware/logging_middleware.py:42 in dispatch() - [c87fed8c] GET http://127.0.0.1:8080/agent/sessions/20250809152047/messages - Status: 200 - Time: 0.074s
+[2025-08-09 12:28:04] INFO - infrastructure/middleware/logging_middleware.py:42 in dispatch() - [a5c37cdb] GET http://127.0.0.1:8080/agent/sessions - Status: 200 - Time: 0.078s
+[2025-08-09 12:28:05] INFO - infrastructure/middleware/logging_middleware.py:27 in dispatch() - [567d1fdc] GET http://127.0.0.1:8080/agent/sessions - IP: 127.0.0.1 - User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWeb...
+[2025-08-09 12:28:05] INFO - application/use_cases/auth/get_current_user.py:64 in execute() - User authenticated successfully: 6896a94fb85be59d5ff24da3
+[2025-08-09 12:28:05] INFO - infrastructure/middleware/logging_middleware.py:42 in dispatch() - [567d1fdc] GET http://127.0.0.1:8080/agent/sessions - Status: 200 - Time: 0.042s
+[2025-08-09 12:31:25] INFO - infrastructure/middleware/logging_middleware.py:27 in dispatch() - [88731fd2] GET http://127.0.0.1:8080/app-info - IP: 127.0.0.1 - User-Agent: node...
+[2025-08-09 12:31:25] INFO - infrastructure/middleware/logging_middleware.py:42 in dispatch() - [88731fd2] GET http://127.0.0.1:8080/app-info - Status: 307 - Time: 0.001s
+[2025-08-09 12:31:25] INFO - infrastructure/middleware/logging_middleware.py:27 in dispatch() - [c4d90a92] GET http://127.0.0.1:8080/app-info/ - IP: 127.0.0.1 - User-Agent: node...
+[2025-08-09 12:31:25] INFO - api/http/routes/app_info_routes.py:18 in get_app_info() - Fetching app info
+[2025-08-09 12:31:25] INFO - infrastructure/db/repositories/app_info_repository.py:19 in get_app_info() - Fetching app info from Beanie
+[2025-08-09 12:31:25] WARNING - infrastructure/db/repositories/app_info_repository.py:22 in get_app_info() - Beanie is not initialized; returning no app info
+[2025-08-09 12:31:25] WARNING - api/http/common/exception_handler.py:20 in handle_domain_exception() - [app_info_not_found] App information not found - Path: http://127.0.0.1:8080/app-info/
+[2025-08-09 12:31:25] INFO - infrastructure/middleware/logging_middleware.py:42 in dispatch() - [c4d90a92] GET http://127.0.0.1:8080/app-info/ - Status: 404 - Time: 0.032s
+[2025-08-09 12:31:26] INFO - infrastructure/middleware/logging_middleware.py:27 in dispatch() - [bf04af7f] OPTIONS http://127.0.0.1:8080/app-info - IP: 127.0.0.1 - User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWeb...
+[2025-08-09 12:31:26] INFO - infrastructure/middleware/logging_middleware.py:42 in dispatch() - [bf04af7f] OPTIONS http://127.0.0.1:8080/app-info - Status: 200 - Time: 0.000s
+[2025-08-09 12:31:26] INFO - infrastructure/middleware/logging_middleware.py:27 in dispatch() - [415a0dd1] GET http://127.0.0.1:8080/app-info - IP: 127.0.0.1 - User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWeb...
+[2025-08-09 12:31:26] INFO - infrastructure/middleware/logging_middleware.py:42 in dispatch() - [415a0dd1] GET http://127.0.0.1:8080/app-info - Status: 307 - Time: 0.001s
+[2025-08-09 12:31:26] INFO - infrastructure/middleware/logging_middleware.py:27 in dispatch() - [e41bacf7] OPTIONS http://127.0.0.1:8080/app-info/ - IP: 127.0.0.1 - User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWeb...
+[2025-08-09 12:31:26] INFO - infrastructure/middleware/logging_middleware.py:42 in dispatch() - [e41bacf7] OPTIONS http://127.0.0.1:8080/app-info/ - Status: 200 - Time: 0.000s
+[2025-08-09 12:31:26] INFO - infrastructure/middleware/logging_middleware.py:27 in dispatch() - [23331a0d] GET http://127.0.0.1:8080/app-info/ - IP: 127.0.0.1 - User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWeb...
+[2025-08-09 12:31:26] INFO - api/http/routes/app_info_routes.py:18 in get_app_info() - Fetching app info
+[2025-08-09 12:31:26] INFO - infrastructure/db/repositories/app_info_repository.py:19 in get_app_info() - Fetching app info from Beanie
+[2025-08-09 12:31:26] WARNING - infrastructure/db/repositories/app_info_repository.py:22 in get_app_info() - Beanie is not initialized; returning no app info
+[2025-08-09 12:31:26] WARNING - api/http/common/exception_handler.py:20 in handle_domain_exception() - [app_info_not_found] App information not found - Path: http://127.0.0.1:8080/app-info/
+[2025-08-09 12:31:26] INFO - infrastructure/middleware/logging_middleware.py:42 in dispatch() - [23331a0d] GET http://127.0.0.1:8080/app-info/ - Status: 404 - Time: 0.034s
+[2025-08-09 12:31:26] INFO - infrastructure/middleware/logging_middleware.py:27 in dispatch() - [42a07111] GET http://127.0.0.1:8080/agent/sessions - IP: 127.0.0.1 - User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWeb...
+[2025-08-09 12:31:26] INFO - infrastructure/middleware/logging_middleware.py:27 in dispatch() - [52cfa99c] GET http://127.0.0.1:8080/auth/me - IP: 127.0.0.1 - User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWeb...
+[2025-08-09 12:31:26] INFO - application/use_cases/auth/get_current_user.py:64 in execute() - User authenticated successfully: 6896a94fb85be59d5ff24da3
+[2025-08-09 12:31:26] INFO - application/use_cases/auth/get_current_user.py:64 in execute() - User authenticated successfully: 6896a94fb85be59d5ff24da3
+[2025-08-09 12:31:26] INFO - api/http/routes/auth_routes.py:70 in get_current_user_info() - Get current user info for: lesquel1319@gmail.com
+[2025-08-09 12:31:26] INFO - infrastructure/middleware/logging_middleware.py:42 in dispatch() - [52cfa99c] GET http://127.0.0.1:8080/auth/me - Status: 200 - Time: 0.046s
+[2025-08-09 12:31:26] INFO - infrastructure/middleware/logging_middleware.py:42 in dispatch() - [42a07111] GET http://127.0.0.1:8080/agent/sessions - Status: 200 - Time: 0.057s
+[2025-08-09 12:31:26] INFO - infrastructure/middleware/logging_middleware.py:27 in dispatch() - [291760ac] GET http://127.0.0.1:8080/auth/me - IP: 127.0.0.1 - User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWeb...
+[2025-08-09 12:31:26] INFO - infrastructure/middleware/logging_middleware.py:27 in dispatch() - [1ae2f2e7] GET http://127.0.0.1:8080/agent/sessions - IP: 127.0.0.1 - User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWeb...
+[2025-08-09 12:31:26] INFO - application/use_cases/auth/get_current_user.py:64 in execute() - User authenticated successfully: 6896a94fb85be59d5ff24da3
+[2025-08-09 12:31:26] INFO - api/http/routes/auth_routes.py:70 in get_current_user_info() - Get current user info for: lesquel1319@gmail.com
+[2025-08-09 12:31:26] INFO - application/use_cases/auth/get_current_user.py:64 in execute() - User authenticated successfully: 6896a94fb85be59d5ff24da3
+[2025-08-09 12:31:26] INFO - infrastructure/middleware/logging_middleware.py:42 in dispatch() - [291760ac] GET http://127.0.0.1:8080/auth/me - Status: 200 - Time: 0.211s
+[2025-08-09 12:31:26] INFO - infrastructure/middleware/logging_middleware.py:42 in dispatch() - [1ae2f2e7] GET http://127.0.0.1:8080/agent/sessions - Status: 200 - Time: 0.220s
+[2025-08-09 12:31:46] INFO - infrastructure/middleware/logging_middleware.py:27 in dispatch() - [17ea09ff] GET http://127.0.0.1:8080/app-info - IP: 127.0.0.1 - User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWeb...
+[2025-08-09 12:31:46] INFO - infrastructure/middleware/logging_middleware.py:42 in dispatch() - [17ea09ff] GET http://127.0.0.1:8080/app-info - Status: 307 - Time: 0.002s
+[2025-08-09 12:31:47] INFO - infrastructure/middleware/logging_middleware.py:27 in dispatch() - [3d2c7930] GET http://127.0.0.1:8080/app-info/ - IP: 127.0.0.1 - User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWeb...
+[2025-08-09 12:31:47] INFO - api/http/routes/app_info_routes.py:18 in get_app_info() - Fetching app info
+[2025-08-09 12:31:47] INFO - infrastructure/db/repositories/app_info_repository.py:19 in get_app_info() - Fetching app info from Beanie
+[2025-08-09 12:31:47] WARNING - infrastructure/db/repositories/app_info_repository.py:22 in get_app_info() - Beanie is not initialized; returning no app info
+[2025-08-09 12:31:47] WARNING - api/http/common/exception_handler.py:20 in handle_domain_exception() - [app_info_not_found] App information not found - Path: http://127.0.0.1:8080/app-info/
+[2025-08-09 12:31:47] INFO - infrastructure/middleware/logging_middleware.py:42 in dispatch() - [3d2c7930] GET http://127.0.0.1:8080/app-info/ - Status: 404 - Time: 0.014s
+[2025-08-09 12:31:47] INFO - infrastructure/middleware/logging_middleware.py:27 in dispatch() - [900d52e7] GET http://127.0.0.1:8080/agent/sessions - IP: 127.0.0.1 - User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWeb...
+[2025-08-09 12:31:47] INFO - infrastructure/middleware/logging_middleware.py:27 in dispatch() - [d1d5256c] GET http://127.0.0.1:8080/auth/me - IP: 127.0.0.1 - User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWeb...
+[2025-08-09 12:31:47] INFO - application/use_cases/auth/get_current_user.py:64 in execute() - User authenticated successfully: 6896a94fb85be59d5ff24da3
+[2025-08-09 12:31:47] INFO - application/use_cases/auth/get_current_user.py:64 in execute() - User authenticated successfully: 6896a94fb85be59d5ff24da3
+[2025-08-09 12:31:47] INFO - api/http/routes/auth_routes.py:70 in get_current_user_info() - Get current user info for: lesquel1319@gmail.com
+[2025-08-09 12:31:47] INFO - infrastructure/middleware/logging_middleware.py:42 in dispatch() - [d1d5256c] GET http://127.0.0.1:8080/auth/me - Status: 200 - Time: 0.035s
+[2025-08-09 12:31:47] INFO - infrastructure/middleware/logging_middleware.py:42 in dispatch() - [900d52e7] GET http://127.0.0.1:8080/agent/sessions - Status: 200 - Time: 0.043s
+[2025-08-09 12:31:47] INFO - infrastructure/middleware/logging_middleware.py:27 in dispatch() - [50b0081b] GET http://127.0.0.1:8080/auth/me - IP: 127.0.0.1 - User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWeb...
+[2025-08-09 12:31:47] INFO - infrastructure/middleware/logging_middleware.py:27 in dispatch() - [1323c9f4] GET http://127.0.0.1:8080/agent/sessions - IP: 127.0.0.1 - User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWeb...
+[2025-08-09 12:31:47] INFO - application/use_cases/auth/get_current_user.py:64 in execute() - User authenticated successfully: 6896a94fb85be59d5ff24da3
+[2025-08-09 12:31:47] INFO - api/http/routes/auth_routes.py:70 in get_current_user_info() - Get current user info for: lesquel1319@gmail.com
+[2025-08-09 12:31:47] INFO - application/use_cases/auth/get_current_user.py:64 in execute() - User authenticated successfully: 6896a94fb85be59d5ff24da3
+[2025-08-09 12:31:47] INFO - infrastructure/middleware/logging_middleware.py:42 in dispatch() - [50b0081b] GET http://127.0.0.1:8080/auth/me - Status: 200 - Time: 0.045s
+[2025-08-09 12:31:47] INFO - infrastructure/middleware/logging_middleware.py:42 in dispatch() - [1323c9f4] GET http://127.0.0.1:8080/agent/sessions - Status: 200 - Time: 0.047s
+[2025-08-09 12:31:55] INFO - infrastructure/middleware/logging_middleware.py:27 in dispatch() - [ed8c83c4] GET http://127.0.0.1:8080/agent/sessions - IP: 127.0.0.1 - User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWeb...
+[2025-08-09 12:31:55] INFO - infrastructure/middleware/logging_middleware.py:27 in dispatch() - [2ccfdabb] GET http://127.0.0.1:8080/auth/me - IP: 127.0.0.1 - User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWeb...
+[2025-08-09 12:31:55] INFO - application/use_cases/auth/get_current_user.py:64 in execute() - User authenticated successfully: 6896a94fb85be59d5ff24da3
+[2025-08-09 12:31:55] INFO - application/use_cases/auth/get_current_user.py:64 in execute() - User authenticated successfully: 6896a94fb85be59d5ff24da3
+[2025-08-09 12:31:55] INFO - api/http/routes/auth_routes.py:70 in get_current_user_info() - Get current user info for: lesquel1319@gmail.com
+[2025-08-09 12:31:55] INFO - infrastructure/middleware/logging_middleware.py:42 in dispatch() - [2ccfdabb] GET http://127.0.0.1:8080/auth/me - Status: 200 - Time: 0.033s
+[2025-08-09 12:31:55] INFO - infrastructure/middleware/logging_middleware.py:42 in dispatch() - [ed8c83c4] GET http://127.0.0.1:8080/agent/sessions - Status: 200 - Time: 0.039s
+[2025-08-09 12:31:55] INFO - infrastructure/middleware/logging_middleware.py:27 in dispatch() - [332fbbd2] GET http://127.0.0.1:8080/auth/me - IP: 127.0.0.1 - User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWeb...
+[2025-08-09 12:31:55] INFO - infrastructure/middleware/logging_middleware.py:27 in dispatch() - [129939f0] GET http://127.0.0.1:8080/agent/sessions - IP: 127.0.0.1 - User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWeb...
+[2025-08-09 12:31:55] INFO - application/use_cases/auth/get_current_user.py:64 in execute() - User authenticated successfully: 6896a94fb85be59d5ff24da3
+[2025-08-09 12:31:55] INFO - api/http/routes/auth_routes.py:70 in get_current_user_info() - Get current user info for: lesquel1319@gmail.com
+[2025-08-09 12:31:55] INFO - application/use_cases/auth/get_current_user.py:64 in execute() - User authenticated successfully: 6896a94fb85be59d5ff24da3
+[2025-08-09 12:31:55] INFO - infrastructure/middleware/logging_middleware.py:42 in dispatch() - [332fbbd2] GET http://127.0.0.1:8080/auth/me - Status: 200 - Time: 0.025s
+[2025-08-09 12:31:55] INFO - infrastructure/middleware/logging_middleware.py:42 in dispatch() - [129939f0] GET http://127.0.0.1:8080/agent/sessions - Status: 200 - Time: 0.025s
+[2025-08-09 12:33:32] INFO - infrastructure/middleware/logging_middleware.py:27 in dispatch() - [e393bc01] GET http://127.0.0.1:8080/app-info - IP: 127.0.0.1 - User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWeb...
+[2025-08-09 12:33:32] INFO - infrastructure/middleware/logging_middleware.py:42 in dispatch() - [e393bc01] GET http://127.0.0.1:8080/app-info - Status: 307 - Time: 0.001s
+[2025-08-09 12:33:33] INFO - infrastructure/middleware/logging_middleware.py:27 in dispatch() - [c833551b] GET http://127.0.0.1:8080/app-info/ - IP: 127.0.0.1 - User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWeb...
+[2025-08-09 12:33:33] INFO - api/http/routes/app_info_routes.py:18 in get_app_info() - Fetching app info
+[2025-08-09 12:33:33] INFO - infrastructure/db/repositories/app_info_repository.py:19 in get_app_info() - Fetching app info from Beanie
+[2025-08-09 12:33:33] WARNING - infrastructure/db/repositories/app_info_repository.py:22 in get_app_info() - Beanie is not initialized; returning no app info
+[2025-08-09 12:33:33] WARNING - api/http/common/exception_handler.py:20 in handle_domain_exception() - [app_info_not_found] App information not found - Path: http://127.0.0.1:8080/app-info/
+[2025-08-09 12:33:33] INFO - infrastructure/middleware/logging_middleware.py:42 in dispatch() - [c833551b] GET http://127.0.0.1:8080/app-info/ - Status: 404 - Time: 0.017s
+[2025-08-09 12:33:33] INFO - infrastructure/middleware/logging_middleware.py:27 in dispatch() - [e8f323f9] GET http://127.0.0.1:8080/agent/sessions - IP: 127.0.0.1 - User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWeb...
+[2025-08-09 12:33:33] INFO - infrastructure/middleware/logging_middleware.py:27 in dispatch() - [ec682bf6] GET http://127.0.0.1:8080/auth/me - IP: 127.0.0.1 - User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWeb...
+[2025-08-09 12:33:33] INFO - application/use_cases/auth/get_current_user.py:64 in execute() - User authenticated successfully: 6896a94fb85be59d5ff24da3
+[2025-08-09 12:33:33] INFO - application/use_cases/auth/get_current_user.py:64 in execute() - User authenticated successfully: 6896a94fb85be59d5ff24da3
+[2025-08-09 12:33:33] INFO - api/http/routes/auth_routes.py:70 in get_current_user_info() - Get current user info for: lesquel1319@gmail.com
+[2025-08-09 12:33:33] INFO - infrastructure/middleware/logging_middleware.py:42 in dispatch() - [ec682bf6] GET http://127.0.0.1:8080/auth/me - Status: 200 - Time: 0.046s
+[2025-08-09 12:33:33] INFO - infrastructure/middleware/logging_middleware.py:42 in dispatch() - [e8f323f9] GET http://127.0.0.1:8080/agent/sessions - Status: 200 - Time: 0.058s
+[2025-08-09 12:33:33] INFO - infrastructure/middleware/logging_middleware.py:27 in dispatch() - [f1da05d1] GET http://127.0.0.1:8080/auth/me - IP: 127.0.0.1 - User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWeb...
+[2025-08-09 12:33:33] INFO - infrastructure/middleware/logging_middleware.py:27 in dispatch() - [e11a8d88] GET http://127.0.0.1:8080/agent/sessions - IP: 127.0.0.1 - User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWeb...
+[2025-08-09 12:33:33] INFO - application/use_cases/auth/get_current_user.py:64 in execute() - User authenticated successfully: 6896a94fb85be59d5ff24da3
+[2025-08-09 12:33:33] INFO - api/http/routes/auth_routes.py:70 in get_current_user_info() - Get current user info for: lesquel1319@gmail.com
+[2025-08-09 12:33:33] INFO - application/use_cases/auth/get_current_user.py:64 in execute() - User authenticated successfully: 6896a94fb85be59d5ff24da3
+[2025-08-09 12:33:33] INFO - infrastructure/middleware/logging_middleware.py:42 in dispatch() - [f1da05d1] GET http://127.0.0.1:8080/auth/me - Status: 200 - Time: 0.151s
+[2025-08-09 12:33:33] INFO - infrastructure/middleware/logging_middleware.py:42 in dispatch() - [e11a8d88] GET http://127.0.0.1:8080/agent/sessions - Status: 200 - Time: 0.082s
+[2025-08-09 12:36:56] INFO - infrastructure/middleware/logging_middleware.py:27 in dispatch() - [02a592a9] GET http://127.0.0.1:8080/app-info - IP: 127.0.0.1 - User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWeb...
+[2025-08-09 12:36:56] INFO - infrastructure/middleware/logging_middleware.py:42 in dispatch() - [02a592a9] GET http://127.0.0.1:8080/app-info - Status: 307 - Time: 0.001s
+[2025-08-09 12:36:56] INFO - infrastructure/middleware/logging_middleware.py:27 in dispatch() - [af182f88] GET http://127.0.0.1:8080/app-info/ - IP: 127.0.0.1 - User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWeb...
+[2025-08-09 12:36:56] INFO - api/http/routes/app_info_routes.py:18 in get_app_info() - Fetching app info
+[2025-08-09 12:36:56] INFO - infrastructure/db/repositories/app_info_repository.py:19 in get_app_info() - Fetching app info from Beanie
+[2025-08-09 12:36:56] WARNING - infrastructure/db/repositories/app_info_repository.py:22 in get_app_info() - Beanie is not initialized; returning no app info
+[2025-08-09 12:36:56] WARNING - api/http/common/exception_handler.py:20 in handle_domain_exception() - [app_info_not_found] App information not found - Path: http://127.0.0.1:8080/app-info/
+[2025-08-09 12:36:56] INFO - infrastructure/middleware/logging_middleware.py:42 in dispatch() - [af182f88] GET http://127.0.0.1:8080/app-info/ - Status: 404 - Time: 0.012s
+[2025-08-09 12:36:56] INFO - infrastructure/middleware/logging_middleware.py:27 in dispatch() - [7dc2fa75] GET http://127.0.0.1:8080/agent/sessions - IP: 127.0.0.1 - User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWeb...
+[2025-08-09 12:36:56] INFO - infrastructure/middleware/logging_middleware.py:27 in dispatch() - [8d7b9865] GET http://127.0.0.1:8080/auth/me - IP: 127.0.0.1 - User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWeb...
+[2025-08-09 12:36:56] INFO - application/use_cases/auth/get_current_user.py:64 in execute() - User authenticated successfully: 6896a94fb85be59d5ff24da3
+[2025-08-09 12:36:56] INFO - application/use_cases/auth/get_current_user.py:64 in execute() - User authenticated successfully: 6896a94fb85be59d5ff24da3
+[2025-08-09 12:36:56] INFO - api/http/routes/auth_routes.py:70 in get_current_user_info() - Get current user info for: lesquel1319@gmail.com
+[2025-08-09 12:36:56] INFO - infrastructure/middleware/logging_middleware.py:42 in dispatch() - [8d7b9865] GET http://127.0.0.1:8080/auth/me - Status: 200 - Time: 0.034s
+[2025-08-09 12:36:56] INFO - infrastructure/middleware/logging_middleware.py:42 in dispatch() - [7dc2fa75] GET http://127.0.0.1:8080/agent/sessions - Status: 200 - Time: 0.042s
+[2025-08-09 12:36:56] INFO - infrastructure/middleware/logging_middleware.py:27 in dispatch() - [52967dd4] GET http://127.0.0.1:8080/auth/me - IP: 127.0.0.1 - User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWeb...
+[2025-08-09 12:36:56] INFO - infrastructure/middleware/logging_middleware.py:27 in dispatch() - [616d68af] GET http://127.0.0.1:8080/agent/sessions - IP: 127.0.0.1 - User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWeb...
+[2025-08-09 12:36:56] INFO - application/use_cases/auth/get_current_user.py:64 in execute() - User authenticated successfully: 6896a94fb85be59d5ff24da3
+[2025-08-09 12:36:56] INFO - api/http/routes/auth_routes.py:70 in get_current_user_info() - Get current user info for: lesquel1319@gmail.com
+[2025-08-09 12:36:56] INFO - application/use_cases/auth/get_current_user.py:64 in execute() - User authenticated successfully: 6896a94fb85be59d5ff24da3
+[2025-08-09 12:36:56] INFO - infrastructure/middleware/logging_middleware.py:42 in dispatch() - [52967dd4] GET http://127.0.0.1:8080/auth/me - Status: 200 - Time: 0.056s
+[2025-08-09 12:36:56] INFO - infrastructure/middleware/logging_middleware.py:42 in dispatch() - [616d68af] GET http://127.0.0.1:8080/agent/sessions - Status: 200 - Time: 0.059s
+[2025-08-09 12:39:26] INFO - infrastructure/middleware/logging_middleware.py:27 in dispatch() - [013a39a6] GET http://127.0.0.1:8080/app-info - IP: 127.0.0.1 - User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWeb...
+[2025-08-09 12:39:26] INFO - infrastructure/middleware/logging_middleware.py:42 in dispatch() - [013a39a6] GET http://127.0.0.1:8080/app-info - Status: 307 - Time: 0.001s
+[2025-08-09 12:39:26] INFO - infrastructure/middleware/logging_middleware.py:27 in dispatch() - [453d8206] GET http://127.0.0.1:8080/agent/sessions - IP: 127.0.0.1 - User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWeb...
+[2025-08-09 12:39:26] INFO - application/use_cases/auth/get_current_user.py:64 in execute() - User authenticated successfully: 6896a94fb85be59d5ff24da3
+[2025-08-09 12:39:26] INFO - infrastructure/middleware/logging_middleware.py:27 in dispatch() - [4063b237] GET http://127.0.0.1:8080/auth/me - IP: 127.0.0.1 - User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWeb...
+[2025-08-09 12:39:26] INFO - infrastructure/middleware/logging_middleware.py:42 in dispatch() - [453d8206] GET http://127.0.0.1:8080/agent/sessions - Status: 200 - Time: 0.057s
+[2025-08-09 12:39:26] INFO - infrastructure/middleware/logging_middleware.py:27 in dispatch() - [8e97b03d] GET http://127.0.0.1:8080/agent/sessions - IP: 127.0.0.1 - User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWeb...
+[2025-08-09 12:39:26] INFO - application/use_cases/auth/get_current_user.py:64 in execute() - User authenticated successfully: 6896a94fb85be59d5ff24da3
+[2025-08-09 12:39:26] INFO - api/http/routes/auth_routes.py:70 in get_current_user_info() - Get current user info for: lesquel1319@gmail.com
+[2025-08-09 12:39:26] INFO - infrastructure/middleware/logging_middleware.py:42 in dispatch() - [4063b237] GET http://127.0.0.1:8080/auth/me - Status: 200 - Time: 0.044s
+[2025-08-09 12:39:26] INFO - infrastructure/middleware/logging_middleware.py:27 in dispatch() - [2031d65a] GET http://127.0.0.1:8080/app-info/ - IP: 127.0.0.1 - User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWeb...
+[2025-08-09 12:39:26] INFO - infrastructure/middleware/logging_middleware.py:27 in dispatch() - [2c7e02d8] GET http://127.0.0.1:8080/auth/me - IP: 127.0.0.1 - User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWeb...
+[2025-08-09 12:39:26] INFO - application/use_cases/auth/get_current_user.py:64 in execute() - User authenticated successfully: 6896a94fb85be59d5ff24da3
+[2025-08-09 12:39:26] INFO - infrastructure/middleware/logging_middleware.py:42 in dispatch() - [8e97b03d] GET http://127.0.0.1:8080/agent/sessions - Status: 200 - Time: 0.074s
+[2025-08-09 12:39:26] INFO - api/http/routes/app_info_routes.py:18 in get_app_info() - Fetching app info
+[2025-08-09 12:39:26] INFO - infrastructure/db/repositories/app_info_repository.py:19 in get_app_info() - Fetching app info from Beanie
+[2025-08-09 12:39:26] WARNING - infrastructure/db/repositories/app_info_repository.py:22 in get_app_info() - Beanie is not initialized; returning no app info
+[2025-08-09 12:39:26] WARNING - api/http/common/exception_handler.py:20 in handle_domain_exception() - [app_info_not_found] App information not found - Path: http://127.0.0.1:8080/app-info/
+[2025-08-09 12:39:26] INFO - infrastructure/middleware/logging_middleware.py:42 in dispatch() - [2031d65a] GET http://127.0.0.1:8080/app-info/ - Status: 404 - Time: 0.035s
+[2025-08-09 12:39:26] INFO - application/use_cases/auth/get_current_user.py:64 in execute() - User authenticated successfully: 6896a94fb85be59d5ff24da3
+[2025-08-09 12:39:26] INFO - api/http/routes/auth_routes.py:70 in get_current_user_info() - Get current user info for: lesquel1319@gmail.com
+[2025-08-09 12:39:26] INFO - infrastructure/middleware/logging_middleware.py:42 in dispatch() - [2c7e02d8] GET http://127.0.0.1:8080/auth/me - Status: 200 - Time: 0.052s
+[2025-08-09 12:41:18] INFO - infrastructure/middleware/logging_middleware.py:27 in dispatch() - [167713e5] GET http://127.0.0.1:8080/app-info - IP: 127.0.0.1 - User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWeb...
+[2025-08-09 12:41:18] INFO - infrastructure/middleware/logging_middleware.py:42 in dispatch() - [167713e5] GET http://127.0.0.1:8080/app-info - Status: 307 - Time: 0.001s
+[2025-08-09 12:41:18] INFO - infrastructure/middleware/logging_middleware.py:27 in dispatch() - [6f87e373] GET http://127.0.0.1:8080/agent/sessions - IP: 127.0.0.1 - User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWeb...
+[2025-08-09 12:41:18] INFO - infrastructure/middleware/logging_middleware.py:27 in dispatch() - [847ae88a] GET http://127.0.0.1:8080/auth/me - IP: 127.0.0.1 - User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWeb...
+[2025-08-09 12:41:18] INFO - application/use_cases/auth/get_current_user.py:64 in execute() - User authenticated successfully: 6896a94fb85be59d5ff24da3
+[2025-08-09 12:41:18] INFO - application/use_cases/auth/get_current_user.py:64 in execute() - User authenticated successfully: 6896a94fb85be59d5ff24da3
+[2025-08-09 12:41:18] INFO - api/http/routes/auth_routes.py:70 in get_current_user_info() - Get current user info for: lesquel1319@gmail.com
+[2025-08-09 12:41:18] INFO - infrastructure/middleware/logging_middleware.py:42 in dispatch() - [847ae88a] GET http://127.0.0.1:8080/auth/me - Status: 200 - Time: 0.061s
+[2025-08-09 12:41:18] INFO - infrastructure/middleware/logging_middleware.py:27 in dispatch() - [27313334] GET http://127.0.0.1:8080/app-info/ - IP: 127.0.0.1 - User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWeb...
+[2025-08-09 12:41:18] INFO - infrastructure/middleware/logging_middleware.py:42 in dispatch() - [6f87e373] GET http://127.0.0.1:8080/agent/sessions - Status: 200 - Time: 0.089s
+[2025-08-09 12:41:18] INFO - infrastructure/middleware/logging_middleware.py:27 in dispatch() - [96de8342] GET http://127.0.0.1:8080/auth/me - IP: 127.0.0.1 - User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWeb...
+[2025-08-09 12:41:18] INFO - infrastructure/middleware/logging_middleware.py:27 in dispatch() - [0eb0b8cf] GET http://127.0.0.1:8080/agent/sessions - IP: 127.0.0.1 - User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWeb...
+[2025-08-09 12:41:18] INFO - api/http/routes/app_info_routes.py:18 in get_app_info() - Fetching app info
+[2025-08-09 12:41:18] INFO - infrastructure/db/repositories/app_info_repository.py:19 in get_app_info() - Fetching app info from Beanie
+[2025-08-09 12:41:18] WARNING - infrastructure/db/repositories/app_info_repository.py:22 in get_app_info() - Beanie is not initialized; returning no app info
+[2025-08-09 12:41:18] WARNING - api/http/common/exception_handler.py:20 in handle_domain_exception() - [app_info_not_found] App information not found - Path: http://127.0.0.1:8080/app-info/
+[2025-08-09 12:41:18] INFO - infrastructure/middleware/logging_middleware.py:42 in dispatch() - [27313334] GET http://127.0.0.1:8080/app-info/ - Status: 404 - Time: 0.071s
+[2025-08-09 12:41:18] INFO - application/use_cases/auth/get_current_user.py:64 in execute() - User authenticated successfully: 6896a94fb85be59d5ff24da3
+[2025-08-09 12:41:18] INFO - api/http/routes/auth_routes.py:70 in get_current_user_info() - Get current user info for: lesquel1319@gmail.com
+[2025-08-09 12:41:18] INFO - application/use_cases/auth/get_current_user.py:64 in execute() - User authenticated successfully: 6896a94fb85be59d5ff24da3
+[2025-08-09 12:41:18] INFO - infrastructure/middleware/logging_middleware.py:42 in dispatch() - [96de8342] GET http://127.0.0.1:8080/auth/me - Status: 200 - Time: 0.104s
+[2025-08-09 12:41:18] INFO - infrastructure/middleware/logging_middleware.py:42 in dispatch() - [0eb0b8cf] GET http://127.0.0.1:8080/agent/sessions - Status: 200 - Time: 0.100s
+[2025-08-09 12:42:41] INFO - infrastructure/middleware/logging_middleware.py:27 in dispatch() - [7e4b8223] GET http://127.0.0.1:8080/app-info - IP: 127.0.0.1 - User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWeb...
+[2025-08-09 12:42:41] INFO - infrastructure/middleware/logging_middleware.py:42 in dispatch() - [7e4b8223] GET http://127.0.0.1:8080/app-info - Status: 307 - Time: 0.002s
+[2025-08-09 12:42:41] INFO - infrastructure/middleware/logging_middleware.py:27 in dispatch() - [6e119ca7] GET http://127.0.0.1:8080/agent/sessions - IP: 127.0.0.1 - User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWeb...
+[2025-08-09 12:42:41] INFO - infrastructure/middleware/logging_middleware.py:27 in dispatch() - [38087a2a] GET http://127.0.0.1:8080/auth/me - IP: 127.0.0.1 - User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWeb...
+[2025-08-09 12:42:41] INFO - application/use_cases/auth/get_current_user.py:64 in execute() - User authenticated successfully: 6896a94fb85be59d5ff24da3
+[2025-08-09 12:42:41] INFO - application/use_cases/auth/get_current_user.py:64 in execute() - User authenticated successfully: 6896a94fb85be59d5ff24da3
+[2025-08-09 12:42:41] INFO - api/http/routes/auth_routes.py:70 in get_current_user_info() - Get current user info for: lesquel1319@gmail.com
+[2025-08-09 12:42:41] INFO - infrastructure/middleware/logging_middleware.py:42 in dispatch() - [38087a2a] GET http://127.0.0.1:8080/auth/me - Status: 200 - Time: 0.062s
+[2025-08-09 12:42:41] INFO - infrastructure/middleware/logging_middleware.py:42 in dispatch() - [6e119ca7] GET http://127.0.0.1:8080/agent/sessions - Status: 200 - Time: 0.071s
+[2025-08-09 12:42:41] INFO - infrastructure/middleware/logging_middleware.py:27 in dispatch() - [ddb1aae6] GET http://127.0.0.1:8080/auth/me - IP: 127.0.0.1 - User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWeb...
+[2025-08-09 12:42:41] INFO - infrastructure/middleware/logging_middleware.py:27 in dispatch() - [432d5502] GET http://127.0.0.1:8080/agent/sessions - IP: 127.0.0.1 - User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWeb...
+[2025-08-09 12:42:41] INFO - infrastructure/middleware/logging_middleware.py:27 in dispatch() - [2475a594] GET http://127.0.0.1:8080/app-info/ - IP: 127.0.0.1 - User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWeb...
+[2025-08-09 12:42:41] INFO - api/http/routes/app_info_routes.py:18 in get_app_info() - Fetching app info
+[2025-08-09 12:42:41] INFO - infrastructure/db/repositories/app_info_repository.py:19 in get_app_info() - Fetching app info from Beanie
+[2025-08-09 12:42:41] WARNING - infrastructure/db/repositories/app_info_repository.py:22 in get_app_info() - Beanie is not initialized; returning no app info
+[2025-08-09 12:42:41] WARNING - api/http/common/exception_handler.py:20 in handle_domain_exception() - [app_info_not_found] App information not found - Path: http://127.0.0.1:8080/app-info/
+[2025-08-09 12:42:41] INFO - application/use_cases/auth/get_current_user.py:64 in execute() - User authenticated successfully: 6896a94fb85be59d5ff24da3
+[2025-08-09 12:42:41] INFO - api/http/routes/auth_routes.py:70 in get_current_user_info() - Get current user info for: lesquel1319@gmail.com
+[2025-08-09 12:42:41] INFO - application/use_cases/auth/get_current_user.py:64 in execute() - User authenticated successfully: 6896a94fb85be59d5ff24da3
+[2025-08-09 12:42:41] INFO - infrastructure/middleware/logging_middleware.py:42 in dispatch() - [2475a594] GET http://127.0.0.1:8080/app-info/ - Status: 404 - Time: 0.048s
+[2025-08-09 12:42:41] INFO - infrastructure/middleware/logging_middleware.py:42 in dispatch() - [ddb1aae6] GET http://127.0.0.1:8080/auth/me - Status: 200 - Time: 0.062s
+[2025-08-09 12:42:41] INFO - infrastructure/middleware/logging_middleware.py:42 in dispatch() - [432d5502] GET http://127.0.0.1:8080/agent/sessions - Status: 200 - Time: 0.066s
+[2025-08-09 12:44:21] INFO - infrastructure/middleware/logging_middleware.py:27 in dispatch() - [fa6b88c2] GET http://127.0.0.1:8080/agent/sessions/20250809152047/messages - IP: 127.0.0.1 - User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWeb...
+[2025-08-09 12:44:21] INFO - infrastructure/middleware/logging_middleware.py:27 in dispatch() - [d8e56ae9] GET http://127.0.0.1:8080/agent/sessions - IP: 127.0.0.1 - User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWeb...
+[2025-08-09 12:44:21] INFO - application/use_cases/auth/get_current_user.py:64 in execute() - User authenticated successfully: 6896a94fb85be59d5ff24da3
+[2025-08-09 12:44:21] INFO - application/use_cases/auth/get_current_user.py:64 in execute() - User authenticated successfully: 6896a94fb85be59d5ff24da3
+[2025-08-09 12:44:21] INFO - infrastructure/middleware/logging_middleware.py:42 in dispatch() - [fa6b88c2] GET http://127.0.0.1:8080/agent/sessions/20250809152047/messages - Status: 200 - Time: 0.293s
+[2025-08-09 12:44:21] INFO - infrastructure/middleware/logging_middleware.py:42 in dispatch() - [d8e56ae9] GET http://127.0.0.1:8080/agent/sessions - Status: 200 - Time: 0.442s
+[2025-08-09 12:44:25] INFO - infrastructure/middleware/logging_middleware.py:27 in dispatch() - [e39c0607] GET http://127.0.0.1:8080/agent/sessions - IP: 127.0.0.1 - User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWeb...
+[2025-08-09 12:44:25] INFO - application/use_cases/auth/get_current_user.py:64 in execute() - User authenticated successfully: 6896a94fb85be59d5ff24da3
+[2025-08-09 12:44:25] INFO - infrastructure/middleware/logging_middleware.py:42 in dispatch() - [e39c0607] GET http://127.0.0.1:8080/agent/sessions - Status: 200 - Time: 0.036s
+[2025-08-09 12:44:30] INFO - infrastructure/middleware/logging_middleware.py:27 in dispatch() - [9069b4b2] GET http://127.0.0.1:8080/agent/sessions - IP: 127.0.0.1 - User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWeb...
+[2025-08-09 12:44:30] INFO - application/use_cases/auth/get_current_user.py:64 in execute() - User authenticated successfully: 6896a94fb85be59d5ff24da3
+[2025-08-09 12:44:30] INFO - infrastructure/middleware/logging_middleware.py:42 in dispatch() - [9069b4b2] GET http://127.0.0.1:8080/agent/sessions - Status: 200 - Time: 0.041s
+[2025-08-09 12:58:09] INFO - infrastructure/middleware/logging_middleware.py:27 in dispatch() - [26eb6435] GET http://127.0.0.1:8080/app-info - IP: 127.0.0.1 - User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWeb...
+[2025-08-09 12:58:09] INFO - infrastructure/middleware/logging_middleware.py:42 in dispatch() - [26eb6435] GET http://127.0.0.1:8080/app-info - Status: 307 - Time: 0.005s
+[2025-08-09 12:58:09] INFO - infrastructure/middleware/logging_middleware.py:27 in dispatch() - [e9c47f76] GET http://127.0.0.1:8080/app-info/ - IP: 127.0.0.1 - User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWeb...
+[2025-08-09 12:58:09] INFO - api/http/routes/app_info_routes.py:18 in get_app_info() - Fetching app info
+[2025-08-09 12:58:09] INFO - infrastructure/db/repositories/app_info_repository.py:19 in get_app_info() - Fetching app info from Beanie
+[2025-08-09 12:58:09] WARNING - infrastructure/db/repositories/app_info_repository.py:22 in get_app_info() - Beanie is not initialized; returning no app info
+[2025-08-09 12:58:09] WARNING - api/http/common/exception_handler.py:20 in handle_domain_exception() - [app_info_not_found] App information not found - Path: http://127.0.0.1:8080/app-info/
+[2025-08-09 12:58:09] INFO - infrastructure/middleware/logging_middleware.py:42 in dispatch() - [e9c47f76] GET http://127.0.0.1:8080/app-info/ - Status: 404 - Time: 0.023s
+[2025-08-09 12:58:09] INFO - infrastructure/middleware/logging_middleware.py:27 in dispatch() - [735f69f3] GET http://127.0.0.1:8080/agent/sessions - IP: 127.0.0.1 - User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWeb...
+[2025-08-09 12:58:09] INFO - infrastructure/middleware/logging_middleware.py:27 in dispatch() - [1941660e] GET http://127.0.0.1:8080/auth/me - IP: 127.0.0.1 - User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWeb...
+[2025-08-09 12:58:09] INFO - application/use_cases/auth/get_current_user.py:64 in execute() - User authenticated successfully: 6896a94fb85be59d5ff24da3
+[2025-08-09 12:58:09] INFO - application/use_cases/auth/get_current_user.py:64 in execute() - User authenticated successfully: 6896a94fb85be59d5ff24da3
+[2025-08-09 12:58:09] INFO - api/http/routes/auth_routes.py:70 in get_current_user_info() - Get current user info for: lesquel1319@gmail.com
+[2025-08-09 12:58:09] INFO - infrastructure/middleware/logging_middleware.py:42 in dispatch() - [1941660e] GET http://127.0.0.1:8080/auth/me - Status: 200 - Time: 0.026s
+[2025-08-09 12:58:09] INFO - infrastructure/middleware/logging_middleware.py:42 in dispatch() - [735f69f3] GET http://127.0.0.1:8080/agent/sessions - Status: 200 - Time: 0.050s
+[2025-08-09 12:58:09] INFO - infrastructure/middleware/logging_middleware.py:27 in dispatch() - [61e7febb] GET http://127.0.0.1:8080/auth/me - IP: 127.0.0.1 - User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWeb...
+[2025-08-09 12:58:09] INFO - infrastructure/middleware/logging_middleware.py:27 in dispatch() - [9017b5c3] GET http://127.0.0.1:8080/agent/sessions - IP: 127.0.0.1 - User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWeb...
+[2025-08-09 12:58:09] INFO - infrastructure/middleware/logging_middleware.py:27 in dispatch() - [a83275c7] GET http://127.0.0.1:8080/agent/sessions/20250809152047/messages - IP: 127.0.0.1 - User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWeb...
+[2025-08-09 12:58:09] INFO - application/use_cases/auth/get_current_user.py:64 in execute() - User authenticated successfully: 6896a94fb85be59d5ff24da3
+[2025-08-09 12:58:09] INFO - api/http/routes/auth_routes.py:70 in get_current_user_info() - Get current user info for: lesquel1319@gmail.com
+[2025-08-09 12:58:09] INFO - application/use_cases/auth/get_current_user.py:64 in execute() - User authenticated successfully: 6896a94fb85be59d5ff24da3
+[2025-08-09 12:58:09] INFO - application/use_cases/auth/get_current_user.py:64 in execute() - User authenticated successfully: 6896a94fb85be59d5ff24da3
+[2025-08-09 12:58:09] INFO - infrastructure/middleware/logging_middleware.py:42 in dispatch() - [61e7febb] GET http://127.0.0.1:8080/auth/me - Status: 200 - Time: 0.044s
+[2025-08-09 12:58:09] INFO - infrastructure/middleware/logging_middleware.py:42 in dispatch() - [9017b5c3] GET http://127.0.0.1:8080/agent/sessions - Status: 200 - Time: 0.043s
+[2025-08-09 12:58:09] INFO - infrastructure/middleware/logging_middleware.py:42 in dispatch() - [a83275c7] GET http://127.0.0.1:8080/agent/sessions/20250809152047/messages - Status: 200 - Time: 0.045s
+[2025-08-09 13:06:47] INFO - infrastructure/middleware/logging_middleware.py:27 in dispatch() - [699a3e9b] GET http://127.0.0.1:8080/app-info - IP: 127.0.0.1 - User-Agent: node...
+[2025-08-09 13:06:47] INFO - infrastructure/middleware/logging_middleware.py:27 in dispatch() - [8af76fe4] GET http://127.0.0.1:8080/app-info - IP: 127.0.0.1 - User-Agent: node...
+[2025-08-09 13:06:47] INFO - infrastructure/middleware/logging_middleware.py:42 in dispatch() - [699a3e9b] GET http://127.0.0.1:8080/app-info - Status: 307 - Time: 0.066s
+[2025-08-09 13:06:47] INFO - infrastructure/middleware/logging_middleware.py:42 in dispatch() - [8af76fe4] GET http://127.0.0.1:8080/app-info - Status: 307 - Time: 0.065s
+[2025-08-09 13:06:47] INFO - infrastructure/middleware/logging_middleware.py:27 in dispatch() - [e0154c7b] GET http://127.0.0.1:8080/app-info - IP: 127.0.0.1 - User-Agent: node...
+[2025-08-09 13:06:47] INFO - infrastructure/middleware/logging_middleware.py:27 in dispatch() - [518a3ce4] GET http://127.0.0.1:8080/app-info/ - IP: 127.0.0.1 - User-Agent: node...
+[2025-08-09 13:06:47] INFO - infrastructure/middleware/logging_middleware.py:27 in dispatch() - [d37681e9] GET http://127.0.0.1:8080/app-info/ - IP: 127.0.0.1 - User-Agent: node...
+[2025-08-09 13:06:47] INFO - infrastructure/middleware/logging_middleware.py:42 in dispatch() - [e0154c7b] GET http://127.0.0.1:8080/app-info - Status: 307 - Time: 0.074s
+[2025-08-09 13:06:47] INFO - infrastructure/middleware/logging_middleware.py:27 in dispatch() - [323a9190] GET http://127.0.0.1:8080/app-info/ - IP: 127.0.0.1 - User-Agent: node...
+[2025-08-09 13:06:47] INFO - api/http/routes/app_info_routes.py:18 in get_app_info() - Fetching app info
+[2025-08-09 13:06:47] INFO - infrastructure/db/repositories/app_info_repository.py:19 in get_app_info() - Fetching app info from Beanie
+[2025-08-09 13:06:47] WARNING - infrastructure/db/repositories/app_info_repository.py:22 in get_app_info() - Beanie is not initialized; returning no app info
+[2025-08-09 13:06:47] WARNING - api/http/common/exception_handler.py:20 in handle_domain_exception() - [app_info_not_found] App information not found - Path: http://127.0.0.1:8080/app-info/
+[2025-08-09 13:06:47] INFO - api/http/routes/app_info_routes.py:18 in get_app_info() - Fetching app info
+[2025-08-09 13:06:47] INFO - infrastructure/db/repositories/app_info_repository.py:19 in get_app_info() - Fetching app info from Beanie
+[2025-08-09 13:06:47] WARNING - infrastructure/db/repositories/app_info_repository.py:22 in get_app_info() - Beanie is not initialized; returning no app info
+[2025-08-09 13:06:47] WARNING - api/http/common/exception_handler.py:20 in handle_domain_exception() - [app_info_not_found] App information not found - Path: http://127.0.0.1:8080/app-info/
+[2025-08-09 13:06:47] INFO - infrastructure/middleware/logging_middleware.py:27 in dispatch() - [641774af] GET http://127.0.0.1:8080/app-info - IP: 127.0.0.1 - User-Agent: node...
+[2025-08-09 13:06:47] INFO - infrastructure/middleware/logging_middleware.py:42 in dispatch() - [518a3ce4] GET http://127.0.0.1:8080/app-info/ - Status: 404 - Time: 0.195s
+[2025-08-09 13:06:47] INFO - infrastructure/middleware/logging_middleware.py:42 in dispatch() - [d37681e9] GET http://127.0.0.1:8080/app-info/ - Status: 404 - Time: 0.188s
+[2025-08-09 13:06:47] INFO - infrastructure/middleware/logging_middleware.py:42 in dispatch() - [641774af] GET http://127.0.0.1:8080/app-info - Status: 307 - Time: 0.016s
+[2025-08-09 13:06:47] INFO - api/http/routes/app_info_routes.py:18 in get_app_info() - Fetching app info
+[2025-08-09 13:06:47] INFO - infrastructure/db/repositories/app_info_repository.py:19 in get_app_info() - Fetching app info from Beanie
+[2025-08-09 13:06:47] WARNING - infrastructure/db/repositories/app_info_repository.py:22 in get_app_info() - Beanie is not initialized; returning no app info
+[2025-08-09 13:06:47] WARNING - api/http/common/exception_handler.py:20 in handle_domain_exception() - [app_info_not_found] App information not found - Path: http://127.0.0.1:8080/app-info/
+[2025-08-09 13:06:47] INFO - infrastructure/middleware/logging_middleware.py:42 in dispatch() - [323a9190] GET http://127.0.0.1:8080/app-info/ - Status: 404 - Time: 0.115s
+[2025-08-09 13:06:47] INFO - infrastructure/middleware/logging_middleware.py:27 in dispatch() - [5fc35c7b] GET http://127.0.0.1:8080/app-info/ - IP: 127.0.0.1 - User-Agent: node...
+[2025-08-09 13:06:47] INFO - api/http/routes/app_info_routes.py:18 in get_app_info() - Fetching app info
+[2025-08-09 13:06:47] INFO - infrastructure/db/repositories/app_info_repository.py:19 in get_app_info() - Fetching app info from Beanie
+[2025-08-09 13:06:47] WARNING - infrastructure/db/repositories/app_info_repository.py:22 in get_app_info() - Beanie is not initialized; returning no app info
+[2025-08-09 13:06:47] WARNING - api/http/common/exception_handler.py:20 in handle_domain_exception() - [app_info_not_found] App information not found - Path: http://127.0.0.1:8080/app-info/
+[2025-08-09 13:06:47] INFO - infrastructure/middleware/logging_middleware.py:42 in dispatch() - [5fc35c7b] GET http://127.0.0.1:8080/app-info/ - Status: 404 - Time: 0.066s
+[2025-08-09 13:06:48] INFO - infrastructure/middleware/logging_middleware.py:27 in dispatch() - [50d4abd2] GET http://127.0.0.1:8080/app-info - IP: 127.0.0.1 - User-Agent: node...
+[2025-08-09 13:06:48] INFO - infrastructure/middleware/logging_middleware.py:42 in dispatch() - [50d4abd2] GET http://127.0.0.1:8080/app-info - Status: 307 - Time: 0.001s
+[2025-08-09 13:06:48] INFO - infrastructure/middleware/logging_middleware.py:27 in dispatch() - [cc933c80] GET http://127.0.0.1:8080/app-info/ - IP: 127.0.0.1 - User-Agent: node...
+[2025-08-09 13:06:48] INFO - api/http/routes/app_info_routes.py:18 in get_app_info() - Fetching app info
+[2025-08-09 13:06:48] INFO - infrastructure/db/repositories/app_info_repository.py:19 in get_app_info() - Fetching app info from Beanie
+[2025-08-09 13:06:48] WARNING - infrastructure/db/repositories/app_info_repository.py:22 in get_app_info() - Beanie is not initialized; returning no app info
+[2025-08-09 13:06:48] WARNING - api/http/common/exception_handler.py:20 in handle_domain_exception() - [app_info_not_found] App information not found - Path: http://127.0.0.1:8080/app-info/
+[2025-08-09 13:06:48] INFO - infrastructure/middleware/logging_middleware.py:42 in dispatch() - [cc933c80] GET http://127.0.0.1:8080/app-info/ - Status: 404 - Time: 0.017s
+[2025-08-09 13:16:45] INFO - infrastructure/middleware/logging_middleware.py:27 in dispatch() - [522249d0] GET http://127.0.0.1:8080/app-info - IP: 127.0.0.1 - User-Agent: node...
+[2025-08-09 13:16:45] INFO - infrastructure/middleware/logging_middleware.py:27 in dispatch() - [b7b45c76] GET http://127.0.0.1:8080/app-info - IP: 127.0.0.1 - User-Agent: node...
+[2025-08-09 13:16:45] INFO - infrastructure/middleware/logging_middleware.py:27 in dispatch() - [0a43e974] GET http://127.0.0.1:8080/app-info - IP: 127.0.0.1 - User-Agent: node...
+[2025-08-09 13:16:45] INFO - infrastructure/middleware/logging_middleware.py:27 in dispatch() - [af70940d] GET http://127.0.0.1:8080/app-info - IP: 127.0.0.1 - User-Agent: node...
+[2025-08-09 13:16:45] INFO - infrastructure/middleware/logging_middleware.py:42 in dispatch() - [522249d0] GET http://127.0.0.1:8080/app-info - Status: 307 - Time: 0.021s
+[2025-08-09 13:16:45] INFO - infrastructure/middleware/logging_middleware.py:42 in dispatch() - [b7b45c76] GET http://127.0.0.1:8080/app-info - Status: 307 - Time: 0.022s
+[2025-08-09 13:16:45] INFO - infrastructure/middleware/logging_middleware.py:42 in dispatch() - [0a43e974] GET http://127.0.0.1:8080/app-info - Status: 307 - Time: 0.016s
+[2025-08-09 13:16:45] INFO - infrastructure/middleware/logging_middleware.py:42 in dispatch() - [af70940d] GET http://127.0.0.1:8080/app-info - Status: 307 - Time: 0.016s
+[2025-08-09 13:16:45] INFO - infrastructure/middleware/logging_middleware.py:27 in dispatch() - [e39a14d1] GET http://127.0.0.1:8080/app-info/ - IP: 127.0.0.1 - User-Agent: node...
+[2025-08-09 13:16:45] INFO - infrastructure/middleware/logging_middleware.py:27 in dispatch() - [ad95d8dc] GET http://127.0.0.1:8080/app-info/ - IP: 127.0.0.1 - User-Agent: node...
+[2025-08-09 13:16:45] INFO - infrastructure/middleware/logging_middleware.py:27 in dispatch() - [3f02276d] GET http://127.0.0.1:8080/app-info/ - IP: 127.0.0.1 - User-Agent: node...
+[2025-08-09 13:16:45] INFO - infrastructure/middleware/logging_middleware.py:27 in dispatch() - [4cb25379] GET http://127.0.0.1:8080/app-info/ - IP: 127.0.0.1 - User-Agent: node...
+[2025-08-09 13:16:45] INFO - api/http/routes/app_info_routes.py:18 in get_app_info() - Fetching app info
+[2025-08-09 13:16:45] INFO - infrastructure/db/repositories/app_info_repository.py:19 in get_app_info() - Fetching app info from Beanie
+[2025-08-09 13:16:45] WARNING - infrastructure/db/repositories/app_info_repository.py:22 in get_app_info() - Beanie is not initialized; returning no app info
+[2025-08-09 13:16:45] WARNING - api/http/common/exception_handler.py:20 in handle_domain_exception() - [app_info_not_found] App information not found - Path: http://127.0.0.1:8080/app-info/
+[2025-08-09 13:16:45] INFO - api/http/routes/app_info_routes.py:18 in get_app_info() - Fetching app info
+[2025-08-09 13:16:45] INFO - infrastructure/db/repositories/app_info_repository.py:19 in get_app_info() - Fetching app info from Beanie
+[2025-08-09 13:16:45] WARNING - infrastructure/db/repositories/app_info_repository.py:22 in get_app_info() - Beanie is not initialized; returning no app info
+[2025-08-09 13:16:45] WARNING - api/http/common/exception_handler.py:20 in handle_domain_exception() - [app_info_not_found] App information not found - Path: http://127.0.0.1:8080/app-info/
+[2025-08-09 13:16:45] INFO - infrastructure/middleware/logging_middleware.py:42 in dispatch() - [e39a14d1] GET http://127.0.0.1:8080/app-info/ - Status: 404 - Time: 0.065s
+[2025-08-09 13:16:45] INFO - api/http/routes/app_info_routes.py:18 in get_app_info() - Fetching app info
+[2025-08-09 13:16:45] INFO - infrastructure/db/repositories/app_info_repository.py:19 in get_app_info() - Fetching app info from Beanie
+[2025-08-09 13:16:45] WARNING - infrastructure/db/repositories/app_info_repository.py:22 in get_app_info() - Beanie is not initialized; returning no app info
+[2025-08-09 13:16:45] WARNING - api/http/common/exception_handler.py:20 in handle_domain_exception() - [app_info_not_found] App information not found - Path: http://127.0.0.1:8080/app-info/
+[2025-08-09 13:16:45] INFO - infrastructure/middleware/logging_middleware.py:42 in dispatch() - [ad95d8dc] GET http://127.0.0.1:8080/app-info/ - Status: 404 - Time: 0.074s
+[2025-08-09 13:16:45] INFO - api/http/routes/app_info_routes.py:18 in get_app_info() - Fetching app info
+[2025-08-09 13:16:45] INFO - infrastructure/db/repositories/app_info_repository.py:19 in get_app_info() - Fetching app info from Beanie
+[2025-08-09 13:16:45] WARNING - infrastructure/db/repositories/app_info_repository.py:22 in get_app_info() - Beanie is not initialized; returning no app info
+[2025-08-09 13:16:45] WARNING - api/http/common/exception_handler.py:20 in handle_domain_exception() - [app_info_not_found] App information not found - Path: http://127.0.0.1:8080/app-info/
+[2025-08-09 13:16:45] INFO - infrastructure/middleware/logging_middleware.py:42 in dispatch() - [3f02276d] GET http://127.0.0.1:8080/app-info/ - Status: 404 - Time: 0.078s
+[2025-08-09 13:16:45] INFO - infrastructure/middleware/logging_middleware.py:42 in dispatch() - [4cb25379] GET http://127.0.0.1:8080/app-info/ - Status: 404 - Time: 0.065s
+[2025-08-09 13:16:45] INFO - infrastructure/middleware/logging_middleware.py:27 in dispatch() - [185e6f65] GET http://127.0.0.1:8080/app-info - IP: 127.0.0.1 - User-Agent: node...
+[2025-08-09 13:16:45] INFO - infrastructure/middleware/logging_middleware.py:42 in dispatch() - [185e6f65] GET http://127.0.0.1:8080/app-info - Status: 307 - Time: 0.001s
+[2025-08-09 13:16:45] INFO - infrastructure/middleware/logging_middleware.py:27 in dispatch() - [5bde4ff4] GET http://127.0.0.1:8080/app-info/ - IP: 127.0.0.1 - User-Agent: node...
+[2025-08-09 13:16:45] INFO - api/http/routes/app_info_routes.py:18 in get_app_info() - Fetching app info
+[2025-08-09 13:16:45] INFO - infrastructure/db/repositories/app_info_repository.py:19 in get_app_info() - Fetching app info from Beanie
+[2025-08-09 13:16:45] WARNING - infrastructure/db/repositories/app_info_repository.py:22 in get_app_info() - Beanie is not initialized; returning no app info
+[2025-08-09 13:16:45] WARNING - api/http/common/exception_handler.py:20 in handle_domain_exception() - [app_info_not_found] App information not found - Path: http://127.0.0.1:8080/app-info/
+[2025-08-09 13:16:45] INFO - infrastructure/middleware/logging_middleware.py:42 in dispatch() - [5bde4ff4] GET http://127.0.0.1:8080/app-info/ - Status: 404 - Time: 0.011s
+[2025-08-09 13:25:35] INFO - infrastructure/middleware/logging_middleware.py:27 in dispatch() - [b3ec1256] GET http://127.0.0.1:8080/app-info - IP: 127.0.0.1 - User-Agent: node...
+[2025-08-09 13:25:35] INFO - infrastructure/middleware/logging_middleware.py:27 in dispatch() - [9e10a2a2] GET http://127.0.0.1:8080/app-info - IP: 127.0.0.1 - User-Agent: node...
+[2025-08-09 13:25:35] INFO - infrastructure/middleware/logging_middleware.py:27 in dispatch() - [c771f96c] GET http://127.0.0.1:8080/app-info - IP: 127.0.0.1 - User-Agent: node...
+[2025-08-09 13:25:35] INFO - infrastructure/middleware/logging_middleware.py:42 in dispatch() - [b3ec1256] GET http://127.0.0.1:8080/app-info - Status: 307 - Time: 0.015s
+[2025-08-09 13:25:35] INFO - infrastructure/middleware/logging_middleware.py:42 in dispatch() - [9e10a2a2] GET http://127.0.0.1:8080/app-info - Status: 307 - Time: 0.010s
+[2025-08-09 13:25:35] INFO - infrastructure/middleware/logging_middleware.py:42 in dispatch() - [c771f96c] GET http://127.0.0.1:8080/app-info - Status: 307 - Time: 0.009s
+[2025-08-09 13:25:35] INFO - infrastructure/middleware/logging_middleware.py:27 in dispatch() - [4e8e740c] GET http://127.0.0.1:8080/app-info/ - IP: 127.0.0.1 - User-Agent: node...
+[2025-08-09 13:25:35] INFO - infrastructure/middleware/logging_middleware.py:27 in dispatch() - [a3f8d657] GET http://127.0.0.1:8080/app-info/ - IP: 127.0.0.1 - User-Agent: node...
+[2025-08-09 13:25:35] INFO - infrastructure/middleware/logging_middleware.py:27 in dispatch() - [9fb942b5] GET http://127.0.0.1:8080/app-info/ - IP: 127.0.0.1 - User-Agent: node...
+[2025-08-09 13:25:35] INFO - api/http/routes/app_info_routes.py:18 in get_app_info() - Fetching app info
+[2025-08-09 13:25:35] INFO - infrastructure/db/repositories/app_info_repository.py:19 in get_app_info() - Fetching app info from Beanie
+[2025-08-09 13:25:35] WARNING - infrastructure/db/repositories/app_info_repository.py:22 in get_app_info() - Beanie is not initialized; returning no app info
+[2025-08-09 13:25:35] WARNING - api/http/common/exception_handler.py:20 in handle_domain_exception() - [app_info_not_found] App information not found - Path: http://127.0.0.1:8080/app-info/
+[2025-08-09 13:25:35] INFO - infrastructure/middleware/logging_middleware.py:42 in dispatch() - [4e8e740c] GET http://127.0.0.1:8080/app-info/ - Status: 404 - Time: 0.031s
+[2025-08-09 13:25:35] INFO - api/http/routes/app_info_routes.py:18 in get_app_info() - Fetching app info
+[2025-08-09 13:25:35] INFO - infrastructure/db/repositories/app_info_repository.py:19 in get_app_info() - Fetching app info from Beanie
+[2025-08-09 13:25:35] WARNING - infrastructure/db/repositories/app_info_repository.py:22 in get_app_info() - Beanie is not initialized; returning no app info
+[2025-08-09 13:25:35] WARNING - api/http/common/exception_handler.py:20 in handle_domain_exception() - [app_info_not_found] App information not found - Path: http://127.0.0.1:8080/app-info/
+[2025-08-09 13:25:35] INFO - infrastructure/middleware/logging_middleware.py:42 in dispatch() - [a3f8d657] GET http://127.0.0.1:8080/app-info/ - Status: 404 - Time: 0.040s
+[2025-08-09 13:25:35] INFO - api/http/routes/app_info_routes.py:18 in get_app_info() - Fetching app info
+[2025-08-09 13:25:35] INFO - infrastructure/db/repositories/app_info_repository.py:19 in get_app_info() - Fetching app info from Beanie
+[2025-08-09 13:25:35] WARNING - infrastructure/db/repositories/app_info_repository.py:22 in get_app_info() - Beanie is not initialized; returning no app info
+[2025-08-09 13:25:35] WARNING - api/http/common/exception_handler.py:20 in handle_domain_exception() - [app_info_not_found] App information not found - Path: http://127.0.0.1:8080/app-info/
+[2025-08-09 13:25:35] INFO - infrastructure/middleware/logging_middleware.py:42 in dispatch() - [9fb942b5] GET http://127.0.0.1:8080/app-info/ - Status: 404 - Time: 0.047s
+[2025-08-09 13:25:35] INFO - infrastructure/middleware/logging_middleware.py:27 in dispatch() - [02795a8d] GET http://127.0.0.1:8080/app-info - IP: 127.0.0.1 - User-Agent: node...
+[2025-08-09 13:25:35] INFO - infrastructure/middleware/logging_middleware.py:42 in dispatch() - [02795a8d] GET http://127.0.0.1:8080/app-info - Status: 307 - Time: 0.001s
+[2025-08-09 13:25:35] INFO - infrastructure/middleware/logging_middleware.py:27 in dispatch() - [d90f5b67] GET http://127.0.0.1:8080/app-info/ - IP: 127.0.0.1 - User-Agent: node...
+[2025-08-09 13:25:35] INFO - api/http/routes/app_info_routes.py:18 in get_app_info() - Fetching app info
+[2025-08-09 13:25:35] INFO - infrastructure/db/repositories/app_info_repository.py:19 in get_app_info() - Fetching app info from Beanie
+[2025-08-09 13:25:35] WARNING - infrastructure/db/repositories/app_info_repository.py:22 in get_app_info() - Beanie is not initialized; returning no app info
+[2025-08-09 13:25:35] WARNING - api/http/common/exception_handler.py:20 in handle_domain_exception() - [app_info_not_found] App information not found - Path: http://127.0.0.1:8080/app-info/
+[2025-08-09 13:25:35] INFO - infrastructure/middleware/logging_middleware.py:42 in dispatch() - [d90f5b67] GET http://127.0.0.1:8080/app-info/ - Status: 404 - Time: 0.007s
+[2025-08-09 13:25:35] INFO - infrastructure/middleware/logging_middleware.py:27 in dispatch() - [ee8d2be0] GET http://127.0.0.1:8080/app-info - IP: 127.0.0.1 - User-Agent: node...
+[2025-08-09 13:25:35] INFO - infrastructure/middleware/logging_middleware.py:42 in dispatch() - [ee8d2be0] GET http://127.0.0.1:8080/app-info - Status: 307 - Time: 0.001s
+[2025-08-09 13:25:35] INFO - infrastructure/middleware/logging_middleware.py:27 in dispatch() - [c40c21c9] GET http://127.0.0.1:8080/app-info/ - IP: 127.0.0.1 - User-Agent: node...
+[2025-08-09 13:25:35] INFO - api/http/routes/app_info_routes.py:18 in get_app_info() - Fetching app info
+[2025-08-09 13:25:35] INFO - infrastructure/db/repositories/app_info_repository.py:19 in get_app_info() - Fetching app info from Beanie
+[2025-08-09 13:25:35] WARNING - infrastructure/db/repositories/app_info_repository.py:22 in get_app_info() - Beanie is not initialized; returning no app info
+[2025-08-09 13:25:35] WARNING - api/http/common/exception_handler.py:20 in handle_domain_exception() - [app_info_not_found] App information not found - Path: http://127.0.0.1:8080/app-info/
+[2025-08-09 13:25:35] INFO - infrastructure/middleware/logging_middleware.py:42 in dispatch() - [c40c21c9] GET http://127.0.0.1:8080/app-info/ - Status: 404 - Time: 0.007s
+[2025-08-09 13:29:44] INFO - infrastructure/middleware/logging_middleware.py:27 in dispatch() - [b6c9fe17] GET http://127.0.0.1:8080/app-info - IP: 127.0.0.1 - User-Agent: node...
+[2025-08-09 13:29:44] INFO - infrastructure/middleware/logging_middleware.py:42 in dispatch() - [b6c9fe17] GET http://127.0.0.1:8080/app-info - Status: 307 - Time: 0.001s
+[2025-08-09 13:29:44] INFO - infrastructure/middleware/logging_middleware.py:27 in dispatch() - [40eb8582] GET http://127.0.0.1:8080/app-info/ - IP: 127.0.0.1 - User-Agent: node...
+[2025-08-09 13:29:44] INFO - api/http/routes/app_info_routes.py:18 in get_app_info() - Fetching app info
+[2025-08-09 13:29:44] INFO - infrastructure/db/repositories/app_info_repository.py:19 in get_app_info() - Fetching app info from Beanie
+[2025-08-09 13:29:44] WARNING - infrastructure/db/repositories/app_info_repository.py:22 in get_app_info() - Beanie is not initialized; returning no app info
+[2025-08-09 13:29:44] WARNING - api/http/common/exception_handler.py:20 in handle_domain_exception() - [app_info_not_found] App information not found - Path: http://127.0.0.1:8080/app-info/
+[2025-08-09 13:29:44] INFO - infrastructure/middleware/logging_middleware.py:42 in dispatch() - [40eb8582] GET http://127.0.0.1:8080/app-info/ - Status: 404 - Time: 0.010s
+[2025-08-09 13:29:44] INFO - infrastructure/middleware/logging_middleware.py:27 in dispatch() - [57767ebc] GET http://127.0.0.1:8080/app-info - IP: 127.0.0.1 - User-Agent: node...
+[2025-08-09 13:29:44] INFO - infrastructure/middleware/logging_middleware.py:27 in dispatch() - [17d114b7] GET http://127.0.0.1:8080/app-info - IP: 127.0.0.1 - User-Agent: node...
+[2025-08-09 13:29:44] INFO - infrastructure/middleware/logging_middleware.py:42 in dispatch() - [57767ebc] GET http://127.0.0.1:8080/app-info - Status: 307 - Time: 0.004s
+[2025-08-09 13:29:44] INFO - infrastructure/middleware/logging_middleware.py:42 in dispatch() - [17d114b7] GET http://127.0.0.1:8080/app-info - Status: 307 - Time: 0.004s
+[2025-08-09 13:29:44] INFO - infrastructure/middleware/logging_middleware.py:27 in dispatch() - [aba3a80b] GET http://127.0.0.1:8080/app-info/ - IP: 127.0.0.1 - User-Agent: node...
+[2025-08-09 13:29:44] INFO - infrastructure/middleware/logging_middleware.py:27 in dispatch() - [a48b94e9] GET http://127.0.0.1:8080/app-info/ - IP: 127.0.0.1 - User-Agent: node...
+[2025-08-09 13:29:44] INFO - api/http/routes/app_info_routes.py:18 in get_app_info() - Fetching app info
+[2025-08-09 13:29:44] INFO - infrastructure/db/repositories/app_info_repository.py:19 in get_app_info() - Fetching app info from Beanie
+[2025-08-09 13:29:44] WARNING - infrastructure/db/repositories/app_info_repository.py:22 in get_app_info() - Beanie is not initialized; returning no app info
+[2025-08-09 13:29:44] WARNING - api/http/common/exception_handler.py:20 in handle_domain_exception() - [app_info_not_found] App information not found - Path: http://127.0.0.1:8080/app-info/
+[2025-08-09 13:29:44] INFO - infrastructure/middleware/logging_middleware.py:42 in dispatch() - [aba3a80b] GET http://127.0.0.1:8080/app-info/ - Status: 404 - Time: 0.017s
+[2025-08-09 13:29:44] INFO - api/http/routes/app_info_routes.py:18 in get_app_info() - Fetching app info
+[2025-08-09 13:29:44] INFO - infrastructure/db/repositories/app_info_repository.py:19 in get_app_info() - Fetching app info from Beanie
+[2025-08-09 13:29:44] WARNING - infrastructure/db/repositories/app_info_repository.py:22 in get_app_info() - Beanie is not initialized; returning no app info
+[2025-08-09 13:29:44] WARNING - api/http/common/exception_handler.py:20 in handle_domain_exception() - [app_info_not_found] App information not found - Path: http://127.0.0.1:8080/app-info/
+[2025-08-09 13:29:44] INFO - infrastructure/middleware/logging_middleware.py:42 in dispatch() - [a48b94e9] GET http://127.0.0.1:8080/app-info/ - Status: 404 - Time: 0.019s
+[2025-08-09 13:29:44] INFO - infrastructure/middleware/logging_middleware.py:27 in dispatch() - [838d55ee] GET http://127.0.0.1:8080/app-info - IP: 127.0.0.1 - User-Agent: node...
+[2025-08-09 13:29:44] INFO - infrastructure/middleware/logging_middleware.py:42 in dispatch() - [838d55ee] GET http://127.0.0.1:8080/app-info - Status: 307 - Time: 0.000s
+[2025-08-09 13:29:44] INFO - infrastructure/middleware/logging_middleware.py:27 in dispatch() - [6ff2bcd0] GET http://127.0.0.1:8080/app-info/ - IP: 127.0.0.1 - User-Agent: node...
+[2025-08-09 13:29:44] INFO - api/http/routes/app_info_routes.py:18 in get_app_info() - Fetching app info
+[2025-08-09 13:29:44] INFO - infrastructure/db/repositories/app_info_repository.py:19 in get_app_info() - Fetching app info from Beanie
+[2025-08-09 13:29:44] WARNING - infrastructure/db/repositories/app_info_repository.py:22 in get_app_info() - Beanie is not initialized; returning no app info
+[2025-08-09 13:29:44] WARNING - api/http/common/exception_handler.py:20 in handle_domain_exception() - [app_info_not_found] App information not found - Path: http://127.0.0.1:8080/app-info/
+[2025-08-09 13:29:44] INFO - infrastructure/middleware/logging_middleware.py:42 in dispatch() - [6ff2bcd0] GET http://127.0.0.1:8080/app-info/ - Status: 404 - Time: 0.010s
+[2025-08-09 13:29:44] INFO - infrastructure/middleware/logging_middleware.py:27 in dispatch() - [79c8eeba] GET http://127.0.0.1:8080/app-info - IP: 127.0.0.1 - User-Agent: node...
+[2025-08-09 13:29:44] INFO - infrastructure/middleware/logging_middleware.py:42 in dispatch() - [79c8eeba] GET http://127.0.0.1:8080/app-info - Status: 307 - Time: 0.000s
+[2025-08-09 13:29:44] INFO - infrastructure/middleware/logging_middleware.py:27 in dispatch() - [0c4fd761] GET http://127.0.0.1:8080/app-info/ - IP: 127.0.0.1 - User-Agent: node...
+[2025-08-09 13:29:44] INFO - api/http/routes/app_info_routes.py:18 in get_app_info() - Fetching app info
+[2025-08-09 13:29:44] INFO - infrastructure/db/repositories/app_info_repository.py:19 in get_app_info() - Fetching app info from Beanie
+[2025-08-09 13:29:44] WARNING - infrastructure/db/repositories/app_info_repository.py:22 in get_app_info() - Beanie is not initialized; returning no app info
+[2025-08-09 13:29:44] WARNING - api/http/common/exception_handler.py:20 in handle_domain_exception() - [app_info_not_found] App information not found - Path: http://127.0.0.1:8080/app-info/
+[2025-08-09 13:29:44] INFO - infrastructure/middleware/logging_middleware.py:42 in dispatch() - [0c4fd761] GET http://127.0.0.1:8080/app-info/ - Status: 404 - Time: 0.006s
+[2025-08-09 13:30:50] INFO - infrastructure/middleware/logging_middleware.py:27 in dispatch() - [4cb1289b] GET http://127.0.0.1:8080/app-info - IP: 127.0.0.1 - User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWeb...
+[2025-08-09 13:30:50] INFO - infrastructure/middleware/logging_middleware.py:42 in dispatch() - [4cb1289b] GET http://127.0.0.1:8080/app-info - Status: 307 - Time: 0.037s
+[2025-08-09 13:30:50] INFO - infrastructure/middleware/logging_middleware.py:27 in dispatch() - [f17752ce] GET http://127.0.0.1:8080/agent/sessions - IP: 127.0.0.1 - User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWeb...
+[2025-08-09 13:30:50] INFO - infrastructure/middleware/logging_middleware.py:27 in dispatch() - [04039995] GET http://127.0.0.1:8080/auth/me - IP: 127.0.0.1 - User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWeb...
+[2025-08-09 13:30:50] INFO - infrastructure/middleware/logging_middleware.py:27 in dispatch() - [547342d1] GET http://127.0.0.1:8080/agent/sessions/20250809152047/messages - IP: 127.0.0.1 - User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWeb...
+[2025-08-09 13:30:50] INFO - infrastructure/middleware/logging_middleware.py:27 in dispatch() - [183a6ee3] GET http://127.0.0.1:8080/app-info/ - IP: 127.0.0.1 - User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWeb...
+[2025-08-09 13:30:50] INFO - application/use_cases/auth/get_current_user.py:64 in execute() - User authenticated successfully: 6896a94fb85be59d5ff24da3
+[2025-08-09 13:30:50] INFO - application/use_cases/auth/get_current_user.py:64 in execute() - User authenticated successfully: 6896a94fb85be59d5ff24da3
+[2025-08-09 13:30:50] INFO - api/http/routes/auth_routes.py:70 in get_current_user_info() - Get current user info for: lesquel1319@gmail.com
+[2025-08-09 13:30:50] INFO - infrastructure/middleware/logging_middleware.py:42 in dispatch() - [04039995] GET http://127.0.0.1:8080/auth/me - Status: 200 - Time: 0.106s
+[2025-08-09 13:30:50] INFO - api/http/routes/app_info_routes.py:18 in get_app_info() - Fetching app info
+[2025-08-09 13:30:50] INFO - infrastructure/db/repositories/app_info_repository.py:19 in get_app_info() - Fetching app info from Beanie
+[2025-08-09 13:30:50] WARNING - infrastructure/db/repositories/app_info_repository.py:22 in get_app_info() - Beanie is not initialized; returning no app info
+[2025-08-09 13:30:50] WARNING - api/http/common/exception_handler.py:20 in handle_domain_exception() - [app_info_not_found] App information not found - Path: http://127.0.0.1:8080/app-info/
+[2025-08-09 13:30:50] INFO - infrastructure/middleware/logging_middleware.py:27 in dispatch() - [d209dd39] GET http://127.0.0.1:8080/auth/me - IP: 127.0.0.1 - User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWeb...
+[2025-08-09 13:30:50] INFO - infrastructure/middleware/logging_middleware.py:42 in dispatch() - [183a6ee3] GET http://127.0.0.1:8080/app-info/ - Status: 404 - Time: 0.127s
+[2025-08-09 13:30:50] INFO - application/use_cases/auth/get_current_user.py:64 in execute() - User authenticated successfully: 6896a94fb85be59d5ff24da3
+[2025-08-09 13:30:50] INFO - infrastructure/middleware/logging_middleware.py:42 in dispatch() - [f17752ce] GET http://127.0.0.1:8080/agent/sessions - Status: 200 - Time: 0.225s
+[2025-08-09 13:30:50] INFO - infrastructure/middleware/logging_middleware.py:27 in dispatch() - [73fd3122] GET http://127.0.0.1:8080/agent/sessions - IP: 127.0.0.1 - User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWeb...
+[2025-08-09 13:30:50] INFO - infrastructure/middleware/logging_middleware.py:42 in dispatch() - [547342d1] GET http://127.0.0.1:8080/agent/sessions/20250809152047/messages - Status: 200 - Time: 0.163s
+[2025-08-09 13:30:50] INFO - application/use_cases/auth/get_current_user.py:64 in execute() - User authenticated successfully: 6896a94fb85be59d5ff24da3
+[2025-08-09 13:30:50] INFO - api/http/routes/auth_routes.py:70 in get_current_user_info() - Get current user info for: lesquel1319@gmail.com
+[2025-08-09 13:30:50] INFO - infrastructure/middleware/logging_middleware.py:42 in dispatch() - [d209dd39] GET http://127.0.0.1:8080/auth/me - Status: 200 - Time: 0.073s
+[2025-08-09 13:30:51] INFO - application/use_cases/auth/get_current_user.py:64 in execute() - User authenticated successfully: 6896a94fb85be59d5ff24da3
+[2025-08-09 13:30:51] INFO - infrastructure/middleware/logging_middleware.py:42 in dispatch() - [73fd3122] GET http://127.0.0.1:8080/agent/sessions - Status: 200 - Time: 0.057s
+[2025-08-09 13:30:54] INFO - infrastructure/middleware/logging_middleware.py:27 in dispatch() - [f8b12d53] DELETE http://127.0.0.1:8080/agent/sessions/20250809152047 - IP: 127.0.0.1 - User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWeb...
+[2025-08-09 13:30:54] INFO - application/use_cases/auth/get_current_user.py:64 in execute() - User authenticated successfully: 6896a94fb85be59d5ff24da3
+[2025-08-09 13:30:54] INFO - infrastructure/middleware/logging_middleware.py:42 in dispatch() - [f8b12d53] DELETE http://127.0.0.1:8080/agent/sessions/20250809152047 - Status: 200 - Time: 0.076s
+[2025-08-09 13:30:54] INFO - infrastructure/middleware/logging_middleware.py:27 in dispatch() - [bb149720] GET http://127.0.0.1:8080/agent/sessions - IP: 127.0.0.1 - User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWeb...
+[2025-08-09 13:30:54] INFO - application/use_cases/auth/get_current_user.py:64 in execute() - User authenticated successfully: 6896a94fb85be59d5ff24da3
+[2025-08-09 13:30:54] INFO - infrastructure/middleware/logging_middleware.py:42 in dispatch() - [bb149720] GET http://127.0.0.1:8080/agent/sessions - Status: 200 - Time: 0.061s
+[2025-08-09 13:30:55] INFO - infrastructure/middleware/logging_middleware.py:27 in dispatch() - [a87b7d36] GET http://127.0.0.1:8080/agent/sessions - IP: 127.0.0.1 - User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWeb...
+[2025-08-09 13:30:55] INFO - application/use_cases/auth/get_current_user.py:64 in execute() - User authenticated successfully: 6896a94fb85be59d5ff24da3
+[2025-08-09 13:30:55] INFO - infrastructure/middleware/logging_middleware.py:42 in dispatch() - [a87b7d36] GET http://127.0.0.1:8080/agent/sessions - Status: 200 - Time: 0.032s
+[2025-08-09 13:31:24] INFO - app_setup/lifespan.py:31 in lifespan() - 👋 Shutting down application...
