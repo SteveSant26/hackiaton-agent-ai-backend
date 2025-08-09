@@ -24,7 +24,7 @@ def _iter_company_docs(path: Path) -> Iterable[Document]:
                 items = [data]
             for item in items:
                 ruc = item.get("tax_id") or item.get("ruc") or ""
-                name = item.get("business_name") or item.get("razon_social") or ""
+                name = item.get("business_name") or ""
                 body_parts = []
                 for k, v in item.items():
                     if not v or len(str(v)) > 400:  # skip huge or empty

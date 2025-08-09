@@ -13,7 +13,9 @@ class IVectorStore(ABC):
     """
 
     @abstractmethod
-    def add_texts(self, texts: List[str], metadatas: Optional[List[dict]] = None) -> None:  # pragma: no cover
+    def add_texts(
+        self, texts: List[str], metadatas: Optional[List[dict]] = None
+    ) -> None:  # pragma: no cover
         raise NotImplementedError
 
     @abstractmethod
@@ -21,11 +23,15 @@ class IVectorStore(ABC):
         raise NotImplementedError
 
     @abstractmethod
-    def similarity_search(self, query: str, k: int = 5) -> List[Document]:  # pragma: no cover
+    def similarity_search(
+        self, query: str, k: int = 5
+    ) -> List[Document]:  # pragma: no cover
         raise NotImplementedError
 
     @abstractmethod
-    def similarity_search_by_ruc(self, ruc: str, query: str, k: int = 5) -> List[Document]:  # pragma: no cover
+    def similarity_search_by_ruc(
+        self, ruc: str, query: str, k: int = 5
+    ) -> List[Document]:  # pragma: no cover
         raise NotImplementedError
 
     @abstractmethod
@@ -33,5 +39,7 @@ class IVectorStore(ABC):
         raise NotImplementedError
 
     @abstractmethod
-    def as_retrieval_context_for_ruc(self, ruc: str, query: str, k: int = 5) -> str:  # pragma: no cover
+    def as_retrieval_context_for_ruc(
+        self, ruc: str, query: str, k: int = 5
+    ) -> str:  # pragma: no cover
         raise NotImplementedError

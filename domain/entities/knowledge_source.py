@@ -1,7 +1,8 @@
 from pydantic import BaseModel, Field
 from typing import List, Optional, Dict
 
-class DocumentChunkEntity(BaseModel):
+
+class KnowledgeSourceEntity(BaseModel):
     tax_id: str
     period: Optional[int]
     doc_type: str  # "financial_statement" | "minutes" | "note"

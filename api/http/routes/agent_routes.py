@@ -6,7 +6,6 @@ from pydantic import BaseModel, Field, ConfigDict
 from typing import List, Optional, Literal, Dict, Any, AsyncGenerator
 import json
 import datetime
-import datetime
 
 from infrastructure.dependencies.use_cases.auth_use_cases import (
     get_current_user_from_request_use_case,
@@ -22,7 +21,9 @@ from application.use_cases.agent.delete_session_use_case import (
     DeleteAgentSessionUseCase,
 )
 from application.use_cases.agent.clear_session_use_case import ClearAgentSessionUseCase
-from application.use_cases.agent.update_session_use_case import UpdateAgentSessionUseCase
+from application.use_cases.agent.update_session_use_case import (
+    UpdateAgentSessionUseCase,
+)
 
 
 class SendMessageRequest(BaseModel):
@@ -177,7 +178,8 @@ async def list_sessions(
         for s in sessions
     ]
 
-@router.get("/sessions/{session_id}/meta", response_model=Dict[str, Any])
+
+@agent_router.get("/sessions/{session_id}/meta", response_model=Dict[str, Any])
 async def get_session_meta(
     session_id: str,
     current_user: UserBaseResponseDTO = Depends(get_current_user_from_request_use_case),
@@ -193,7 +195,7 @@ async def get_session_meta(
     }
 
 
-@router.get(
+@agent_router.get(
     "/sessions/{session_id}/messages",
     summary="Listar mensajes de una sesión",
     response_model=List[MessageListItemModel],
@@ -243,8 +245,12 @@ async def clear_session(
 
 class UpdateSessionRequest(BaseModel):
     persona: Optional[str] = Field(None, description="Nueva persona/system prompt")
-    reset_summary: bool = Field(False, description="Si true, borra el resumen incremental")
-    summary_override: Optional[str] = Field(None, description="Forzar un nuevo resumen manual (se recorta a 4000 chars)")
+    reset_summary: bool = Field(
+        False, description="Si true, borra el resumen incremental"
+    )
+    summary_override: Optional[str] = Field(
+        None, description="Forzar un nuevo resumen manual (se recorta a 4000 chars)"
+    )
 
 
 class UpdateSessionResponse(BaseModel):
@@ -254,7 +260,7 @@ class UpdateSessionResponse(BaseModel):
     updated_at: str
 
 
-@router.patch(
+@agent_router.patch(
     "/sessions/{session_id}",
     summary="Actualizar persona / resumen de la sesión",
     response_model=UpdateSessionResponse,
@@ -263,9 +269,7 @@ class UpdateSessionResponse(BaseModel):
 async def update_session(
     session_id: str,
     payload: UpdateSessionRequest,
-    current_user: UserBaseResponseDTO = Depends(
-        get_current_user_from_request_use_case
-    ),
+    current_user: UserBaseResponseDTO = Depends(get_current_user_from_request_use_case),
 ):
     user_id = current_user.user_id
     use_case = UpdateAgentSessionUseCase(_repo)
@@ -279,7 +283,7 @@ async def update_session(
     return result
 
 
-@router.post(
+@agent_router.post(
     "/message/stream",
     summary="Enviar mensaje (streaming SSE)",
     description=(
@@ -316,7 +320,9 @@ async def send_message_stream(
         async for evt in _stream_logic(payload, user_id, use_case):
             yield evt
 
-    async def _stream_logic(payload: SendMessageRequest, user_id: str, use_case: SendAgentMessageUseCase):
+    async def _stream_logic(
+        payload: SendMessageRequest, user_id: str, use_case: SendAgentMessageUseCase
+    ):
         from domain.entities.agent.agent_message import AgentMessageEntity
         import datetime as _dt
         from langchain_openai import ChatOpenAI
@@ -328,7 +334,9 @@ async def send_message_stream(
 
         yield sse({"status": "starting"}, "start")
         try:
-            sid = payload.session_id or _dt.datetime.now(_dt.timezone.utc).strftime("%Y%m%d%H%M%S")
+            sid = payload.session_id or _dt.datetime.now(_dt.timezone.utc).strftime(
+                "%Y%m%d%H%M%S"
+            )
             session = await _repo.get_or_create_session(user_id=user_id, session_id=sid)
             file_ids = payload.file_ids or []
             txt_blocks: List[str] = []
@@ -345,17 +353,22 @@ async def send_message_stream(
                 file_ids=file_ids,
             )
             user_msg = await _repo.add_message(user_msg)
-            yield sse({
-                "session_id": session.session_id,
-                "message": {
-                    "id": user_msg.message_id,
-                    "role": user_msg.role,
-                    "content": user_msg.content,
-                    "created_at": user_msg.created_at.isoformat(),
-                    "file_ids": user_msg.file_ids,
+            yield sse(
+                {
+                    "session_id": session.session_id,
+                    "message": {
+                        "id": user_msg.message_id,
+                        "role": user_msg.role,
+                        "content": user_msg.content,
+                        "created_at": user_msg.created_at.isoformat(),
+                        "file_ids": user_msg.file_ids,
+                    },
                 },
-            }, "user_message")
-            history = await _repo.list_messages(user_id=user_id, session_id=session.session_id, limit=30)
+                "user_message",
+            )
+            history = await _repo.list_messages(
+                user_id=user_id, session_id=session.session_id, limit=30
+            )
             parts = _build_stream_parts(history, txt_blocks, img_parts, payload.content)
             try:
                 llm = ChatOpenAI(model=use_case.openai_model, temperature=0.2)  # type: ignore[attr-defined]
@@ -364,6 +377,7 @@ async def send_message_stream(
                 return
             # Inline streaming (previous helper _stream_llm removed to avoid async generator return issues)
             from langchain_core.messages import HumanMessage
+
             full = ""
             streamed_any = False
             try:
@@ -412,13 +426,21 @@ async def send_message_stream(
         except Exception as e:  # pragma: no cover
             yield sse({"error": str(e)}, "error")
 
-    def _build_stream_parts(history, txt_blocks, img_parts, user_content: str) -> List[Dict[str, Any]]:
+    def _build_stream_parts(
+        history, txt_blocks, img_parts, user_content: str
+    ) -> List[Dict[str, Any]]:
         hist_text = "\n".join([f"{m.role.upper()}: {m.content}" for m in history[-15:]])
         parts: List[Dict[str, Any]] = []
         if hist_text:
             parts.append({"type": "text", "text": "Historial reciente:\n" + hist_text})
         if txt_blocks:
-            parts.append({"type": "text", "text": "Contexto de archivos adjuntos:\n" + "\n\n".join(txt_blocks)})
+            parts.append(
+                {
+                    "type": "text",
+                    "text": "Contexto de archivos adjuntos:\n"
+                    + "\n\n".join(txt_blocks),
+                }
+            )
         parts.append({"type": "text", "text": user_content})
         parts.extend(img_parts)
         return parts

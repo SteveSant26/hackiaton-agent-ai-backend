@@ -1,9 +1,9 @@
 from __future__ import annotations
 from pathlib import Path
 from typing import List, Iterable, Optional
-from langchain_community.vectorstores import Chroma
+from langchain_chroma import Chroma
 from langchain_openai import OpenAIEmbeddings
-from langchain.schema import Document
+from langchain_core.documents import Document
 from infrastructure.core.settings_config import settings
 from domain.interfaces.vector_store import IVectorStore
 import os
@@ -27,14 +27,32 @@ class VectorStoreService(IVectorStore):
             persist_directory=str(self.path),
         )
 
-    def add_texts(self, texts: List[str], metadatas: Optional[List[dict]] = None) -> None:
+    def add_texts(
+        self, texts: List[str], metadatas: Optional[List[dict]] = None
+    ) -> None:
         metadatas = metadatas or [{} for _ in texts]
         self._store.add_texts(texts=texts, metadatas=metadatas)
-        self._store.persist()
 
     def add_documents(self, docs: Iterable[Document]) -> None:
-        self._store.add_documents(list(docs))
-        self._store.persist()
+        # Permite pasar IDs en metadata['doc_id'] para de-duplicar
+        docs_list = list(docs)
+        ids = []
+        metas = []
+        contents = []
+        for d in docs_list:
+            mid = (d.metadata or {}).get('doc_id')
+            if mid:
+                ids.append(str(mid))
+            else:
+                ids.append(None)
+            metas.append(d.metadata)
+            contents.append(d.page_content)
+        # Chroma permite ids opcionales; filtramos None
+        if any(ids):
+            gen_ids = [f"auto-{i}" if i is None else i for i in ids]
+            self._store.add_texts(contents, metadatas=metas, ids=gen_ids)
+        else:
+            self._store.add_texts(contents, metadatas=metas)
 
     def similarity_search(self, query: str, k: int = 5) -> List[Document]:
         return self._store.similarity_search(query, k=k)
@@ -42,10 +60,16 @@ class VectorStoreService(IVectorStore):
     def similarity_search_by_ruc(
         self, ruc: str, query: str, k: int = 5
     ) -> List[Document]:
-        """Filtra resultados que coincidan con el RUC exacto (si metadata lo contiene)."""
-        docs = self._store.similarity_search(query, k=20)
-        filtered = [d for d in docs if (d.metadata or {}).get("ruc") == ruc]
-        return filtered[:k] if filtered else docs[:k]
+        """Usa filtro nativo del vector store por metadata ruc; fallback a post-filtro si falla."""
+        try:
+            # Chroma: where={'ruc': ruc}
+            return self._store.similarity_search(
+                query, k=k, filter={"ruc": ruc}
+            )  # type: ignore[arg-type]
+        except Exception:
+            docs = self._store.similarity_search(query, k=20)
+            filtered = [d for d in docs if (d.metadata or {}).get("ruc") == ruc]
+            return filtered[:k] if filtered else docs[:k]
 
     def as_retrieval_context_for_ruc(self, ruc: str, query: str, k: int = 5) -> str:
         docs = self.similarity_search_by_ruc(ruc, query, k=k)

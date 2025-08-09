@@ -18,7 +18,9 @@ def _build_mongo_client() -> AsyncIOMotorClient:
     logger = logging.getLogger(__name__)
     # If forcing local in dev, skip Atlas entirely
     if ds.mongo_force_local:
-        logger.warning("Forcing local MongoDB connection per settings (MONGO_FORCE_LOCAL=true)")
+        logger.warning(
+            "Forcing local MongoDB connection per settings (MONGO_FORCE_LOCAL=true)"
+        )
         return AsyncIOMotorClient(ds.mongo_fallback_uri)
     tls_ca_file = None
     if ds.mongo_tls_ca_file:
@@ -38,7 +40,10 @@ def _build_mongo_client() -> AsyncIOMotorClient:
     else:
         if tls_ca_file:
             kwargs["tlsCAFile"] = tls_ca_file
-    insecure = ds.mongo_tls_allow_invalid_certificates or settings.app_settings.is_development()
+    insecure = (
+        ds.mongo_tls_allow_invalid_certificates
+        or settings.app_settings.is_development()
+    )
     if insecure:
         kwargs["tlsAllowInvalidCertificates"] = True
         kwargs["tlsAllowInvalidHostnames"] = True
@@ -48,15 +53,21 @@ def _build_mongo_client() -> AsyncIOMotorClient:
     try:
         if ssl_ctx is not None:
             kwargs["ssl"] = True
-            kwargs["ssl_cert_reqs"] = ssl.CERT_REQUIRED if not insecure else ssl.CERT_NONE
+            kwargs["ssl_cert_reqs"] = (
+                ssl.CERT_REQUIRED if not insecure else ssl.CERT_NONE
+            )
             kwargs["ssl_match_hostname"] = not insecure
             kwargs["ssl_context"] = ssl_ctx
 
         return AsyncIOMotorClient(uri, server_api=ServerApi("1"), **kwargs)
     except Exception as e:
         # In dev, optionally force or fallback to local MongoDB
-        if ds.mongo_force_local or (settings.app_settings.is_development() and ds.mongo_fallback_local):
-            logger.warning(f"Mongo primary connection failed ({e}); falling back to local MongoDB at {ds.mongo_fallback_uri}")
+        if ds.mongo_force_local or (
+            settings.app_settings.is_development() and ds.mongo_fallback_local
+        ):
+            logger.warning(
+                f"Mongo primary connection failed ({e}); falling back to local MongoDB at {ds.mongo_fallback_uri}"
+            )
             return AsyncIOMotorClient(ds.mongo_fallback_uri)
         raise
 
@@ -65,7 +76,7 @@ def get_mongo_client() -> AsyncIOMotorClient:
     """Singleton Mongo client for the process."""
     global _mongo_client
     if _mongo_client is None:
-            _mongo_client = _build_mongo_client()
+        _mongo_client = _build_mongo_client()
     return _mongo_client
 
 

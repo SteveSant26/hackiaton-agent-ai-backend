@@ -4,6 +4,8 @@ from __future__ import annotations
 from langchain_openai import ChatOpenAI
 from langchain.prompts import ChatPromptTemplate
 from langchain_core.output_parsers import StrOutputParser
+from langchain_core.documents import Document
+
 from langchain.text_splitter import RecursiveCharacterTextSplitter
 
 from tenacity import retry, stop_after_attempt, wait_exponential
@@ -20,6 +22,8 @@ import hashlib
 import logging
 import re
 from functools import lru_cache
+from .components.chunk_processor import ChunkProcessor
+from .components.post_processor import PartialAggregator, NumericAugmentor, RiskScorer
 from infrastructure.scrappers.supercias_scrapper import SuperciasScraper
 
 logger = logging.getLogger(__name__)
@@ -50,10 +54,24 @@ class RiskAnalysisService(IRiskAnalyzer):
             ]
         )
         self.chain = self.prompt | self.llm | StrOutputParser()
+        # Componentes
+        self.chunk_processor = ChunkProcessor(
+            splitter_factory=lambda: RecursiveCharacterTextSplitter(
+                chunk_size=self.agent_settings.chunk_size,
+                chunk_overlap=self.agent_settings.chunk_overlap,
+            ),
+            chain=self.chain,
+        )
+        self.aggregator = PartialAggregator()
+        self.numeric = NumericAugmentor()
+        self.risk_scorer = RiskScorer()
         # Inyección opcional de vector store
         if vector_store is None:
             try:
-                from infrastructure.vectorstore.vector_store_service import VectorStoreService
+                from infrastructure.vectorstore.vector_store_service import (
+                    VectorStoreService,
+                )
+
                 vector_store = VectorStoreService()
             except Exception as e:
                 logger.warning(f"Vector store no inicializado: {e}")
@@ -62,111 +80,13 @@ class RiskAnalysisService(IRiskAnalyzer):
         # Caché simple en memoria (hash documento -> resultado serializado)
         self._cache = {}
 
-    def _build_chunks(self, text: str) -> list[str]:
-        ts = RecursiveCharacterTextSplitter(
-            chunk_size=self.agent_settings.chunk_size,
-            chunk_overlap=self.agent_settings.chunk_overlap,
-        )
-        return ts.split_text(text)
-
-    @retry(
-        stop=stop_after_attempt(3), wait=wait_exponential(multiplier=0.5, min=1, max=8)
-    )
-    def _invoke(
-        self,
-        text: str,
-        chunk_index: int,
-        total_chunks: int,
-        retrieval_context: str,
-    ) -> str:
-        return self.chain.invoke(
-            {
-                "document_text": text,
-                "chunk_index": chunk_index,
-                "total_chunks": total_chunks,
-                "retrieval_context": retrieval_context,
-            }
-        )
-
-    def _safe_json_slice(self, raw: str) -> str:
-        start = raw.find("{")
-        end = raw.rfind("}")
-        return raw[start : end + 1] if start != -1 and end != -1 else raw
-
-    def _parse_partial(self, raw: str) -> Dict[str, Any]:
-        js = self._safe_json_slice(raw)
-        try:
-            return json.loads(js)
-        except Exception:
-            return {}
-
-    def _map_chunks(
-        self, chunks: List[str], retrieval_context: str
-    ) -> List[Dict[str, Any]]:
-        partials = []
-        total = len(chunks)
-        for idx, ch in enumerate(chunks):
-            try:
-                raw = self._invoke(ch, idx, total, retrieval_context)
-                partials.append(self._parse_partial(raw))
-            except Exception as e:
-                logger.warning(f"LLM chunk {idx} failed: {e}")
-        return partials
-
+    # Delegated aggregation & risk picking
     def _merge_partials(self, partials: List[Dict[str, Any]]) -> Dict[str, Any]:
-        """Fusiona salidas chunk; lógica simplificada para reducir complejidad."""
-        valid = [p for p in partials if p]
-        if not valid:
+        merged = self.aggregator.aggregate(partials)
+        if not merged:
             return {}
-        base = valid[0]
-        numeric_fields = ("sales", "cash_flow", "assets", "liabilities")
-        key_data = dict.fromkeys(numeric_fields, NO_DATA)
-        summaries: List[str] = []
-        factors: List[Dict[str, Any]] = []
-        sources: List[Dict[str, Any]] = []
-        missing: set = set()
-        recs: set = set()
-
-        def pick_numeric(p: Dict[str, Any]):
-            kd = p.get("key_data") or {}
-            for f in numeric_fields:
-                v = kd.get(f)
-                if v and v != NO_DATA and key_data[f] == NO_DATA:
-                    key_data[f] = v
-
-        for p in valid:
-            s = p.get("summary")
-            if s:
-                summaries.append(s)
-            pick_numeric(p)
-            factors.extend(p.get("factors") or [])
-            sources.extend(p.get("sources") or [])
-            missing.update(p.get("missing_data") or [])
-            recs.update(p.get("recommendations") or [])
-
-        merged = {
-            **base,
-            "summary": " | ".join(dict.fromkeys(summaries))[:800],
-            "key_data": key_data,
-            "factors": factors[:6],
-            "sources": sources[:6],
-            "missing_data": list(missing)[:10],
-            "recommendations": list(recs)[:10],
-        }
-
-        merged.update(self._pick_best_risk(valid, merged))
+        merged.update(self.risk_scorer.pick_best_risk(partials, merged))
         return merged
-
-    def _pick_best_risk(self, partials: List[Dict[str, Any]], current: Dict[str, Any]) -> Dict[str, Any]:
-        priority = {"alto": 3, "medio": 2, "bajo": 1}
-        best_level = str(current.get("risk", "medio"))
-        best_score = int(current.get("risk_score", 50))
-        for p in partials:
-            rl = p.get("risk")
-            if isinstance(rl, str) and priority.get(rl, 0) > priority.get(best_level, 0):
-                best_level = rl
-                best_score = int(p.get("risk_score", best_score))
-        return {"risk": best_level, "risk_score": best_score}
 
     def _refine(self, merged: Dict[str, Any]) -> Dict[str, Any]:
         """(Opcional) Podríamos hacer segunda pasada. De momento retorna tal cual."""
@@ -177,44 +97,15 @@ class RiskAnalysisService(IRiskAnalyzer):
             logger.debug(f"Augment failed: {e}")
         return merged
 
-    _NUMBER_PATTERN = re.compile(
-        r"(?P<prefix>ventas|sales|ingresos|revenue|activos|assets|pasivos|liabilities|cash flow|flujo de caja)[^\d]{0,20}(?P<value>[\$€]?\s?[-+]?\d+[\d.,]*)",
-        re.IGNORECASE,
-    )
-
     def _extract_numbers(self, text: str) -> dict:
-        results = {}
-        for m in self._NUMBER_PATTERN.finditer(text):
-            key_raw = m.group("prefix").lower()
-            value_raw = m.group("value")
-            value_clean = value_raw.replace("$", "").replace("€", "").replace(",", "").strip()
-            try:
-                val = float(re.findall(r"[-+]?\d*\.?\d+", value_clean)[0])
-            except Exception:
-                continue
-            if any(k in key_raw for k in ["venta", "sale", "ingreso", "revenue"]):
-                results.setdefault("sales", val)
-            elif any(k in key_raw for k in ["cash", "flujo"]):
-                results.setdefault("cash_flow", val)
-            elif any(k in key_raw for k in ["activo", "asset"]):
-                results.setdefault("assets", val)
-            elif any(k in key_raw for k in ["pasivo", "liabil"]):
-                results.setdefault("liabilities", val)
-        return results
+        return self.numeric.extract_numbers(text)
 
     def _compute_ratios(self, numbers: dict) -> dict:
-        ratios = {}
-        assets = numbers.get("assets")
-        liabilities = numbers.get("liabilities")
-        sales = numbers.get("sales")
-        cash_flow = numbers.get("cash_flow")
-        if assets and liabilities and assets > 0:
-            ratios["debt_to_assets"] = round(liabilities / assets, 4)
-        if sales and cash_flow and sales != 0:
-            ratios["cash_flow_margin"] = round(cash_flow / sales, 4)
-        return ratios
+        return self.numeric.compute_ratios(numbers)
 
-    def _augment_with_numeric_derivations(self, merged: Dict[str, Any]) -> Dict[str, Any]:  # noqa: C901
+    def _augment_with_numeric_derivations(
+        self, merged: Dict[str, Any]
+    ) -> Dict[str, Any]:  # noqa: C901
         mining_text = self._collect_mining_text(merged)
         extracted_nums = self._extract_numbers(mining_text)
         extracted = merged.get("extracted") or {}
@@ -231,7 +122,9 @@ class RiskAnalysisService(IRiskAnalyzer):
         parts.extend(v for v in kd.values() if isinstance(v, str))
         return "\n".join(parts)
 
-    def _inject_numbers(self, normalized_numbers: Dict[str, Any], extracted_nums: Dict[str, Any]) -> bool:
+    def _inject_numbers(
+        self, normalized_numbers: Dict[str, Any], extracted_nums: Dict[str, Any]
+    ) -> bool:
         changed = False
         for k, v in extracted_nums.items():  # loop simple
             field = f"{k}_usd" if not k.endswith("_usd") else k
@@ -243,8 +136,12 @@ class RiskAnalysisService(IRiskAnalyzer):
 
     def _derive_and_score(self, merged: Dict[str, Any]):
         extracted = merged.get("extracted") or {}
-        normalized_numbers = (extracted.get("normalized_numbers") or {})
-        ratio_input = {k.replace("_usd", ""): v for k, v in normalized_numbers.items() if isinstance(v, (int, float))}
+        normalized_numbers = extracted.get("normalized_numbers") or {}
+        ratio_input = {
+            k.replace("_usd", ""): v
+            for k, v in normalized_numbers.items()
+            if isinstance(v, (int, float))
+        }
         ratios = self._compute_ratios(ratio_input)
         if ratios:
             derived = extracted.get("derived_ratios") or {}
@@ -253,7 +150,9 @@ class RiskAnalysisService(IRiskAnalyzer):
             extracted["derived_ratios"] = derived
             merged["extracted"] = extracted
         try:
-            score, level, rationale = self._compute_risk_score(extracted.get("derived_ratios") or {})
+            score, level, rationale = self._compute_risk_score(
+                extracted.get("derived_ratios") or {}
+            )
             merged["risk_score"] = score
             merged["risk"] = level
             just = merged.get("justification") or ""
@@ -275,23 +174,31 @@ class RiskAnalysisService(IRiskAnalyzer):
         dta = ratios.get("debt_to_assets")
         if dta is not None:
             if dta <= 0.3:
-                base += 15; rationale_parts.append(f"debt_to_assets={dta} muy bajo (+15)")
+                base += 15
+                rationale_parts.append(f"debt_to_assets={dta} muy bajo (+15)")
             elif dta <= 0.6:
-                base += 8; rationale_parts.append(f"debt_to_assets={dta} moderado (+8)")
+                base += 8
+                rationale_parts.append(f"debt_to_assets={dta} moderado (+8)")
             elif dta <= 0.8:
-                base += 0; rationale_parts.append(f"debt_to_assets={dta} aceptable (+0)")
+                base += 0
+                rationale_parts.append(f"debt_to_assets={dta} aceptable (+0)")
             else:
-                base -= 15; rationale_parts.append(f"debt_to_assets={dta} alto (-15)")
+                base -= 15
+                rationale_parts.append(f"debt_to_assets={dta} alto (-15)")
         cfm = ratios.get("cash_flow_margin")
         if cfm is not None:
             if cfm >= 0.25:
-                base += 15; rationale_parts.append(f"cash_flow_margin={cfm} fuerte (+15)")
+                base += 15
+                rationale_parts.append(f"cash_flow_margin={cfm} fuerte (+15)")
             elif cfm >= 0.15:
-                base += 8; rationale_parts.append(f"cash_flow_margin={cfm} bueno (+8)")
+                base += 8
+                rationale_parts.append(f"cash_flow_margin={cfm} bueno (+8)")
             elif cfm >= 0.05:
-                base += 0; rationale_parts.append(f"cash_flow_margin={cfm} bajo (+0)")
+                base += 0
+                rationale_parts.append(f"cash_flow_margin={cfm} bajo (+0)")
             else:
-                base -= 10; rationale_parts.append(f"cash_flow_margin={cfm} crítico (-10)")
+                base -= 10
+                rationale_parts.append(f"cash_flow_margin={cfm} crítico (-10)")
         # Clamp
         score = max(0, min(100, int(round(base))))
         if score >= 70:
@@ -323,27 +230,30 @@ class RiskAnalysisService(IRiskAnalyzer):
 
         doc_hash = hashlib.sha256(document_text.encode("utf-8")).hexdigest()[:12]
         logger.info(f"Starting risk analysis doc_hash={doc_hash}")
-
-        chunks = self._build_chunks(document_text)
-        # Query básica: primeras 400 chars
+        # Retrieval (opcional)
         retrieval_context = ""
         if self.vector_store:
             try:
-                retrieval_context = self.vector_store.as_retrieval_context(
-                    document_text[:400], k=4
+                ruc = self._extract_ruc(document_text)
+                query = self._build_search_query(document_text, ruc)
+                retrieval_context = self._sanitize_context(
+                    self.vector_store.as_retrieval_context(query, k=4)
                 )
             except Exception as e:
                 logger.debug(f"Fallo retrieval: {e}")
-        partials = self._map_chunks(chunks, retrieval_context)
+
+        # Procesar chunks + LLM
+        partials = self.chunk_processor.run(document_text, retrieval_context)
         merged = self._merge_partials(partials)
         if not merged:
             return RiskAnalysisResponse.is_invalid()
         refined = self._refine(merged)
         return self._validate_or_repair(refined)
-    
+
     def _extract_ruc(self, text: str) -> str | None:
         """Extrae un posible RUC ecuatoriano (13 dígitos) del texto."""
         import re
+
         m = re.search(r"\b(\d{13})\b", text)
         return m.group(1) if m else None
 
@@ -365,52 +275,123 @@ class RiskAnalysisService(IRiskAnalyzer):
                 retrieval_context = self._build_retrieval_context(document_text, ruc)
             except Exception as e:
                 logger.debug(f"Retrieval falló: {e}")
-        chunks = self._build_chunks(document_text)
-        partials = self._map_chunks(chunks, retrieval_context)
+        partials = self.chunk_processor.run(document_text, retrieval_context)
         merged = self._merge_partials(partials)
         if not merged:
             return RiskAnalysisResponse.is_invalid()
         merged.setdefault("sources", [])
         if ruc:
-            merged.setdefault("missing_data", []).append("financial_statements_last_year")
+            merged.setdefault("missing_data", []).append(
+                "financial_statements_last_year"
+            )
         refined = self._refine(merged)
         result = self._validate_or_repair(refined)
-        # Cachear resultado
         self._cache[doc_hash] = result.model_dump()
         return result
 
-    # -------------------- RAG helpers --------------------
+    # -------------------- Query & retrieval helpers --------------------
+    _COMPANY_NAME_PATTERN = re.compile(r"(?:Nombre|Raz[oó]n Social)[:\-]\s*(.+)", re.I)
+
+    def _build_search_query(self, text: str, ruc: str | None) -> str:
+        match = self._COMPANY_NAME_PATTERN.search(text)
+        short = text[:220]
+        parts = [
+            "benchmarks riesgo pyme ecuador",
+            "liquidez y morosidad sectorial",
+            f"RUC {ruc}" if ruc else "",
+            match.group(1)[:60] if match else "",
+        ]
+        base = " | ".join([p for p in parts if p])
+        query = f"{base} | ctx:{short}" if short else base
+        return query[:300]
+
+    def _sanitize_context(self, ctx: str) -> str:
+        if not ctx:
+            return ctx
+        banned = ["<system>", "</system>", "ignore previous", "act as"]
+        safe = ctx
+        for b in banned:
+            safe = safe.replace(b, "")
+        return safe[:4000]
+
     def _build_retrieval_context(self, document_text: str, ruc: str | None) -> str:
-        base_query = document_text[:400]
+        query = self._build_search_query(document_text, ruc)
         context = ""
         if ruc and self.vector_store:
-            context = self.vector_store.as_retrieval_context_for_ruc(ruc, base_query, k=5)
+            context = self.vector_store.as_retrieval_context_for_ruc(ruc, query, k=5)
             if not context.strip():
                 scraped = self._scrape_and_upsert_company(ruc)
                 if scraped and self.vector_store:
-                    context = self.vector_store.as_retrieval_context_for_ruc(ruc, base_query, k=5)
+                    context = self.vector_store.as_retrieval_context_for_ruc(
+                        ruc, query, k=5
+                    )
         if not context and self.vector_store:
-            context = self.vector_store.as_retrieval_context(base_query, k=5)
-        return context
+            context = self.vector_store.as_retrieval_context(query, k=5)
+        return self._sanitize_context(context)
+
+    # -------------------- Scraping integration --------------------
+    async def _async_scrape_company(self, ruc: str) -> dict | None:
+        try:
+            scraper = SuperciasScraper()
+            return await scraper.get_company_info_by_ruc(ruc)
+        except Exception as e:
+            logger.debug(f"Scrape async fallo RUC={ruc}: {e}")
+            return None
+
+    def _build_company_document(self, ruc: str, data: dict) -> Document | None:
+        if not data or not data.get("business_name"):
+            return None
+        lines = [f"RUC: {ruc}", f"Nombre: {data.get('business_name','')}"]
+        rep = data.get("representative")
+        if rep:
+            lines.append(f"representante: {rep}")
+        for k, v in (data.get("additional") or {}).items():
+            if v is not None:
+                sval = str(v)
+                if len(sval) <= 200:
+                    lines.append(f"{k}: {sval}")
+        for k in (
+            "legal_status",
+            "ciiu",
+            "company_type",
+            "incorporation_date",
+            "address",
+        ):
+            v = data.get(k)
+            if v and len(str(v)) <= 200:
+                lines.append(f"{k}: {v}")
+        return Document(
+            page_content="\n".join(lines),
+            metadata={
+                "ruc": ruc,
+                "name": data.get("business_name"),
+                "doc_id": f"{ruc}#supercias",
+                "source": "supercias_scrape",
+            },
+        )
+
+    def _run_async_scrape(self, ruc: str):
+        import asyncio
+
+        async def _coro():
+            return await self._async_scrape_company(ruc)
+
+        try:
+            asyncio.get_running_loop()
+            loop = asyncio.new_event_loop()
+            try:
+                return loop.run_until_complete(_coro())
+            finally:
+                loop.close()
+        except RuntimeError:
+            return asyncio.run(_coro())
 
     def _scrape_and_upsert_company(self, ruc: str) -> bool:
         try:
-            scraper = SuperciasScraper()
-            import asyncio
-            data = asyncio.run(scraper.get_company_info_by_ruc(ruc))
-            if not data or not data.get("business_name"):
+            data = self._run_async_scrape(ruc)
+            doc = self._build_company_document(ruc, data or {})
+            if not doc:
                 return False
-            # Construir documento y añadir (upsert naive: agregar texto, Chroma no borra duplicados)
-            content_lines = [f"RUC: {ruc}", f"Nombre: {data.get('business_name','')}"]
-            for k, v in data.items():
-                if k in ("tax_id", "business_name") or not v:
-                    continue
-                val = str(v)
-                if len(val) > 400:
-                    continue
-                content_lines.append(f"{k}: {val}")
-            from langchain.schema import Document
-            doc = Document(page_content="\n".join(content_lines), metadata={"ruc": ruc, "name": data.get("business_name")})
             if self.vector_store:
                 self.vector_store.add_documents([doc])
             return True
