@@ -22,3 +22,14 @@ class IAgentRepository(ABC):
 
     @abstractmethod
     async def clear_session(self, user_id: str, session_id: str) -> None: ...
+
+    @abstractmethod
+    async def update_session(
+        self,
+        user_id: str,
+        session_id: str,
+        *,
+        persona: str | None = None,
+        reset_summary: bool = False,
+        summary_override: str | None = None,
+    ) -> AgentSessionEntity: ...

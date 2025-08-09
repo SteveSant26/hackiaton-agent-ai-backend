@@ -121,6 +121,8 @@ class MongoGridFSStorageService(BaseUseCase, LoggingMixin):
                     subfolder=subfolder,
                     size=len(content) if hasattr(content, "__len__") else None,
                     bucket=self.bucket_name,
+                    source_extension=self._get_file_extension(file.filename),
+                    converted=converted,
                 ).insert()
             except Exception as m_err:
                 # No bloquear la subida si falla la persistencia de metadata

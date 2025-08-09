@@ -63,6 +63,9 @@ async def get_file(file_id: str):
                     "filename": doc.original_filename or doc.filename,
                     "content_type": doc.content_type,
                     "type_file": doc.type_file,
+                    "converted": getattr(doc, "converted", False),
+                    "source_extension": getattr(doc, "source_extension", None),
+                    "extracted_available": bool(getattr(doc, "extracted_text", None)),
                 }
         except Exception:
             # fall back to GridFS below on any issue
@@ -95,6 +98,9 @@ async def get_file(file_id: str):
         "filename": filename,
         "content_type": content_type,
         "type_file": type_file,
+    "converted": False,
+    "source_extension": None,
+    "extracted_available": False,
     }
 
 
@@ -172,6 +178,9 @@ async def list_files(
                     "filename": i.original_filename or i.filename,
                     "content_type": i.content_type,
                     "type_file": i.type_file,
+                    "converted": getattr(i, "converted", False),
+                    "source_extension": getattr(i, "source_extension", None),
+                    "extracted_available": bool(getattr(i, "extracted_text", None)),
                 }
                 for i in items
             ],

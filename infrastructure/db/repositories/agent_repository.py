@@ -117,3 +117,43 @@ class BeanieAgentRepository(IAgentRepository):
         if session_doc:
             session_doc.updated_at = datetime.datetime.now(datetime.timezone.utc)
             await session_doc.save()
+
+    async def update_session(
+        self,
+        user_id: str,
+        session_id: str,
+        *,
+        persona: str | None = None,
+        reset_summary: bool = False,
+        summary_override: str | None = None,
+    ) -> AgentSessionEntity:
+        if not beanie_state.beanie_initialized:
+            raise DomainException(DB_NOT_INITIALIZED_MSG, 503, "database_unavailable")
+        doc = await AgentSessionDocument.find_one(
+            {"user_id": user_id, "session_id": session_id}
+        )
+        if not doc:
+            raise DomainException("Sesión no encontrada", 404, "session_not_found")
+        updated = False
+        if persona is not None and persona.strip():
+            doc.persona = persona.strip()
+            updated = True
+        if reset_summary:
+            doc.summary = None
+            updated = True
+        if summary_override is not None:
+            doc.summary = summary_override[:4000]
+            updated = True
+        if updated:
+            doc.updated_at = datetime.datetime.now(datetime.timezone.utc)
+            await doc.save()
+        return AgentSessionEntity(
+            session_id=doc.session_id,
+            user_id=doc.user_id,
+            title=doc.title,
+            created_at=doc.created_at,
+            updated_at=doc.updated_at,
+            archived=doc.archived,
+            summary=getattr(doc, "summary", None),
+            persona=getattr(doc, "persona", None),
+        )

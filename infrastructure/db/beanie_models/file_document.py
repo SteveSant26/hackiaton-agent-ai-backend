@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from typing import Literal, Optional
+import datetime
 
 from beanie import PydanticObjectId
 from pydantic import ConfigDict
@@ -25,6 +26,11 @@ class FileDocument(TimeStampMixin):
     subfolder: Optional[str] = None
     size: Optional[int] = None
     bucket: str = "fs"
+    # Nuevos metadatos
+    source_extension: Optional[str] = None  # extensión original antes de conversión
+    converted: bool = False  # si se convirtió a PDF
+    extracted_text: Optional[str] = None  # cache de texto extraído (truncado)
+    extracted_at: Optional[datetime.datetime] = None
 
     class Settings:
         """Beanie collection settings for FileDocument."""

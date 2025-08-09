@@ -59,7 +59,12 @@ class SendAgentMessageUseCase(BaseUseCase):
         attachments_text_blocks: List[str] = []
         attachments_image_parts: List[Dict[str, Any]] = []
         if file_ids:
-            txt_blocks, img_parts = await self._collect_attachment_parts(file_ids)
+            # Validate ownership (if FileDocument has no user field yet this will just skip; extend when field exists)
+            safe_ids = []
+            for fid in file_ids:
+                if await self._user_owns_file(user_id, fid):
+                    safe_ids.append(fid)
+            txt_blocks, img_parts = await self._collect_attachment_parts(safe_ids)
             attachments_text_blocks.extend(txt_blocks)
             attachments_image_parts.extend(img_parts)
         user_msg_entity = AgentMessageEntity(
@@ -93,6 +98,11 @@ class SendAgentMessageUseCase(BaseUseCase):
                     attachments_image_parts=attachments_image_parts,
                     user_content=content,
                 )
+                # Vector retrieval (placeholder toggled by config)
+                if agent_cfg.enable_vector_store:
+                    vr_context = await self._vector_retrieve(content)
+                    if vr_context:
+                        content_parts.insert(1, {"type": "text", "text": "[Contexto recuperado]\n" + vr_context})
                 response = llm.invoke([HumanMessage(content=content_parts)])
                 response_text = getattr(response, "content", str(response))
                 if need_summary_update:
@@ -257,15 +267,65 @@ class SendAgentMessageUseCase(BaseUseCase):
             img_part = self._image_to_part(filename, content_type, data)
             return "", [img_part]
         if content_type == "application/pdf" or filename.lower().endswith(".pdf"):
-            return self._pdf_to_parts(filename, data)
+            # Cache texto PDF si no existe
+            if file_doc and file_doc.extracted_text:
+                return (f"PDF {filename} texto extraído (cache):\n" + self._truncate_snippet(file_doc.extracted_text, 5000), [])
+            text_block, imgs = self._pdf_to_parts(filename, data)
+            if file_doc and text_block.startswith("PDF"):
+                # Extraer solo la parte de texto tras primera línea
+                cached_txt = text_block.split("\n", 1)
+                if len(cached_txt) == 2:
+                    body = cached_txt[1]
+                else:
+                    body = text_block
+                try:
+                    file_doc.extracted_text = body[:20000]
+                    file_doc.extracted_at = datetime.datetime.now(datetime.timezone.utc)
+                    await file_doc.save()
+                except Exception:
+                    pass
+            return text_block, imgs
         # Office documents fallback extraction (docx) if not converted
         lower_name = filename.lower()
         if lower_name.endswith(".docx"):
-            return self._process_docx(lower_name, filename, data)
+            if file_doc and file_doc.extracted_text:
+                return (f"DOCX {filename} texto extraído (cache):\n" + self._truncate_snippet(file_doc.extracted_text, 5000), [])
+            result = self._process_docx(lower_name, filename, data)
+            if file_doc and result[0].startswith("DOCX"):
+                try:
+                    body = result[0].split("\n", 1)[1]
+                    file_doc.extracted_text = body[:20000]
+                    file_doc.extracted_at = datetime.datetime.now(datetime.timezone.utc)
+                    await file_doc.save()
+                except Exception:
+                    pass
+            return result
         if lower_name.endswith(".pptx"):
-            return self._process_pptx(lower_name, filename, data)
+            if file_doc and file_doc.extracted_text:
+                return (f"PPTX {filename} texto extraído (cache):\n" + self._truncate_snippet(file_doc.extracted_text, 5000), [])
+            result = self._process_pptx(lower_name, filename, data)
+            if file_doc and result[0].startswith("PPTX"):
+                try:
+                    body = result[0].split("\n", 1)[1]
+                    file_doc.extracted_text = body[:20000]
+                    file_doc.extracted_at = datetime.datetime.now(datetime.timezone.utc)
+                    await file_doc.save()
+                except Exception:
+                    pass
+            return result
         if lower_name.endswith(".xlsx"):
-            return self._process_xlsx(lower_name, filename, data)
+            if file_doc and file_doc.extracted_text:
+                return (f"XLSX {filename} resumen de celdas iniciales (cache):\n" + self._truncate_snippet(file_doc.extracted_text, 5000), [])
+            result = self._process_xlsx(lower_name, filename, data)
+            if file_doc and result[0].startswith("XLSX"):
+                try:
+                    body = result[0].split("\n", 1)[1]
+                    file_doc.extracted_text = body[:20000]
+                    file_doc.extracted_at = datetime.datetime.now(datetime.timezone.utc)
+                    await file_doc.save()
+                except Exception:
+                    pass
+            return result
         # Generic binary -> base64 short
         b64 = base64.b64encode(data[:120000]).decode("utf-8")
         return (
@@ -296,92 +356,111 @@ class SendAgentMessageUseCase(BaseUseCase):
             return ""
 
     def _extract_pptx_text(self, data: bytes) -> str:
-        """Extract titles and bullet points from PPTX (best-effort)."""
         try:
             import zipfile, xml.etree.ElementTree as ET
             from io import BytesIO
             bio = BytesIO(data)
             with zipfile.ZipFile(bio) as z:
-                slide_names = [n for n in z.namelist() if n.startswith('ppt/slides/slide') and n.endswith('.xml')]
+                slide_names = self._pptx_slide_names(z)[:25]
                 texts = []
-                for name in sorted(slide_names)[:25]:  # cap slides
-                    xml_data = z.read(name)
-                    try:
-                        root = ET.fromstring(xml_data)
-                        # a:t nodes carry text runs
-                        slide_text_parts = []
-                        for node in root.iter():
-                            if node.tag.endswith('}t') and node.text:
-                                val = node.text.strip()
-                                if val:
-                                    slide_text_parts.append(val)
-                        if slide_text_parts:
-                            texts.append(f"[Slide {len(texts)+1}] " + " | ".join(slide_text_parts[:12]))
-                    except Exception:
-                        continue
+                for idx, name in enumerate(slide_names, start=1):
+                    parts = self._pptx_slide_text_parts(z, name)
+                    if parts:
+                        texts.append(f"[Slide {idx}] " + " | ".join(parts[:12]))
                 return "\n".join(texts)
         except Exception:
             return ""
 
+    def _pptx_slide_names(self, z) -> List[str]:  # helper
+        return sorted([n for n in z.namelist() if n.startswith('ppt/slides/slide') and n.endswith('.xml')])
+
+    def _pptx_slide_text_parts(self, z, name: str) -> List[str]:  # helper
+        import xml.etree.ElementTree as ET
+        try:
+            xml_data = z.read(name)
+            root = ET.fromstring(xml_data)
+            out: List[str] = []
+            for node in root.iter():
+                if node.tag.endswith('}t') and node.text:
+                    val = node.text.strip()
+                    if val:
+                        out.append(val)
+            return out
+        except Exception:
+            return []
+
     def _extract_xlsx_text(self, data: bytes) -> str:
-        """Extract header rows and first data rows from XLSX (limited)."""
         try:
             from io import BytesIO
-            import zipfile, xml.etree.ElementTree as ET
-            # We'll parse sharedStrings.xml and sheet1.. for a lightweight approach (avoid full openpyxl dependency here)
+            import zipfile
             bio = BytesIO(data)
             with zipfile.ZipFile(bio) as z:
-                shared_strings = []
-                if 'xl/sharedStrings.xml' in z.namelist():
-                    try:
-                        root = ET.fromstring(z.read('xl/sharedStrings.xml'))
-                        for si in root.iter():
-                            if si.tag.endswith('}t') and si.text:
-                                shared_strings.append(si.text)
-                    except Exception:
-                        pass
-                sheet_names = [n for n in z.namelist() if n.startswith('xl/worksheets/sheet') and n.endswith('.xml')]
+                shared = self._xlsx_shared_strings(z)
+                sheets = self._xlsx_sheet_names(z)[:3]
                 out_parts = []
-                for sname in sorted(sheet_names)[:3]:  # first 3 sheets
-                    try:
-                        root = ET.fromstring(z.read(sname))
-                        rows = []
-                        for row in root.iter():
-                            if row.tag.endswith('}row'):
-                                cells = []
-                                for c in row:
-                                    if not hasattr(c, 'tag'): continue
-                                    if not c.tag.endswith('}c'): continue
-                                    v = ""
-                                    t_attr = c.attrib.get('t')
-                                    val_node = None
-                                    for child in c:
-                                        if child.tag.endswith('}v'):
-                                            val_node = child
-                                            break
-                                    if val_node is not None and val_node.text:
-                                        if t_attr == 's':
-                                            # shared string index
-                                            try:
-                                                idx = int(val_node.text)
-                                                v = shared_strings[idx] if idx < len(shared_strings) else ""
-                                            except Exception:
-                                                v = val_node.text
-                                        else:
-                                            v = val_node.text
-                                    cells.append(v)
-                                if cells:
-                                    rows.append(cells)
-                                if len(rows) >= 15:
-                                    break
-                        if rows:
-                            preview_lines = [", ".join(r[:12]) for r in rows[:15]]
-                            out_parts.append(f"[Sheet {len(out_parts)+1}]\n" + "\n".join(preview_lines))
-                    except Exception:
-                        continue
+                for idx, sname in enumerate(sheets, start=1):
+                    rows = self._xlsx_sheet_rows(z, sname, shared, row_limit=15)
+                    if rows:
+                        preview_lines = [", ".join(r[:12]) for r in rows]
+                        out_parts.append(f"[Sheet {idx}]\n" + "\n".join(preview_lines))
                 return "\n\n".join(out_parts)
         except Exception:
             return ""
+
+    def _xlsx_sheet_names(self, z) -> List[str]:
+        return sorted([n for n in z.namelist() if n.startswith('xl/worksheets/sheet') and n.endswith('.xml')])
+
+    def _xlsx_shared_strings(self, z) -> List[str]:
+        import xml.etree.ElementTree as ET
+        out: List[str] = []
+        if 'xl/sharedStrings.xml' not in z.namelist():
+            return out
+        try:
+            root = ET.fromstring(z.read('xl/sharedStrings.xml'))
+            for si in root.iter():
+                if si.tag.endswith('}t') and si.text:
+                    out.append(si.text)
+        except Exception:
+            return out
+        return out
+
+    def _xlsx_sheet_rows(self, z, sname: str, shared: List[str], row_limit: int = 15) -> List[List[str]]:
+        import xml.etree.ElementTree as ET
+        rows: List[List[str]] = []
+        try:
+            root = ET.fromstring(z.read(sname))
+        except Exception:
+            return rows
+        for row in root.iter():
+            if not row.tag.endswith('}row'):
+                continue
+            cells: List[str] = []
+            for c in row:
+                if not getattr(c, 'tag', '').endswith('}c'):
+                    continue
+                t_attr = c.attrib.get('t')
+                val_node = None
+                for child in c:
+                    if child.tag.endswith('}v'):
+                        val_node = child
+                        break
+                if val_node is None or not val_node.text:
+                    cells.append("")
+                    continue
+                raw = val_node.text
+                if t_attr == 's':
+                    try:
+                        idx = int(raw)
+                        cells.append(shared[idx] if idx < len(shared) else raw)
+                    except Exception:
+                        cells.append(raw)
+                else:
+                    cells.append(raw)
+            if cells:
+                rows.append(cells)
+            if len(rows) >= row_limit:
+                break
+        return rows
 
     def _image_to_part(
         self, filename: str, content_type: str, data: bytes
@@ -503,3 +582,21 @@ class SendAgentMessageUseCase(BaseUseCase):
             return "\n".join(parts)
         except Exception:  # pragma: no cover
             return ""
+
+    async def _user_owns_file(self, user_id: str, file_id: str) -> bool:
+        try:
+            doc = await FileDocument.get(file_id)
+            if not doc:
+                return False
+            # If ownership attribute exists, enforce it; else allow for now
+            owner = getattr(doc, 'user_id', None)
+            return (owner is None) or (owner == user_id)
+        except Exception:
+            return False
+
+    async def _vector_retrieve(self, query: str) -> str | None:
+        # Placeholder for future vector store retrieval
+        try:
+            return None
+        except Exception:
+            return None
