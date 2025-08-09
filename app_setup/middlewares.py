@@ -29,10 +29,13 @@ def add_middlewares(app: FastAPI, app_settings: AppSettings) -> None:
     )
     logger.info(f"Allowed origins: {cors_origins}")
 
+    # Don't allow credentials when using wildcard origins (*) to satisfy browser CORS rules
+    allow_credentials = not (len(cors_origins) == 1 and cors_origins[0] == "*")
+
     app.add_middleware(
         CORSMiddleware,
         allow_origins=cors_origins,
-        allow_credentials=True,
+        allow_credentials=allow_credentials,
         allow_methods=["*"],
         allow_headers=["*"],
         max_age=86400,

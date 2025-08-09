@@ -3,33 +3,45 @@ from __future__ import annotations
 import uuid
 from pathlib import Path
 from typing import Optional
+import inspect
 
 from bson import ObjectId
 from motor.motor_asyncio import AsyncIOMotorClient, AsyncIOMotorGridFSBucket
+from infrastructure.db.connection import _build_mongo_client
+import asyncio
 
 from application.mixins.logging_mixin import LoggingMixin
 from domain.interfaces import BaseUseCase, IFile
 from infrastructure.core import settings
-from infrastructure.db.config import get_mongo_uri
 from infrastructure.db.beanie_models.file_document import FileDocument
 
 
 class MongoGridFSStorageService(BaseUseCase, LoggingMixin):
     """Servicio para manejar la subida de archivos usando MongoDB GridFS"""
 
-    def __init__(self, bucket_name: str | None = None):
+    def __init__(self, bucket_name: Optional[str] = None):
         super().__init__()
         self.storage_settings = settings.storage_settings
         self.app_settings = settings.app_settings
 
-        # Inicializar cliente Mongo y GridFS bucket
-        self.client = AsyncIOMotorClient(get_mongo_uri())
+        # Inicializar cliente Mongo; crear el bucket solo cuando exista loop (lazy)
+        self.client = _build_mongo_client()
         db_name = settings.database_settings.mongo_db_name
         self.db = self.client[db_name]
         self.bucket_name = bucket_name or "fs"
-        self.bucket = AsyncIOMotorGridFSBucket(self.db, bucket_name=self.bucket_name)
+        self.bucket: AsyncIOMotorGridFSBucket | None = None
 
-    async def execute(self, file: IFile, subfolder: str) -> str:
+    async def _get_bucket(self) -> AsyncIOMotorGridFSBucket:
+        """Ensure GridFS bucket is created within an active event loop."""
+        if self.bucket is None:
+            # Ensure there's a running loop (will raise if not)
+            asyncio.get_running_loop()
+            self.bucket = AsyncIOMotorGridFSBucket(
+                self.db, bucket_name=self.bucket_name
+            )
+        return self.bucket
+
+    async def execute(self, file: IFile, subfolder: str) -> dict:
         """
         Sube un archivo a GridFS y retorna la URL pública servida por la app.
 
@@ -59,9 +71,21 @@ class MongoGridFSStorageService(BaseUseCase, LoggingMixin):
             }
 
             # Subir a GridFS
-            file_id = await self.bucket.upload_from_stream(
+            bucket = await self._get_bucket()
+            file_id = await bucket.upload_from_stream(
                 unique_filename, content, metadata=metadata
             )
+
+            # Verificar guardado consultando la colección de GridFS (.files)
+            try:
+                files_coll = self.db[f"{self.bucket_name}.files"]
+                doc = await files_coll.find_one({"_id": file_id})
+                if not doc:
+                    raise RuntimeError("Documento no encontrado después de subir a GridFS")
+            except Exception as verify_err:
+                raise RuntimeError(
+                    f"El archivo no pudo verificarse en GridFS: {verify_err}"
+                )
 
             public_url = f"{self.app_settings.base_url}/files/{file_id}"
 
@@ -85,7 +109,12 @@ class MongoGridFSStorageService(BaseUseCase, LoggingMixin):
                 )
 
             self.logger.info(f"Archivo subido exitosamente a GridFS: {public_url}")
-            return public_url
+            return {
+                "id": str(file_id),
+                "url": public_url,
+                "content_type": metadata["content_type"],
+                "filename": unique_filename,
+            }
 
         except Exception as e:
             self.logger.error(f"Error al subir archivo a GridFS: {str(e)}")
@@ -101,7 +130,8 @@ class MongoGridFSStorageService(BaseUseCase, LoggingMixin):
                 )
                 return False
 
-            await self.bucket.delete(ObjectId(file_id))
+            bucket = await self._get_bucket()
+            await bucket.delete(ObjectId(file_id))
             self.logger.info(f"Archivo eliminado exitosamente de GridFS: {image_url}")
             return True
         except Exception as e:

@@ -18,7 +18,7 @@ class FileUploadService(BaseUseCase):
         # Inicializar servicio de almacenamiento en MongoDB GridFS
         self.storage_service = MongoGridFSStorageService()
 
-    async def execute(self, file: IFile, subfolder: str) -> str:
+    async def execute(self, file: IFile, subfolder: str) -> dict:
         """
         Sube un archivo (imagen o PDF) y retorna la URL pública
 
@@ -29,7 +29,7 @@ class FileUploadService(BaseUseCase):
         Returns:
             URL pública del archivo subido
         """
-    # Utilizar MongoDB GridFS
+        # Utilizar MongoDB GridFS
         return await self.storage_service.execute(file, subfolder)
 
     def _get_file_extension(self, filename: Optional[str]) -> str:
@@ -49,7 +49,7 @@ class FileUploadService(BaseUseCase):
             Returns:
                 True si se eliminó exitosamente, False en caso contrario
         """
-    # Utilizar MongoDB GridFS
+        # Utilizar MongoDB GridFS
         return await self.storage_service.delete_image(image_url)
 
     def get_upload_directory(self) -> str:

@@ -4,8 +4,9 @@ from bson import ObjectId
 from fastapi import APIRouter, HTTPException, Depends, UploadFile, File, Form
 from fastapi.responses import StreamingResponse
 from motor.motor_asyncio import AsyncIOMotorClient, AsyncIOMotorGridFSBucket
+from infrastructure.db.connection import _build_mongo_client
+import asyncio
 
-from infrastructure.db.config import get_mongo_uri
 from infrastructure.core import settings
 from infrastructure.dependencies.services.file_upload_service import (
     get_file_upload_service,
@@ -13,14 +14,24 @@ from infrastructure.dependencies.services.file_upload_service import (
 from application.services.file_upload_service import FileUploadService
 from infrastructure.db.beanie_models.file_document import FileDocument
 from beanie.exceptions import CollectionWasNotInitialized
+from infrastructure.db.beanie_state import beanie_initialized
 
 
 file_router = APIRouter(prefix="/files", tags=["files"])
 
 # Reusar un cliente/bucket a nivel de módulo
-_client = AsyncIOMotorClient(get_mongo_uri())
+_client = _build_mongo_client()
 _db = _client[settings.database_settings.mongo_db_name]
-_bucket = AsyncIOMotorGridFSBucket(_db, bucket_name="fs")
+_bucket: AsyncIOMotorGridFSBucket | None = None
+
+
+async def _get_bucket() -> AsyncIOMotorGridFSBucket:
+    global _bucket
+    if _bucket is None:
+        # ensure we are inside an event loop
+        await asyncio.sleep(0)
+        _bucket = AsyncIOMotorGridFSBucket(_db, bucket_name="fs")
+    return _bucket
 
 
 @file_router.get("/{file_id}")
@@ -31,7 +42,8 @@ async def get_file(file_id: str):
         raise HTTPException(status_code=400, detail="file_id inválido")
 
     try:
-        grid_out = await _bucket.open_download_stream(oid)
+        bucket = await _get_bucket()
+        grid_out = await bucket.open_download_stream(oid)
     except Exception:
         raise HTTPException(status_code=404, detail="Archivo no encontrado")
 
@@ -41,8 +53,15 @@ async def get_file(file_id: str):
     filename = getattr(grid_out, "filename", file_id)
 
     async def file_iterator():
+        # Stream in reasonable chunks until EOF
+        chunk_size = 1024 * 256  # 256KB
         while True:
-            chunk = await grid_out.readchunk()
+            # grid_out.read may be async; in older variants, readchunk existed
+            try:
+                chunk = await grid_out.read(chunk_size)
+            except TypeError:
+                # Fallback if read isn't awaitable in this env
+                chunk = grid_out.read(chunk_size)
             if not chunk:
                 break
             yield chunk
@@ -65,7 +84,7 @@ async def upload_file(
 ):
     """Upload an image or PDF to GridFS and return its public URL and metadata."""
     try:
-        url = await service.execute(upload, subfolder)
+        result = await service.execute(upload, subfolder)
 
         # Determine type_file from content type
         content_type = upload.content_type or ""
@@ -79,9 +98,10 @@ async def upload_file(
             type_file = "pdf" if name.endswith(".pdf") else "image"
 
         return {
-            "url": url,
+            "id": result.get("id"),
+            "url": result.get("url"),
             "filename": upload.filename,
-            "content_type": content_type,
+            "content_type": result.get("content_type", content_type),
             "type_file": type_file,
         }
     except HTTPException:
@@ -102,6 +122,9 @@ async def list_files(
         query["type_file"] = type_file
     if subfolder:
         query["subfolder"] = subfolder
+
+    if not beanie_initialized:
+        return {"total": 0, "items": [], "note": "metadata unavailable (DB not initialized)"}
 
     try:
         items = await FileDocument.find(query).skip(offset).limit(limit).to_list()
