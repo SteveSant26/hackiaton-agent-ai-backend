@@ -2,20 +2,33 @@ from __future__ import annotations
 
 import asyncio
 
-from beanie.exceptions import CollectionWasNotInitialized
 from bson import ObjectId
-from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile
+from fastapi import APIRouter, Depends, File, Form, UploadFile
 from motor.motor_asyncio import AsyncIOMotorGridFSBucket
 
 import infrastructure.db.beanie_state as beanie_state
-from application.services.file_upload_service import FileUploadService
+from application.use_cases.files import (
+    GetFileMetaUseCase,
+    ListFilesUseCase,
+    UploadFileUseCase,
+)
+from domain.exceptions import (
+    BadRequestError,
+    ResourceNotFoundError,
+)
 from infrastructure.core import settings
-from infrastructure.db.beanie_models.file_document import FileDocument
+from infrastructure.db.beanie_models import FileDocument
 from infrastructure.db.connection import _build_mongo_client
-from infrastructure.dependencies.services.file_upload_service import \
-    get_file_upload_service
 
-file_router = APIRouter(prefix="/files", tags=["files"])
+from infrastructure.dependencies.use_cases.file_use_cases import (
+    get_list_files_use_case,
+    get_file_meta_use_case,
+    get_upload_file_use_case,
+)
+from infrastructure.logging import get_logger
+
+logger = get_logger("routes.file")
+file_router = APIRouter(prefix="/files", tags=["Files"])
 
 # Reusar un cliente/bucket a nivel de módulo
 _client = _build_mongo_client()
@@ -32,7 +45,11 @@ async def _get_bucket() -> AsyncIOMotorGridFSBucket:
     return _bucket
 
 
-@file_router.get("/{file_id}")
+@file_router.get(
+    "/{file_id}",
+    summary="Obtener archivo (solo metadata)",
+    description="Devuelve metadata y URL de acceso del archivo, o busca en GridFS si no hay metadata Beanie.",
+)
 async def get_file(file_id: str):
     """Return file metadata for the given file_id.
 
@@ -45,17 +62,18 @@ async def get_file(file_id: str):
       "type_file": "image"|"pdf"
     }
     """
+    logger.info("[GET /files/%s] request", file_id)
     try:
         oid = ObjectId(file_id)
-    except Exception:
-        raise HTTPException(status_code=400, detail="file_id inválido")
+    except Exception as e:  # invalid id format
+        raise BadRequestError("file_id inválido") from e
 
     # Prefer Beanie metadata if initialized
     if beanie_state.beanie_initialized:
         try:
             doc = await FileDocument.find_one({"file_id": oid})
             if doc:
-                return {
+                payload = {
                     "id": str(doc.file_id),
                     "url": doc.url
                     or f"{settings.app_settings.base_url}/files/{file_id}",
@@ -66,6 +84,8 @@ async def get_file(file_id: str):
                     "source_extension": getattr(doc, "source_extension", None),
                     "extracted_available": bool(getattr(doc, "extracted_text", None)),
                 }
+                logger.debug("[GET /files/%s] metadata hit (beanie)", file_id)
+                return payload
         except Exception:
             # fall back to GridFS below on any issue
             pass
@@ -74,8 +94,8 @@ async def get_file(file_id: str):
     try:
         bucket = await _get_bucket()
         grid_out = await bucket.open_download_stream(oid)
-    except Exception:
-        raise HTTPException(status_code=404, detail="Archivo no encontrado")
+    except Exception as e:
+        raise ResourceNotFoundError("Archivo no encontrado") from e
 
     metadata = getattr(grid_out, "metadata", None) or {}
     content_type = metadata.get("content_type", "application/octet-stream")
@@ -89,7 +109,7 @@ async def get_file(file_id: str):
     else:
         type_file = "document"
 
-    return {
+    response = {
         "id": file_id,
         "url": f"{settings.app_settings.base_url}/files/{file_id}",
         "filename": filename,
@@ -99,13 +119,19 @@ async def get_file(file_id: str):
         "source_extension": None,
         "extracted_available": False,
     }
+    logger.debug("[GET /files/%s] metadata fallback (gridfs)", file_id)
+    return response
 
 
-@file_router.post("/", summary="Upload file (image/pdf/office -> PDF)")
+@file_router.post(
+    "/",
+    summary="Subir archivo (normaliza a PDF cuando aplica)",
+    description="Carga un archivo a GridFS, convierte a PDF documentos soportados y retorna metadata básica.",
+)
 async def upload_file(
     upload: UploadFile = File(...),
     subfolder: str = Form(""),
-    service: FileUploadService = Depends(get_file_upload_service),
+    use_case: UploadFileUseCase = Depends(get_upload_file_use_case),
 ):
     """Upload a file to GridFS.
 
@@ -115,107 +141,54 @@ async def upload_file(
     the agent can process them uniformly. Metadata field 'type_file' will be 'pdf' for converted
     documents. Field 'converted_to_pdf' is stored internally (not returned yet) for auditing.
     """
-    try:
-        result = await service.execute(upload, subfolder)
-        stored_ct = result.get("content_type") or ""
-        # Determine type_file based on stored (post-conversion) content type
-        if stored_ct == "application/pdf":
-            type_file = "pdf"
-        elif stored_ct.startswith("image/"):
-            type_file = "image"
-        else:
-            type_file = "document"
-
-        return {
-            "id": result.get("id"),
-            "url": result.get("url"),
-            "filename": result.get("original_filename") or upload.filename,
-            "content_type": stored_ct,
-            "type_file": type_file,
-            "converted": result.get("converted", False),
-            "original_extension": (
-                (upload.filename or "").split(".")[-1].lower()
-                if upload.filename
-                else None
-            ),
-        }
-    except HTTPException:
-        raise
-    except Exception as e:
-        raise HTTPException(status_code=400, detail=str(e))
+    logger.info(
+        "[POST /files] upload filename=%s content_type=%s subfolder=%s",
+        upload.filename,
+        upload.content_type,
+        subfolder,
+    )
+    result = await use_case.execute(upload, subfolder)
+    logger.debug(
+        "[POST /files] stored id=%s converted=%s", result["id"], result.get("converted")
+    )
+    return result
 
 
 @file_router.get(
-    "/", summary="List files", description="List uploaded files with optional filtering"
+    "/",
+    summary="Listar archivos",
+    description="Lista archivos subidos con filtros opcionales de tipo y subcarpeta.",
 )
 async def list_files(
     type_file: str | None = None,
     subfolder: str | None = None,
     limit: int = 20,
     offset: int = 0,
+    use_case: ListFilesUseCase = Depends(get_list_files_use_case),
 ):
-    query = {}
-    if type_file in {"image", "pdf", "document"}:
-        query["type_file"] = type_file
-    if subfolder:
-        query["subfolder"] = subfolder
-
-    if not beanie_state.beanie_initialized:
-        return {
-            "total": 0,
-            "items": [],
-            "note": "metadata unavailable (DB not initialized)",
-        }
-
-    try:
-        items = await FileDocument.find(query).skip(offset).limit(limit).to_list()
-        total = await FileDocument.find(query).count()
-        return {
-            "total": total,
-            "items": [
-                {
-                    "id": str(i.file_id),
-                    "url": i.url,
-                    "filename": i.original_filename or i.filename,
-                    "content_type": i.content_type,
-                    "type_file": i.type_file,
-                    "converted": getattr(i, "converted", False),
-                    "source_extension": getattr(i, "source_extension", None),
-                    "extracted_available": bool(getattr(i, "extracted_text", None)),
-                }
-                for i in items
-            ],
-        }
-    except CollectionWasNotInitialized:
-        return {
-            "total": 0,
-            "items": [],
-            "note": "metadata unavailable (DB not initialized)",
-        }
-    except Exception:
-        return {"total": 0, "items": []}
+    result = await use_case.execute(type_file, subfolder, limit, offset)
+    logger.debug(
+        "[GET /files] returning %s items (total=%s)",
+        len(result.get("items", [])),
+        result.get("total"),
+    )
+    return result
 
 
-@file_router.get("/{file_id}/meta", summary="File metadata + extraction cache status")
-async def get_file_meta(file_id: str):
-    try:
-        oid = ObjectId(file_id)
-    except Exception:
-        raise HTTPException(status_code=400, detail="file_id inválido")
-    if not beanie_state.beanie_initialized:
-        raise HTTPException(status_code=503, detail="Metadata no disponible")
-    doc = await FileDocument.find_one({"file_id": oid})
-    if not doc:
-        raise HTTPException(status_code=404, detail="Archivo no encontrado")
-    return {
-        "id": str(doc.file_id),
-        "filename": doc.original_filename or doc.filename,
-        "content_type": doc.content_type,
-        "type_file": doc.type_file,
-        "converted": getattr(doc, "converted", False),
-        "original_extension": getattr(doc, "source_extension", None),
-        "extracted_available": bool(getattr(doc, "extracted_text", None)),
-        "extracted_at": (
-            doc.extracted_at.isoformat() if getattr(doc, "extracted_at", None) else None
-        ),
-    }
+@file_router.get(
+    "/{file_id}/meta",
+    summary="Metadata detallada de archivo",
+    description="Incluye banderas de conversión y estado de extracción de texto.",
+)
+async def get_file_meta(
+    file_id: str, use_case: GetFileMetaUseCase = Depends(get_file_meta_use_case)
+):
+    logger.info("[GET /files/%s/meta] request", file_id)
+    payload = await use_case.execute(file_id)
+    logger.debug(
+        "[GET /files/%s/meta] converted=%s extracted_available=%s",
+        file_id,
+        payload.get("converted"),
+        payload.get("extracted_available"),
+    )
+    return payload

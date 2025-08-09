@@ -9,7 +9,7 @@ from domain.repositories.company_repository import ICompanyRepository
 from infrastructure.dependencies.mappers import get_company_mapper
 from infrastructure.dependencies.repositories.database_repos import \
     get_company_repository
-from infrastructure.scrappers.supercias_scrapper import SuperciasScraper
+from infrastructure.scrappers.supercias_scraper import SuperciasHttpScraper
 
 
 def get_companies_paginated_use_case(
@@ -25,7 +25,7 @@ def get_company_by_ruc_use_case(
 ) -> GetCompanyByRucUseCase:
     return GetCompanyByRucUseCase(
         company_repo=company_repo,
-        data_source=SuperciasScraper(),
+    data_source=SuperciasHttpScraper(),
         company_mapper=company_mapper,
     )
 

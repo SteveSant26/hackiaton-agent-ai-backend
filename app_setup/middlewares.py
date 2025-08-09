@@ -4,8 +4,24 @@ from fastapi.middleware.trustedhost import TrustedHostMiddleware
 
 from infrastructure.core.settings_config import AppSettings
 from infrastructure.logging import get_logger
-from infrastructure.middleware import (LoggingMiddleware,
-                                       SimpleProxyHeadersMiddleware)
+from infrastructure.middleware import (
+    LoggingMiddleware,
+    SimpleProxyHeadersMiddleware,
+)
+from domain.exceptions import BadRequestError
+from starlette.middleware.base import BaseHTTPMiddleware
+from starlette.requests import Request
+from starlette.responses import Response
+
+
+class ValueErrorToBadRequestMiddleware(BaseHTTPMiddleware):
+    async def dispatch(self, request: Request, call_next):  # type: ignore[override]
+        try:
+            return await call_next(request)
+        except BadRequestError:
+            raise
+        except ValueError as ve:
+            raise BadRequestError(str(ve)) from ve
 
 # Configurar logger
 logger = get_logger("middlewares")
@@ -44,6 +60,8 @@ def add_middlewares(app: FastAPI, app_settings: AppSettings) -> None:
     # Middleware de logging de requests y tracking de errores
     logger.info("Adding request logging and error tracking middleware")
     app.add_middleware(LoggingMiddleware)
+    # Convertir ValueError genéricas a BadRequestError central
+    app.add_middleware(ValueErrorToBadRequestMiddleware)
 
     # Middleware de seguridad (solo en producción)
     if app_settings.is_production():

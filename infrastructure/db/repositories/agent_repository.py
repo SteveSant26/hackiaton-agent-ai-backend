@@ -16,6 +16,7 @@ from domain.exceptions import DomainException
 from domain.repositories.agent_repository import IAgentRepository
 from infrastructure.db.beanie_models.agent_message_document import AgentMessageDocument
 from infrastructure.db.beanie_models.agent_session_document import AgentSessionDocument
+from infrastructure.core.settings_config import settings
 
 DB_NOT_INITIALIZED_MSG = "Database not initialized"
 
@@ -94,6 +95,24 @@ class BeanieAgentRepository(IAgentRepository):
         )
         if session_doc:  # pragma: no branch - simple touch
             session_doc.updated_at = datetime.datetime.now(datetime.timezone.utc)
+            # Intentar generar título si aún no existe
+            if not session_doc.title:
+                from infrastructure.core.settings_config import settings
+                from application.use_cases.agent.components.title_generator import (
+                    maybe_generate_title,
+                )
+                # Recuperar pequeño historial para título (mensajes más antiguos primero)
+                msgs = await AgentMessageDocument.find(
+                    {"user_id": message.user_id, "session_id": message.session_id}
+                ).sort(("created_at", 1)).limit(12).to_list()  # type: ignore
+                history_entities = [self.message_mapper.to_entity(m) for m in msgs]
+                new_title = maybe_generate_title(
+                    history=history_entities,
+                    existing_title=session_doc.title,
+                    agent_cfg=settings.agent_settings,
+                )
+                if new_title:
+                    session_doc.title = new_title
             await session_doc.save()
         return self.message_mapper.to_entity(doc)
 
@@ -133,6 +152,7 @@ class BeanieAgentRepository(IAgentRepository):
         *,
         reset_summary: bool = False,
         summary_override: str | None = None,
+    title_override: str | None = None,
     ) -> AgentSessionEntity:
         if not beanie_state.beanie_initialized:
             raise DomainException(DB_NOT_INITIALIZED_MSG, 503, "database_unavailable")
@@ -147,6 +167,9 @@ class BeanieAgentRepository(IAgentRepository):
             updated = True
         if summary_override is not None:
             doc.summary = summary_override[:4000]
+            updated = True
+        if title_override is not None:
+            doc.title = title_override[: settings.agent_settings.title_max_chars] if title_override else None  # type: ignore[name-defined]
             updated = True
         if updated:
             doc.updated_at = datetime.datetime.now(datetime.timezone.utc)

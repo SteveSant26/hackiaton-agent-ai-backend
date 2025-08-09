@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from typing import Optional
 
-from pydantic import BaseModel, Field, validator
+from pydantic import BaseModel, Field, field_validator
 
 
 class CompanyInfo(BaseModel):
@@ -44,9 +44,9 @@ class RiskScoringStructuredRequest(BaseModel):
     historical_behavior: HistoricalBehavior
     simulations: SimulationInputs
 
-    @validator("*", pre=True, each_item=False)
-    def pass_through(cls, v):
-        # rely on nested validators; placeholder if future normalization at DTO level
+    @field_validator("company", "financial_data", "digital_reputation", "commercial_references", "historical_behavior", "simulations", mode="before")
+    @classmethod
+    def _passthrough(cls, v):  # placeholder for future normalization
         return v
 
     def to_payload(self) -> dict:

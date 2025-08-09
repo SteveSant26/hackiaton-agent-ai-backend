@@ -7,16 +7,15 @@ Strategy:
 2. For .docx try docx2pdf if unoconv not present.
 3. For .txt optionally wrap into minimal PDF (if reportlab installed) else keep raw bytes.
 
-We avoid hard failures for unsupported formats; instead raise DocumentConversionError so caller can decide to store original or reject.
+We raise a Domain-level DocumentConversionError so the global exception handler
+can unify the HTTP response (no raises of HTTPException here).
 """
 import shutil
 import subprocess
 import tempfile
 from pathlib import Path
 
-
-class DocumentConversionError(Exception):
-    pass
+from domain.exceptions.base import DocumentConversionError
 
 
 from domain.interfaces.document_converter import IDocumentConverter
@@ -82,7 +81,8 @@ class DocumentConversionService(IDocumentConverter):
                 )
             except subprocess.CalledProcessError as e:
                 raise DocumentConversionError(
-                    f"unoconv error: {e.stderr.decode(errors='ignore')}"
+                    f"unoconv error: {e.stderr.decode(errors='ignore')}",
+                    identifier="unoconv_error",
                 )
             pdf_path = src.with_suffix(".pdf")
             if not pdf_path.exists():
@@ -90,7 +90,9 @@ class DocumentConversionService(IDocumentConverter):
                 if alt.exists():
                     pdf_path = alt
             if not pdf_path.exists():
-                raise DocumentConversionError("No se generó PDF con unoconv")
+                raise DocumentConversionError(
+                    "No se generó PDF con unoconv", identifier="unoconv_no_output"
+                )
             return pdf_path.read_bytes()
 
     def _convert_docx2pdf(self, data: bytes, filename: str) -> bytes:
@@ -113,7 +115,9 @@ class DocumentConversionService(IDocumentConverter):
                     timeout=60,
                 )
                 if not out_pdf.exists():
-                    raise DocumentConversionError("docx2pdf no generó PDF")
+                    raise DocumentConversionError(
+                        "docx2pdf no generó PDF", identifier="docx2pdf_no_output"
+                    )
                 return out_pdf.read_bytes()
             # Python library path
             try:
@@ -122,7 +126,12 @@ class DocumentConversionService(IDocumentConverter):
                 convert(str(src), str(Path(tmp)))
                 out_pdf = Path(tmp) / (src.stem + ".pdf")
                 if not out_pdf.exists():
-                    raise DocumentConversionError("docx2pdf (lib) no generó PDF")
+                    raise DocumentConversionError(
+                        "docx2pdf (lib) no generó PDF",
+                        identifier="docx2pdf_lib_no_output",
+                    )
                 return out_pdf.read_bytes()
             except Exception as e:
-                raise DocumentConversionError(f"docx2pdf no disponible: {e}")
+                raise DocumentConversionError(
+                    f"docx2pdf no disponible: {e}", identifier="docx2pdf_unavailable"
+                )

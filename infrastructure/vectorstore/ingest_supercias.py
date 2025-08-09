@@ -1,6 +1,4 @@
-"""Script utilitario para ingestar datos de Supercias al vector store.
-Supone que ya tienes almacenamiento estructurado (ej. JSON/CSV) de empresas.
-"""
+
 
 from __future__ import annotations
 
