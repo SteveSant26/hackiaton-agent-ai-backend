@@ -99,14 +99,14 @@ class MessageListItemModel(AgentMessageModel):
     pass
 
 
-router = APIRouter(prefix="/agent", tags=["agent"])
+agent_router = APIRouter(prefix="/agent", tags=["agent"])
 
 
 # Simple singleton-ish repository instance (could use dependency injection module)
 _repo = BeanieAgentRepository()
 
 
-@router.post(
+@agent_router.post(
     "/message",
     summary="Enviar mensaje al agente",
     description=(
@@ -142,7 +142,7 @@ async def send_message(
         raise HTTPException(status_code=400, detail=str(e))
 
 
-@router.get(
+@agent_router.get(
     "/sessions",
     summary="Listar sesiones del usuario",
     response_model=List[SessionItemModel],
@@ -158,7 +158,7 @@ async def list_sessions(
     return await use_case.execute(user_id=user_id)
 
 
-@router.get(
+@agent_router.get(
     "/sessions/{session_id}/messages",
     summary="Listar mensajes de una sesión",
     response_model=List[MessageListItemModel],
@@ -175,7 +175,7 @@ async def list_messages(
     return await use_case.execute(user_id=user_id, session_id=session_id)
 
 
-@router.delete(
+@agent_router.delete(
     "/sessions/{session_id}",
     summary="Eliminar una sesión (y sus mensajes)",
     description="Elimina la sesión especificada y todos sus mensajes asociados.",
@@ -192,7 +192,7 @@ async def delete_session(
     return await use_case.execute(user_id=user_id, session_id=session_id)
 
 
-@router.post(
+@agent_router.post(
     "/sessions/{session_id}/clear",
     summary="Limpiar mensajes de una sesión",
     description="Borra todos los mensajes pero mantiene la sesión para reutilizarla.",
@@ -209,7 +209,7 @@ async def clear_session(
     return await use_case.execute(user_id=user_id, session_id=session_id)
 
 
-@router.post(
+@agent_router.post(
     "/message/stream",
     summary="Enviar mensaje (streaming SSE)",
     description=(
