@@ -1,18 +1,30 @@
+from typing import Optional
 from pydantic import BaseModel, EmailStr, Field, field_validator
 
 from domain.enums import UserRole
-from dtos.common.constants import (EXAMPLE_EMAIL, EXAMPLE_PSW,
-                                   EXAMPLE_USER_ROLE, EXAMPLE_USERNAME)
+from dtos.common.constants import (
+    EXAMPLE_EMAIL,
+    EXAMPLE_PSW,
+    EXAMPLE_USER_ROLE,
+    EXAMPLE_USERNAME,
+)
 
 from .validators import password_validator
 
 
 class UserCreateRequestDTO(BaseModel):
-    """DTO para crear un nuevo usuario"""
+    """DTO para crear un nuevo usuario.
+
+    Campos:
+        username: obligatorio
+        email: obligatorio
+        role: opcional (default=user)
+        password: obligatorio (validado con reglas fuertes)
+    """
 
     username: str
     email: EmailStr
-    role: UserRole
+    role: UserRole = Field(default=UserRole.USER)
     password: str
 
     @field_validator("password", mode="before")
