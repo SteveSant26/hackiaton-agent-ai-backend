@@ -20,6 +20,7 @@ import hashlib
 import logging
 import re
 from functools import lru_cache
+from infrastructure.scrappers.supercias_scrapper import SuperciasScraper
 
 logger = logging.getLogger(__name__)
 
@@ -361,14 +362,7 @@ class RiskAnalysisService(IRiskAnalyzer):
         retrieval_context = ""
         if self.vector_store:
             try:
-                if ruc:
-                    retrieval_context = self.vector_store.as_retrieval_context_for_ruc(
-                        ruc, document_text[:400], k=5
-                    )
-                else:
-                    retrieval_context = self.vector_store.as_retrieval_context(
-                        document_text[:400], k=5
-                    )
+                retrieval_context = self._build_retrieval_context(document_text, ruc)
             except Exception as e:
                 logger.debug(f"Retrieval falló: {e}")
         chunks = self._build_chunks(document_text)
@@ -384,3 +378,42 @@ class RiskAnalysisService(IRiskAnalyzer):
         # Cachear resultado
         self._cache[doc_hash] = result.model_dump()
         return result
+
+    # -------------------- RAG helpers --------------------
+    def _build_retrieval_context(self, document_text: str, ruc: str | None) -> str:
+        base_query = document_text[:400]
+        context = ""
+        if ruc and self.vector_store:
+            context = self.vector_store.as_retrieval_context_for_ruc(ruc, base_query, k=5)
+            if not context.strip():
+                scraped = self._scrape_and_upsert_company(ruc)
+                if scraped and self.vector_store:
+                    context = self.vector_store.as_retrieval_context_for_ruc(ruc, base_query, k=5)
+        if not context and self.vector_store:
+            context = self.vector_store.as_retrieval_context(base_query, k=5)
+        return context
+
+    def _scrape_and_upsert_company(self, ruc: str) -> bool:
+        try:
+            scraper = SuperciasScraper()
+            import asyncio
+            data = asyncio.run(scraper.get_company_info_by_ruc(ruc))
+            if not data or not data.get("business_name"):
+                return False
+            # Construir documento y añadir (upsert naive: agregar texto, Chroma no borra duplicados)
+            content_lines = [f"RUC: {ruc}", f"Nombre: {data.get('business_name','')}"]
+            for k, v in data.items():
+                if k in ("tax_id", "business_name") or not v:
+                    continue
+                val = str(v)
+                if len(val) > 400:
+                    continue
+                content_lines.append(f"{k}: {val}")
+            from langchain.schema import Document
+            doc = Document(page_content="\n".join(content_lines), metadata={"ruc": ruc, "name": data.get("business_name")})
+            if self.vector_store:
+                self.vector_store.add_documents([doc])
+            return True
+        except Exception as e:
+            logger.debug(f"Scrape/upsert falló para RUC={ruc}: {e}")
+            return False

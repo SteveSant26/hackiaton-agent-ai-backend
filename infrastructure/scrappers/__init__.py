@@ -1,0 +1,1 @@
+from .supercias_scrapper import SuperciasScraper

@@ -1,0 +1,22 @@
+{
+  "tax_id": "0990004196001",
+  "business_name": "CORPORACION EL ROSADO S.A.",
+  "legal_status": "ACTIVA",
+  "ciiu": "G4711.01",
+  "company_type": "ANÓNIMA",
+  "incorporation_date": "1954-11-22",
+  "address": "9 DE OCTUBRE, 729, GUAYAS",
+  "representative": "",
+  "source_url": "https://appscvsgen.supercias.gob.ec/consultaCompanias/societario/informacionCompanias.jsf",
+  "is_state_supplier    ": false,
+  "offers_remittances   ": false,
+  "sells_on_credit      ": false,
+  "belongs_to_mv        ": true,
+  "is_public_interest   ": false,
+  "is_bic               ": false,
+  "bic_since_year       ": null,
+  "bic_impact_areas     ": null,
+  "judicial_disposition  ": "NINGUNA",
+  "last_corp_update_at  ": "2025-04-12 19:48:16",
+  "is_foreign_domiciled ": false
+}
