@@ -39,4 +39,4 @@ class GetCompanyByRucUseCase(BaseUseCase[str, CompanyResponseDTO]):
             fetched_at=fetched_at,
         )
         saved = await self.company_repo.save(entity)
-        return self.company_mapper.to_dto(saved)
+        return self.company_mapper.entity_to_dto(saved)

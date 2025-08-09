@@ -1,4 +1,10 @@
-from dtos.common.constants import EXAMPLE_EMAIL, EXAMPLE_PSW
+from domain.enums import UserRole
+from dtos.common.constants import (
+    EXAMPLE_EMAIL,
+    EXAMPLE_PSW,
+    EXAMPLE_USERNAME,
+    EXAMPLE_USER_ROLE,
+)
 from pydantic import BaseModel, EmailStr, Field, field_validator
 
 from .validators import password_validator
@@ -7,7 +13,9 @@ from .validators import password_validator
 class UserCreateRequestDTO(BaseModel):
     """DTO para crear un nuevo usuario"""
 
+    username: str
     email: EmailStr
+    role: UserRole
     password: str
 
     @field_validator("password", mode="before")
@@ -18,19 +26,23 @@ class UserCreateRequestDTO(BaseModel):
 
     class Config:
         json_schema_extra = {
-            "example": {"email": EXAMPLE_EMAIL, "password": EXAMPLE_PSW}
+            "example": {
+                "email": EXAMPLE_EMAIL,
+                "username": EXAMPLE_USERNAME,
+                "password": EXAMPLE_PSW,
+                "role": EXAMPLE_USER_ROLE,
+            }
         }
 
 
 class LoginRequestDTO(BaseModel):
     """DTO para request de login de usuario"""
 
-    email: EmailStr = Field(..., description="Email del usuario", example=EXAMPLE_EMAIL)
+    email: EmailStr = Field(..., description="Email del usuario")
     password: str = Field(
         ...,
         min_length=6,
         description="Contraseña del usuario",
-        example=EXAMPLE_PSW,
     )
 
     class Config:

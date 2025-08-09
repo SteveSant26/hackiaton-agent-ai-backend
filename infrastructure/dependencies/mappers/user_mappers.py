@@ -1,17 +1,16 @@
-from application.mappers.user.user_mapper import UserEntityToDTOMapper
-from application.mixins.dto_mapper_mixin import EntityToDTOMapper
+from application.mappers.user.user_mapper import UserBidirectionalMapper
+from application.mixins.dto_mapper_mixin import BidirectionalMapper
 
 
-def get_user_mapper() -> EntityToDTOMapper:
+def get_user_bidireccional_mapper() -> BidirectionalMapper:
     """
     Proveedor para el mapper de usuario.
 
     Returns:
-        EntityToDTOMapper: Mapper de UserEntity a UserResponseDTO
+        BidirectionalMapper: Mapper de UserEntity a UserResponseDTO y viceversa
     """
-    return UserEntityToDTOMapper()
-
+    return UserBidirectionalMapper()
 
 __all__ = [
-    "get_user_mapper",
+    "get_user_bidireccional_mapper",
 ]

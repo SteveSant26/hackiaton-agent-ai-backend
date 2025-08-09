@@ -12,7 +12,7 @@ class AppInfoEntityToDTOMapper(
     def __init__(self):
         super().__init__()
 
-    def to_dto(self, entity: AppInfoEntity) -> AppInfoResponseDTO:
+    def entity_to_dto(self, entity: AppInfoEntity) -> AppInfoResponseDTO:
         """Convierte AppInfoEntity a AppInfoResponseDTO."""
         self.logger.debug("Converting appInfoEntity to AppInfoResponseDTO")
 

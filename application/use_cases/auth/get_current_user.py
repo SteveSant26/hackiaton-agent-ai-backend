@@ -62,4 +62,4 @@ class GetCurrentUserUseCase(BaseUseCase[str, UserBaseResponseDTO]):
             raise UserNotFoundError(f"User with ID {user_id} not found")
 
         self.logger.info(f"User authenticated successfully: {user_id}")
-        return self.mapper.to_dto(user)
+        return self.mapper.entity_to_dto(user)

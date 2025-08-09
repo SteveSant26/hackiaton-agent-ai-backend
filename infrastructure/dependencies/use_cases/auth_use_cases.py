@@ -1,4 +1,4 @@
-from application.mixins.dto_mapper_mixin import EntityToDTOMapper
+from application.mixins.dto_mapper_mixin import BidirectionalMapper
 from application.use_cases.auth import (
     GetCurrentUserUseCase,
     LoginUserUseCase,
@@ -12,8 +12,7 @@ from fastapi import Depends
 from fastapi.security import HTTPAuthorizationCredentials
 from infrastructure.dependencies.mappers.auth_mappers import get_login_assembler
 
-from ..mappers import get_user_mapper
-from ..mappers.auth_mappers import get_user_registration_mapper
+from ..mappers import get_user_bidireccional_mapper
 from ..repositories import get_user_repository
 from ..services import get_password_hasher, get_security_scheme, get_token_provider
 
@@ -23,7 +22,7 @@ security = get_security_scheme()
 def get_register_user_use_case(
     user_repo: IUserRepository = Depends(get_user_repository),
     password_hasher: IPasswordHasher = Depends(get_password_hasher),
-    user_mapper: EntityToDTOMapper = Depends(get_user_registration_mapper),
+    user_mapper: BidirectionalMapper = Depends(get_user_bidireccional_mapper),
 ) -> RegisterUserUseCase:
     """
     Proveedor para el caso de uso de registro de usuario.
@@ -47,7 +46,7 @@ def get_login_use_case(
     user_repo: IUserRepository = Depends(get_user_repository),
     password_hasher: IPasswordHasher = Depends(get_password_hasher),
     token_provider: ITokenProvider = Depends(get_token_provider),
-    user_mapper: EntityToDTOMapper = Depends(get_user_mapper),
+    user_mapper: BidirectionalMapper = Depends(get_user_bidireccional_mapper),
     login_assembler: BaseAssembler[LoginResponseDTO] = Depends(get_login_assembler),
 ) -> LoginUserUseCase:
     """
@@ -74,7 +73,7 @@ def get_login_use_case(
 def get_current_user_use_case(
     user_repo: IUserRepository = Depends(get_user_repository),
     token_provider: ITokenProvider = Depends(get_token_provider),
-    user_mapper: EntityToDTOMapper = Depends(get_user_mapper),
+    user_mapper: BidirectionalMapper = Depends(get_user_bidireccional_mapper),
 ) -> GetCurrentUserUseCase:
     """
     Proveedor para el caso de uso de obtener usuario actual.

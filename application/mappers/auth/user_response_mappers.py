@@ -12,24 +12,22 @@ class UserEntityToDTOMapper(
     def __init__(self):
         super().__init__()
 
-    def to_dto(self, entity: UserEntity) -> UserBaseResponseDTO:
+    def entity_to_dto(self, entity: UserEntity) -> UserBaseResponseDTO:
         """Convierte UserEntity a UserResponseDTO."""
         self.logger.debug(
             f"Converting UserEntity to UserResponseDTO for user: {entity.user_id}"
         )
 
         try:
-            if entity.created_at is None:
-                dto = UserBaseResponseDTO(
-                    user_id=str(entity.user_id),
-                    email=entity.email,
-                )
-            else:
-                dto = UserBaseResponseDTO(
-                    user_id=str(entity.user_id),
-                    email=entity.email,
-                    created_at=entity.created_at,
-                )
+
+            dto = UserBaseResponseDTO(
+                user_id=str(entity.user_id),
+                username=entity.username,
+                email=entity.email,
+                role=entity.role,
+                created_at=entity.created_at
+                or datetime.datetime.now(datetime.timezone.utc),
+            )
 
             self.logger.debug("Successfully converted UserEntity to UserResponseDTO")
             return dto

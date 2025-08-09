@@ -1,5 +1,6 @@
 from application.mixins import EntityToDTOMapper
 import datetime
+from application.mixins.dto_mapper_mixin import BidirectionalMapper
 from domain.entities.user.user import UserEntity
 from domain.exceptions import UserAlreadyExistsError, ValidationError
 from domain.interfaces import IPasswordHasher
@@ -17,7 +18,7 @@ class RegisterUserUseCase(BaseUseCase[UserCreateRequestDTO, UserBaseResponseDTO]
         self,
         user_repo: IUserRepository,
         password_hasher: IPasswordHasher,
-        user_mapper: EntityToDTOMapper,
+        user_mapper: BidirectionalMapper,
     ):
         super().__init__()
         self.user_repo = user_repo
@@ -51,12 +52,9 @@ class RegisterUserUseCase(BaseUseCase[UserCreateRequestDTO, UserBaseResponseDTO]
         self.logger.debug(f"Password hashed successfully for user: {request.email}")
 
         # Crear nueva entidad de usuario
-        new_user = UserEntity(
-            user_id=None,  # Se generará en la base de datos
-            email=request.email,
-            hashed_password=hashed_password,
-            created_at=datetime.datetime.now(datetime.timezone.utc),
-        )
+        new_user = self.user_mapper.dto_to_entity(request)
+
+        new_user.hashed_password = hashed_password
 
         # Guardar usuario
         self.logger.debug(f"Saving new user to database: {request.email}")
@@ -71,4 +69,4 @@ class RegisterUserUseCase(BaseUseCase[UserCreateRequestDTO, UserBaseResponseDTO]
         self.logger.info(f"Successful registration for user: {saved_user.email}")
 
         # Usar Mapper para mantener consistencia arquitectónica
-        return self.user_mapper.to_dto(saved_user)
+        return self.user_mapper.entity_to_dto(saved_user)

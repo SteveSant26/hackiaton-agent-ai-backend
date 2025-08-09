@@ -5,6 +5,7 @@ from typing import Optional, List, Tuple
 from application.mappers.persistence.user_persistence_mapper import (
     UserPersistenceMapper,
 )
+from application.mixins.logging_mixin import LoggingMixin
 from domain.entities import UserEntity
 from domain.repositories import IUserRepository
 from beanie import PydanticObjectId, SortDirection
@@ -12,32 +13,19 @@ from beanie.exceptions import CollectionWasNotInitialized
 from infrastructure.db.beanie_models.user_document import UserDocument
 from application.common.pagination import PaginationParams
 from application.common.sort import SortParams
-from application.common.base_filter import BaseFilterParams  # type: ignore[import-not-found]
+from application.common.base_filter import BaseFilterParams
 import infrastructure.db.beanie_state as beanie_state
 from domain.exceptions import DomainException
 
 DB_NOT_INITIALIZED_MSG = "Database not initialized"
 
 
-class BeanieUserRepository(IUserRepository):
+class BeanieUserRepository(IUserRepository, LoggingMixin):
     """Repositorio de usuarios sobre Beanie ODM."""
 
     def __init__(self):
+        super().__init__()
         self.mapper = UserPersistenceMapper()
-        # Lazy logger import to avoid circulars
-        try:  # pragma: no cover - defensive
-            from infrastructure.logging import get_logger
-
-            self.logger = get_logger("user_repository")
-        except Exception:  # pragma: no cover - fallback
-            class _Dummy:
-                def warning(self, *a, **k):  # no-op dummy logger method
-                    pass
-                def debug(self, *a, **k):  # no-op dummy logger method
-                    pass
-                def error(self, *a, **k):  # no-op dummy logger method
-                    pass
-            self.logger = _Dummy()
 
     async def get_paginated(
         self,
@@ -60,7 +48,9 @@ class BeanieUserRepository(IUserRepository):
         try:
             total = await UserDocument.find(query).count()
         except CollectionWasNotInitialized:
-            self.logger.warning("Beanie collection not initialized; returning empty users list")
+            self.logger.warning(
+                "Beanie collection not initialized; returning empty users list"
+            )
             return [], 0
 
         # sorting
@@ -78,7 +68,9 @@ class BeanieUserRepository(IUserRepository):
         try:
             docs = await cursor.skip(skip).limit(pagination.limit).to_list()
         except CollectionWasNotInitialized:
-            self.logger.warning("Beanie collection not initialized during fetch; returning empty")
+            self.logger.warning(
+                "Beanie collection not initialized during fetch; returning empty"
+            )
             return [], 0
         return [self.mapper.to_entity(d) for d in docs], total
 
@@ -123,7 +115,9 @@ class BeanieUserRepository(IUserRepository):
                 return entity
             if doc:
                 doc.email = entity.email
+                doc.username = entity.username
                 doc.hashed_password = entity.hashed_password
+                doc.role = entity.role
                 doc.created_at = entity.created_at
                 await doc.save()
                 return self.mapper.to_entity(doc)
@@ -134,6 +128,7 @@ class BeanieUserRepository(IUserRepository):
             # Asegurar created_at no sea None (fallback si default_factory no se aplicó todavía)
             if getattr(doc, "created_at", None) is None:
                 import datetime
+
                 doc.created_at = datetime.datetime.now(datetime.timezone.utc)
             await doc.insert()
         except CollectionWasNotInitialized:
@@ -144,6 +139,7 @@ class BeanieUserRepository(IUserRepository):
         # Fallback: si por alguna razón created_at sigue siendo None, establecerlo y persistir
         if getattr(doc, "created_at", None) is None:
             import datetime
+
             doc.created_at = datetime.datetime.now(datetime.timezone.utc)
             try:
                 await doc.save()
