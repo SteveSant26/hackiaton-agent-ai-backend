@@ -177,7 +177,7 @@ async def list_sessions(
         for s in sessions
     ]
 
-@router.get("/sessions/{session_id}/meta", response_model=Dict[str, Any])
+@agent_router.get("/sessions/{session_id}/meta", response_model=Dict[str, Any])
 async def get_session_meta(
     session_id: str,
     current_user: UserBaseResponseDTO = Depends(get_current_user_from_request_use_case),
@@ -193,7 +193,7 @@ async def get_session_meta(
     }
 
 
-@router.get(
+@agent_router.get(
     "/sessions/{session_id}/messages",
     summary="Listar mensajes de una sesión",
     response_model=List[MessageListItemModel],
@@ -254,7 +254,7 @@ class UpdateSessionResponse(BaseModel):
     updated_at: str
 
 
-@router.patch(
+@agent_router.patch(
     "/sessions/{session_id}",
     summary="Actualizar persona / resumen de la sesión",
     response_model=UpdateSessionResponse,
@@ -279,7 +279,7 @@ async def update_session(
     return result
 
 
-@router.post(
+@agent_router.post(
     "/message/stream",
     summary="Enviar mensaje (streaming SSE)",
     description=(
