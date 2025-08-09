@@ -4,8 +4,10 @@ from fastapi import APIRouter, Depends, File, HTTPException, UploadFile, Query
 from pydantic import BaseModel, Field
 from typing import Optional
 from io import BytesIO
+import tempfile
 import os
 import asyncio
+from contextlib import suppress
 
 from infrastructure.dependencies.use_cases.auth_use_cases import (
     get_current_user_from_request_use_case,
@@ -40,31 +42,11 @@ async def transcribe_audio(
     Requiere que la variable de entorno OPENAI_API_KEY esté configurada.
     """
     try:
-        # Basic validation: type and size
-        allowed_types = {
-            "audio/webm",
-            "audio/webm;codecs=opus",
-            "audio/ogg",
-            "audio/mpeg",
-            "audio/wav",
-            "audio/x-wav",
-            "audio/mp4",
-        }
+        # Basic validation: content and size (relaxed type validation)
         max_size_mb = 25
         content = await audio.read()
         if not content:
             raise HTTPException(status_code=400, detail="Audio vacío")
-        ctype = (audio.content_type or "").lower().strip()
-        norm = ctype.replace(" ", "")
-        if ctype and not (
-            ctype.startswith("audio/") or norm in allowed_types or ctype == "application/octet-stream"
-        ):
-            raise HTTPException(status_code=400, detail=f"Tipo de audio no permitido: {audio.content_type}")
-        # Si no hay content-type válido, permitimos por extensión del nombre
-        if (not ctype or ctype == "application/octet-stream") and audio.filename:
-            name = (audio.filename or "").lower()
-            if not (name.endswith(".webm") or name.endswith(".wav") or name.endswith(".mp3") or name.endswith(".ogg") or name.endswith(".m4a")):
-                raise HTTPException(status_code=400, detail=f"Tipo de audio/extension no permitidos para archivo: {audio.filename}")
         if len(content) > max_size_mb * 1024 * 1024:
             raise HTTPException(status_code=413, detail=f"Archivo demasiado grande (> {max_size_mb}MB)")
 
@@ -75,31 +57,74 @@ async def transcribe_audio(
         # Ejecutar cliente OpenAI en hilo para no bloquear el event loop
         def _do_transcribe() -> str:
             from openai import OpenAI  # import local para inicialización perezosa
+            # Lazy import pydub for optional conversion
+            with suppress(Exception):
+                from pydub import AudioSegment  # type: ignore
 
             client = OpenAI()
-            buf = BytesIO(content)
-            # Algunos SDKs leen .name para inferir el tipo de archivo
-            setattr(buf, "name", audio.filename or "audio.webm")  # type: ignore[attr-defined]
-
-            # Modelos posibles: "gpt-4o-mini-transcribe" o "whisper-1"
-            # Usamos primero uno actual y si falla, retrocedemos a whisper-1.
+            # Escribir a un archivo temporal con extensión adecuada para máxima compatibilidad
+            filename = audio.filename or "audio.webm"
+            ext = os.path.splitext(filename)[1] or ".webm"
+            tmp = tempfile.NamedTemporaryFile(delete=False, suffix=ext)
             try:
-                r = client.audio.transcriptions.create(
-                    model="gpt-4o-mini-transcribe",
-                    file=buf,
-                    language=language,
-                )
-            except Exception:
-                r = client.audio.transcriptions.create(
-                    model="whisper-1",
-                    file=buf,
-                    language=language,
-                )
-            text = getattr(r, "text", None)
-            if not text:
-                # Algunas respuestas pueden tener otros atributos; por compatibilidad
-                text = str(r)
-            return text
+                tmp.write(content)
+                tmp.flush()
+                tmp.close()
+
+                # Try to convert to 16kHz mono WAV for best accuracy (requires ffmpeg via pydub)
+                converted_path = None
+                try:
+                    from pydub import AudioSegment  # type: ignore
+                    seg = AudioSegment.from_file(tmp.name)
+                    seg = seg.set_frame_rate(16000).set_channels(1).set_sample_width(2)
+                    converted = tempfile.NamedTemporaryFile(delete=False, suffix=".wav")
+                    seg.export(converted.name, format="wav")
+                    converted.flush(); converted.close()
+                    converted_path = converted.name
+                except Exception:
+                    converted_path = None
+
+                # Normalizar idioma: es-ES -> es (ISO-639-1)
+                lang = None
+                if language:
+                    try:
+                        lang = language.split("-")[0].lower()
+                    except Exception:
+                        lang = language
+
+                # Prefer modern OpenAI transcription models; avoid deprecated whisper-1
+                kwargs = {}
+                if lang:
+                    kwargs["language"] = lang
+                # Optional: Provide a light prompt to bias decoding slightly when Spanish
+                if lang == "es":
+                    kwargs["prompt"] = "Transcribe en español con buena puntuación y claridad."
+                source_path = converted_path or tmp.name
+                try:
+                    with open(source_path, "rb") as f:
+                        r = client.audio.transcriptions.create(
+                            model="gpt-4o-transcribe",  # prefer higher quality if available
+                            file=f,
+                            **kwargs,
+                        )
+                except Exception:
+                    with open(source_path, "rb") as f:
+                        r = client.audio.transcriptions.create(
+                            model="gpt-4o-mini-transcribe",
+                            file=f,
+                            **kwargs,
+                        )
+
+                text = getattr(r, "text", None)
+                if not text:
+                    # Algunas respuestas pueden tener otros atributos; por compatibilidad
+                    text = str(r)
+                return text
+            finally:
+                with suppress(Exception):
+                    os.unlink(tmp.name)
+                with suppress(Exception):
+                    os.unlink(converted_path) if 'converted_path' in locals() and converted_path else None
 
         transcript = await asyncio.to_thread(_do_transcribe)
         return TranscriptionResponse(transcript=transcript)
