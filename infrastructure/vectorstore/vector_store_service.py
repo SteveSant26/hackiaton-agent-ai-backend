@@ -24,12 +24,10 @@ except Exception:  # pragma: no cover
 class VectorStoreService(IVectorStore):
     """Servicio unificado de Vector Store.
 
-    Características combinadas:
+    Características:
     - Modo Chroma + OpenAIEmbeddings (si dependencias y API key presentes).
     - Fallback local ligero (hash embeddings + persistencia npz por sesión) sin dependencias externas.
     - API de IVectorStore (add_texts, add_documents, similarity_search, filtros por ruc y context builders).
-    - Métodos legacy para agente conversacional: add_document(session_id, file_id, chunks) y
-      similarity_search(session_id, query, top_k) que devuelven (snippet, score).
     """
 
     def __init__(
@@ -176,58 +174,6 @@ class VectorStoreService(IVectorStore):
             meta = {k: v for k, v in metadata.items() if v}
             blocks.append(f"[DOC#{i}] {page_content}\nMETA: {meta}")
         return "\n\n".join(blocks)
-
-    # ---------------- Legacy session-based API (para agente) ---------------- #
-    def add_document(self, session_id: str, file_id: str, chunks: List[str]) -> int:
-        if not chunks:
-            return 0
-        if self._mode == "chroma" and self._store is not None:
-            metas = [
-                {"session_id": session_id, "file_id": file_id, "chunk": i}
-                for i in range(len(chunks))
-            ]
-            self._store.add_texts(chunks, metadatas=metas)
-            return len(chunks)
-        store = self._ensure_session_store(session_id)
-        vectors = [self._hash_embed(c) for c in chunks]
-        for vec, text in zip(vectors, chunks):
-            store["embeddings"].append(vec)
-            store["metas"].append({"file_id": file_id, "text": text})
-        self._persist_session(session_id)
-        return len(chunks)
-
-    def similarity_search_session(
-        self, session_id: str, query: str, top_k: int = 4
-    ) -> List[Tuple[str, float]]:
-        if self._mode == "chroma" and self._store is not None:
-            # filtramos por metadata session_id si existe
-            try:
-                docs = self._store.similarity_search(query, k=top_k * 3, filter={"session_id": session_id})  # type: ignore[arg-type]
-            except Exception:  # pragma: no cover
-                docs = self._store.similarity_search(query, k=top_k * 3)
-            scored = []
-            for d in docs:
-                text = getattr(d, "page_content", "")
-                scored.append(
-                    (text[:350], 0.0)
-                )  # Chroma ya ordena; score no expuesto fácilmente aquí
-            return scored[:top_k]
-        store = self._memory.get(session_id)
-        if not store or not store.get("embeddings"):
-            return []
-        qvec = self._hash_embed(query)
-        q_norm = np.linalg.norm(qvec) or 1.0
-        sims: List[Tuple[int, float]] = []
-        for idx, v in enumerate(store["embeddings"]):
-            denom = (np.linalg.norm(v) or 1.0) * q_norm
-            sims.append((idx, float(np.dot(v, qvec) / denom)))
-        sims.sort(key=lambda x: x[1], reverse=True)
-        results: List[Tuple[str, float]] = []
-        for idx, score in sims[:top_k]:
-            meta = store["metas"][idx]
-            snippet = meta["text"][:350]
-            results.append((snippet, score))
-        return results
 
     # ---------------- Local fallback helpers ---------------- #
     def _ensure_session_store(self, session_id: str):

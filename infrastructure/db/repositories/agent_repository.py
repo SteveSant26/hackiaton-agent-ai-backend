@@ -7,15 +7,15 @@ from typing import List
 
 import infrastructure.db.beanie_state as beanie_state
 from application.mappers.persistence.agent_persistence_mapper import (
-    AgentMessagePersistenceMapper, AgentSessionPersistenceMapper)
+    AgentMessagePersistenceMapper,
+    AgentSessionPersistenceMapper,
+)
 from domain.entities.agent.agent_message import AgentMessageEntity
 from domain.entities.agent.agent_session import AgentSessionEntity
 from domain.exceptions import DomainException
 from domain.repositories.agent_repository import IAgentRepository
-from infrastructure.db.beanie_models.agent_message_document import \
-    AgentMessageDocument
-from infrastructure.db.beanie_models.agent_session_document import \
-    AgentSessionDocument
+from infrastructure.db.beanie_models.agent_message_document import AgentMessageDocument
+from infrastructure.db.beanie_models.agent_session_document import AgentSessionDocument
 
 DB_NOT_INITIALIZED_MSG = "Database not initialized"
 
@@ -63,7 +63,7 @@ class BeanieAgentRepository(IAgentRepository):
             raise DomainException(DB_NOT_INITIALIZED_MSG, 503, "database_unavailable")
         docs = (
             await AgentSessionDocument.find({"user_id": user_id, "archived": False})
-            .sort(("updated_at", -1))
+            .sort(("updated_at", -1))  # type: ignore
             .to_list()
         )
         return [self.session_mapper.to_entity(d) for d in docs]
@@ -106,7 +106,7 @@ class BeanieAgentRepository(IAgentRepository):
             await AgentMessageDocument.find(
                 {"user_id": user_id, "session_id": session_id}
             )
-            .sort(("created_at", -1))
+            .sort(("created_at", -1)) # type: ignore
             .limit(limit)
             .to_list()
         )

@@ -2,7 +2,7 @@ from .base_settings_config import BaseSettingsConfig
 
 
 class DatabaseSettings(BaseSettingsConfig):
-    # PostgreSQL (legacy) - kept for backward compatibility
+    # Configuración MongoDB actual
 
     # MongoDB (current)
     mongo_uri: str = "mongourlsuperseguro"

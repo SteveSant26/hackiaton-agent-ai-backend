@@ -2,7 +2,6 @@ from __future__ import annotations
 
 import hashlib
 import logging
-import re  # retained only for legacy pattern constant; will be removed later if unused
 from typing import Any, Dict, List
 
 from langchain.prompts import ChatPromptTemplate
@@ -23,10 +22,7 @@ logger = logging.getLogger(__name__)
 
 
 class RiskAnalysisService(IRiskAnalyzer):
-    """Servicio de análisis de riesgo enfocado en procesamiento de texto y LLM.
-
-    Nota: La lógica de retrieval / scraping se externalizó a servicios RAG.
-    """
+    """Servicio de análisis de riesgo basado en chunks + LLM con contexto externo opcional."""
 
     def __init__(self):
         self.agent_settings = settings.agent_settings
@@ -222,9 +218,7 @@ class RiskAnalysisService(IRiskAnalyzer):
         refined = self._refine(merged)
         return self._validate_or_repair(refined)
 
-    # Método legacy analyze_text_with_retrieval eliminado (responsabilidad movida a capa RAG externa)
-
-    # --- Nuevo: análisis usando contexto ya preparado externamente --- #
+    # Análisis usando contexto opcional ya preparado externamente
     def analyze_text_with_context(
         self, document_text: str, retrieval_context: str
     ) -> RiskAnalysisResponse:
@@ -256,4 +250,3 @@ class RiskAnalysisService(IRiskAnalyzer):
             safe = safe.replace(b, "")
         return safe[:4000]
 
-    # Eliminadas funciones de scraping y construcción de contexto (responsabilidad externa)

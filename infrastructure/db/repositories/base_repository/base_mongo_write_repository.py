@@ -31,7 +31,7 @@ class BaseWriteOnlyMongoRepository(Generic[EntityType], LoggingMixin, ABC):
             return value
 
     async def save(self, entity: EntityType) -> EntityType:
-        # Legacy Motor path expects a dict document
+        # Map entity -> dict y upsert
         raw = self.mapper.to_document(entity)
         doc: Dict[str, Any] = cast(Dict[str, Any], raw)
         if doc.get("_id"):

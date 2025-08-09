@@ -2,18 +2,13 @@ from typing import Any, Dict, Optional
 
 
 class DomainException(Exception):
-    """Excepción base del dominio - equivalente a BaseError de Django.
+    """Excepción base del dominio.
 
-    Parámetros principales:
-        message: Mensaje de error.
-        code: Código HTTP (por defecto 500).
-        identifier: Identificador semántico del error.
-        details: Dict opcional con datos adicionales.
-
-    Compatibilidad retroactiva:
-        version previa del código usaba keywords: status_code=, error_code=
-        Para evitar TypeError mientras migramos, aceptamos esos argumentos y
-        los mapeamos a (code, identifier) si se proporcionan.
+    Args:
+        message: Mensaje principal.
+        code: HTTP status code (default 500).
+        identifier: Código semántico de error.
+        details: Datos adicionales opcionales.
     """
 
     def __init__(
@@ -22,18 +17,10 @@ class DomainException(Exception):
         code: int = 500,
         identifier: str = "domain_error",
         details: Optional[Dict[str, Any]] = None,
-        # Parámetros legacy (no documentados en nueva versión)
-        status_code: Optional[int] = None,
-        error_code: Optional[str] = None,
-        **_: Any,
     ):
-        if status_code is not None:  # override con legacy
-            code = status_code
-        if error_code is not None:
-            identifier = error_code
         self.message = message
-        self.code = code  # HTTP status code
-        self.identifier = identifier  # Para identificar el tipo de error
+        self.code = code
+        self.identifier = identifier
         self.details = details or {}
         super().__init__(message)
 

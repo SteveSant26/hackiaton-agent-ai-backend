@@ -1,0 +1,34 @@
+from __future__ import annotations
+from typing import List, Dict, Any
+from domain.entities.agent.agent_message import AgentMessageEntity
+
+TRUNCATION_SUFFIX = "\n...[texto recortado]"
+
+def format_history_line(m: AgentMessageEntity, max_chars: int = 300) -> str:
+    content = (m.content or "").replace("\n", " ").strip()
+    if len(content) > max_chars:
+        content = content[: max_chars - 15] + "... (recortado)"
+    return f"{m.role}: {content}"
+
+
+def build_llm_parts(*, persona: str, summary_text: str, history: List[AgentMessageEntity], agent_cfg,
+                     attachments_text_blocks: List[str], attachments_image_parts: List[Dict[str, Any]], user_content: str) -> List[Dict[str, Any]]:
+    parts: List[Dict[str, Any]] = []
+    instructions = (
+        "[Instrucciones]\nTienes fragmentos de documentos ya extraídos como texto plano. "
+        "No respondas que no puedes ver/abrir archivos. Usa el texto dado para responder o resumir. "
+        "Si falta información específica, pide clarificación concreta."
+    )
+    parts.append({"type": "text", "text": instructions})
+    parts.append({"type": "text", "text": f"[Persona]\n{persona}"})
+    if summary_text:
+        parts.append({"type": "text", "text": f"[Resumen previo]\n{summary_text}"})
+    last_k = agent_cfg.last_messages_for_context
+    structured_history = [format_history_line(m) for m in history[-last_k:]]
+    if structured_history:
+        parts.append({"type": "text", "text": "[Historial reciente]\n" + "\n".join(structured_history)})
+    if attachments_text_blocks:
+        parts.append({"type": "text", "text": "Contexto de archivos adjuntos:\n" + "\n\n".join(attachments_text_blocks)})
+    parts.append({"type": "text", "text": user_content})
+    parts.extend(attachments_image_parts)
+    return parts
