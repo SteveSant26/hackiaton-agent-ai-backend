@@ -11,6 +11,7 @@ from infrastructure.db.connection import _build_mongo_client
 import asyncio
 
 from application.mixins.logging_mixin import LoggingMixin
+from .document_conversion_service import DocumentConversionService, DocumentConversionError
 from domain.interfaces import BaseUseCase, IFile
 from infrastructure.core import settings
 from infrastructure.db.beanie_models.file_document import FileDocument
@@ -21,15 +22,17 @@ class MongoGridFSStorageService(BaseUseCase, LoggingMixin):
 
     def __init__(self, bucket_name: Optional[str] = None):
         super().__init__()
+        # Configuración
         self.storage_settings = settings.storage_settings
         self.app_settings = settings.app_settings
-
-        # Inicializar cliente Mongo; crear el bucket solo cuando exista loop (lazy)
+        # Cliente Mongo (lazy bucket)
         self.client = _build_mongo_client()
         db_name = settings.database_settings.mongo_db_name
         self.db = self.client[db_name]
         self.bucket_name = bucket_name or "fs"
         self.bucket: AsyncIOMotorGridFSBucket | None = None
+        # Conversor de documentos (office -> pdf)
+        self.doc_converter = DocumentConversionService()
 
     async def _get_bucket(self) -> AsyncIOMotorGridFSBucket:
         """Ensure GridFS bucket is created within an active event loop."""
@@ -57,24 +60,38 @@ class MongoGridFSStorageService(BaseUseCase, LoggingMixin):
             self._validate_file(file)
 
             # Generar nombre único y obtener extensión
-            file_extension = self._get_file_extension(file.filename)
-            unique_filename = f"{uuid.uuid4()}{file_extension}"
-
-            # Leer contenido del archivo
+            original_extension = self._get_file_extension(file.filename)
+            unique_base = str(uuid.uuid4())
+            unique_filename = f"{unique_base}{original_extension}"
             content = await file.read()
+
+            converted = False
+            # Intentar conversión a PDF para tipos soportados (excepto imágenes y pdf ya)
+            office_like = {".doc", ".docx", ".xls", ".xlsx", ".ppt", ".pptx", ".odt", ".ods", ".odp", ".txt"}
+            if original_extension not in {".pdf", ".jpg", ".jpeg", ".png", ".gif", ".webp"} and original_extension in office_like:
+                try:
+                    pdf_bytes = self.doc_converter.to_pdf(content, file.filename or unique_filename)
+                    if pdf_bytes and pdf_bytes != content:
+                        content = pdf_bytes
+                        converted = True
+                        original_extension = ".pdf"
+                        unique_filename = f"{unique_base}.pdf"
+                except DocumentConversionError as ce:
+                    raise RuntimeError(f"Conversión a PDF falló: {ce}")
+                except Exception as ce2:  # pragma: no cover
+                    raise RuntimeError(f"Error inesperado al convertir: {ce2}")
 
             # Metadata útil
             metadata = {
                 "original_filename": file.filename,
                 "subfolder": subfolder,
-                "content_type": self._get_content_type(file_extension),
+                "content_type": self._get_content_type(original_extension),
+                "converted_to_pdf": converted,
             }
 
             # Subir a GridFS
             bucket = await self._get_bucket()
-            file_id = await bucket.upload_from_stream(
-                unique_filename, content, metadata=metadata
-            )
+            file_id = await bucket.upload_from_stream(unique_filename, content, metadata=metadata)
 
             # Verificar guardado consultando la colección de GridFS (.files)
             try:
@@ -114,6 +131,8 @@ class MongoGridFSStorageService(BaseUseCase, LoggingMixin):
                 "url": public_url,
                 "content_type": metadata["content_type"],
                 "filename": unique_filename,
+                "original_filename": file.filename or unique_filename,
+                "converted": converted,
             }
 
         except Exception as e:
@@ -163,6 +182,16 @@ class MongoGridFSStorageService(BaseUseCase, LoggingMixin):
             ".gif": "image/gif",
             ".webp": "image/webp",
             ".pdf": "application/pdf",
+            ".doc": "application/msword",
+            ".docx": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+            ".xls": "application/vnd.ms-excel",
+            ".xlsx": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+            ".ppt": "application/vnd.ms-powerpoint",
+            ".pptx": "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+            ".odt": "application/vnd.oasis.opendocument.text",
+            ".ods": "application/vnd.oasis.opendocument.spreadsheet",
+            ".odp": "application/vnd.oasis.opendocument.presentation",
+            ".txt": "text/plain",
         }
         return content_types.get(file_extension, "application/octet-stream")
 

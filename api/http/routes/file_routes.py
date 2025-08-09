@@ -98,33 +98,38 @@ async def get_file(file_id: str):
     }
 
 
-@file_router.post("/", summary="Upload image or PDF")
+@file_router.post("/", summary="Upload file (image/pdf/office -> PDF)")
 async def upload_file(
     upload: UploadFile = File(...),
     subfolder: str = Form("") ,
     service: FileUploadService = Depends(get_file_upload_service),
 ):
-    """Upload an image or PDF to GridFS and return its public URL and metadata."""
+    """Upload a file to GridFS.
+
+    Supported input extensions now include images (.jpg, .jpeg, .png, .gif, .webp), PDFs and
+    office/text documents (.doc, .docx, .xls, .xlsx, .ppt, .pptx, .odt, .ods, .odp, .txt).
+    Non-image documents are converted to PDF when possible (LibreOffice/unoconv or docx2pdf) so
+    the agent can process them uniformly. Metadata field 'type_file' will be 'pdf' for converted
+    documents. Field 'converted_to_pdf' is stored internally (not returned yet) for auditing.
+    """
     try:
         result = await service.execute(upload, subfolder)
-
-        # Determine type_file from content type
-        content_type = upload.content_type or ""
-        if content_type == "application/pdf":
+        stored_ct = result.get("content_type") or ""
+        # Determine type_file based on stored (post-conversion) content type
+        if stored_ct == "application/pdf":
             type_file = "pdf"
-        elif content_type.startswith("image/"):
+        elif stored_ct.startswith("image/"):
             type_file = "image"
         else:
-            # Fallback based on extension
-            name = (upload.filename or "").lower()
-            type_file = "pdf" if name.endswith(".pdf") else "image"
+            type_file = "pdf" if stored_ct.endswith("pdf") else "image"
 
         return {
             "id": result.get("id"),
             "url": result.get("url"),
-            "filename": upload.filename,
-            "content_type": result.get("content_type", content_type),
+            "filename": result.get("original_filename") or upload.filename,
+            "content_type": stored_ct,
             "type_file": type_file,
+            "converted": result.get("converted", False),
         }
     except HTTPException:
         raise
