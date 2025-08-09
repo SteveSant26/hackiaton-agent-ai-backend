@@ -14,7 +14,7 @@ from infrastructure.dependencies.services.file_upload_service import (
 from application.services.file_upload_service import FileUploadService
 from infrastructure.db.beanie_models.file_document import FileDocument
 from beanie.exceptions import CollectionWasNotInitialized
-from infrastructure.db.beanie_state import beanie_initialized
+import infrastructure.db.beanie_state as beanie_state
 
 
 file_router = APIRouter(prefix="/files", tags=["files"])
@@ -36,44 +36,66 @@ async def _get_bucket() -> AsyncIOMotorGridFSBucket:
 
 @file_router.get("/{file_id}")
 async def get_file(file_id: str):
+    """Return file metadata for the given file_id.
+
+    Shape:
+    {
+      "id": str,
+      "url": str,
+      "filename": str,
+      "content_type": str,
+      "type_file": "image"|"pdf"
+    }
+    """
     try:
         oid = ObjectId(file_id)
     except Exception:
         raise HTTPException(status_code=400, detail="file_id inválido")
 
+    # Prefer Beanie metadata if initialized
+    if beanie_state.beanie_initialized:
+        try:
+            doc = await FileDocument.find_one({"file_id": oid})
+            if doc:
+                return {
+                    "id": str(doc.file_id),
+                    "url": doc.url or f"{settings.app_settings.base_url}/files/{file_id}",
+                    "filename": doc.original_filename or doc.filename,
+                    "content_type": doc.content_type,
+                    "type_file": doc.type_file,
+                }
+        except Exception:
+            # fall back to GridFS below on any issue
+            pass
+
+    # Fallback: read metadata from GridFS
     try:
         bucket = await _get_bucket()
         grid_out = await bucket.open_download_stream(oid)
     except Exception:
         raise HTTPException(status_code=404, detail="Archivo no encontrado")
 
-    # Determinar content-type y nombre
     metadata = getattr(grid_out, "metadata", None) or {}
     content_type = metadata.get("content_type", "application/octet-stream")
-    filename = getattr(grid_out, "filename", file_id)
+    orig_name = metadata.get("original_filename")
+    filename = orig_name or getattr(grid_out, "filename", file_id)
 
-    async def file_iterator():
-        # Stream in reasonable chunks until EOF
-        chunk_size = 1024 * 256  # 256KB
-        while True:
-            # grid_out.read may be async; in older variants, readchunk existed
-            try:
-                chunk = await grid_out.read(chunk_size)
-            except TypeError:
-                # Fallback if read isn't awaitable in this env
-                chunk = grid_out.read(chunk_size)
-            if not chunk:
-                break
-            yield chunk
+    if content_type == "application/pdf":
+        type_file = "pdf"
+    elif content_type.startswith("image/"):
+        type_file = "image"
+    else:
+        # Guess from extension as a last resort
+        low = str(filename).lower()
+        type_file = "pdf" if low.endswith(".pdf") else "image"
 
-    headers = {
-        "Content-Disposition": f'inline; filename="{filename}"',
+    return {
+        "id": file_id,
+        "url": f"{settings.app_settings.base_url}/files/{file_id}",
+        "filename": filename,
+        "content_type": content_type,
+        "type_file": type_file,
     }
-    length = getattr(grid_out, "length", None)
-    if isinstance(length, int):
-        headers["Content-Length"] = str(length)
-
-    return StreamingResponse(file_iterator(), media_type=content_type, headers=headers)
 
 
 @file_router.post("/", summary="Upload image or PDF")
@@ -123,7 +145,7 @@ async def list_files(
     if subfolder:
         query["subfolder"] = subfolder
 
-    if not beanie_initialized:
+    if not beanie_state.beanie_initialized:
         return {"total": 0, "items": [], "note": "metadata unavailable (DB not initialized)"}
 
     try:
@@ -133,15 +155,12 @@ async def list_files(
             "total": total,
             "items": [
                 {
-                    "id": str(i.id),
+                    # Match expected shape: use GridFS id and original filename
+                    "id": str(i.file_id),
                     "url": i.url,
-                    "filename": i.filename,
-                    "original_filename": i.original_filename,
-                    "type_file": i.type_file,
+                    "filename": i.original_filename or i.filename,
                     "content_type": i.content_type,
-                    "subfolder": i.subfolder,
-                    "size": i.size,
-                    "created_at": getattr(i, "created_at", None),
+                    "type_file": i.type_file,
                 }
                 for i in items
             ],
