@@ -7,6 +7,7 @@ from .risk.scoring_routes import scoring_router
 from .risk.weights_routes import weights_router
 from .company_routes import company_router
 from .agent_routes import agent_router
+from .stt_routes import stt_router
 
 http_routers = [
     app_info_router,
@@ -18,4 +19,5 @@ http_routers = [
     weights_router,
     company_router,
     agent_router,
+    stt_router,
 ]

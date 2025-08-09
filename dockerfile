@@ -1,9 +1,13 @@
 FROM python:3.11.8-slim
 
+<<<<<<< HEAD
+RUN apt-get update && apt-get install -y tesseract-ocr libtesseract-dev ffmpeg && rm -rf /var/lib/apt/lists/*
+=======
 # Instalar dependencias del sistema necesarias para Tesseract
 RUN apt-get update && \
     apt-get install -y tesseract-ocr libtesseract-dev && \
     rm -rf /var/lib/apt/lists/*
+>>>>>>> 1a5c5e9f141ad389d45fc7b1619d909a5be92af2
 
 # Establecer directorio de trabajo
 WORKDIR /app
