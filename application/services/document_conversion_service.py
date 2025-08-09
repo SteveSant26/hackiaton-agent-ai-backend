@@ -19,11 +19,14 @@ class DocumentConversionError(Exception):
     pass
 
 
-class DocumentConversionService:
+from domain.interfaces.document_converter import IDocumentConverter
+
+
+class DocumentConversionService(IDocumentConverter):
     def __init__(self) -> None:
         self._has_unoconv = shutil.which("unoconv") is not None
 
-    def to_pdf(self, data: bytes, filename: str) -> bytes:
+    def to_pdf(self, data: bytes, filename: str) -> bytes:  # type: ignore[override]
         suffix = Path(filename).suffix.lower()
         if suffix == ".pdf":
             return data

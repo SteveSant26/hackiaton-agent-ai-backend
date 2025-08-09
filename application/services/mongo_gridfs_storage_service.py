@@ -15,6 +15,7 @@ from .document_conversion_service import (
     DocumentConversionService,
     DocumentConversionError,
 )
+from domain.interfaces.document_converter import IDocumentConverter
 from domain.interfaces import IFile
 from application.use_cases.base_use_case import BaseUseCase
 from infrastructure.core import settings
@@ -59,19 +60,19 @@ APPLICATION_PDF = "application/pdf"
 class MongoGridFSStorageService(BaseUseCase, LoggingMixin):
     """Servicio para manejar la subida de archivos usando MongoDB GridFS"""
 
-    def __init__(self, bucket_name: Optional[str] = None):
+    def __init__(self, bucket_name: Optional[str] = None, *, converter: IDocumentConverter | None = None):
         super().__init__()
         # Configuración
         self.storage_settings = settings.storage_settings
         self.app_settings = settings.app_settings
         # Cliente Mongo (lazy bucket)
         self.client = _build_mongo_client()
-        db_name = settings.database_settings.mongo_db_name
-        self.db = self.client[db_name]
-        self.bucket_name = bucket_name or "fs"
-        self.bucket: AsyncIOMotorGridFSBucket | None = None
-        # Conversor de documentos (office -> pdf)
-        self.doc_converter = DocumentConversionService()
+    db_name = settings.database_settings.mongo_db_name
+    self.db = self.client[db_name]
+    self.bucket_name = bucket_name or "fs"
+    self.bucket: AsyncIOMotorGridFSBucket | None = None
+    # Conversor de documentos (office -> pdf) - permite inyección
+    self.doc_converter = converter or DocumentConversionService()
 
     async def _get_bucket(self) -> AsyncIOMotorGridFSBucket:
         """Ensure GridFS bucket is created within an active event loop."""

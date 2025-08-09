@@ -13,6 +13,8 @@ import time, json, hashlib
 from domain.interfaces.risk_scoring_service import IRiskScoringService
 from domain.interfaces.company_scrapper import ICompanyDataSource
 from domain.interfaces.retriever import IRetriever
+from application.services.risk_scoring.dto_adapter import structured_request_to_payload
+from dtos.request.risk_scoring_structured import RiskScoringStructuredRequest
 
 
 # Default weighting matrix (sum must be 1.0). Can be overridden at runtime
@@ -139,6 +141,14 @@ class RiskScoringService(IRiskScoringService):
         if cache_key:
             self._cache_put(cache_key, result)
         return result
+
+    def compute_structured(self, structured: RiskScoringStructuredRequest) -> Dict[str, Any]:
+        """Convenience wrapper accepting the structured Pydantic request.
+
+        Keeps backward compatibility by flattening into existing payload format.
+        """
+        flat = structured_request_to_payload(structured)
+        return self.compute(flat)
 
     async def compute_with_enrichment(self, payload: Dict[str, Any]) -> Dict[str, Any]:
         """Async variant that attempts enrichment and contextual interpretation."""

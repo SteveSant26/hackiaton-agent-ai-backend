@@ -6,6 +6,7 @@ from .persistence_mapper import IPersistenceMapper
 from .company_scrapper import ICompanyDataSource
 from .pdf_handler import IPDFHandler
 from .vector_store import IVectorStore
+from .document_converter import IDocumentConverter
 
 # Nota: Se removieron las clases BaseUseCase/BasePaginatedUseCase/BaseGetByIdUseCase
 # del paquete de dominio para evitar la dependencia del dominio hacia capas
@@ -21,4 +22,5 @@ __all__ = [
     "ICompanyDataSource",
     "IPDFHandler",
     "IVectorStore",
+    "IDocumentConverter",
 ]
