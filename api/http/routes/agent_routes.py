@@ -1,8 +1,11 @@
 from __future__ import annotations
 
 from fastapi import APIRouter, Depends, HTTPException
+from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, Field, ConfigDict
-from typing import List, Optional, Literal
+from typing import List, Optional, Literal, Dict, Any, AsyncGenerator
+import json
+import datetime
 import datetime
 
 from infrastructure.dependencies.use_cases.auth_use_cases import (
@@ -204,3 +207,148 @@ async def clear_session(
     user_id = current_user.user_id
     use_case = ClearAgentSessionUseCase(_repo)
     return await use_case.execute(user_id=user_id, session_id=session_id)
+
+
+@router.post(
+    "/message/stream",
+    summary="Enviar mensaje (streaming SSE)",
+    description=(
+        "Igual que /agent/message pero devuelve la respuesta del agente en tiempo real usando Server-Sent Events.\n"
+        "Formato de eventos:\n"
+        "event: start | token | end | error\n"
+        "data: {json}\n\n"
+        "Ejemplo de consumo en JS:\n"
+        "const es = new EventSource('/agent/message/stream?...'); es.onmessage = ..."
+    ),
+    responses={
+        200: {"description": "Stream iniciado", "content": {"text/event-stream": {}}},
+        400: {"description": "Error de validación"},
+        401: {"description": "No autenticado"},
+    },
+)
+async def send_message_stream(
+    payload: SendMessageRequest,
+    current_user: UserBaseResponseDTO = Depends(
+        get_current_user_from_request_use_case
+    ),
+):
+    """Streaming SSE de la respuesta del agente.
+
+    Reutiliza la lógica de attachments del caso de uso normal. Al finalizar persiste
+    el mensaje completo del agente. Si el modelo no soporta streaming, se envía
+    una única respuesta final.
+    """
+    user_id = current_user.user_id
+    use_case = SendAgentMessageUseCase(_repo)
+
+    async def event_stream() -> AsyncGenerator[str, None]:
+        def sse(payload: Dict[str, Any], event: str) -> str:
+            return f"event: {event}\ndata: {json.dumps(payload, ensure_ascii=False)}\n\n"
+
+        yield sse({"status": "starting"}, "start")
+        from domain.entities.agent.agent_message import AgentMessageEntity
+        import datetime as _dt
+        from langchain_openai import ChatOpenAI
+        from langchain_core.messages import HumanMessage
+
+        try:
+            # Session & attachments
+            sid = payload.session_id or _dt.datetime.now(_dt.timezone.utc).strftime("%Y%m%d%H%M%S")
+            session = await _repo.get_or_create_session(user_id=user_id, session_id=sid)
+            file_ids = payload.file_ids or []
+            txt_blocks: List[str] = []
+            img_parts: List[Dict[str, Any]] = []
+            if file_ids:
+                txt_blocks, img_parts = await use_case._collect_attachment_parts(file_ids)  # type: ignore[attr-defined]
+
+            # Save user message
+            user_msg = AgentMessageEntity(
+                message_id=None,
+                session_id=session.session_id,
+                user_id=user_id,
+                role="user",
+                content=payload.content,
+                created_at=_dt.datetime.now(_dt.timezone.utc),
+                file_ids=file_ids,
+            )
+            user_msg = await _repo.add_message(user_msg)
+            yield sse(
+                {
+                    "type": "user_message",
+                    "session_id": session.session_id,
+                    "message": {
+                        "id": user_msg.message_id,
+                        "role": user_msg.role,
+                        "content": user_msg.content,
+                        "created_at": user_msg.created_at.isoformat(),
+                        "file_ids": user_msg.file_ids,
+                    },
+                },
+                "user_message",
+            )
+
+            history = await _repo.list_messages(user_id=user_id, session_id=session.session_id, limit=30)
+            history_text = "\n".join([f"{m.role.upper()}: {m.content}" for m in history[-15:]])
+            parts: List[Dict[str, Any]] = []
+            if history_text:
+                parts.append({"type": "text", "text": "Historial reciente:\n" + history_text})
+            if txt_blocks:
+                parts.append({"type": "text", "text": "Contexto de archivos adjuntos:\n" + "\n\n".join(txt_blocks)})
+            parts.append({"type": "text", "text": payload.content})
+            parts.extend(img_parts)
+            message = HumanMessage(content=parts)
+
+            try:
+                llm = ChatOpenAI(model=use_case.openai_model, temperature=0.2)  # type: ignore[attr-defined]
+            except Exception as e:
+                yield sse({"error": f"Modelo no disponible: {e}"}, "error")
+                return
+
+            full = ""
+            streamed_any = False
+            try:
+                for chunk in llm.stream([message]):  # type: ignore[union-attr]
+                    delta = getattr(chunk, "content", None)
+                    if not delta:
+                        continue
+                    streamed_any = True
+                    full += delta
+                    yield sse({"delta": delta}, "token")
+            except Exception:
+                if not streamed_any:
+                    try:
+                        resp = llm.invoke([message])  # type: ignore[arg-type]
+                        full = getattr(resp, "content", str(resp))
+                    except Exception as e2:
+                        yield sse({"error": f"Fallo modelo: {e2}"}, "error")
+                        return
+
+            agent_msg = AgentMessageEntity(
+                message_id=None,
+                session_id=session.session_id,
+                user_id=user_id,
+                role="agent",
+                content=full or "(respuesta vacía)",
+                created_at=_dt.datetime.now(_dt.timezone.utc),
+                file_ids=[],
+            )
+            agent_msg = await _repo.add_message(agent_msg)
+            yield sse(
+                {
+                    "type": "final",
+                    "session_id": session.session_id,
+                    "agent_message": {
+                        "id": agent_msg.message_id,
+                        "role": agent_msg.role,
+                        "content": agent_msg.content,
+                        "created_at": agent_msg.created_at.isoformat(),
+                    },
+                },
+                "end",
+            )
+        except HTTPException as he:
+            yield sse({"error": he.detail}, "error")
+        except Exception as e:  # pragma: no cover
+            yield sse({"error": str(e)}, "error")
+
+    return StreamingResponse(event_stream(), media_type="text/event-stream")
