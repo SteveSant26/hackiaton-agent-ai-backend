@@ -194,6 +194,13 @@ class SendAgentMessageUseCase(BaseUseCase):
             },
         }
 
+    # History line helper (missing after refactor)
+    def _format_history_line(self, m: AgentMessageEntity, max_chars: int = 300) -> str:
+        content = (m.content or "").replace("\n", " ").strip()
+        if len(content) > max_chars:
+            content = content[: max_chars - 15] + "... (recortado)"
+        return f"{m.role}: {content}"
+
     def _build_llm_parts(
         self,
         *,
@@ -206,6 +213,13 @@ class SendAgentMessageUseCase(BaseUseCase):
         user_content: str,
     ) -> List[Dict[str, Any]]:
         parts: List[Dict[str, Any]] = []
+        # Reforzar que el modelo ya dispone del texto extraído
+        instructions = (
+            "[Instrucciones]\nTienes fragmentos de documentos ya extraídos como texto plano. "
+            "No respondas que no puedes ver/abrir archivos. Usa el texto dado para responder o resumir. "
+            "Si falta información específica, pide clarificación concreta."
+        )
+        parts.append({"type": "text", "text": instructions})
         parts.append({"type": "text", "text": f"[Persona]\n{persona}"})
         if summary_text:
             parts.append({"type": "text", "text": f"[Resumen previo]\n{summary_text}"})
@@ -249,18 +263,27 @@ class SendAgentMessageUseCase(BaseUseCase):
                 session_doc = await AgentSessionDocument.find_one({"user_id": user_id, "session_id": session.session_id})
                 if session_doc:
                     session_doc.summary = new_summary
-                    if not session_doc.persona:
-                        session_doc.persona = persona
-                    await session_doc.save()
+                    session_doc.persona = persona
+                    session_doc.updated_at = datetime.datetime.now(datetime.timezone.utc)
+                    await session_doc.save()  # type: ignore
+                else:
+                    session_doc = AgentSessionDocument(
+                        user_id=user_id,
+                        session_id=session.session_id,
+                        summary=new_summary,
+                        persona=persona,
+                        created_at=datetime.datetime.now(datetime.timezone.utc),
+                        updated_at=datetime.datetime.now(datetime.timezone.utc),
+                    )
+                    await session_doc.insert()  # type: ignore
+                session.summary = new_summary
             except Exception:
                 pass
-        except Exception:  # pragma: no cover
-            pass
+        except Exception:
+            return None
 
     # --------------------------- Attachment Helpers --------------------------- #
-    async def _collect_attachment_parts(
-        self, file_ids: List[str]
-    ) -> Tuple[List[str], List[Dict[str, Any]]]:
+    async def _collect_attachment_parts(self, file_ids: List[str]) -> Tuple[List[str], List[Dict[str, Any]]]:
         text_blocks: List[str] = []
         image_parts: List[Dict[str, Any]] = []
         for fid in file_ids:
@@ -526,6 +549,39 @@ class SendAgentMessageUseCase(BaseUseCase):
                     header_line = ", ".join(header[:12])
                     sample_lines = [", ".join(r[:12]) for r in sample]
                     out.append(f"[Hoja {idx}] Encabezados: {header_line}\n" + "\n".join(sample_lines))
+                if not out:
+                    # Fallback a openpyxl si la extracción basada en XML no dio filas
+                    try:
+                        from openpyxl import load_workbook  # type: ignore
+                        bio2 = BytesIO(data)
+                        wb = load_workbook(filename=bio2, read_only=True, data_only=True)
+                        sheet_names = wb.sheetnames[:3]
+                        fb_out: List[str] = []
+                        for idx, sname in enumerate(sheet_names, start=1):
+                            ws = wb[sname]
+                            rows_iter = ws.iter_rows(values_only=True)
+                            collected: List[List[str]] = []
+                            for r_i, row in enumerate(rows_iter):
+                                if r_i >= 20:
+                                    break
+                                if row is None:
+                                    continue
+                                vals = ["" if v is None else str(v) for v in row]
+                                if any(v.strip() for v in vals):
+                                    collected.append(vals)
+                            if not collected:
+                                continue
+                            header = collected[0]
+                            sample = collected[1:6]
+                            header_line = ", ".join(header[:12])
+                            sample_lines = [", ".join(r[:12]) for r in sample]
+                            fb_out.append(f"[Hoja {idx}] Encabezados: {header_line}\n" + "\n".join(sample_lines))
+                        if fb_out:
+                            joined = "\n\n".join(fb_out)[:20000]
+                            return (f"XLSX {filename}\n" + joined, [])
+                    except Exception:
+                        pass
+                    return (f"XLSX {filename} sin filas legibles (vacío o celdas no soportadas)", [])
                 return (f"XLSX {filename}\n" + "\n\n".join(out)[:20000], [])
         except Exception:
             return (f"XLSX {filename} (sin texto extraído)", [])
@@ -587,22 +643,30 @@ class SendAgentMessageUseCase(BaseUseCase):
         if not tag.endswith('}c'):
             return ""
         t_attr = c.attrib.get('t')
-        val_node = None
+        # First handle shared string / numeric path
         for child in c:
-            if getattr(child, 'tag', '').endswith('}v') and child.text:
-                val_node = child.text
-                break
-        if val_node is None:
-            return ""
-        raw = val_node
-        if t_attr == 's':
-            try:
-                idx = int(raw)
-                if idx < len(shared):
-                    return shared[idx]
-            except Exception:
+            ctag = getattr(child, 'tag', '')
+            if ctag.endswith('}v') and child.text:
+                raw = child.text
+                if t_attr == 's':
+                    try:
+                        idx = int(raw)
+                        if idx < len(shared):
+                            return shared[idx]
+                    except Exception:
+                        return raw
                 return raw
-        return raw
+            # inline string
+            if ctag.endswith('}is'):
+                texts: List[str] = []
+                for sub in child.iter():
+                    if getattr(sub, 'tag', '').endswith('}t') and sub.text:
+                        val = sub.text.strip()
+                        if val:
+                            texts.append(val)
+                if texts:
+                    return " ".join(texts)
+        return ""
 
     def _image_to_part(
         self, filename: str, content_type: str, data: bytes
@@ -620,35 +684,24 @@ class SendAgentMessageUseCase(BaseUseCase):
     ) -> Tuple[str, List[Dict[str, Any]]]:
         text = self._extract_pdf_text(data, max_pages=20, max_chars=20000)
         if text:
-            return (
-                self._format_pdf_text(filename, text, display_cap=5000),
-                [],
-            )
-        images_block = self._pdf_to_images_block(data, max_pages=4)
-        if images_block:
-            if fitz is not None:
-                try:
-                    doc = fitz.open(stream=data, filetype="pdf")  # type: ignore
-                    parts: List[Dict[str, Any]] = []
-                    for i, page in enumerate(doc.pages()):  # type: ignore[attr-defined]
-                        if i >= 4:
-                            break
-                        pix = page.get_pixmap(matrix=fitz.Matrix(120 / 72, 120 / 72))
-                        img_bytes = pix.tobytes("png")
-                        b64 = base64.b64encode(img_bytes).decode("utf-8")
-                        parts.append(
-                            {
-                                "type": "image_url",
-                                "image_url": {
-                                    "url": f"data:image/png;base64,{b64}"  # no truncation here
-                                },
-                            }
-                        )
+            return (self._format_pdf_text(filename, text, display_cap=5000), [])
+        # fallback to images if no text
+        if fitz is not None:
+            try:
+                doc = fitz.open(stream=data, filetype="pdf")  # type: ignore
+                parts: List[Dict[str, Any]] = []
+                for i, page in enumerate(doc.pages()):  # type: ignore[attr-defined]
+                    if i >= 4:
+                        break
+                    pix = page.get_pixmap(matrix=fitz.Matrix(120 / 72, 120 / 72))
+                    img_bytes = pix.tobytes("png")
+                    b64 = base64.b64encode(img_bytes).decode("utf-8")
+                    parts.append({"type": "image_url", "image_url": {"url": f"data:image/png;base64,{b64}"}})
+                if parts:
                     return (f"PDF {filename} convertido a imágenes (sin texto detectable)", parts)
-                except Exception:  # pragma: no cover
-                    pass
-            return (f"PDF {filename} sin texto detectable (PyMuPDF no disponible)", [])
-        return (f"PDF {filename} no se pudo procesar", [])
+            except Exception:  # pragma: no cover
+                pass
+        return (f"PDF {filename} sin texto detectable", [])
 
     def _extract_pdf_text(
         self, data: bytes, max_pages: int, max_chars: int
