@@ -12,7 +12,7 @@ from .time_stamp_mixin import TimeStampMixin
 
 class UserDocument(TimeStampMixin):
     email: str
-    username: Optional[str]
+    username: Optional[str] = None
     hashed_password: str
     role: UserRole = Field(default=UserRole.USER)
     created_at: datetime.datetime | None = Field(
