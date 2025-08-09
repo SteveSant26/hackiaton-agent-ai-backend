@@ -5,6 +5,7 @@ from .file_routes import file_router
 from .risk.analysis_routes import analysis_router
 from .company_routes import company_router
 from .agent_routes import agent_router
+from .stt_routes import stt_router
 
 http_routers = [
     app_info_router,
@@ -14,4 +15,5 @@ http_routers = [
     analysis_router,
     company_router,
     agent_router,
+    stt_router,
 ]
