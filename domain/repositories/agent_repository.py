@@ -36,4 +36,5 @@ class IAgentRepository(ABC):
         *,
         reset_summary: bool = False,
         summary_override: str | None = None,
+    title_override: str | None = None,
     ) -> AgentSessionEntity: ...

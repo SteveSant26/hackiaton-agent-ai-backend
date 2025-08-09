@@ -3,6 +3,7 @@ from __future__ import annotations
 import datetime
 import uuid
 from typing import Any, Dict, List, Optional, Tuple
+import re
 from application.use_cases.base_use_case import BaseUseCase
 from infrastructure.core.settings_config import settings
 from infrastructure.db.beanie_models.file_document import FileDocument
@@ -20,6 +21,9 @@ from application.services.vector_augmentation_service import VectorAugmentationS
 from .components.persona_summary import resolve_persona_and_summary
 from .components.prompt_builder import build_llm_parts
 from .components.summary_updater import maybe_update_summary
+from .components.tools import build_company_profile_tool
+from application.use_cases.company.get_company_by_ruc import GetCompanyByRucUseCase
+from application.services.risk_scoring_service import RiskScoringService
 
 try:  # optional langchain import
     from langchain_openai import ChatOpenAI  # type: ignore
@@ -30,13 +34,20 @@ except Exception:  # pragma: no cover
 # imported from common.text_utils
 class SendAgentMessageUseCase(BaseUseCase):
     def __init__(
-        self, agent_repository: IAgentRepository, openai_model: str = "gpt-4o-mini"
+        self,
+        agent_repository: IAgentRepository,
+        openai_model: str = "gpt-4o-mini",
+        company_profile_uc: Optional[GetCompanyByRucUseCase] = None,
+        risk_scoring_service: Optional[RiskScoringService] = None,
     ) -> None:
         super().__init__()
         self.agent_repository = agent_repository
         self.openai_model = openai_model  # configurable LLM model name
         self._attachments_service = AttachmentProcessingService()
         self._vector_aug = VectorAugmentationService()
+        self._company_profile_uc = company_profile_uc
+        self._risk_scoring_service = risk_scoring_service or RiskScoringService()
+        self._ruc_regex = re.compile(r"\b(\d{13})\b")
 
     # --------------------------- Public API --------------------------- #
     async def execute(
@@ -76,7 +87,16 @@ class SendAgentMessageUseCase(BaseUseCase):
         agent_msg = await self._persist_agent_message(
             session.session_id, user_id, response_text
         )
-        return self._format_result(session.session_id, user_msg, agent_msg)
+        # Intentar refrescar título autogenerado (puede generarse al añadir mensajes)
+        session_title = session.title
+        try:
+            if hasattr(self.agent_repository, "get_session"):
+                refreshed = await getattr(self.agent_repository, "get_session")(session.session_id)  # type: ignore
+                if refreshed and getattr(refreshed, "title", None):
+                    session_title = refreshed.title
+        except Exception:
+            pass
+        return self._format_result(session.session_id, user_msg, agent_msg, session_title)
 
     # --------------------------- Execute Helpers (extracted) --------------------------- #
     def _validate_message(self, content: str) -> None:
@@ -145,7 +165,7 @@ class SendAgentMessageUseCase(BaseUseCase):
         persona: str,
         summary_text: str,
         history: List[AgentMessageEntity],
-        attachments_text_blocks: List[str],
+    attachments_text_blocks: List[str],
         attachments_image_parts: List[Dict[str, Any]],
         user_content: str,
         user_id: str,
@@ -160,15 +180,25 @@ class SendAgentMessageUseCase(BaseUseCase):
             return "Modelo LLM no disponible"
         try:
             llm = ChatOpenAI(model=self.openai_model, temperature=agent_cfg.temperature)
+            enrichment_blocks = await self._maybe_enrich_company(user_content)
             parts = build_llm_parts(
                 persona=persona,
                 summary_text=summary_text,
                 history=history,
                 agent_cfg=agent_cfg,
-                attachments_text_blocks=attachments_text_blocks,
+                attachments_text_blocks=enrichment_blocks + attachments_text_blocks,
                 attachments_image_parts=attachments_image_parts,
                 user_content=user_content,
             )
+            # Tools binding (LangChain) si se pasó caso de uso
+            tools = []
+            if self._company_profile_uc is not None:
+                try:
+                    tools.append(build_company_profile_tool(self._company_profile_uc))
+                except Exception:
+                    pass
+            if tools:
+                llm = llm.bind_tools(tools, tool_choice="auto")
             if agent_cfg.enable_vector_store:
                 vr = await self._vector_aug.retrieve(self._current_session_id, user_content)  # type: ignore[attr-defined]
                 if vr:
@@ -195,9 +225,11 @@ class SendAgentMessageUseCase(BaseUseCase):
         session_id: str,
         user_msg: AgentMessageEntity,
         agent_msg: AgentMessageEntity,
+        title: Optional[str],
     ) -> dict:
         return {
             "session_id": session_id,
+            "title": (title or ""),
             "user_message": {
                 "id": user_msg.message_id,
                 "role": user_msg.role,
@@ -225,6 +257,51 @@ class SendAgentMessageUseCase(BaseUseCase):
             return (owner is None) or (owner == user_id)
         except Exception:
             return False
+
+    async def _maybe_enrich_company(self, user_content: str) -> List[str]:
+        """Detecta RUC en el mensaje y genera bloques de perfil + scoring inicial.
+
+        Mantiene la lógica fuera del cuerpo principal para reducir complejidad.
+        """
+        blocks: List[str] = []
+        if not self._company_profile_uc:
+            return blocks
+        match = self._ruc_regex.search(user_content or "")
+        if not match:
+            return blocks
+        ruc = match.group(1)
+        try:
+            company_dto = await self._company_profile_uc.execute(ruc)
+            comp = company_dto.model_dump()
+            blocks.append(
+                (
+                    f"[Perfil Empresa]\nRUC: {comp.get('tax_id')}\n"
+                    f"Razón social: {comp.get('business_name') or 'N/D'}\n"
+                    f"Estado: {comp.get('legal_status') or 'N/D'} | Tipo: {comp.get('company_type') or 'N/D'}\n"
+                    f"Sector/CIIU: {comp.get('ciiu') or 'N/D'}\n"
+                    f"Antigüedad (fecha constitución): {comp.get('incorporation_date') or 'N/D'}\n"
+                )
+            )
+            scoring = self._risk_scoring_service.compute({"company": {"tax_id": ruc}})
+            risk_score = float(scoring.get("final_score") or 0.0)
+            risk_level = scoring.get("risk_level") or "desconocido"
+            confidence_score = risk_score  # placeholder
+            if confidence_score >= 0.80:
+                confidence_level = "Alta"
+            elif confidence_score >= 0.60:
+                confidence_level = "Moderada"
+            else:
+                confidence_level = "Baja"
+            blocks.append(
+                (
+                    f"[Scoring Automático Inicial]\nScore de riesgo: {risk_score:.2f} ({risk_level})\n"
+                    f"Score de confianza: {confidence_score:.2f} (Confianza {confidence_level})\n"
+                    "Los valores se refinarán al incorporar datos financieros y operativos adicionales."
+                )
+            )
+        except Exception as e:  # pragma: no cover
+            blocks.append(f"[Aviso] Fallo al obtener perfil de empresa: {e}")
+        return blocks
 
     # Vector retrieval now delegated to VectorAugmentationService
 

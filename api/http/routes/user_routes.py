@@ -1,27 +1,34 @@
-
 from fastapi import APIRouter, Depends, Request
 
-from api.http.common import (PaginationParams, SortParams,
-                             get_pagination_params, get_sort_params)
+from api.http.common import (
+    PaginationParams,
+    SortParams,
+    get_pagination_params,
+    get_sort_params,
+)
 from api.http.common.response_utils import handle_paginated_request
 from application.use_cases.user import GetAllUsersUseCase, GetUserByIdUseCase
 from dtos import PaginatedResponseDTO
 from dtos.response.user.user_response import UserBaseResponseDTO
-from infrastructure.dependencies.use_cases import (get_all_users_use_case,
-                                                   get_user_by_id_use_case)
+from infrastructure.dependencies.use_cases import (
+    get_all_users_use_case,
+    get_user_by_id_use_case,
+)
 from infrastructure.logging import get_logger
+from ..common.filters.specific_filters import (
+    UserFilterParams,
+    get_user_filter_params,
+)
 
-from ..common.filters.specific_filters import (UserFilterParams,
-                                               get_user_filter_params)
-
+logger = get_logger("routes.user")
 user_router = APIRouter(prefix="/users", tags=["Users"])
 
 
-# Configurar logger
-logger = get_logger("user_routes")
-
-
-@user_router.get("/", response_model=PaginatedResponseDTO[UserBaseResponseDTO])
+@user_router.get(
+    "/",
+    response_model=PaginatedResponseDTO[UserBaseResponseDTO],
+    summary="Listar usuarios paginados",
+)
 async def get_all_users(
     request: Request,
     pagination: PaginationParams = Depends(get_pagination_params),
@@ -29,18 +36,15 @@ async def get_all_users(
     filters: UserFilterParams = Depends(get_user_filter_params),
     use_case: GetAllUsersUseCase = Depends(get_all_users_use_case),
 ) -> PaginatedResponseDTO[UserBaseResponseDTO]:
-    """
-    Obtiene usuarios paginados con filtros opcionales.
-
-    Query Parameters:
-    - page: Número de página (default: 1)
-    - limit: Elementos por página (default: 10, max: 100)
-    - email: Filtrar por email (búsqueda parcial)
-    - min_currency: Moneda virtual mínima
-    - max_currency: Moneda virtual máxima
-    """
-
-    return await handle_paginated_request(
+    """Devuelve usuarios con soporte de paginación, filtros y ordenamiento."""
+    logger.info(
+        "[GET /users] page=%s limit=%s filters=%s sort=%s",
+        pagination.page,
+        pagination.limit,
+        filters,
+        sort_params,
+    )
+    result = await handle_paginated_request(
         endpoint_name="GET /users",
         request=request,
         pagination=pagination,
@@ -49,18 +53,27 @@ async def get_all_users(
         use_case_execute=use_case.execute,
         logger=logger,
     )
+    _items = getattr(result, "items", None)
+    _total = getattr(result, "total", None)
+    logger.debug(
+        "[GET /users] returning %s items (total=%s)",
+        len(_items) if _items is not None else "?",
+        _total if _total is not None else "?",
+    )
+    return result
 
 
-@user_router.get("/{user_id}", response_model=UserBaseResponseDTO)
+@user_router.get(
+    "/{user_id}",
+    response_model=UserBaseResponseDTO,
+    summary="Obtener usuario por ID",
+)
 async def get_user(
     user_id: str,
     use_case: GetUserByIdUseCase = Depends(get_user_by_id_use_case),
 ) -> UserBaseResponseDTO:
-    """
-    Obtiene un usuario específico por ID.
-
-    Args:
-        user_id: ID del usuario a obtener
-    """
-
-    return await use_case.execute(str(user_id))
+    """Obtiene un usuario específico por su identificador."""
+    logger.info("[GET /users/%s] request", user_id)
+    user = await use_case.execute(str(user_id))
+    logger.debug("[GET /users/%s] found=%s", user_id, bool(user))
+    return user

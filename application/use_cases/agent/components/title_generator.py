@@ -1,4 +1,5 @@
 from __future__ import annotations
+
 """Pequeño helper para generar títulos concisos de sesiones de chat.
 
 Estrategia:
@@ -22,7 +23,9 @@ except Exception:  # pragma: no cover
 
 
 def _heuristic_title(history: List[AgentMessageEntity], max_chars: int) -> str:
-    first_user = next((m for m in history if m.role == 'user' and m.content.strip()), None)
+    first_user = next(
+        (m for m in history if m.role == "user" and m.content.strip()), None
+    )
     if not first_user:
         return "Nueva sesión"
     text = first_user.content.strip().splitlines()[0]
@@ -33,7 +36,9 @@ def _heuristic_title(history: List[AgentMessageEntity], max_chars: int) -> str:
     return text[:max_chars]
 
 
-def maybe_generate_title(*, history: List[AgentMessageEntity], existing_title: Optional[str], agent_cfg) -> Optional[str]:
+def maybe_generate_title(
+    *, history: List[AgentMessageEntity], existing_title: Optional[str], agent_cfg
+) -> Optional[str]:
     if existing_title:  # ya hay título explícito
         return None
     if len(history) < agent_cfg.title_after_messages:
@@ -46,9 +51,9 @@ def maybe_generate_title(*, history: List[AgentMessageEntity], existing_title: O
             subset = history[:6]
             convo = []
             for m in subset:
-                snippet = (m.content or '').replace('\n', ' ').strip()
+                snippet = (m.content or "").replace("\n", " ").strip()
                 if len(snippet) > 180:
-                    snippet = snippet[:175] + '...'
+                    snippet = snippet[:175] + "..."
                 convo.append(f"{m.role}: {snippet}")
             prompt = (
                 "Genera un título muy corto (máx "
@@ -57,7 +62,7 @@ def maybe_generate_title(*, history: List[AgentMessageEntity], existing_title: O
                 "Formato: solo el título.\n\n" + "\n".join(convo)
             )
             resp = llm.invoke([HumanMessage(content=[{"type": "text", "text": prompt}])])  # type: ignore[arg-type]
-            candidate = getattr(resp, 'content', '').strip()
+            candidate = getattr(resp, "content", "").strip()
             # Limpieza simple
             candidate = candidate.strip('"').strip("'")
             if candidate:

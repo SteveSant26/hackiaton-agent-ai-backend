@@ -7,8 +7,18 @@ from .app_info import AppInfoNotFound
 from .auth import (AuthenticationError, ExpiredTokenError,
                    InsufficientPermissionsError, InvalidTokenError)
 # Excepciones base
-from .base import (BusinessRuleViolationError, ConcurrencyError,
-                   DomainException, ValidationError)
+from .base import (
+    BusinessRuleViolationError,
+    ConcurrencyError,
+    DomainException,
+    ValidationError,
+    BadRequestError,
+    ResourceNotFoundError,
+    ServiceUnavailableError,
+    PayloadTooLargeError,
+    UnsupportedMediaTypeError,
+    DocumentConversionError,
+)
 # Excepciones de usuario
 from .user import (FailedToRetrieveUserError, InsufficientFundsError,
                    InvalidEmailFormatError, UserAlreadyExistsError,
@@ -20,6 +30,12 @@ __all__ = [
     "ValidationError",
     "BusinessRuleViolationError",
     "ConcurrencyError",
+    "BadRequestError",
+    "ResourceNotFoundError",
+    "ServiceUnavailableError",
+    "PayloadTooLargeError",
+    "UnsupportedMediaTypeError",
+    "DocumentConversionError",
     # Auth
     "AuthenticationError",
     "InvalidTokenError",
