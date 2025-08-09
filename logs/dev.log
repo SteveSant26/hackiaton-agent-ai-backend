@@ -16340,3 +16340,116 @@ TypeError: DomainException.__init__() got an unexpected keyword argument 'status
 [2025-08-08 20:38:20] INFO - infrastructure/middleware/logging_middleware.py:26 in dispatch() - [a3363525] POST http://127.0.0.1:8080/auth/register - IP: 127.0.0.1 - User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWeb...
 [2025-08-08 20:38:20] WARNING - api/http/common/exception_handler.py:31 in handle_validation_error() - Validation error: 1 field(s) - Path: http://127.0.0.1:8080/auth/register
 [2025-08-08 20:38:20] INFO - infrastructure/middleware/logging_middleware.py:41 in dispatch() - [a3363525] POST http://127.0.0.1:8080/auth/register - Status: 400 - Time: 0.015s
+[2025-08-08 20:44:33] INFO - infrastructure/middleware/logging_middleware.py:26 in dispatch() - [77ad296f] GET http://127.0.0.1:8080/app-info/ - IP: 127.0.0.1 - User-Agent: node...
+[2025-08-08 20:44:33] INFO - api/http/routes/app_info_routes.py:18 in get_app_info() - Fetching app info
+[2025-08-08 20:44:33] INFO - infrastructure/db/repositories/app_info_repository.py:19 in get_app_info() - Fetching app info from Beanie
+[2025-08-08 20:44:33] WARNING - infrastructure/db/repositories/app_info_repository.py:22 in get_app_info() - Beanie is not initialized; returning no app info
+[2025-08-08 20:44:33] WARNING - api/http/common/exception_handler.py:20 in handle_domain_exception() - [app_info_not_found] App information not found - Path: http://127.0.0.1:8080/app-info/
+[2025-08-08 20:44:33] INFO - infrastructure/middleware/logging_middleware.py:41 in dispatch() - [77ad296f] GET http://127.0.0.1:8080/app-info/ - Status: 404 - Time: 0.015s
+[2025-08-08 20:44:34] INFO - infrastructure/middleware/logging_middleware.py:26 in dispatch() - [be852ca2] GET http://127.0.0.1:8080/app-info/ - IP: 127.0.0.1 - User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWeb...
+[2025-08-08 20:44:34] INFO - api/http/routes/app_info_routes.py:18 in get_app_info() - Fetching app info
+[2025-08-08 20:44:34] INFO - infrastructure/db/repositories/app_info_repository.py:19 in get_app_info() - Fetching app info from Beanie
+[2025-08-08 20:44:34] WARNING - infrastructure/db/repositories/app_info_repository.py:22 in get_app_info() - Beanie is not initialized; returning no app info
+[2025-08-08 20:44:34] WARNING - api/http/common/exception_handler.py:20 in handle_domain_exception() - [app_info_not_found] App information not found - Path: http://127.0.0.1:8080/app-info/
+[2025-08-08 20:44:34] INFO - infrastructure/middleware/logging_middleware.py:41 in dispatch() - [be852ca2] GET http://127.0.0.1:8080/app-info/ - Status: 404 - Time: 0.020s
+[2025-08-08 20:44:36] INFO - infrastructure/middleware/logging_middleware.py:26 in dispatch() - [70052a8b] POST http://127.0.0.1:8080/auth/register - IP: 127.0.0.1 - User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWeb...
+[2025-08-08 20:44:36] WARNING - api/http/common/exception_handler.py:31 in handle_validation_error() - Validation error: 1 field(s) - Path: http://127.0.0.1:8080/auth/register
+[2025-08-08 20:44:36] INFO - infrastructure/middleware/logging_middleware.py:41 in dispatch() - [70052a8b] POST http://127.0.0.1:8080/auth/register - Status: 400 - Time: 0.011s
+[2025-08-08 20:45:18] INFO - infrastructure/middleware/logging_middleware.py:26 in dispatch() - [3c253e36] GET http://127.0.0.1:8080/app-info/ - IP: 127.0.0.1 - User-Agent: node...
+[2025-08-08 20:45:18] INFO - api/http/routes/app_info_routes.py:18 in get_app_info() - Fetching app info
+[2025-08-08 20:45:18] INFO - infrastructure/db/repositories/app_info_repository.py:19 in get_app_info() - Fetching app info from Beanie
+[2025-08-08 20:45:18] WARNING - infrastructure/db/repositories/app_info_repository.py:22 in get_app_info() - Beanie is not initialized; returning no app info
+[2025-08-08 20:45:18] WARNING - api/http/common/exception_handler.py:20 in handle_domain_exception() - [app_info_not_found] App information not found - Path: http://127.0.0.1:8080/app-info/
+[2025-08-08 20:45:18] INFO - infrastructure/middleware/logging_middleware.py:41 in dispatch() - [3c253e36] GET http://127.0.0.1:8080/app-info/ - Status: 404 - Time: 0.005s
+[2025-08-08 20:45:18] INFO - infrastructure/middleware/logging_middleware.py:26 in dispatch() - [5f442f63] GET http://127.0.0.1:8080/app-info/ - IP: 127.0.0.1 - User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWeb...
+[2025-08-08 20:45:18] INFO - api/http/routes/app_info_routes.py:18 in get_app_info() - Fetching app info
+[2025-08-08 20:45:18] INFO - infrastructure/db/repositories/app_info_repository.py:19 in get_app_info() - Fetching app info from Beanie
+[2025-08-08 20:45:18] WARNING - infrastructure/db/repositories/app_info_repository.py:22 in get_app_info() - Beanie is not initialized; returning no app info
+[2025-08-08 20:45:18] WARNING - api/http/common/exception_handler.py:20 in handle_domain_exception() - [app_info_not_found] App information not found - Path: http://127.0.0.1:8080/app-info/
+[2025-08-08 20:45:18] INFO - infrastructure/middleware/logging_middleware.py:41 in dispatch() - [5f442f63] GET http://127.0.0.1:8080/app-info/ - Status: 404 - Time: 0.012s
+[2025-08-08 20:45:23] INFO - infrastructure/middleware/logging_middleware.py:26 in dispatch() - [70b1107f] GET http://127.0.0.1:8080/app-info/ - IP: 127.0.0.1 - User-Agent: node...
+[2025-08-08 20:45:23] INFO - api/http/routes/app_info_routes.py:18 in get_app_info() - Fetching app info
+[2025-08-08 20:45:23] INFO - infrastructure/db/repositories/app_info_repository.py:19 in get_app_info() - Fetching app info from Beanie
+[2025-08-08 20:45:23] WARNING - infrastructure/db/repositories/app_info_repository.py:22 in get_app_info() - Beanie is not initialized; returning no app info
+[2025-08-08 20:45:23] WARNING - api/http/common/exception_handler.py:20 in handle_domain_exception() - [app_info_not_found] App information not found - Path: http://127.0.0.1:8080/app-info/
+[2025-08-08 20:45:23] INFO - infrastructure/middleware/logging_middleware.py:41 in dispatch() - [70b1107f] GET http://127.0.0.1:8080/app-info/ - Status: 404 - Time: 0.006s
+[2025-08-08 20:45:23] INFO - infrastructure/middleware/logging_middleware.py:26 in dispatch() - [c8e92520] GET http://127.0.0.1:8080/app-info/ - IP: 127.0.0.1 - User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWeb...
+[2025-08-08 20:45:23] INFO - api/http/routes/app_info_routes.py:18 in get_app_info() - Fetching app info
+[2025-08-08 20:45:23] INFO - infrastructure/db/repositories/app_info_repository.py:19 in get_app_info() - Fetching app info from Beanie
+[2025-08-08 20:45:23] WARNING - infrastructure/db/repositories/app_info_repository.py:22 in get_app_info() - Beanie is not initialized; returning no app info
+[2025-08-08 20:45:23] WARNING - api/http/common/exception_handler.py:20 in handle_domain_exception() - [app_info_not_found] App information not found - Path: http://127.0.0.1:8080/app-info/
+[2025-08-08 20:45:23] INFO - infrastructure/middleware/logging_middleware.py:41 in dispatch() - [c8e92520] GET http://127.0.0.1:8080/app-info/ - Status: 404 - Time: 0.010s
+[2025-08-08 20:45:38] INFO - infrastructure/middleware/logging_middleware.py:26 in dispatch() - [1debbbbc] POST http://127.0.0.1:8080/auth/register - IP: 127.0.0.1 - User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWeb...
+[2025-08-08 20:45:38] WARNING - api/http/common/exception_handler.py:31 in handle_validation_error() - Validation error: 1 field(s) - Path: http://127.0.0.1:8080/auth/register
+[2025-08-08 20:45:38] INFO - infrastructure/middleware/logging_middleware.py:41 in dispatch() - [1debbbbc] POST http://127.0.0.1:8080/auth/register - Status: 400 - Time: 0.019s
+[2025-08-08 20:49:35] INFO - infrastructure/middleware/logging_middleware.py:26 in dispatch() - [78b470de] GET http://127.0.0.1:8080/app-info/ - IP: 127.0.0.1 - User-Agent: node...
+[2025-08-08 20:49:35] INFO - api/http/routes/app_info_routes.py:18 in get_app_info() - Fetching app info
+[2025-08-08 20:49:35] INFO - infrastructure/db/repositories/app_info_repository.py:19 in get_app_info() - Fetching app info from Beanie
+[2025-08-08 20:49:35] WARNING - infrastructure/db/repositories/app_info_repository.py:22 in get_app_info() - Beanie is not initialized; returning no app info
+[2025-08-08 20:49:35] WARNING - api/http/common/exception_handler.py:20 in handle_domain_exception() - [app_info_not_found] App information not found - Path: http://127.0.0.1:8080/app-info/
+[2025-08-08 20:49:35] INFO - infrastructure/middleware/logging_middleware.py:41 in dispatch() - [78b470de] GET http://127.0.0.1:8080/app-info/ - Status: 404 - Time: 0.008s
+[2025-08-08 20:49:35] INFO - infrastructure/middleware/logging_middleware.py:26 in dispatch() - [a2ff6307] GET http://127.0.0.1:8080/app-info/ - IP: 127.0.0.1 - User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWeb...
+[2025-08-08 20:49:35] INFO - api/http/routes/app_info_routes.py:18 in get_app_info() - Fetching app info
+[2025-08-08 20:49:35] INFO - infrastructure/db/repositories/app_info_repository.py:19 in get_app_info() - Fetching app info from Beanie
+[2025-08-08 20:49:35] WARNING - infrastructure/db/repositories/app_info_repository.py:22 in get_app_info() - Beanie is not initialized; returning no app info
+[2025-08-08 20:49:35] WARNING - api/http/common/exception_handler.py:20 in handle_domain_exception() - [app_info_not_found] App information not found - Path: http://127.0.0.1:8080/app-info/
+[2025-08-08 20:49:35] INFO - infrastructure/middleware/logging_middleware.py:41 in dispatch() - [a2ff6307] GET http://127.0.0.1:8080/app-info/ - Status: 404 - Time: 0.044s
+[2025-08-08 20:50:06] INFO - infrastructure/middleware/logging_middleware.py:26 in dispatch() - [a26f8922] POST http://127.0.0.1:8080/auth/register - IP: 127.0.0.1 - User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWeb...
+[2025-08-08 20:50:06] INFO - api/http/routes/auth_routes.py:51 in register() - Registration attempt for email: lesquel1319@gmail.com
+[2025-08-08 20:50:06] INFO - infrastructure/logging/decorators.py:49 in _log_message() - → RegisterUserUseCase.execute
+[2025-08-08 20:50:06] INFO - application/use_cases/auth/register_user.py:29 in execute() - Registration attempt for email: lesquel1319@gmail.com
+[2025-08-08 20:50:07] INFO - application/use_cases/auth/register_user.py:62 in execute() - Successful registration for user: lesquel1319@gmail.com
+[2025-08-08 20:50:07] INFO - infrastructure/logging/decorators.py:49 in _log_message() - ← RegisterUserUseCase.execute -> UserBaseResponseDTO (0.844s)
+[2025-08-08 20:50:07] INFO - api/http/routes/auth_routes.py:56 in register() - Successful registration for user: lesquel1319@gmail.com
+[2025-08-08 20:50:07] INFO - infrastructure/middleware/logging_middleware.py:41 in dispatch() - [a26f8922] POST http://127.0.0.1:8080/auth/register - Status: 200 - Time: 0.894s
+[2025-08-08 20:50:27] INFO - infrastructure/middleware/logging_middleware.py:26 in dispatch() - [dc0e23ae] POST http://127.0.0.1:8080/auth/login - IP: 127.0.0.1 - User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWeb...
+[2025-08-08 20:50:27] INFO - api/http/routes/auth_routes.py:32 in login() - Login attempt for email: lesquel1319@gmail.com
+[2025-08-08 20:50:27] INFO - infrastructure/logging/decorators.py:49 in _log_message() - → LoginUserUseCase.execute
+[2025-08-08 20:50:27] INFO - application/use_cases/auth/login_user.py:49 in execute() - Login attempt for email: lesquel1319@gmail.com
+[2025-08-08 20:50:27] INFO - application/use_cases/auth/login_user.py:70 in execute() - Successful login for user: lesquel1319@gmail.com
+[2025-08-08 20:50:27] INFO - application/mappers/auth/login_assembler.py:37 in assemble() - Successfully assembled login response for user: 6896a94fb85be59d5ff24da3
+[2025-08-08 20:50:27] INFO - infrastructure/logging/decorators.py:49 in _log_message() - ← LoginUserUseCase.execute -> LoginResponseDTO (0.637s)
+[2025-08-08 20:50:27] INFO - api/http/routes/auth_routes.py:36 in login() - Successful login for user: lesquel1319@gmail.com
+[2025-08-08 20:50:27] INFO - infrastructure/middleware/logging_middleware.py:41 in dispatch() - [dc0e23ae] POST http://127.0.0.1:8080/auth/login - Status: 200 - Time: 0.669s
+[2025-08-08 20:56:24] INFO - infrastructure/middleware/logging_middleware.py:26 in dispatch() - [2448210e] GET http://127.0.0.1:8080/app-info/ - IP: 127.0.0.1 - User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWeb...
+[2025-08-08 20:56:24] INFO - api/http/routes/app_info_routes.py:18 in get_app_info() - Fetching app info
+[2025-08-08 20:56:24] INFO - infrastructure/db/repositories/app_info_repository.py:19 in get_app_info() - Fetching app info from Beanie
+[2025-08-08 20:56:24] WARNING - infrastructure/db/repositories/app_info_repository.py:22 in get_app_info() - Beanie is not initialized; returning no app info
+[2025-08-08 20:56:24] WARNING - api/http/common/exception_handler.py:20 in handle_domain_exception() - [app_info_not_found] App information not found - Path: http://127.0.0.1:8080/app-info/
+[2025-08-08 20:56:24] INFO - infrastructure/middleware/logging_middleware.py:41 in dispatch() - [2448210e] GET http://127.0.0.1:8080/app-info/ - Status: 404 - Time: 0.015s
+[2025-08-08 20:59:45] INFO - infrastructure/middleware/logging_middleware.py:26 in dispatch() - [f0d5d86f] GET http://127.0.0.1:8080/app-info/ - IP: 127.0.0.1 - User-Agent: node...
+[2025-08-08 20:59:45] INFO - api/http/routes/app_info_routes.py:18 in get_app_info() - Fetching app info
+[2025-08-08 20:59:45] INFO - infrastructure/db/repositories/app_info_repository.py:19 in get_app_info() - Fetching app info from Beanie
+[2025-08-08 20:59:45] WARNING - infrastructure/db/repositories/app_info_repository.py:22 in get_app_info() - Beanie is not initialized; returning no app info
+[2025-08-08 20:59:45] WARNING - api/http/common/exception_handler.py:20 in handle_domain_exception() - [app_info_not_found] App information not found - Path: http://127.0.0.1:8080/app-info/
+[2025-08-08 20:59:45] INFO - infrastructure/middleware/logging_middleware.py:41 in dispatch() - [f0d5d86f] GET http://127.0.0.1:8080/app-info/ - Status: 404 - Time: 0.006s
+[2025-08-08 20:59:45] INFO - infrastructure/middleware/logging_middleware.py:26 in dispatch() - [2a5929d4] GET http://127.0.0.1:8080/app-info/ - IP: 127.0.0.1 - User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWeb...
+[2025-08-08 20:59:45] INFO - api/http/routes/app_info_routes.py:18 in get_app_info() - Fetching app info
+[2025-08-08 20:59:45] INFO - infrastructure/db/repositories/app_info_repository.py:19 in get_app_info() - Fetching app info from Beanie
+[2025-08-08 20:59:45] WARNING - infrastructure/db/repositories/app_info_repository.py:22 in get_app_info() - Beanie is not initialized; returning no app info
+[2025-08-08 20:59:45] WARNING - api/http/common/exception_handler.py:20 in handle_domain_exception() - [app_info_not_found] App information not found - Path: http://127.0.0.1:8080/app-info/
+[2025-08-08 20:59:45] INFO - infrastructure/middleware/logging_middleware.py:41 in dispatch() - [2a5929d4] GET http://127.0.0.1:8080/app-info/ - Status: 404 - Time: 0.012s
+[2025-08-08 20:59:45] INFO - infrastructure/middleware/logging_middleware.py:26 in dispatch() - [9886ffea] OPTIONS http://127.0.0.1:8080/auth/me - IP: 127.0.0.1 - User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWeb...
+[2025-08-08 20:59:45] INFO - infrastructure/middleware/logging_middleware.py:41 in dispatch() - [9886ffea] OPTIONS http://127.0.0.1:8080/auth/me - Status: 200 - Time: 0.000s
+[2025-08-08 20:59:45] INFO - infrastructure/middleware/logging_middleware.py:26 in dispatch() - [9757c544] GET http://127.0.0.1:8080/auth/me - IP: 127.0.0.1 - User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWeb...
+[2025-08-08 20:59:45] INFO - application/use_cases/auth/get_current_user.py:63 in execute() - User authenticated successfully: 6896a94fb85be59d5ff24da3
+[2025-08-08 20:59:45] INFO - api/http/routes/auth_routes.py:70 in get_current_user_info() - Get current user info for: lesquel1319@gmail.com
+[2025-08-08 20:59:45] INFO - infrastructure/middleware/logging_middleware.py:41 in dispatch() - [9757c544] GET http://127.0.0.1:8080/auth/me - Status: 200 - Time: 0.046s
+[2025-08-08 21:01:35] INFO - infrastructure/middleware/logging_middleware.py:26 in dispatch() - [83cd8fee] GET http://127.0.0.1:8080/app-info/ - IP: 127.0.0.1 - User-Agent: node...
+[2025-08-08 21:01:35] INFO - infrastructure/middleware/logging_middleware.py:26 in dispatch() - [5eee1a6f] GET http://127.0.0.1:8080/app-info/ - IP: 127.0.0.1 - User-Agent: node...
+[2025-08-08 21:01:35] INFO - infrastructure/middleware/logging_middleware.py:26 in dispatch() - [fbf2033e] GET http://127.0.0.1:8080/app-info/ - IP: 127.0.0.1 - User-Agent: node...
+[2025-08-08 21:01:35] INFO - api/http/routes/app_info_routes.py:18 in get_app_info() - Fetching app info
+[2025-08-08 21:01:35] INFO - infrastructure/db/repositories/app_info_repository.py:19 in get_app_info() - Fetching app info from Beanie
+[2025-08-08 21:01:35] WARNING - infrastructure/db/repositories/app_info_repository.py:22 in get_app_info() - Beanie is not initialized; returning no app info
+[2025-08-08 21:01:35] WARNING - api/http/common/exception_handler.py:20 in handle_domain_exception() - [app_info_not_found] App information not found - Path: http://127.0.0.1:8080/app-info/
+[2025-08-08 21:01:35] INFO - infrastructure/middleware/logging_middleware.py:41 in dispatch() - [83cd8fee] GET http://127.0.0.1:8080/app-info/ - Status: 404 - Time: 0.055s
+[2025-08-08 21:01:35] INFO - api/http/routes/app_info_routes.py:18 in get_app_info() - Fetching app info
+[2025-08-08 21:01:35] INFO - infrastructure/db/repositories/app_info_repository.py:19 in get_app_info() - Fetching app info from Beanie
+[2025-08-08 21:01:35] WARNING - infrastructure/db/repositories/app_info_repository.py:22 in get_app_info() - Beanie is not initialized; returning no app info
+[2025-08-08 21:01:35] WARNING - api/http/common/exception_handler.py:20 in handle_domain_exception() - [app_info_not_found] App information not found - Path: http://127.0.0.1:8080/app-info/
+[2025-08-08 21:01:35] INFO - infrastructure/middleware/logging_middleware.py:41 in dispatch() - [5eee1a6f] GET http://127.0.0.1:8080/app-info/ - Status: 404 - Time: 0.062s
+[2025-08-08 21:01:35] INFO - api/http/routes/app_info_routes.py:18 in get_app_info() - Fetching app info
+[2025-08-08 21:01:35] INFO - infrastructure/db/repositories/app_info_repository.py:19 in get_app_info() - Fetching app info from Beanie
+[2025-08-08 21:01:35] WARNING - infrastructure/db/repositories/app_info_repository.py:22 in get_app_info() - Beanie is not initialized; returning no app info
+[2025-08-08 21:01:35] WARNING - api/http/common/exception_handler.py:20 in handle_domain_exception() - [app_info_not_found] App information not found - Path: http://127.0.0.1:8080/app-info/
+[2025-08-08 21:01:35] INFO - infrastructure/middleware/logging_middleware.py:41 in dispatch() - [fbf2033e] GET http://127.0.0.1:8080/app-info/ - Status: 404 - Time: 0.071s

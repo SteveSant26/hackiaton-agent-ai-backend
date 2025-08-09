@@ -5,7 +5,13 @@ from motor.motor_asyncio import AsyncIOMotorClient
 from .connection import _build_mongo_client
 from infrastructure.core import settings
 import logging
-from .beanie_models import AppInfoDocument, UserDocument, FileDocument
+from .beanie_models import (
+    AppInfoDocument,
+    UserDocument,
+    FileDocument,
+)
+from infrastructure.db.beanie_models.agent_session_document import AgentSessionDocument
+from infrastructure.db.beanie_models.agent_message_document import AgentMessageDocument
 from infrastructure.core import settings
 
 
@@ -39,5 +45,11 @@ async def init_beanie_odm(*, client: AsyncIOMotorClient | None = None) -> None:
 
     await init_beanie(
         database=db,
-        document_models=[UserDocument, AppInfoDocument, FileDocument],
+        document_models=[
+            UserDocument,
+            AppInfoDocument,
+            FileDocument,
+            AgentSessionDocument,
+            AgentMessageDocument,
+        ],
     )
