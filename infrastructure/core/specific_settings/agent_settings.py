@@ -24,6 +24,9 @@ class AgentSettings(BaseSettingsConfig):
         20  # cada cuantos mensajes generar/actualizar resumen incremental
     )
     summary_max_chars: int = 4000  # recorte de resumen almacenado
+    # Títulos automáticos de sesión (similar a nombres de chats)
+    title_after_messages: int = 2  # generar título tras al menos N mensajes
+    title_max_chars: int = 60  # longitud máxima del título almacenado
     # Prompt/persona por defecto del agente. Se puede sobreescribir por sesión vía PATCH /agent/sessions/{session_id}
     # Mantener este texto claro y estructurado porque se envía en cada invocación al LLM.
     default_persona: str = (

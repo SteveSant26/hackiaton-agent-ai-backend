@@ -13,7 +13,9 @@ from domain.entities.agent.agent_session import AgentSessionEntity
 from domain.enums.conversation_roles import ConversationRole
 from domain.exceptions import DomainException
 from domain.repositories.agent_repository import IAgentRepository
-from application.services.attachment_processing_service import AttachmentProcessingService
+from application.services.attachment_processing_service import (
+    AttachmentProcessingService,
+)
 from application.services.vector_augmentation_service import VectorAugmentationService
 from .components.persona_summary import resolve_persona_and_summary
 from .components.prompt_builder import build_llm_parts
@@ -27,7 +29,9 @@ except Exception:  # pragma: no cover
 
 # imported from common.text_utils
 class SendAgentMessageUseCase(BaseUseCase):
-    def __init__(self, agent_repository: IAgentRepository, openai_model: str = "gpt-4o-mini") -> None:
+    def __init__(
+        self, agent_repository: IAgentRepository, openai_model: str = "gpt-4o-mini"
+    ) -> None:
         super().__init__()
         self.agent_repository = agent_repository
         self.openai_model = openai_model  # configurable LLM model name
@@ -48,7 +52,9 @@ class SendAgentMessageUseCase(BaseUseCase):
         session = await self._get_session(user_id, session_id)
         self._current_session_id = session.session_id  # type: ignore[attr-defined]
         txt_blocks, img_parts = await self._gather_attachments(user_id, file_ids or [])
-        user_msg = await self._persist_user_message(session.session_id, user_id, content, file_ids or [])
+        user_msg = await self._persist_user_message(
+            session.session_id, user_id, content, file_ids or []
+        )
         agent_cfg = settings.agent_settings
         history = await self.agent_repository.list_messages(
             user_id=user_id,
@@ -67,7 +73,9 @@ class SendAgentMessageUseCase(BaseUseCase):
             user_id,
             session,
         )
-        agent_msg = await self._persist_agent_message(session.session_id, user_id, response_text)
+        agent_msg = await self._persist_agent_message(
+            session.session_id, user_id, response_text
+        )
         return self._format_result(session.session_id, user_msg, agent_msg)
 
     # --------------------------- Execute Helpers (extracted) --------------------------- #
@@ -126,7 +134,9 @@ class SendAgentMessageUseCase(BaseUseCase):
         )
         return await self.agent_repository.add_message(entity)
 
-    def _resolve_persona_summary(self, session: AgentSessionEntity, agent_cfg) -> Tuple[str, str]:
+    def _resolve_persona_summary(
+        self, session: AgentSessionEntity, agent_cfg
+    ) -> Tuple[str, str]:
         return resolve_persona_and_summary(session, agent_cfg)
 
     async def _generate_response(

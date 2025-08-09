@@ -7,12 +7,17 @@ from pydantic_settings import BaseSettings
 class BaseSettingsConfig(BaseSettings):
     @classmethod
     def load_from_env(cls, prefix: str):
-        env_file_name = Path(f"./infrastructure/core/envs/.{prefix}.env")
+        # Resolve absolute path to envs directory regardless of current working directory
+        core_dir = Path(__file__).resolve().parents[1]
+        abs_env_file = core_dir / "envs" / f".{prefix}.env"
+        rel_env_file = Path(f"./infrastructure/core/envs/.{prefix}.env")
 
-        print(f"Loading environment variables from {env_file_name}")
+        # Prefer absolute path; fallback to relative for compatibility
+        chosen = abs_env_file if abs_env_file.exists() else rel_env_file
+        print(f"Loading environment variables from {chosen}")
 
-        if env_file_name.exists():
-            load_dotenv(dotenv_path=env_file_name, override=True)
+        if chosen.exists():
+            load_dotenv(dotenv_path=chosen, override=True)
         else:
             print(
                 f"⚠️ No .env file found for {prefix}, relying on OS environment variables"
