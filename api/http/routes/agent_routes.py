@@ -178,7 +178,6 @@ async def list_sessions(
         for s in sessions
     ]
 
-
 @agent_router.get("/sessions/{session_id}/meta", response_model=Dict[str, Any])
 async def get_session_meta(
     session_id: str,
