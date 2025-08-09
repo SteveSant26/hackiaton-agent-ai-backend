@@ -13,10 +13,14 @@ from infrastructure.dependencies.use_cases.auth_use_cases import (
 )
 from dtos.response.user.user_response import UserBaseResponseDTO
 from infrastructure.db.repositories.agent_repository import BeanieAgentRepository
-from application.use_cases.agent.send_agent_message_use_case import SendAgentMessageUseCase
+from application.use_cases.agent.send_agent_message_use_case import (
+    SendAgentMessageUseCase,
+)
 from application.use_cases.agent.list_sessions_use_case import ListAgentSessionsUseCase
 from application.use_cases.agent.list_messages_use_case import ListAgentMessagesUseCase
-from application.use_cases.agent.delete_session_use_case import DeleteAgentSessionUseCase
+from application.use_cases.agent.delete_session_use_case import (
+    DeleteAgentSessionUseCase,
+)
 from application.use_cases.agent.clear_session_use_case import ClearAgentSessionUseCase
 
 
@@ -28,19 +32,21 @@ class SendMessageRequest(BaseModel):
     quieras asociar al mensaje del usuario.
     """
 
-    model_config = ConfigDict(json_schema_extra={
-        "examples": [
-            {
-                "content": "Explica brevemente qué es un balance general.",
-                "session_id": "optional-existing-session-123",
-                "file_ids": ["66b7f8e5b8c8f9a5c1122334"],
-            },
-            {
-                "content": "Analiza el PDF adjunto y dame un resumen en 5 puntos.",
-                "file_ids": ["66b7f8e5b8c8f9a5c1456789"],
-            },
-        ]
-    })
+    model_config = ConfigDict(
+        json_schema_extra={
+            "examples": [
+                {
+                    "content": "Explica brevemente qué es un balance general.",
+                    "session_id": "optional-existing-session-123",
+                    "file_ids": ["66b7f8e5b8c8f9a5c1122334"],
+                },
+                {
+                    "content": "Analiza el PDF adjunto y dame un resumen en 5 puntos.",
+                    "file_ids": ["66b7f8e5b8c8f9a5c1456789"],
+                },
+            ]
+        }
+    )
 
     content: str = Field(..., description="Contenido del mensaje del usuario")
     session_id: Optional[str] = Field(
@@ -58,7 +64,8 @@ class AgentMessageModel(BaseModel):
     content: str = Field(..., description="Texto del mensaje")
     created_at: str = Field(..., description="Fecha/hora en ISO 8601")
     file_ids: List[str] = Field(
-        default_factory=list, description="Archivos asociados (solo mensajes de usuario)"
+        default_factory=list,
+        description="Archivos asociados (solo mensajes de usuario)",
     )
 
 
@@ -67,25 +74,27 @@ class SendMessageResponse(BaseModel):
     user_message: AgentMessageModel
     agent_message: AgentMessageModel
 
-    model_config = ConfigDict(json_schema_extra={
-        "example": {
-            "session_id": "b1c2d3e4f5",
-            "user_message": {
-                "id": "6701aa...",
-                "role": "user",
-                "content": "Hola agente, resume el documento adjunto",
-                "created_at": "2025-08-08T12:34:56Z",
-                "file_ids": ["66b7f8e5b8c8f9a5c1456789"],
-            },
-            "agent_message": {
-                "id": "6701ab...",
-                "role": "agent",
-                "content": "Resumen: 1) ... 2) ... 3) ...",
-                "created_at": "2025-08-08T12:34:57Z",
-                "file_ids": [],
-            },
+    model_config = ConfigDict(
+        json_schema_extra={
+            "example": {
+                "session_id": "b1c2d3e4f5",
+                "user_message": {
+                    "id": "6701aa...",
+                    "role": "user",
+                    "content": "Hola agente, resume el documento adjunto",
+                    "created_at": "2025-08-08T12:34:56Z",
+                    "file_ids": ["66b7f8e5b8c8f9a5c1456789"],
+                },
+                "agent_message": {
+                    "id": "6701ab...",
+                    "role": "agent",
+                    "content": "Resumen: 1) ... 2) ... 3) ...",
+                    "created_at": "2025-08-08T12:34:57Z",
+                    "file_ids": [],
+                },
+            }
         }
-    })
+    )
 
 
 class SessionItemModel(BaseModel):
@@ -122,9 +131,7 @@ _repo = BeanieAgentRepository()
 )
 async def send_message(
     payload: SendMessageRequest,
-    current_user: UserBaseResponseDTO = Depends(
-        get_current_user_from_request_use_case
-    ),
+    current_user: UserBaseResponseDTO = Depends(get_current_user_from_request_use_case),
 ):
     user_id = current_user.user_id
     use_case = SendAgentMessageUseCase(_repo)
@@ -149,9 +156,7 @@ async def send_message(
     description="Devuelve las sesiones activas (no archivadas) ordenadas por última actividad.",
 )
 async def list_sessions(
-    current_user: UserBaseResponseDTO = Depends(
-        get_current_user_from_request_use_case
-    ),
+    current_user: UserBaseResponseDTO = Depends(get_current_user_from_request_use_case),
 ):
     user_id = current_user.user_id
     use_case = ListAgentSessionsUseCase(_repo)
@@ -166,9 +171,7 @@ async def list_sessions(
 )
 async def list_messages(
     session_id: str,
-    current_user: UserBaseResponseDTO = Depends(
-        get_current_user_from_request_use_case
-    ),
+    current_user: UserBaseResponseDTO = Depends(get_current_user_from_request_use_case),
 ):
     user_id = current_user.user_id
     use_case = ListAgentMessagesUseCase(_repo)
@@ -179,13 +182,14 @@ async def list_messages(
     "/sessions/{session_id}",
     summary="Eliminar una sesión (y sus mensajes)",
     description="Elimina la sesión especificada y todos sus mensajes asociados.",
-    responses={200: {"description": "Sesión eliminada"}, 401: {"description": "No autenticado"}},
+    responses={
+        200: {"description": "Sesión eliminada"},
+        401: {"description": "No autenticado"},
+    },
 )
 async def delete_session(
     session_id: str,
-    current_user: UserBaseResponseDTO = Depends(
-        get_current_user_from_request_use_case
-    ),
+    current_user: UserBaseResponseDTO = Depends(get_current_user_from_request_use_case),
 ):
     user_id = current_user.user_id
     use_case = DeleteAgentSessionUseCase(_repo)
@@ -200,9 +204,7 @@ async def delete_session(
 )
 async def clear_session(
     session_id: str,
-    current_user: UserBaseResponseDTO = Depends(
-        get_current_user_from_request_use_case
-    ),
+    current_user: UserBaseResponseDTO = Depends(get_current_user_from_request_use_case),
 ):
     user_id = current_user.user_id
     use_case = ClearAgentSessionUseCase(_repo)
@@ -217,11 +219,11 @@ async def clear_session(
         "Eventos emitidos (formato SSE estándar):\n"
         "event: start -> data: { event, status }\n"
         "event: user_message -> data: { event, session_id, message }\n"
-    "event: responding -> data: { event, delta } (token incremental)\n"
+        "event: responding -> data: { event, delta } (token incremental)\n"
         "event: end -> data: { event, session_id, agent_message }\n"
         "event: error -> data: { event, error }\n\n"
         "Cada 'data:' incluye un JSON que también contiene la clave 'event' para facilitar parsing genérico.\n"
-    "La respuesta parcial en 'responding' se entrega token a token únicamente con el delta. El contenido completo solo se envía al final en 'end'."
+        "La respuesta parcial en 'responding' se entrega token a token únicamente con el delta. El contenido completo solo se envía al final en 'end'."
     ),
     responses={
         200: {"description": "Stream iniciado", "content": {"text/event-stream": {}}},
@@ -231,9 +233,7 @@ async def clear_session(
 )
 async def send_message_stream(
     payload: SendMessageRequest,
-    current_user: UserBaseResponseDTO = Depends(
-        get_current_user_from_request_use_case
-    ),
+    current_user: UserBaseResponseDTO = Depends(get_current_user_from_request_use_case),
 ):
     """Streaming SSE de la respuesta del agente.
 
@@ -247,7 +247,9 @@ async def send_message_stream(
     async def event_stream() -> AsyncGenerator[str, None]:
         def sse(payload: Dict[str, Any], event: str) -> str:
             payload = {"event": event, **payload}
-            return f"event: {event}\ndata: {json.dumps(payload, ensure_ascii=False)}\n\n"
+            return (
+                f"event: {event}\ndata: {json.dumps(payload, ensure_ascii=False)}\n\n"
+            )
 
         yield sse({"status": "starting"}, "start")
         from domain.entities.agent.agent_message import AgentMessageEntity
@@ -257,7 +259,9 @@ async def send_message_stream(
 
         try:
             # Session & attachments
-            sid = payload.session_id or _dt.datetime.now(_dt.timezone.utc).strftime("%Y%m%d%H%M%S")
+            sid = payload.session_id or _dt.datetime.now(_dt.timezone.utc).strftime(
+                "%Y%m%d%H%M%S"
+            )
             session = await _repo.get_or_create_session(user_id=user_id, session_id=sid)
             file_ids = payload.file_ids or []
             txt_blocks: List[str] = []
@@ -276,24 +280,39 @@ async def send_message_stream(
                 file_ids=file_ids,
             )
             user_msg = await _repo.add_message(user_msg)
-            yield sse({
-                "session_id": session.session_id,
-                "message": {
-                    "id": user_msg.message_id,
-                    "role": user_msg.role,
-                    "content": user_msg.content,
-                    "created_at": user_msg.created_at.isoformat(),
-                    "file_ids": user_msg.file_ids,
+            yield sse(
+                {
+                    "session_id": session.session_id,
+                    "message": {
+                        "id": user_msg.message_id,
+                        "role": user_msg.role,
+                        "content": user_msg.content,
+                        "created_at": user_msg.created_at.isoformat(),
+                        "file_ids": user_msg.file_ids,
+                    },
                 },
-            }, "user_message")
+                "user_message",
+            )
 
-            history = await _repo.list_messages(user_id=user_id, session_id=session.session_id, limit=30)
-            history_text = "\n".join([f"{m.role.upper()}: {m.content}" for m in history[-15:]])
+            history = await _repo.list_messages(
+                user_id=user_id, session_id=session.session_id, limit=30
+            )
+            history_text = "\n".join(
+                [f"{m.role.upper()}: {m.content}" for m in history[-15:]]
+            )
             parts: List[Dict[str, Any]] = []
             if history_text:
-                parts.append({"type": "text", "text": "Historial reciente:\n" + history_text})
+                parts.append(
+                    {"type": "text", "text": "Historial reciente:\n" + history_text}
+                )
             if txt_blocks:
-                parts.append({"type": "text", "text": "Contexto de archivos adjuntos:\n" + "\n\n".join(txt_blocks)})
+                parts.append(
+                    {
+                        "type": "text",
+                        "text": "Contexto de archivos adjuntos:\n"
+                        + "\n\n".join(txt_blocks),
+                    }
+                )
             parts.append({"type": "text", "text": payload.content})
             parts.extend(img_parts)
             message = HumanMessage(content=parts)
@@ -333,15 +352,18 @@ async def send_message_stream(
                 file_ids=[],
             )
             agent_msg = await _repo.add_message(agent_msg)
-            yield sse({
-                "session_id": session.session_id,
-                "agent_message": {
-                    "id": agent_msg.message_id,
-                    "role": agent_msg.role,
-                    "content": agent_msg.content,
-                    "created_at": agent_msg.created_at.isoformat(),
+            yield sse(
+                {
+                    "session_id": session.session_id,
+                    "agent_message": {
+                        "id": agent_msg.message_id,
+                        "role": agent_msg.role,
+                        "content": agent_msg.content,
+                        "created_at": agent_msg.created_at.isoformat(),
+                    },
                 },
-            }, "end")
+                "end",
+            )
         except HTTPException as he:
             yield sse({"error": he.detail}, "error")
         except Exception as e:  # pragma: no cover
