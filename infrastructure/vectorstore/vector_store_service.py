@@ -54,19 +54,39 @@ class VectorStoreService(IVectorStore):
                 self._mode = "chroma"
             except Exception:  # pragma: no cover
                 self._mode = "local"
+        # En modo local: auto-cargar sesiones persistidas (ej. "__all__.npz")
+        if self._mode == "local":
+            self._autoload_local_store()
 
     # ---------------- API IVectorStore (modo cromático o local) ---------------- #
     def add_texts(self, texts: List[str], metadatas: Optional[List[dict]] = None) -> None:
         metadatas = metadatas or [{} for _ in texts]
         if self._mode == "chroma" and self._store is not None:
             self._store.add_texts(texts=texts, metadatas=metadatas)
-        else:  # local: asignamos a una sesión global "__all__"
-            self.add_document("__all__", file_id="manual", chunks=texts)
+        else:  # local: asignamos a una sesión global "__all__" preservando metadata
+            store = self._ensure_session_store("__all__")
+            for text, meta in zip(texts, metadatas):
+                vec = self._hash_embed(text)
+                store["embeddings"].append(vec)
+                # Guardar texto + metadata útil (incluye ruc si viene)
+                meta_safe = {k: v for k, v in (meta or {}).items() if v is not None}
+                meta_rec = {"file_id": "manual", "text": text}
+                meta_rec.update(meta_safe)
+                store["metas"].append(meta_rec)
+            self._persist_session("__all__")
 
     def add_documents(self, docs: Iterable[Document]) -> None:  # type: ignore[override]
         if self._mode != "chroma" or self._store is None:
+            # local: preservar metadata en la sesión global "__all__"
+            store = self._ensure_session_store("__all__")
             for d in docs:
-                self.add_document("__all__", file_id="doc", chunks=[getattr(d, "page_content", str(d))])
+                content = getattr(d, "page_content", str(d))
+                meta = getattr(d, "metadata", {}) or {}
+                vec = self._hash_embed(content)
+                store["embeddings"].append(vec)
+                meta_safe = {k: v for k, v in meta.items() if v is not None}
+                store["metas"].append({"file_id": "doc", "text": content, **meta_safe})
+            self._persist_session("__all__")
             return
         docs_list = list(docs)
         contents = [getattr(d, "page_content", str(d)) for d in docs_list]
@@ -234,6 +254,20 @@ class VectorStoreService(IVectorStore):
             self._memory[session_id]["metas"] = metas
         except Exception:  # pragma: no cover
             return
+
+    def _autoload_local_store(self) -> None:
+        """Carga en memoria todas las sesiones .npz disponibles en el directorio persistido.
+
+        Esto permite que datos ingestados por procesos externos (scripts) estén disponibles
+        al iniciar el servicio en modo local.
+        """
+        try:
+            for f in self.path.glob("*.npz"):
+                sid = f.stem
+                self._ensure_session_store(sid)
+        except Exception:
+            # no bloquear si hay problemas de lectura
+            pass
 
     # Utilidad para tests o diagnósticos
     @property
