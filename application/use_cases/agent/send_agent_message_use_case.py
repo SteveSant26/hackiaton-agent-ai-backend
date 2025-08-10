@@ -4,6 +4,9 @@ import datetime
 import uuid
 from typing import Any, Dict, List, Optional, Tuple
 import re
+
+from beanie import PydanticObjectId
+from bson import ObjectId
 from application.use_cases.base_use_case import BaseUseCase
 from dtos.request.agent.send_message_request import SendMessageRequestDTO
 from infrastructure.core.settings_config import settings
@@ -123,7 +126,9 @@ class SendAgentMessageUseCase(
                     len(session_title or ""),
                 )
         except Exception:
-            self.logger.exception("[execute] failed_refresh_session_title", exc_info=True)
+            self.logger.exception(
+                "[execute] failed_refresh_session_title", exc_info=True
+            )
         self.logger.info(
             "[execute] completed session_id=%s user_msg_id=%s agent_msg_id=%s title_len=%s",  # noqa: E501
             session.session_id,
@@ -149,7 +154,9 @@ class SendAgentMessageUseCase(
         if session_id is None:
             session_id = uuid.uuid4().hex
         self.logger.debug(
-            "[_get_session] resolving_session user_id=%s session_id=%s", user_id, session_id
+            "[_get_session] resolving_session user_id=%s session_id=%s",
+            user_id,
+            session_id,
         )
         sess = await self.agent_repository.get_or_create_session(
             user_id=user_id, session_id=session_id
@@ -283,9 +290,7 @@ class SendAgentMessageUseCase(
                 user_content=user_content,
             )
             llm, tool_map = self._prepare_tools(llm)
-            self.logger.debug(
-                "[_generate_response] tools_registered=%s", len(tool_map)
-            )
+            self.logger.debug("[_generate_response] tools_registered=%s", len(tool_map))
             await self._maybe_add_vector_context(agent_cfg, parts, user_content)
             # Convertimos la lista 'parts' (cada dict text) en un solo bloque system y luego añadimos historial individual
             system_blocks = []
@@ -342,7 +347,9 @@ class SendAgentMessageUseCase(
             try:
                 tools.append(build_company_profile_tool(self._company_profile_uc))
             except Exception:
-                self.logger.exception("[_prepare_tools] build_company_profile_tool failed", exc_info=True)
+                self.logger.exception(
+                    "[_prepare_tools] build_company_profile_tool failed", exc_info=True
+                )
         tool_map = {t.name: t for t in tools}
         if tools:
             self.logger.debug("[_prepare_tools] binding_tools count=%s", len(tools))
@@ -363,6 +370,7 @@ class SendAgentMessageUseCase(
 
     async def _invoke_tools_loop(self, llm, messages, tool_map):
         import json
+
         self.logger.debug(
             "[_invoke_tools_loop] start tools=%s initial_msgs=%s",
             len(tool_map),
@@ -441,7 +449,13 @@ class SendAgentMessageUseCase(
 
     async def _user_owns_file(self, user_id: str, file_id: str) -> bool:
         try:
-            doc = await FileDocument.get(file_id)
+            user_obj_id = (
+                ObjectId(user_id) if not isinstance(user_id, ObjectId) else user_id
+            )
+            file_obj_id = (
+                ObjectId(file_id) if not isinstance(file_id, ObjectId) else file_id
+            )
+            doc = await FileDocument.find_one(FileDocument.file_id == file_obj_id)
             if not doc:
                 self.logger.warning(
                     "[_user_owns_file] file_not_found file_id=%s user_id=%s",
@@ -449,12 +463,15 @@ class SendAgentMessageUseCase(
                     user_id,
                 )
                 return False
-            # If ownership attribute exists, enforce it; else allow for now
-            owner = getattr(doc, "user_id", None)
-            return (owner is None) or (owner == user_id)
+
+            owner = doc.owner_id == user_obj_id
+            return owner
         except Exception:
             self.logger.exception(
-                "[_user_owns_file] error file_id=%s user_id=%s", file_id, user_id, exc_info=True
+                "[_user_owns_file] error file_id=%s user_id=%s",
+                file_id,
+                user_id,
+                exc_info=True,
             )
             return False
 
@@ -465,7 +482,9 @@ class SendAgentMessageUseCase(
         """
         blocks: List[str] = []
         if not self._company_profile_uc:
-            self.logger.debug("[_maybe_enrich_company] company_profile_uc_not_configured")
+            self.logger.debug(
+                "[_maybe_enrich_company] company_profile_uc_not_configured"
+            )
             return blocks
         match = self._ruc_regex.search(user_content or "")
         if not match:

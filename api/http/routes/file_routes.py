@@ -11,6 +11,10 @@ from application.use_cases.files import (
 from dtos.response import FilePublicResponseDTO, FileMetaResponseDTO
 
 
+from dtos.response.user.user_response import UserBaseResponseDTO
+from infrastructure.dependencies.use_cases.auth_use_cases import (
+    get_current_user_from_request_use_case,
+)
 from infrastructure.dependencies.use_cases.file_use_cases import (
     get_list_files_use_case,
     get_file_meta_use_case,
@@ -51,6 +55,7 @@ async def get_file(
 async def upload_file(
     upload: UploadFile = File(...),
     subfolder: str = Form(""),
+    current_user: UserBaseResponseDTO = Depends(get_current_user_from_request_use_case),
     use_case: UploadFileUseCase = Depends(get_upload_file_use_case),
 ):
     """Upload a file to GridFS.
@@ -67,10 +72,8 @@ async def upload_file(
         upload.content_type,
         subfolder,
     )
-    result = await use_case.execute(upload, subfolder)
-    logger.debug(
-        "[POST /files] stored id=%s converted=%s", result["id"], result.get("converted")
-    )
+    result = await use_case.execute(current_user, upload, subfolder)
+    logger.debug("[POST /files] stored id=%s converted=%s", result.id, result.converted)
     return result
 
 

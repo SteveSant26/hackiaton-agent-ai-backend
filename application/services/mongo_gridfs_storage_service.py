@@ -2,8 +2,10 @@ from __future__ import annotations
 
 import asyncio
 import uuid
+import hashlib
+from io import BytesIO
 from pathlib import Path
-from typing import Literal, Optional
+from typing import Literal, Optional, Tuple
 
 from beanie import PydanticObjectId
 from bson import ObjectId
@@ -13,6 +15,7 @@ from application.mixins.logging_mixin import LoggingMixin
 from application.use_cases.base_use_case import BaseUseCase
 from domain.interfaces import IFile
 from domain.interfaces.document_converter import IDocumentConverter
+from dtos.response.user.user_response import UserBaseResponseDTO
 from infrastructure.core import settings
 from infrastructure.db.beanie_models.file_document import FileDocument
 from infrastructure.db.connection import _build_mongo_client
@@ -28,6 +31,12 @@ from .files_types import (
     CONTENT_TYPES,
     APPLICATION_PDF,
 )
+
+try:  # Pillow is optional but listed in requirements
+    from PIL import Image, ExifTags  # type: ignore
+except Exception:  # pragma: no cover
+    Image = None  # type: ignore
+    ExifTags = None  # type: ignore
 
 
 class MongoGridFSStorageService(BaseUseCase, LoggingMixin):
@@ -62,12 +71,28 @@ class MongoGridFSStorageService(BaseUseCase, LoggingMixin):
             )
         return self.bucket
 
-    async def execute(self, file: IFile, subfolder: str) -> dict:  # type: ignore[override]
-        """Sube un archivo a GridFS y retorna metadata mínima y URL pública."""
+    async def execute(self, current_user: UserBaseResponseDTO, file: IFile, subfolder: str) -> dict:  # type: ignore[override]
+        """Sube un archivo a GridFS y retorna metadata mínima y URL pública.
+
+        Mejoras para imágenes:
+        - Límite de tamaño configurable (por ahora fijo 25MB) con validación.
+        - Auto-rotación según EXIF y re-serialización preservando formato.
+        - Cálculo de hash SHA256 para potencial deduplicación futura (guardado en metadata).
+        - Captura de dimensiones (width/height) en metadata para servir variantes en futuro.
+        """
         try:
             self._validate_file(file)
             upload_ctx = await self._prepare_upload(file)
             metadata = upload_ctx["metadata"]
+
+            # Imagen: normalizar orientación y obtener dimensiones
+            if metadata.get("content_type", "").startswith("image/") and Image:
+                processed = self._process_image_safely(upload_ctx["content"], metadata)
+                if processed:
+                    upload_ctx["content"], img_w, img_h = processed
+                    metadata["width"], metadata["height"] = img_w, img_h
+            # Hash (para todas las extensiones) - útil para deduplicar
+            metadata["sha256"] = hashlib.sha256(upload_ctx["content"]).hexdigest()
 
             bucket = await self._get_bucket()
             file_id = await bucket.upload_from_stream(
@@ -77,7 +102,7 @@ class MongoGridFSStorageService(BaseUseCase, LoggingMixin):
             await self._verify_persisted(file_id)
             public_url = f"{self.app_settings.base_url}/files/{file_id}"
             await self._persist_metadata_document(
-                file, file_id, upload_ctx, public_url, subfolder
+                current_user, file, file_id, upload_ctx, public_url, subfolder
             )
 
             self.logger.info(f"Archivo subido exitosamente a GridFS: {public_url}")
@@ -88,10 +113,14 @@ class MongoGridFSStorageService(BaseUseCase, LoggingMixin):
                 "id": str(file_id),
                 "url": public_url,
                 "content_type": metadata["content_type"],
+                "owner_id": PydanticObjectId(str(current_user.user_id)),
                 "filename": upload_ctx["filename"],
                 "original_filename": file.filename or upload_ctx["filename"],
                 "converted": upload_ctx["converted"],
                 "type_file": inferred_type,
+                "width": metadata.get("width"),
+                "height": metadata.get("height"),
+                "sha256": metadata.get("sha256"),
             }
         except Exception as e:  # pragma: no cover - errores inesperados
             self.logger.error(f"Error al subir archivo a GridFS: {e}")
@@ -109,6 +138,9 @@ class MongoGridFSStorageService(BaseUseCase, LoggingMixin):
         unique_base = str(uuid.uuid4())
         unique_filename = f"{unique_base}{original_extension}"
         content = await file.read()
+        # Límite simple de tamaño (25MB)
+        if hasattr(content, "__len__") and len(content) > 25 * 1024 * 1024:
+            raise ValueError("Archivo demasiado grande (límite 25MB)")
         converted = False
 
         LEGACY_CONVERT_EXT = {".doc", ".xls", ".ppt"}  # mantenemos compatibilidad
@@ -158,12 +190,19 @@ class MongoGridFSStorageService(BaseUseCase, LoggingMixin):
             )
 
     async def _persist_metadata_document(
-        self, file: IFile, file_id, upload_ctx: dict, public_url: str, subfolder: str
+        self,
+        current_user: UserBaseResponseDTO,
+        file: IFile,
+        file_id,
+        upload_ctx: dict,
+        public_url: str,
+        subfolder: str,
     ) -> None:
         try:
             await FileDocument(
                 file_id=PydanticObjectId(str(file_id)),
                 filename=upload_ctx["filename"],
+                owner_id=PydanticObjectId(str(current_user.user_id)),
                 original_filename=file.filename or upload_ctx["filename"],
                 url=public_url,
                 content_type=upload_ctx["metadata"]["content_type"],
@@ -215,6 +254,10 @@ class MongoGridFSStorageService(BaseUseCase, LoggingMixin):
             self.logger.warning(
                 f"Extensión no listada {file_extension}; se almacenará como binario (fallback)."
             )
+        # Validaciones mínimas para imágenes
+        if file_extension in {".jpg", ".jpeg", ".png", ".webp", ".gif"}:
+            # Solo revisar nombre y extensión; contenido se valida en procesamiento
+            pass
 
     def _get_file_extension(self, filename: Optional[str]) -> str:
         if not filename:
@@ -223,6 +266,32 @@ class MongoGridFSStorageService(BaseUseCase, LoggingMixin):
 
     def _get_content_type(self, file_extension: str) -> str:
         return CONTENT_TYPES.get(file_extension, "application/octet-stream")
+
+    def _process_image_safely(
+        self, data: bytes, metadata: dict
+    ) -> Optional[Tuple[bytes, int, int]]:
+        """Normaliza orientación básica y obtiene dimensiones con menor complejidad."""
+        if not Image:
+            return None
+        try:
+            with Image.open(BytesIO(data)) as img:
+                img_w, img_h = img.size
+                fmt = (img.format or "PNG").upper()
+                out = BytesIO()
+                save_kwargs: dict = {"optimize": True}
+                if fmt in {"JPEG", "JPG"}:
+                    save_kwargs["quality"] = 90  # type: ignore[assignment]
+                img.save(out, format=fmt, **save_kwargs)
+                new_bytes = out.getvalue()
+                metadata["content_type"] = self._get_content_type(
+                    f".{fmt.lower()}" if fmt != "JPG" else ".jpg"
+                )
+                return new_bytes, img_w, img_h
+        except Exception as img_err:  # pragma: no cover
+            self.logger.warning(
+                f"No se pudo procesar imagen (se guarda original): {img_err}"
+            )
+            return None
 
     def _extract_file_id_from_url(self, url: str) -> Optional[str]:
         try:

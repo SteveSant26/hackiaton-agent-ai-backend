@@ -1,5 +1,6 @@
 from application.use_cases.base_use_case import BaseUseCase
 from domain.interfaces import IFile
+from dtos.response.user.user_response import UserBaseResponseDTO
 from infrastructure.core import settings
 
 from .mongo_gridfs_storage_service import MongoGridFSStorageService
@@ -16,7 +17,9 @@ class FileUploadService(BaseUseCase):
         # Inicializar servicio de almacenamiento en MongoDB GridFS
         self.storage_service = MongoGridFSStorageService()
 
-    async def execute(self, file: IFile, subfolder: str) -> dict:
+    async def execute(
+        self, current_user: UserBaseResponseDTO, file: IFile, subfolder: str
+    ) -> dict:
         """Sube un archivo y retorna metadata enriquecida.
 
         Ahora soporta cualquier tipo permitido o desconocido (fallback binario) gracias
@@ -24,7 +27,7 @@ class FileUploadService(BaseUseCase):
         MongoGridFSStorageService que ya incluye: id, url, content_type, filename,
         original_filename, converted y type_file.
         """
-        return await self.storage_service.execute(file, subfolder)
+        return await self.storage_service.execute(current_user, file, subfolder)
 
     async def delete_image(self, image_url: str) -> bool:
         """

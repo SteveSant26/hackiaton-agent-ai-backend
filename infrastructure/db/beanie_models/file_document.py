@@ -19,6 +19,7 @@ class FileDocument(TimeStampMixin):
     # Allow ObjectId-like values via PydanticObjectId wrapper
     file_id: PydanticObjectId
     filename: str  # stored name in GridFS
+    owner_id: PydanticObjectId
     original_filename: str
     url: str  # public URL served by the API
     content_type: str
