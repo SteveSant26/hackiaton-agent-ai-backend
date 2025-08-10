@@ -1,10 +1,8 @@
 from __future__ import annotations
 
 import datetime
-from collections import Counter, defaultdict
+from collections import defaultdict
 from typing import Dict, List
-
-from beanie import PydanticObjectId
 
 from domain.repositories.admin_stats_repository import (
     AdminStats,
@@ -33,15 +31,28 @@ class BeanieAdminStatsRepository(IAdminStatsRepository):
             days=days
         )
 
+        # Some older records may not have all required fields for FileDocument.
+        # Filter by existence of required fields to avoid Pydantic validation errors.
+        required_file_fields = [
+            "file_id",
+            "filename",
+            "owner_id",
+            "session_id",
+            "url",
+            "content_type",
+            "type_file",
+        ]
+        valid_files_filter: dict = {f: {"$exists": True} for f in required_file_fields}
+
         # counts
         total_users = await UserDocument.find({}).count()
         total_sessions = await AgentSessionDocument.find({}).count()
         total_messages = await AgentMessageDocument.find({}).count()
-        total_files = await FileDocument.find({}).count()
+        total_files = await FileDocument.find(valid_files_filter).count()
 
         # files breakdown
         file_type_counts: Dict[str, int] = {}
-        async for doc in FileDocument.find({}):
+        async for doc in FileDocument.find(valid_files_filter):
             t = doc.type_file or "other"
             file_type_counts[t] = file_type_counts.get(t, 0) + 1
 
@@ -57,13 +68,11 @@ class BeanieAdminStatsRepository(IAdminStatsRepository):
             sessions_ts[_day_key(s.created_at)] += 1
         async for m in AgentMessageDocument.find({"created_at": {"$gte": since}}):
             messages_ts[_day_key(m.created_at)] += 1
-        async for f in FileDocument.find({"created_at": {"$gte": since}}):
+        async for f in FileDocument.find({**valid_files_filter, "created_at": {"$gte": since}}):
             files_ts[_day_key(f.created_at)] += 1
 
         def _to_series(d: Dict[str, int]) -> List[TimeSeriesPoint]:
-            return [
-                {"date": k, "count": v} for k, v in sorted(d.items(), key=lambda x: x[0])
-            ]
+            return [{"date": k, "count": v} for k, v in sorted(d.items(), key=lambda x: x[0])]
 
         return {
             "totals": {
