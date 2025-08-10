@@ -6,37 +6,49 @@ from typing import Any, Dict, List, Optional
 from fastapi import APIRouter, Depends, Query, Request
 from fastapi.responses import StreamingResponse
 
-from api.http.common import (PaginationParams, SortParams,
-                             get_pagination_params, get_sort_params)
+from api.http.common import (
+    PaginationParams,
+    SortParams,
+    get_pagination_params,
+    get_sort_params,
+)
 from api.http.common.response_utils import create_paginated_response
-from application.use_cases.agent import (ClearAgentSessionUseCase,
-                                         DeleteAgentSessionUseCase,
-                                         ListAgentMessagesUseCase,
-                                         ListAgentSessionsUseCase,
-                                         SendAgentMessageUseCase,
-                                         UpdateAgentSessionUseCase)
-from application.use_cases.agent.components.streaming import \
-    agent_stream_generator
+from application.use_cases.agent import (
+    ClearAgentSessionUseCase,
+    DeleteAgentSessionUseCase,
+    ListAgentMessagesUseCase,
+    ListAgentSessionsUseCase,
+    SendAgentMessageUseCase,
+    UpdateAgentSessionUseCase,
+)
+from application.use_cases.agent.components.streaming import agent_stream_generator
 from domain.exceptions import BadRequestError, ResourceNotFoundError
 from domain.repositories.agent_repository import IAgentRepository
 from dtos.common import PaginatedResponseDTO
 from dtos.request.agent.send_message_request import SendMessageRequestDTO
-from dtos.response.agent.message_models import (MessageListItemDTO,
-                                                SendMessageResponseDTO,
-                                                SessionItemDTO,
-                                                UpdateSessionRequestDTO,
-                                                UpdateSessionResponseDTO)
+from dtos.response.agent.message_models import (
+    MessageListItemDTO,
+    SendMessageResponseDTO,
+    SessionItemDTO,
+    UpdateSessionRequestDTO,
+    UpdateSessionResponseDTO,
+)
 from dtos.response.user.user_response import UserBaseResponseDTO
-from infrastructure.dependencies.repositories.agent_repos import \
-    get_agent_repository
+from infrastructure.dependencies.repositories.agent_repos import get_agent_repository
 from infrastructure.dependencies.use_cases.agent_use_cases import (
-    get_clear_agent_session_use_case, get_delete_agent_session_use_case,
-    get_list_agent_messages_use_case, get_list_agent_sessions_use_case,
-    get_send_agent_message_use_case, get_update_agent_session_use_case)
-from infrastructure.dependencies.use_cases.auth_use_cases import \
-    get_current_user_from_request_use_case
-from infrastructure.dependencies.use_cases.company_use_cases import \
-    get_company_by_ruc_use_case
+    get_clear_agent_session_use_case,
+    get_delete_agent_session_use_case,
+    get_list_agent_messages_use_case,
+    get_list_agent_sessions_use_case,
+    get_send_agent_message_use_case,
+    get_update_agent_session_use_case,
+)
+from infrastructure.dependencies.use_cases.auth_use_cases import (
+    get_current_user_from_request_use_case,
+)
+from infrastructure.dependencies.use_cases.company_use_cases import (
+    get_company_by_ruc_use_case,
+)
 from infrastructure.logging import get_logger
 
 logger = get_logger("routes.agent")

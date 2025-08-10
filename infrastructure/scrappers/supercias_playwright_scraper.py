@@ -8,10 +8,8 @@ dinámica) utiliza esta clase. Para intentos HTTP ligeros existe
 
 from __future__ import annotations
 
-import json
 import re
 from collections.abc import Callable
-from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Dict, Optional, Tuple
 
@@ -22,12 +20,30 @@ from playwright.async_api import async_playwright
 from application.mixins.logging_mixin import LoggingMixin
 from domain.interfaces.company_scrapper import ICompanyDataSource
 
-from .supercias import (SUPERCIAS_SELECTORS, CaptchaSolver,
-                        SuperciasScraperConfig, none_if_no_aplica,
-                        normalize_date, yn_to_bool)
+from .supercias import (
+    SUPERCIAS_SELECTORS,
+    CaptchaSolver,
+    SuperciasScraperConfig,
+    none_if_no_aplica,
+    normalize_date,
+    yn_to_bool,
+)
+from .supercias.playwright_helpers import value_or_text
+from .supercias.captcha_flow import (
+    solve_and_submit_with_retries as captcha_solve_and_submit,
+)
+from .supercias.form_helpers import (
+    select_ruc_radio as helper_select_ruc_radio,
+    type_ruc_and_select_autocomplete as helper_type_ruc_and_select_autocomplete,
+)
+from .supercias.cache_helpers import (
+    cache_path as helper_cache_path,
+    load_cached_if_fresh as helper_load_cached_if_fresh,
+    save_cache as helper_save_cache,
+)
 
 
-class SuperciasScraper(ICompanyDataSource, LoggingMixin):
+class SuperciasPlaywrightScraper(ICompanyDataSource, LoggingMixin):
     BASE_URL = "https://appscvsgen.supercias.gob.ec/consultaCompanias/societario/busquedaCompanias.jsf"
     MAX_CAPTCHA_RETRIES = 2
     SELECTORS = SUPERCIAS_SELECTORS
@@ -43,30 +59,57 @@ class SuperciasScraper(ICompanyDataSource, LoggingMixin):
         self.config = config
         if self.config.save_dir:
             self.config.save_dir.mkdir(parents=True, exist_ok=True)
+        self.logger.debug(
+            "[supercias_pw:init] Config -> headless=%s cache_ttl=%s save_dir=%s navigation_timeout_ms=%s",
+            self.config.headless,
+            self.config.cache_ttl_seconds,
+            self.config.save_dir,
+            self.config.navigation_timeout_ms,
+        )
 
     async def get_company_info_by_ruc(self, ruc: str, *, force_refresh: bool = False) -> Dict[str, Any]:  # type: ignore[override]
         ruc = (ruc or "").strip()
+        self.logger.info(
+            "[supercias_pw] Inicio scraping ruc=%s force_refresh=%s", ruc, force_refresh
+        )
         if not ruc:
             return {}
         if not force_refresh:
             cached = self._load_cached_if_fresh(ruc)
             if cached is not None:
+                self.logger.info(
+                    "[supercias_pw] Cache HIT ruc=%s fetched_at=%s",
+                    ruc,
+                    cached.get("_fetched_at") or cached.get("fetched_at"),
+                )
                 cached["_cache_hit"] = True
                 return cached
+        else:
+            self.logger.debug("[supercias_pw] force_refresh activo, se ignora caché")
         async with self._browser_session() as (_browser, page):
             try:
+                self.logger.debug("[supercias_pw] Navegación inicial...")
                 await self._navigate_initial(page)
-                await self._select_ruc_radio(page)
-                await self._type_ruc_and_select_autocomplete(page, ruc)
-                success = await self._solve_and_submit_with_retries(page)
+                self.logger.debug("[supercias_pw] Seleccionando radio RUC...")
+                await helper_select_ruc_radio(self, page)
+                self.logger.debug("[supercias_pw] Escribiendo RUC + autocomplete...")
+                await helper_type_ruc_and_select_autocomplete(self, page, ruc)
+                self.logger.debug(
+                    "[supercias_pw] Resolviendo captcha y enviando formulario..."
+                )
+                success = await captcha_solve_and_submit(self, page)
                 if not success:
                     raise PlaywrightTimeoutError(
                         "No se pudo pasar captcha tras reintentos."
                     )
+                self.logger.debug(
+                    "[supercias_pw] Esperando redirección a página de información..."
+                )
                 await page.wait_for_url(
                     "**/informacionCompanias*.jsf",
                     timeout=self.config.navigation_timeout_ms,
                 )
+                self.logger.debug("[supercias_pw] Recolectando datos de compañía...")
                 data = await self._collect_company_data(page, ruc)
             except PlaywrightTimeoutError as e:
                 self.logger.warning(f"Timeout obteniendo datos para RUC={ruc}: {e}")
@@ -74,53 +117,30 @@ class SuperciasScraper(ICompanyDataSource, LoggingMixin):
             except Exception as e:  # pragma: no cover
                 self.logger.error(f"Error scraping RUC={ruc}: {e}")
                 data = {"tax_id": ruc, "error": str(e)}
+        self.logger.info(
+            f"[supercias_pw] Fin scraping ruc={ruc} keys_count={len(data)} error={data.get('error')}"
+        )
         if self.config.save_dir and data:
             self._save_cache(ruc, data)
         return data
 
     # ---- Caché ----
-    def _cache_path(self, ruc: str) -> Optional[Path]:
-        if not self.config.save_dir:
-            return None
-        return self.config.save_dir / f"{ruc}.json"
+    def _cache_path(self, ruc: str) -> Optional[Path]:  # mantener compatibilidad interna
+        return helper_cache_path(self, ruc)
 
+# _load_cached_if_fresh: ignora si trae error
     def _load_cached_if_fresh(self, ruc: str) -> Optional[Dict[str, Any]]:
-        path = self._cache_path(ruc)
-        if not path or not path.exists():
-            return None
-        try:
-            data = json.loads(path.read_text(encoding="utf-8"))
-        except Exception:
-            return None
-        ts = data.get("_fetched_at") or data.get("fetched_at")
-        if not ts:
-            return None
-        try:
-            fetched = datetime.fromisoformat(ts.replace("Z", "+00:00"))
-        except Exception:
-            return None
-        age = (datetime.now(timezone.utc) - fetched).total_seconds()
-        if age <= max(0, self.config.cache_ttl_seconds):
-            return data
-        return None
+        return helper_load_cached_if_fresh(self, ruc)
+
 
     def _save_cache(self, ruc: str, data: Dict[str, Any]) -> None:
-        try:
-            path = self._cache_path(ruc)
-            if not path:
-                return
-            path.parent.mkdir(parents=True, exist_ok=True)
-            if self.config.embed_fetched_at:
-                data["_fetched_at"] = datetime.now(timezone.utc).isoformat()
-            path.write_text(
-                json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8"
-            )
-        except Exception as e:  # pragma: no cover
-            self.logger.debug(f"No se pudo guardar JSON para {ruc}: {e}")
+        helper_save_cache(self, ruc, data)
 
     # ---- Context manager navegador ----
     class _BrowserAsyncContext:
-        def __init__(self, parent: "SuperciasScraper", launch_cb: Callable[[], Any]):
+        def __init__(
+            self, parent: "SuperciasPlaywrightScraper", launch_cb: Callable[[], Any]
+        ):
             self._parent = parent
             self._launch_cb = launch_cb
             self.browser: Browser | None = None
@@ -144,13 +164,18 @@ class SuperciasScraper(ICompanyDataSource, LoggingMixin):
                 except Exception:
                     pass
 
-    def _browser_session(self) -> "SuperciasScraper._BrowserAsyncContext":
+    def _browser_session(self) -> "SuperciasPlaywrightScraper._BrowserAsyncContext":
         return self._BrowserAsyncContext(self, self._launch_browser)
 
     async def _launch_browser(self):
+        self.logger.debug(
+            "[supercias_pw] Lanzando Playwright + browser chromium headless=%s",
+            self.config.headless,
+        )
         self._playwright = await async_playwright().start()
         browser = await self._playwright.chromium.launch(headless=self.config.headless)
         page = await browser.new_page()
+        self.logger.debug("[supercias_pw] Browser listo. Nueva página creada.")
         return browser, page
 
     async def _navigate_initial(self, page: Page) -> None:
@@ -159,31 +184,29 @@ class SuperciasScraper(ICompanyDataSource, LoggingMixin):
         self.logger.info("Página cargada (domcontentloaded).")
 
     async def _collect_company_data(self, page: Page, ruc: str) -> Dict[str, Any]:
+        self.logger.debug("[supercias_pw:data] Colectando campos básicos ruc=%s", ruc)
         s = self.SELECTORS
-        business_name = await self._value_or_text(page, s["business_name"])
-        legal_status = await self._value_or_text(page, s["legal_status"])
-        ciiu = await self._value_or_text(page, s["ciiu"])
-        company_type = await self._value_or_text(page, s["company_type"])
-        incorporation_date_raw = await self._value_or_text(
-            page, s["incorporation_date"]
-        )
+        business_name = await value_or_text(page, s["business_name"], self.logger)
+        legal_status = await value_or_text(page, s["legal_status"], self.logger)
+        ciiu = await value_or_text(page, s["ciiu"], self.logger)
+        company_type = await value_or_text(page, s["company_type"], self.logger)
+        incorporation_date_raw = await value_or_text(page, s["incorporation_date"], self.logger)
         incorporation_date = normalize_date(incorporation_date_raw)
-        street = await self._value_or_text(page, s["address_street"])
-        number = await self._value_or_text(page, s["address_number"])
-        province = await self._value_or_text(page, s["address_province"])
-        address = ", ".join(
-            [p.strip() for p in [street, number, province] if p and p.strip()]
-        )
+        street = await value_or_text(page, s["address_street"], self.logger)
+        number = await value_or_text(page, s["address_number"], self.logger)
+        province = await value_or_text(page, s["address_province"], self.logger)
+        address = ", ".join([p.strip() for p in [street, number, province] if p and p.strip()])
         representative = ""
         try:
+            self.logger.debug("[supercias_pw:data] Intentando abrir datos de representante...")
             await page.locator(s["representative_button"]).click()
-            await page.locator(s["representative_name"]).first.wait_for(
-                state="visible", timeout=10000
-            )
-            representative = await self._value_or_text(page, s["representative_name"])
+            await page.locator(s["representative_name"]).first.wait_for(state="visible", timeout=10000)
+            representative = await value_or_text(page, s["representative_name"], self.logger)
         except Exception:
-            pass
+            self.logger.debug("[supercias_pw:data] Representante no disponible o fallo al abrir modal")
+        self.logger.debug("[supercias_pw:data] Colectando información adicional...")
         additional = await self._get_aditional_data(page)
+        self.logger.debug("[supercias_pw:data] Datos básicos recolectados ruc=%s", ruc)
         return {
             "tax_id": ruc,
             "business_name": business_name,
@@ -198,15 +221,18 @@ class SuperciasScraper(ICompanyDataSource, LoggingMixin):
         }
 
     async def _get_aditional_data(self, page: Page):
+        self.logger.debug(
+            "[supercias_pw:data] Abriendo pestaña Información adicional..."
+        )
         await self._ensure_additional_info_open(page)
         s = self.SELECTORS
 
         async def _yn(key: str):
-            val = await self._value_or_text(page, s[key])
+            val = await value_or_text(page, s[key], self.logger)
             return yn_to_bool(val)
 
         async def _raw(key: str):
-            return await self._value_or_text(page, s[key])
+            return await value_or_text(page, s[key], self.logger)
 
         is_state_supplier = await _yn("is_state_supplier")
         offers_remittances = await _yn("offers_remittances")
@@ -219,6 +245,15 @@ class SuperciasScraper(ICompanyDataSource, LoggingMixin):
         judicial_disposition = (await _raw("judicial_disposition")) or None
         last_corp_update_at = (await _raw("last_corp_update_at")) or None
         is_foreign_domiciled = await _yn("is_foreign_domiciled")
+        self.logger.debug(
+            "[supercias_pw:data] Campos adicionales: proveedor_estado=%s remesas=%s credito=%s mv=%s interes_publico=%s bic=%s",  # noqa: E501
+            is_state_supplier,
+            offers_remittances,
+            sells_on_credit,
+            belongs_to_mv,
+            is_public_interest,
+            is_bic,
+        )
         return {
             "is_state_supplier": is_state_supplier,
             "offers_remittances": offers_remittances,
@@ -233,193 +268,9 @@ class SuperciasScraper(ICompanyDataSource, LoggingMixin):
             "is_foreign_domiciled": is_foreign_domiciled,
         }
 
-    async def _select_ruc_radio(self, page: Page) -> None:
-        await page.locator(self.SELECTORS["ruc_label"]).click()
-        radio = await self._get_input_from_label_for(page, "R.U.C.")
-        if radio and not await self._element_is_checked(radio):
-            try:
-                await radio.click()
-            except Exception:
-                await page.locator(self.SELECTORS["ruc_label"]).click()
-        if radio:
-            await page.wait_for_function(
-                "el => !!el && el.checked === true", arg=radio, timeout=8000
-            )
-        await self._wait_ruc_input_ready(page)
+    # Wrappers eliminados: se usan helpers directamente en get_company_info_by_ruc o en módulos auxiliares.
 
-    async def _wait_ruc_input_ready(self, page: Page) -> bool:
-        try:
-            el = await self._first_handle(page, self.SELECTORS["ruc_input"])
-            for _ in range(24):
-                if await self._element_ready_like_ruc_input(el):
-                    return True
-                await page.wait_for_timeout(500)
-            return False
-        except PlaywrightTimeoutError:
-            return False
-
-    async def _type_ruc_and_select_autocomplete(self, page: Page, ruc: str) -> None:
-        ruc_input_selector = self.SELECTORS["ruc_input"]
-        panel_selector = self.SELECTORS["autocomplete_panel"]
-        await page.locator(ruc_input_selector).wait_for(state="visible", timeout=10000)
-        ruc_input = page.locator(ruc_input_selector).first
-        await ruc_input.fill("")
-        await ruc_input.type(ruc, delay=40)
-        panel = page.locator(panel_selector)
-        try:
-            await panel.wait_for(state="visible", timeout=6000)
-            await panel.locator("li").first.click()
-        except PlaywrightTimeoutError:
-            await ruc_input.press("Tab")
-        await page.wait_for_function(
-            """
-         (xp) => {
-           const it = document.evaluate(xp, document, null, XPathResult.FIRST_ORDERED_NODE_TYPE, null);
-           const el = it.singleNodeValue;
-           return !!el && (el.textContent || '').trim().length > 0;
-         }
-         """,
-            arg=self.SELECTORS["company_selected_panel"],
-            timeout=8000,
-        )
-
-    async def _solve_and_submit_with_retries(self, page: Page) -> bool:
-        await page.wait_for_selector(self.SELECTORS["captcha_image"], timeout=10000)
-        await page.wait_for_selector(self.SELECTORS["captcha_input"], timeout=10000)
-        for attempt in range(1, self.MAX_CAPTCHA_RETRIES + 1):
-            await self._ensure_hidden_fields(page)
-            captcha_text = await self._handle_captcha(page)
-            if not captcha_text:
-                self.logger.info("Captcha vacío; no se enviará este intento.")
-                continue
-            await self._fill_captcha(page, captcha_text)
-            await self._captcha_solver().dispatch_events(page)
-            await self._click_consult_button(page)
-            await self._handle_processing_overlay(page)
-            state = await self._wait_submit_result_state(page, timeout_ms=20000)
-            if state.get("ok"):
-                self.logger.info(
-                    "Submit exitoso, redirigido a información de compañía."
-                )
-                return True
-            self.logger.info(
-                f"Intento {attempt}: submit no exitoso. hasMsg={state.get('hasMsg')}"
-            )
-            await self._maybe_wait_captcha_refresh(page, state)
-        return False
-
-    async def _click_consult_button(self, page: Page) -> None:
-        btn = page.locator(self.SELECTORS["consult_buttons"])
-        await btn.wait_for(state="attached", timeout=20000)
-        el = await btn.element_handle()
-        await page.wait_for_function(
-            "el => el && !el.disabled && !el.classList.contains('ui-state-disabled')",
-            arg=el,
-            timeout=15000,
-        )
-        try:
-            await page.evaluate(
-                "el => { el.scrollIntoView({block:'center'}); el.click(); }", el
-            )
-        except Exception:
-            try:
-                await btn.click(force=True)
-            except Exception as e:  # pragma: no cover
-                self.logger.warning(f"Fallo al intentar click del botón: {e}")
-
-    async def _handle_processing_overlay(self, page: Page) -> None:
-        overlay_selector = self.SELECTORS["overlay_mask"]
-        try:
-            overlay = page.locator(overlay_selector)
-            await overlay.wait_for(state="visible", timeout=5000)
-            try:
-                await overlay.wait_for(state="detached", timeout=15000)
-            except PlaywrightTimeoutError:
-                pass
-        except PlaywrightTimeoutError:
-            pass
-
-    async def _maybe_wait_captcha_refresh(
-        self, page: Page, state: Dict[str, Any]
-    ) -> None:
-        prev_src = state.get("captchaSrc")
-        try:
-            await page.wait_for_function(
-                f"""() => {{
-                 const el = document.getElementById('frmBusquedaCompanias:captchaImage');
-                 return el && el.getAttribute('src') !== {repr(prev_src)};
-               }}""",
-                timeout=8000,
-            )
-        except PlaywrightTimeoutError:
-            pass
-
-    async def _wait_submit_result_state(
-        self, page: Page, timeout_ms: int = 20000
-    ) -> Dict[str, Any]:
-        res = await page.wait_for_function(
-            """
-         () => {
-            const ok = location.href.includes('informacionCompanias');
-            const msg = document.querySelector("#frmBusquedaCompanias\\:msgBusquedaCompanias .ui-messages-error, #frmBusquedaCompanias\\:msgBusquedaCompanias .ui-messages-warn");
-            const captcha = document.querySelector("#frmBusquedaCompanias\\:captchaImage");
-            return { ok, hasMsg: !!msg, captchaSrc: captcha ? captcha.getAttribute('src') : null };
-         }
-         """,
-            timeout=timeout_ms,
-        )
-        return await res.json_value()
-
-    async def _ensure_hidden_fields(self, page: Page) -> None:
-        await page.evaluate(
-            """
-         () => {
-            const set = (id, val) => {
-               const el = document.getElementById(id);
-               if (el) el.value = val;
-            };
-            set('frmBusquedaCompanias:browser', navigator.userAgent || 'Chrome');
-            set('frmBusquedaCompanias:altoBrowser', String(window.innerHeight || 800));
-            set('frmBusquedaCompanias:anchoBrowser', String(window.innerWidth || 1280));
-            set('frmBusquedaCompanias:menuDispositivoMovil', 'hidden');
-         }
-      """
-        )
-
-    async def _safe_text(self, page: Page, selector: str) -> str:
-        try:
-            t = await page.text_content(selector)
-            return (t or "").strip()
-        except Exception:
-            return ""
-
-    async def _value_or_text(self, page: Page, selector: str) -> str:
-        try:
-            if selector.endswith("/text()") or selector.endswith("/@value"):
-                result = await page.evaluate(
-                    "(xp) => { try { const r=document.evaluate(xp, document, null, XPathResult.STRING_TYPE, null); return r.stringValue || ''; } catch(e){ return ''; } }",
-                    selector,
-                )
-                return (result or "").strip()
-            el = await page.query_selector(selector)
-            if not el:
-                return ""
-            try:
-                v = await el.input_value()
-                if v:
-                    return v.strip()
-            except Exception:
-                pass
-            try:
-                v = await el.get_attribute("value")
-                if v:
-                    return v.strip()
-            except Exception:
-                pass
-            t = await el.text_content()
-            return (t or "").strip()
-        except Exception:
-            return ""
+    # Eliminados wrappers _safe_text y _value_or_text; usar helpers directamente donde se necesiten.
 
     async def _handle_captcha(self, page: Page) -> str:
         return await self._captcha_solver().solve(page)
@@ -439,6 +290,7 @@ class SuperciasScraper(ICompanyDataSource, LoggingMixin):
         return self.__captcha_solver
 
     async def _ensure_additional_info_open(self, page: Page) -> None:
+        self.logger.debug("[supercias_pw:ui] Abriendo tab Información adicional...")
         tab = page.get_by_role("tab", name=re.compile(r"Información\s+adicional", re.I))
         await tab.scroll_into_view_if_needed()
         await tab.click()
@@ -447,11 +299,11 @@ class SuperciasScraper(ICompanyDataSource, LoggingMixin):
             await page.wait_for_timeout(300)
             await page.wait_for_function(
                 """
-            () => {
-              const panels = Array.from(document.querySelectorAll('.ui-accordion-content'));
-              return panels.some(p => !p.classList.contains('ui-helper-hidden'));
-            }
-            """,
+                        () => {
+                            const panels = Array.from(document.querySelectorAll('.ui-accordion-content'));
+                            return panels.some(p => !p.classList.contains('ui-helper-hidden'));
+                        }
+                        """,
                 timeout=5000,
             )
             return
@@ -459,60 +311,20 @@ class SuperciasScraper(ICompanyDataSource, LoggingMixin):
         panel_sel = f"#{safe_panel_id}"
         await page.wait_for_function(
             """
-         (sel) => {
-           const el = document.querySelector(sel);
-           if (!el) return false;
-           const notHidden = !el.classList.contains('ui-helper-hidden');
-           const ariaOk = el.getAttribute('aria-hidden') === 'false';
-           return notHidden || ariaOk;
-         }
-         """,
+                 (sel) => {
+                     const el = document.querySelector(sel);
+                     if (!el) return false;
+                     const notHidden = !el.classList.contains('ui-helper-hidden');
+                     const ariaOk = el.getAttribute('aria-hidden') === 'false';
+                     return notHidden || ariaOk;
+                 }
+                 """,
             arg=panel_sel,
             timeout=10000,
         )
+        self.logger.debug("[supercias_pw:ui] Tab Información adicional abierta")
 
-    async def _first_handle(self, page: Page, xpath: str):
-        loc = page.locator(xpath)
-        await loc.first.wait_for(state="attached", timeout=15000)
-        return await loc.first.element_handle()
-
-    async def _get_input_from_label_for(
-        self, page: Page, label_text: str
-    ) -> Optional[Any]:
-        label = page.locator(
-            f"//label[normalize-space()={json.dumps(label_text)}]"
-        ).first
-        await label.wait_for(state="attached", timeout=10000)
-        for_attr = await label.get_attribute("for")
-        if not for_attr:
-            return None
-        safe_for_attr = for_attr.replace(":", "\\:")
-        return await page.query_selector(f"#{safe_for_attr}")
-
-    async def _element_is_checked(self, el_handle) -> bool:
-        if not el_handle:
-            return False
-        try:
-            return await el_handle.evaluate("el => !!el.checked")
-        except Exception:
-            return False
-
-    async def _element_ready_like_ruc_input(self, el_handle) -> bool:
-        if not el_handle:
-            return False
-        try:
-            return await el_handle.evaluate(
-                """
-            el => {
-              const ph = (el.placeholder || '').toUpperCase();
-              const placeholderOk = ph.includes('R.U.C');
-              const lengthOk = Number(el.maxLength || 0) >= 10;
-              return placeholderOk || lengthOk;
-            }
-         """
-            )
-        except Exception:
-            return False
+    # Element helper wrappers eliminados; se usan helpers directamente donde corresponde.
 
 
-__all__ = ["SuperciasScraper"]
+__all__ = ["SuperciasPlaywrightScraper"]

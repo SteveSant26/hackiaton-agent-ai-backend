@@ -40,14 +40,13 @@ class SendAgentMessageUseCase(
     def __init__(
         self,
         agent_repository: IAgentRepository,
-        openai_model: str = "gpt-4o-mini",
         company_profile_uc: Optional[GetCompanyByRucUseCase] = None,
         risk_scoring_service: Optional[RiskScoringService] = None,
         file_repo=None,  # Add file_repo as an optional dependency
     ) -> None:
         super().__init__()
         self.agent_repository = agent_repository
-        self.openai_model = openai_model  # configurable LLM model name
+        self.openai_model = settings.agent_settings.model_name
         self._attachments_service = AttachmentProcessingService()
         self._vector_aug = VectorAugmentationService()
         self._company_profile_uc = company_profile_uc
@@ -384,6 +383,7 @@ class SendAgentMessageUseCase(
 
     async def _invoke_tools_loop(self, llm, messages, tool_map):
         import json
+        import inspect
 
         self.logger.debug(
             "[_invoke_tools_loop] start tools=%s initial_msgs=%s",
@@ -393,7 +393,11 @@ class SendAgentMessageUseCase(
         final_response_text: Optional[str] = None
         collected_tool_results: List[str] = []
         for _ in range(2):  # pequeño loop para permitir hasta 2 rondas de tools
-            resp = llm.invoke(messages)  # type: ignore[arg-type]
+            # Ejecutamos LLM (async si soporta)
+            if hasattr(llm, "ainvoke"):
+                resp = await llm.ainvoke(messages)  # type: ignore[attr-defined]
+            else:
+                resp = llm.invoke(messages)  # type: ignore[arg-type]
             tool_calls = getattr(resp, "tool_calls", None)
             resp_text = getattr(resp, "content", None)
             if resp_text:
@@ -410,7 +414,26 @@ class SendAgentMessageUseCase(
                     )
                     continue
                 try:
-                    result = tool.invoke(args)
+                    # Ejecutamos tool (async si está disponible)
+                    result = None
+                    if hasattr(tool, "ainvoke"):
+                        result = await tool.ainvoke(args)
+                    else:
+                        tmp = tool.invoke(args)
+                        if inspect.isawaitable(tmp):
+                            result = await tmp
+                        else:
+                            result = tmp
+                    # Normalizamos resultado para asegurar serialización JSON
+                    try:
+                        json.dumps(result)
+                    except TypeError:
+                        if hasattr(result, "model_dump"):
+                            result = result.model_dump()  # pydantic v2
+                        elif hasattr(result, "dict"):
+                            result = result.dict()  # pydantic v1
+                        else:
+                            result = str(result)
                     collected_tool_results.append(f"{name}: {result}")
                 except Exception as te:  # pragma: no cover
                     err = {"error": f"Fallo tool {name}: {te}"}
