@@ -20,9 +20,11 @@ def build_company_profile_tool(use_case: GetCompanyByRucUseCase):
     """
 
     if tool is None:  # fallback mínimo si langchain_core.tools no disponible
+
         async def _fallback(ruc: str):  # type: ignore
             dto = await use_case.execute(ruc)
             return dto.model_dump()
+
         _fallback.name = "get_company_profile_by_ruc"  # type: ignore[attr-defined]
         _fallback.args_schema = GetCompanyProfileInput  # type: ignore[attr-defined]
         return _fallback  # type: ignore

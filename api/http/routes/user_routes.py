@@ -1,21 +1,30 @@
 from fastapi import APIRouter, Depends, Request
 
-from api.http.common import (PaginationParams, SortParams,
-                             get_pagination_params, get_sort_params)
+from api.http.common import (
+    PaginationParams,
+    SortParams,
+    get_pagination_params,
+    get_sort_params,
+)
 from api.http.common.response_utils import handle_paginated_request
-from application.use_cases.user import (DeleteUserUseCase, GetAllUsersUseCase,
-                                        GetUserByIdUseCase, UpdateUserUseCase)
+from application.use_cases.user import (
+    DeleteUserUseCase,
+    GetAllUsersUseCase,
+    GetUserByIdUseCase,
+    UpdateUserUseCase,
+)
 from dtos import PaginatedResponseDTO
 from dtos.request.user import UpdateUserRequestDTO
 from dtos.response.user import UserBaseResponseDTO
-from infrastructure.dependencies import (get_all_users_use_case,
-                                         get_delete_user_use_case,
-                                         get_update_user_use_case,
-                                         get_user_by_id_use_case)
+from infrastructure.dependencies import (
+    get_all_users_use_case,
+    get_delete_user_use_case,
+    get_update_user_use_case,
+    get_user_by_id_use_case,
+)
 from infrastructure.logging import get_logger
 
-from ..common.filters.specific_filters import (UserFilterParams,
-                                               get_user_filter_params)
+from ..common.filters.specific_filters import UserFilterParams, get_user_filter_params
 
 logger = get_logger("routes.user")
 user_router = APIRouter(prefix="/users", tags=["user"])

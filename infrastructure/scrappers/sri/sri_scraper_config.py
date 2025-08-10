@@ -17,6 +17,8 @@ class SRIScraperConfig:
     navigation_timeout_ms: int = 20_000
     query_timeout_ms: int = 15_000
     dynamic_content_timeout_ms: int = 12_000  # tiempo para que Angular monte inputs
-    debug_capture_failures: bool = True  # guardar screenshot/html cuando no se encuentran selectores clave
+    debug_capture_failures: bool = (
+        True  # guardar screenshot/html cuando no se encuentran selectores clave
+    )
     cache_ttl_seconds: int = 12 * 60 * 60  # 12h (respuesta SRI cambia menos)
     embed_fetched_at: bool = True

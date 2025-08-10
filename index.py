@@ -1,38 +1,23 @@
-from infrastructure.scrappers import SuperciasPlaywrightScraper
-
-scraper = SuperciasPlaywrightScraper()
-
-
-import asyncio
-
-async def main():
-	info = await scraper.get_company_info_by_ruc("1302042237001", force_refresh=True)
-	print(info)
-
-asyncio.run(main())
-# from infrastructure.scrappers import SuperciasPlaywrightScraper
-
-# scraper = SuperciasPlaywrightScraper()
+import traceback
+from langchain_openai import ChatOpenAI
+from langchain.schema import HumanMessage
 
 
-# import asyncio
+def main():
 
-# async def main():
-# 	info = await scraper.get_company_info_by_ruc("11111111", force_refresh=True)
-# 	print(info)
+    try:
+        llm = ChatOpenAI(
+            model="gpt-5-mini", streaming=True, temperature=0.7, api_key=...  # type: ignore
+        )
 
-# asyncio.run(main())
+        messages = [HumanMessage(content="Hola, ¿cómo estás?")]
+
+        for response in llm.stream(messages):
+            print("\nRespuesta parcial:")
+            print(response.content)
+    except Exception:
+        traceback.print_exc()
 
 
-# from infrastructure.scrappers.sri import SRIHTTPClient
-
-# scrapper = SRIHTTPClient()
-
-
-# import asyncio
-
-# async def main():
-# 	info = await scrapper.get_company_info_by_ruc("1302042237001", force_refresh=True)
-# 	print(info)
-
-# asyncio.run(main())
+if __name__ == "__main__":
+    main()

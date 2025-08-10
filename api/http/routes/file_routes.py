@@ -130,7 +130,7 @@ async def upload_file(
         upload.content_type,
         subfolder,
     )
-    result = await use_case.execute(session_id,current_user, upload, subfolder)
+    result = await use_case.execute(session_id, current_user, upload, subfolder)
     logger.debug("[POST /files] stored id=%s converted=%s", result.id, result.converted)
     return result
 

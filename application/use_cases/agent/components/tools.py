@@ -6,8 +6,7 @@ from typing import Any, Callable, List
 from langchain.tools import StructuredTool
 from pydantic import BaseModel, Field, field_validator
 
-from application.use_cases.company.get_company_by_ruc import \
-    GetCompanyByRucUseCase
+from application.use_cases.company.get_company_by_ruc import GetCompanyByRucUseCase
 from dtos.request.company import GetCompanyByRucRequest
 
 

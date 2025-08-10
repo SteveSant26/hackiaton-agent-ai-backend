@@ -235,9 +235,6 @@ async def clear_session(
     return result
 
 
-"""UpdateSessionRequest / Response y MessageListItem migrados a DTOs externos."""
-
-
 @agent_router.get(
     "/sessions/{session_id}/messages",
     summary="Listar mensajes de una sesión",

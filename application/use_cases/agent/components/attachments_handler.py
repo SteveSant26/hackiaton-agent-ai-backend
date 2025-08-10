@@ -18,9 +18,7 @@ async def gather_attachments(
         logger.debug("[gather_attachments] no_files")
         return [], []
     safe_ids = [fid for fid in file_ids if await user_owns_file_fn(user_id, fid)]
-    logger.debug(
-        "[gather_attachments] ownership_filtered kept=%s", len(safe_ids)
-    )
+    logger.debug("[gather_attachments] ownership_filtered kept=%s", len(safe_ids))
     text_pairs, image_parts = await attachments_service.process(safe_ids)
     logger.debug(
         "[gather_attachments] processed text_pairs=%s images=%s",

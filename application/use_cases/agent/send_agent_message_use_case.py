@@ -3,9 +3,8 @@ from __future__ import annotations
 import datetime
 import re
 import uuid
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any, Dict, List, Optional
 
-from beanie import PydanticObjectId
 from bson import ObjectId
 from langchain_core.messages import AIMessage, HumanMessage, SystemMessage, ToolMessage
 from langchain_openai import ChatOpenAI  # type: ignore
@@ -29,15 +28,16 @@ from dtos.request.agent.send_message_request import SendMessageRequestDTO
 from dtos.response.agent.message_models import AgentMessageDTO, SendMessageResponseDTO
 from infrastructure.core.settings_config import settings
 from infrastructure.db.beanie_models.file_document import FileDocument
+from domain.repositories.file_repository import IFileRepository
 
-from .components.persona_summary import resolve_persona_and_summary
-from .components.prompt_builder import build_llm_parts
-from .components.summary_updater import maybe_update_summary
-from .components.tool_preparation import prepare_tools
-from .components.tool_execution import invoke_tools_loop
-from .components.company_enrichment import enrich_company
-from .components.attachments_handler import gather_attachments
-from .components.persistence import (
+from .components import (
+    resolve_persona_and_summary,
+    build_llm_parts,
+    maybe_update_summary,
+    prepare_tools,
+    invoke_tools_loop,
+    enrich_company,
+    gather_attachments,
     persist_user_message,
     persist_agent_message,
 )
@@ -50,9 +50,9 @@ class SendAgentMessageUseCase(
     def __init__(
         self,
         agent_repository: IAgentRepository,
+        file_repo: IFileRepository,
         company_profile_uc: Optional[GetCompanyByRucUseCase] = None,
         risk_scoring_service: Optional[RiskScoringService] = None,
-        file_repo=None,  # Add file_repo as an optional dependency
     ) -> None:
         super().__init__()
         self.agent_repository = agent_repository
@@ -265,7 +265,11 @@ class SendAgentMessageUseCase(
             len(attachments_image_parts),
         )
         try:
-            llm = ChatOpenAI(model=self.openai_model, temperature=agent_cfg.temperature)
+            llm = ChatOpenAI(
+                model=self.openai_model,
+                temperature=agent_cfg.temperature,
+                api_key=agent_cfg.openai_api_key,
+            )
             enrichment_blocks = await enrich_company(
                 self.logger,
                 self._company_profile_uc,
@@ -338,9 +342,6 @@ class SendAgentMessageUseCase(
             self.logger.exception("[_generate_response] error", exc_info=True)
             return f"Error LLM: {e}"
 
-    def _prepare_tools(self, llm):  # Deprecated: left for backward compatibility
-        return prepare_tools(self.logger, llm, self._company_profile_uc)
-
     async def _maybe_add_vector_context(self, agent_cfg, parts, user_content):
         if agent_cfg.enable_vector_store:
             vr = await self._vector_aug.retrieve(self._current_session_id, user_content)  # type: ignore[attr-defined]
@@ -352,9 +353,6 @@ class SendAgentMessageUseCase(
                     "[_maybe_add_vector_context] added_context_chars=%s",
                     len(vr or ""),
                 )
-
-    async def _invoke_tools_loop(self, llm, messages, tool_map):  # Deprecated wrapper
-        return await invoke_tools_loop(self.logger, llm, messages, tool_map)
 
     def _format_result(
         self,
@@ -390,6 +388,7 @@ class SendAgentMessageUseCase(
             file_obj_id = (
                 ObjectId(file_id) if not isinstance(file_id, ObjectId) else file_id
             )
+            doc = await self._file_repo.get_file_by_id(file_obj_id)  # type: ignore[union-attr]
             doc = await FileDocument.find_one(FileDocument.file_id == file_obj_id)
             if not doc:
                 self.logger.warning(

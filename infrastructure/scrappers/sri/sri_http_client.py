@@ -21,8 +21,8 @@ class SRIHTTPClient(ICompanyDataSource, LoggingMixin):  # type: ignore[misc]
 
     BASE_URL = (
         "https://srienlinea.sri.gob.ec/sri-catastro-sujeto-servicio-internet/rest/"
-        "ConsolidadoContribuyente/obtenerPorNumerosRuc"
     )
+    COMPLETE_URL = BASE_URL + "ConsolidadoContribuyente/obtenerPorNumerosRuc"
 
     def __init__(self, config: Optional[SRIScraperConfig] = None, **overrides):
         super().__init__()
@@ -126,7 +126,7 @@ class SRIHTTPClient(ICompanyDataSource, LoggingMixin):  # type: ignore[misc]
 
     async def _fetch_candidate(self, ruc: str) -> Dict[str, Any]:
         params = {"ruc": ruc}
-        url = self.BASE_URL
+        url = self.COMPLETE_URL
         try:
             async with httpx.AsyncClient(timeout=self.timeout) as client:
                 resp = await client.get(url, params=params, headers=self._headers())
