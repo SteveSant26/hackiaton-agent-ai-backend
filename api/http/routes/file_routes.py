@@ -1,6 +1,7 @@
 from __future__ import annotations
 
-from fastapi import APIRouter, Depends, File, Form, UploadFile
+from fastapi import APIRouter, Depends, File, Form, UploadFile, Request, HTTPException
+from fastapi.responses import StreamingResponse
 
 from application.use_cases.files import (
     GetFileMetaUseCase,
@@ -9,6 +10,7 @@ from application.use_cases.files import (
     GetFilePublicUseCase,
 )
 from dtos.response import FilePublicResponseDTO, FileMetaResponseDTO
+from dtos.common import PaginatedResponseDTO
 
 
 from infrastructure.dependencies.use_cases.file_use_cases import (
@@ -18,6 +20,20 @@ from infrastructure.dependencies.use_cases.file_use_cases import (
     get_file_public_use_case,
 )
 from infrastructure.logging import get_logger
+from api.http.common import (
+    PaginationParams,
+    SortParams,
+    get_pagination_params,
+    get_sort_params,
+)
+from api.http.common.response_utils import create_paginated_response
+from api.http.common.filters.specific_filters import (
+    FileFilterParams,
+    get_file_filter_params,
+)
+from infrastructure.core import settings
+from infrastructure.db.connection import _build_mongo_client
+from bson import ObjectId
 
 logger = get_logger("routes.file")
 file_router = APIRouter(prefix="/files", tags=["files"])
@@ -25,22 +41,62 @@ file_router = APIRouter(prefix="/files", tags=["files"])
 
 @file_router.get(
     "/{file_id}",
-    summary="Obtener archivo (solo metadata)",
-    description="Devuelve metadata y URL de acceso del archivo (usa caso de uso público).",
-    response_model=FilePublicResponseDTO,
+    summary="Descargar/visualizar archivo",
+    description=(
+        "Devuelve el contenido del archivo desde GridFS con su Content-Type. "
+        "Use `download=true` para forzar descarga. Para metadata, use /files/{id}/meta."
+    ),
 )
 async def get_file(
-    file_id: str, use_case: GetFilePublicUseCase = Depends(get_file_public_use_case)
+    file_id: str,
+    request: Request,
+    download: bool | None = None,
 ):
-    logger.info("[GET /files/%s] request", file_id)
-    dto = await use_case.execute(file_id)
-    logger.debug(
-        "[GET /files/%s] type=%s extracted_available=%s",
-        file_id,
-        dto.type_file,
-        dto.extracted_available,
-    )
-    return dto
+    """Stream del archivo almacenado en GridFS.
+
+    - Content-Disposition: inline por defecto; attachment si download=true.
+    - Content-Type desde metadata; fallback a application/octet-stream.
+    """
+    # Conexión a GridFS (reutiliza settings y conexión del proyecto)
+    try:
+        client = _build_mongo_client()
+        db = client[settings.database_settings.mongo_db_name]
+        from motor.motor_asyncio import AsyncIOMotorGridFSBucket
+
+        bucket = AsyncIOMotorGridFSBucket(db, bucket_name="fs")
+        grid_out = await bucket.open_download_stream(ObjectId(file_id))
+    except Exception as e:
+        logger.warning("[GET /files/%s] not found: %s", file_id, e)
+        raise HTTPException(status_code=404, detail="Archivo no encontrado")
+
+    # Metadata y headers
+    metadata = getattr(grid_out, "metadata", {}) or {}
+    content_type = metadata.get("content_type", "application/octet-stream")
+    filename = metadata.get("original_filename") or getattr(grid_out, "filename", file_id)
+    content_length = getattr(grid_out, "length", None)
+
+    # Generador asíncrono por chunks
+    async def file_iterator():
+        try:
+            CHUNK = 1024 * 1024
+            while True:
+                chunk = await grid_out.read(CHUNK)
+                if not chunk:
+                    break
+                yield chunk
+        finally:
+            try:
+                await grid_out.close()
+            except Exception:
+                pass
+
+    headers = {}
+    disp_type = "attachment" if download else "inline"
+    headers["Content-Disposition"] = f"{disp_type}; filename=\"{filename}\""
+    if content_length is not None:
+        headers["Content-Length"] = str(content_length)
+
+    return StreamingResponse(file_iterator(), media_type=content_type, headers=headers)
 
 
 @file_router.post(
@@ -76,23 +132,21 @@ async def upload_file(
 
 @file_router.get(
     "/",
-    summary="Listar archivos",
-    description="Lista archivos subidos con filtros opcionales de tipo y subcarpeta.",
+    response_model=PaginatedResponseDTO[FilePublicResponseDTO],
+    summary="Listar archivos (paginación estilo usuarios)",
 )
 async def list_files(
-    type_file: str | None = None,
-    subfolder: str | None = None,
-    limit: int = 20,
-    offset: int = 0,
+    request: Request,
+    pagination: PaginationParams = Depends(get_pagination_params),
+    sort_params: SortParams = Depends(get_sort_params),
+    filters: FileFilterParams = Depends(get_file_filter_params),
     use_case: ListFilesUseCase = Depends(get_list_files_use_case),
-):
-    result = await use_case.execute(type_file, subfolder, limit, offset)
-    logger.debug(
-        "[GET /files] returning %s items (total=%s)",
-        len(result.get("items", [])),
-        result.get("total"),
+) -> PaginatedResponseDTO[FilePublicResponseDTO]:
+    items, total = await use_case.execute(pagination, filters, sort_params)
+    logger.debug("[GET /files] returning %s items (total=%s)", len(items), total)
+    return create_paginated_response(
+        items=items, total_count=total, pagination=pagination, request=request
     )
-    return result
 
 
 @file_router.get(

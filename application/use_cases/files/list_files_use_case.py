@@ -1,38 +1,67 @@
+from __future__ import annotations
+
+from typing import List, Tuple
+
 from application.use_cases.base_use_case import BaseUseCase
 import infrastructure.db.beanie_state as beanie_state
 from infrastructure.db.beanie_models.file_document import FileDocument
+from application.common import PaginationParams, SortParams
+from dtos.response import FilePublicResponseDTO
 
 
 class ListFilesUseCase(BaseUseCase):
     async def execute(
-        self, type_file: str | None, subfolder: str | None, limit: int, offset: int
-    ) -> dict:
+        self,
+        pagination: PaginationParams,
+        filters,
+        sort_params: SortParams,
+    ) -> Tuple[List[FilePublicResponseDTO], int]:
         if not beanie_state.beanie_initialized:
-            return {
-                "total": 0,
-                "items": [],
-                "note": "metadata unavailable (DB not initialized)",
-            }
+            return [], 0
+
+        # Construcción de query basada en filtros
         query: dict = {}
-        if type_file in {"image", "pdf", "document"}:
-            query["type_file"] = type_file
-        if subfolder:
-            query["subfolder"] = subfolder
-        items = await FileDocument.find(query).skip(offset).limit(limit).to_list()
+        if getattr(filters, "type_file", None) in {"image", "pdf", "document"}:
+            query["type_file"] = filters.type_file
+        if getattr(filters, "subfolder", None):
+            query["subfolder"] = filters.subfolder
+
+        # Ordenamiento básico por fecha de creación descendente por defecto
+        sort_expr = [(-1,)]  # placeholder to avoid empty; Beanie usa field names
+        try:
+            if sort_params.sort_by:
+                direction = -1 if getattr(sort_params, "sort_order", "asc") == "desc" else 1
+                sort_expr = [(sort_params.sort_by, direction)]
+            else:
+                sort_expr = [("created_at", -1)]
+        except Exception:
+            sort_expr = [("created_at", -1)]
+
+        cursor = FileDocument.find(query)
+        # aplicar sort
+        for field, direction in sort_expr:
+            try:
+                cursor = cursor.sort((field, direction))
+            except Exception:
+                pass
+
         total = await FileDocument.find(query).count()
-        return {
-            "total": total,
-            "items": [
-                {
-                    "id": str(i.file_id),
-                    "url": i.url,
-                    "filename": i.original_filename or i.filename,
-                    "content_type": i.content_type,
-                    "type_file": i.type_file,
-                    "converted": getattr(i, "converted", False),
-                    "source_extension": getattr(i, "source_extension", None),
-                    "extracted_available": bool(getattr(i, "extracted_text", None)),
-                }
-                for i in items
-            ],
-        }
+        docs = (
+            await cursor.skip(pagination.offset).limit(pagination.limit).to_list()
+        )
+
+        items: List[FilePublicResponseDTO] = [
+            FilePublicResponseDTO(
+                id=str(d.file_id),
+                url=d.url,
+                filename=d.original_filename or d.filename,
+                content_type=d.content_type,
+                type_file=d.type_file,
+                converted=getattr(d, "converted", False),
+                source_extension=getattr(d, "source_extension", None),
+                extracted_available=bool(getattr(d, "extracted_text", None)),
+            )
+            for d in docs
+        ]
+
+        return items, total
