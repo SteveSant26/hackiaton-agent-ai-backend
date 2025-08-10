@@ -9,6 +9,7 @@ class SuperciasScraperConfig:
     save_dir: Optional[Path] = Path("data/supercias_results")
     navigation_timeout_ms: int = 20_000
     captcha_visible_timeout_ms: int = 10_000
+    
     autocomplete_timeout_ms: int = 8_000
     ocr_whitelist: str = "0123456789"
     captcha_image_filename: str = "captcha.png"

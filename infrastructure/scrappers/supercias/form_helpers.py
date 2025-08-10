@@ -6,7 +6,7 @@ from playwright.async_api import TimeoutError as PlaywrightTimeoutError
 
 if TYPE_CHECKING:  # pragma: no cover
     from playwright.async_api import Page
-    from ..supercias_playwright_scraper import SuperciasPlaywrightScraper
+    from .supercias_playwright_scraper import SuperciasPlaywrightScraper
 
 
 async def select_ruc_radio(scraper: "SuperciasPlaywrightScraper", page: "Page") -> None:
@@ -20,11 +20,15 @@ async def select_ruc_radio(scraper: "SuperciasPlaywrightScraper", page: "Page") 
         except Exception:
             await page.locator(scraper.SELECTORS["ruc_label"]).click()
     if radio:
-        await page.wait_for_function("el => !!el && el.checked === true", arg=radio, timeout=8000)
+        await page.wait_for_function(
+            "el => !!el && el.checked === true", arg=radio, timeout=8000
+        )
     await wait_ruc_input_ready(scraper, page)
 
 
-async def wait_ruc_input_ready(scraper: "SuperciasPlaywrightScraper", page: "Page") -> bool:
+async def wait_ruc_input_ready(
+    scraper: "SuperciasPlaywrightScraper", page: "Page"
+) -> bool:
     logger = scraper.logger
     logger.debug("[supercias_pw:form] Esperando input RUC listo...")
     try:
@@ -41,7 +45,9 @@ async def wait_ruc_input_ready(scraper: "SuperciasPlaywrightScraper", page: "Pag
         return False
 
 
-async def type_ruc_and_select_autocomplete(scraper: "SuperciasPlaywrightScraper", page: "Page", ruc: str) -> None:
+async def type_ruc_and_select_autocomplete(
+    scraper: "SuperciasPlaywrightScraper", page: "Page", ruc: str
+) -> None:
     logger = scraper.logger
     logger.debug("[supercias_pw:form] Llenando RUC=%s y esperando autocomplete", ruc)
     ruc_input_selector = scraper.SELECTORS["ruc_input"]
@@ -79,14 +85,18 @@ async def first_handle(scraper: "SuperciasPlaywrightScraper", page: "Page", xpat
     return await loc.first.element_handle()
 
 
-async def get_input_from_label_for(scraper: "SuperciasPlaywrightScraper", page: "Page", label_text: str) -> Optional[Any]:
+async def get_input_from_label_for(
+    scraper: "SuperciasPlaywrightScraper", page: "Page", label_text: str
+) -> Optional[Any]:
     logger = scraper.logger
     logger.debug("[supercias_pw:form] Buscando input for label=%s", label_text)
     label = page.locator(f"//label[normalize-space()={json.dumps(label_text)}]").first
     await label.wait_for(state="attached", timeout=10000)
     for_attr = await label.get_attribute("for")
     if not for_attr:
-        logger.debug("[supercias_pw:form] Label sin atributo 'for' label=%s", label_text)
+        logger.debug(
+            "[supercias_pw:form] Label sin atributo 'for' label=%s", label_text
+        )
         return None
     safe_for_attr = for_attr.replace(":", "\\:")
     return await page.query_selector(f"#{safe_for_attr}")
@@ -103,7 +113,9 @@ async def element_is_checked(scraper: "SuperciasPlaywrightScraper", el_handle) -
         return False
 
 
-async def element_ready_like_ruc_input(scraper: "SuperciasPlaywrightScraper", el_handle) -> bool:
+async def element_ready_like_ruc_input(
+    scraper: "SuperciasPlaywrightScraper", el_handle
+) -> bool:
     if not el_handle:
         return False
     try:

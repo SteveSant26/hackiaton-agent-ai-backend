@@ -8,14 +8,9 @@ from typing import Any, Dict, List, Optional, Tuple
 from application.common.text_utils import truncate_snippet
 from domain.interfaces.file_handler import IFileHandler
 
-# PyMuPDF import (module name is `fitz`). Some environments mistakenly install a different `fitz` package.
-# Guard the import so the handler still works (text extraction via pypdf) even if PyMuPDF is missing.
-try:  # pragma: no cover - environment-specific
-    import fitz  # type: ignore
-except Exception:  # pragma: no cover
-    fitz = None  # type: ignore[assignment]
+import fitz
 
-from pypdf import PdfReader  # type: ignore
+from pypdf import PdfReader
 
 
 class PDFHandler(IFileHandler):
