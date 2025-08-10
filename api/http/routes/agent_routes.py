@@ -61,6 +61,10 @@ async def send_message(
     current_user: UserBaseResponseDTO = Depends(get_current_user_from_request_use_case),
     use_case: SendAgentMessageUseCase = Depends(get_send_agent_message_use_case),
 ):
+    print()
+    print()
+    print(payload)
+
     user_id = current_user.user_id
     logger.info(
         "[POST /agent/message] user_id=%s session_id=%s file_ids=%s",
@@ -69,24 +73,10 @@ async def send_message(
         payload.file_ids,
     )
     try:
-        result = await use_case.execute(
-            user_id=user_id,
-            content=payload.content,
-            session_id=payload.session_id,
-            file_ids=payload.file_ids,
-        )
+        result = await use_case.execute(user_id,payload)
         logger.debug(
-            "[POST /agent/message] response session_id=%s tokens=%s",
-            (
-                getattr(result, "session_id", None)
-                if hasattr(result, "session_id")
-                else getattr(result, "sessionId", None)
-            ),
-            (
-                getattr(result, "total_tokens", None)
-                if hasattr(result, "total_tokens")
-                else None
-            ),
+            "[POST /agent/message] response session_id=%s",
+            result.session_id,
         )
         return result
     except ResourceNotFoundError:

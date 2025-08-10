@@ -5,10 +5,11 @@ import uuid
 from typing import Any, Dict, List, Optional, Tuple
 import re
 from application.use_cases.base_use_case import BaseUseCase
+from dtos.request.agent.send_message_request import SendMessageRequestDTO
 from infrastructure.core.settings_config import settings
 from infrastructure.db.beanie_models.file_document import FileDocument
 
-from langchain_core.messages import HumanMessage, ToolMessage, BaseMessage, AIMessage
+from langchain_core.messages import HumanMessage, ToolMessage, AIMessage, SystemMessage
 from domain.entities.agent.agent_message import AgentMessageEntity
 from domain.entities.agent.agent_session import AgentSessionEntity
 from domain.enums.conversation_roles import ConversationRole
@@ -18,6 +19,10 @@ from application.services.attachment_processing_service import (
     AttachmentProcessingService,
 )
 from application.services.vector_augmentation_service import VectorAugmentationService
+from dtos.response.agent.message_models import (
+    SendMessageResponseDTO,
+    AgentMessageDTO,
+)
 from .components.persona_summary import resolve_persona_and_summary
 from .components.prompt_builder import build_llm_parts
 from .components.summary_updater import maybe_update_summary
@@ -51,28 +56,29 @@ class SendAgentMessageUseCase(BaseUseCase):
 
     # --------------------------- Public API --------------------------- #
     async def execute(
-        self,
-        *,
-        user_id: str,
-        content: str,
-        session_id: Optional[str] = None,
-        file_ids: Optional[List[str]] = None,
-    ) -> dict:
+        self, *, user_id: str, payload: SendMessageRequestDTO
+    ) -> SendMessageResponseDTO:  # type: ignore[override]
         """Main interaction entry point."""
+        session_id = payload.session_id
+        content = payload.content
+
         self._validate_message(content)
         session = await self._get_session(user_id, session_id)
         self._current_session_id = session.session_id  # type: ignore[attr-defined]
-        txt_blocks, img_parts = await self._gather_attachments(user_id, file_ids or [])
+        txt_blocks, img_parts = await self._gather_attachments(
+            user_id, payload.file_ids or []
+        )
         user_msg = await self._persist_user_message(
-            session.session_id, user_id, content, file_ids or []
+            session.session_id, user_id, payload.content, payload.file_ids or []
         )
         agent_cfg = settings.agent_settings
+        # Recuperar todo el historial para proveer máximo contexto (optimizable con summary)
         history = await self.agent_repository.list_messages(
             user_id=user_id,
             session_id=session.session_id,
-            limit=agent_cfg.history_limit,
+            limit=None,
         )
-        persona, summary_text = self._resolve_persona_summary(session, agent_cfg)
+        persona, summary_text = resolve_persona_and_summary(session)
         response_text = await self._generate_response(
             agent_cfg,
             persona,
@@ -80,7 +86,7 @@ class SendAgentMessageUseCase(BaseUseCase):
             history,
             txt_blocks,
             img_parts,
-            content,
+            payload.content,
             user_id,
             session,
         )
@@ -90,10 +96,9 @@ class SendAgentMessageUseCase(BaseUseCase):
         # Intentar refrescar título autogenerado (puede generarse al añadir mensajes)
         session_title = session.title
         try:
-            if hasattr(self.agent_repository, "get_session"):
-                refreshed = await getattr(self.agent_repository, "get_session")(session.session_id)  # type: ignore
-                if refreshed and getattr(refreshed, "title", None):
-                    session_title = refreshed.title
+            refreshed = await self.agent_repository.get_session(session.session_id)  # type: ignore
+            if refreshed and getattr(refreshed, "title", None):
+                session_title = refreshed.title
         except Exception:
             pass
         return self._format_result(
@@ -156,11 +161,6 @@ class SendAgentMessageUseCase(BaseUseCase):
         )
         return await self.agent_repository.add_message(entity)
 
-    def _resolve_persona_summary(
-        self, session: AgentSessionEntity, agent_cfg
-    ) -> Tuple[str, str]:
-        return resolve_persona_and_summary(session, agent_cfg)
-
     async def _generate_response(
         self,
         agent_cfg,
@@ -183,6 +183,7 @@ class SendAgentMessageUseCase(BaseUseCase):
         try:
             llm = ChatOpenAI(model=self.openai_model, temperature=agent_cfg.temperature)
             enrichment_blocks = await self._maybe_enrich_company(user_content)
+            # Construir mensajes estructurados: System + historial resumido + attachments + nuevo mensaje
             parts = build_llm_parts(
                 persona=persona,
                 summary_text=summary_text,
@@ -194,7 +195,24 @@ class SendAgentMessageUseCase(BaseUseCase):
             )
             llm, tool_map = self._prepare_tools(llm)
             await self._maybe_add_vector_context(agent_cfg, parts, user_content)
-            messages: List[Any] = [HumanMessage(content=parts)]  # type: ignore[arg-type]
+            # Convertimos la lista 'parts' (cada dict text) en un solo bloque system y luego añadimos historial individual
+            system_blocks = []
+            # All system/context blocks except the final user content block
+            for p in parts[:-1]:
+                if p.get("type") == "text":
+                    system_blocks.append(p.get("text", ""))
+            system_prompt = "\n\n".join(system_blocks)
+            structured_messages: List[Any] = [SystemMessage(content=system_prompt)]
+            # Añadir historial previo como mensajes user/assistant individuales
+            for m in history:
+                role = m.role
+                if role == ConversationRole.USER:
+                    structured_messages.append(HumanMessage(content=m.content))
+                else:
+                    structured_messages.append(AIMessage(content=m.content))
+            # Finalmente el nuevo mensaje del usuario
+            structured_messages.append(HumanMessage(content=parts[-1]["text"]))
+            messages: List[Any] = structured_messages
             final_response_text, collected_tool_results = await self._invoke_tools_loop(
                 llm, messages, tool_map
             )
@@ -277,24 +295,25 @@ class SendAgentMessageUseCase(BaseUseCase):
         user_msg: AgentMessageEntity,
         agent_msg: AgentMessageEntity,
         title: Optional[str],
-    ) -> dict:
-        return {
-            "session_id": session_id,
-            "title": (title or ""),
-            "user_message": {
-                "id": user_msg.message_id,
-                "role": user_msg.role,
-                "content": user_msg.content,
-                "created_at": user_msg.created_at.isoformat(),
-                "file_ids": user_msg.file_ids,
-            },
-            "agent_message": {
-                "id": agent_msg.message_id,
-                "role": agent_msg.role,
-                "content": agent_msg.content,
-                "created_at": agent_msg.created_at.isoformat(),
-            },
-        }
+    ) -> SendMessageResponseDTO:
+        return SendMessageResponseDTO(
+            session_id=session_id,
+            title=(title or ""),
+            user_message=AgentMessageDTO(
+                id=user_msg.message_id or "",
+                role="user",
+                content=user_msg.content,
+                created_at=user_msg.created_at.isoformat(),
+                file_ids=user_msg.file_ids,
+            ),
+            agent_message=AgentMessageDTO(
+                id=agent_msg.message_id or "",
+                role="agent",
+                content=agent_msg.content,
+                created_at=agent_msg.created_at.isoformat(),
+                file_ids=[],
+            ),
+        )
 
     # Removed large in-file attachment & parsing helpers (now in AttachmentProcessingService)
 

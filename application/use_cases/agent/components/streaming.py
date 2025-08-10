@@ -3,7 +3,7 @@ from __future__ import annotations
 import datetime as _dt
 from typing import Any, AsyncGenerator, Dict, List
 
-from langchain_core.messages import HumanMessage
+from langchain_core.messages import HumanMessage, SystemMessage, AIMessage
 from langchain_openai import ChatOpenAI
 
 from application.prompts.agent_persona_propmt import DEFAULT_AGENT_PERSONA
@@ -84,7 +84,7 @@ async def agent_stream_generator(
             "user_message",
         )
         history = await repo.list_messages(
-            user_id=user_id, session_id=session.session_id, limit=60
+            user_id=user_id, session_id=session.session_id, limit=None
         )
         persona = DEFAULT_AGENT_PERSONA
         summary_text = getattr(session, "summary", None) or ""
@@ -105,7 +105,21 @@ async def agent_stream_generator(
             return
         collected = ""
         try:
-            for chunk in llm.stream([HumanMessage(content=parts)]):  # type: ignore[arg-type]
+            system_blocks = []
+            for p in parts[:-1]:
+                if p.get("type") == "text":
+                    system_blocks.append(p.get("text", ""))
+            system_prompt = "\n\n".join(system_blocks)
+            from typing import Any as _Any
+
+            stream_messages: list[_Any] = [SystemMessage(content=system_prompt)]
+            for m in history:
+                if m.role == ConversationRole.USER:
+                    stream_messages.append(HumanMessage(content=m.content))
+                else:
+                    stream_messages.append(AIMessage(content=m.content))
+            stream_messages.append(HumanMessage(content=parts[-1]["text"]))
+            for chunk in llm.stream(stream_messages):  # type: ignore[arg-type]
                 delta = getattr(chunk, "content", None)
                 if not delta:
                     continue

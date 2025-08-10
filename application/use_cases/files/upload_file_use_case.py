@@ -13,18 +13,12 @@ class UploadFileUseCase(BaseUseCase):
         self, upload, subfolder: str
     ) -> dict:  # upload: UploadFile compatible
         result = await self.service.execute(upload, subfolder)
-        stored_ct = result.get("content_type") or ""
-        if stored_ct == "application/pdf":
-            type_file = "pdf"
-        elif stored_ct.startswith("image/"):
-            type_file = "image"
-        else:
-            type_file = "document"
+        type_file = result.get("type_file") or "document"
         return {
             "id": result.get("id"),
             "url": result.get("url"),
             "filename": result.get("original_filename") or upload.filename,
-            "content_type": stored_ct,
+            "content_type": result.get("content_type"),
             "type_file": type_file,
             "converted": result.get("converted", False),
             "original_extension": (

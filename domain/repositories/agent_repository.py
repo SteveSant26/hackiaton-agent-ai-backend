@@ -1,5 +1,5 @@
 from abc import ABC, abstractmethod
-from typing import List
+from typing import List, Optional
 
 from domain.entities.agent.agent_message import AgentMessageEntity
 from domain.entities.agent.agent_session import AgentSessionEntity
@@ -24,7 +24,7 @@ class IAgentRepository(ABC):
 
     @abstractmethod
     async def list_messages(
-        self, user_id: str, session_id: str, limit: int = 50
+        self, user_id: str, session_id: str, limit: Optional[int] = 50
     ) -> List[AgentMessageEntity]: ...
 
     @abstractmethod

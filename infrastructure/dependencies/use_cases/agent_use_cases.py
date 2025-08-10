@@ -14,7 +14,6 @@ from infrastructure.dependencies.use_cases.company_use_cases import (
     get_company_by_ruc_use_case,
 )
 from application.use_cases.company.get_company_by_ruc import GetCompanyByRucUseCase
-from application.services.risk_scoring_service import RiskScoringService
 
 
 def get_send_agent_message_use_case(

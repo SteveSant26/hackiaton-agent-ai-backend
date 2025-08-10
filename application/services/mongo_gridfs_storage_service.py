@@ -3,7 +3,7 @@ from __future__ import annotations
 import asyncio
 import uuid
 from pathlib import Path
-from typing import Dict, Literal, Optional
+from typing import Literal, Optional
 
 from beanie import PydanticObjectId
 from bson import ObjectId
@@ -17,41 +17,17 @@ from infrastructure.core import settings
 from infrastructure.db.beanie_models.file_document import FileDocument
 from infrastructure.db.connection import _build_mongo_client
 
-from .document_conversion_service import (DocumentConversionError,
-                                          DocumentConversionService)
+from .document_conversion_service import (
+    DocumentConversionError,
+    DocumentConversionService,
+)
 
-OFFICE_CONVERTIBLE_EXTENSIONS = {
-    ".doc",
-    ".docx",
-    ".xls",
-    ".xlsx",
-    ".ppt",
-    ".pptx",
-    ".odt",
-    ".ods",
-    ".odp",
-    ".txt",
-}
-
-CONTENT_TYPES: Dict[str, str] = {
-    ".jpg": "image/jpeg",
-    ".jpeg": "image/jpeg",
-    ".png": "image/png",
-    ".gif": "image/gif",
-    ".webp": "image/webp",
-    ".pdf": "application/pdf",  # see APPLICATION_PDF const
-    ".doc": "application/msword",
-    ".docx": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
-    ".xls": "application/vnd.ms-excel",
-    ".xlsx": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-    ".ppt": "application/vnd.ms-powerpoint",
-    ".pptx": "application/vnd.openxmlformats-officedocument.presentationml.presentation",
-    ".odt": "application/vnd.oasis.opendocument.text",
-    ".ods": "application/vnd.oasis.opendocument.spreadsheet",
-    ".odp": "application/vnd.oasis.opendocument.presentation",
-    ".txt": "text/plain",
-}
-APPLICATION_PDF = "application/pdf"
+from .files_types import (
+    OFFICE_CONVERTIBLE_EXTENSIONS,
+    LOCAL_ALLOWED_EXTENSIONS,
+    CONTENT_TYPES,
+    APPLICATION_PDF,
+)
 
 
 class MongoGridFSStorageService(BaseUseCase, LoggingMixin):
@@ -65,7 +41,6 @@ class MongoGridFSStorageService(BaseUseCase, LoggingMixin):
     ):
         super().__init__()
         # Configuración
-        self.storage_settings = settings.storage_settings
         self.app_settings = settings.app_settings
         # Cliente Mongo (lazy bucket)
         self.client = _build_mongo_client()
@@ -106,6 +81,9 @@ class MongoGridFSStorageService(BaseUseCase, LoggingMixin):
             )
 
             self.logger.info(f"Archivo subido exitosamente a GridFS: {public_url}")
+            inferred_type = self._infer_type_file(
+                metadata["content_type"], converted=upload_ctx["converted"]
+            )  # reuse logic
             return {
                 "id": str(file_id),
                 "url": public_url,
@@ -113,21 +91,31 @@ class MongoGridFSStorageService(BaseUseCase, LoggingMixin):
                 "filename": upload_ctx["filename"],
                 "original_filename": file.filename or upload_ctx["filename"],
                 "converted": upload_ctx["converted"],
+                "type_file": inferred_type,
             }
         except Exception as e:  # pragma: no cover - errores inesperados
             self.logger.error(f"Error al subir archivo a GridFS: {e}")
             raise RuntimeError(f"Error al subir archivo: {e}")
 
     async def _prepare_upload(self, file: IFile) -> dict:
+        """Prepara datos para subir.
+
+        Cambios:
+        - Ya no forzamos conversión de docx/xlsx/pptx: existen handlers dedicados.
+        - Convertimos solo formatos legacy (doc, xls, ppt) y ODF si es posible.
+        - Extensiones desconocidas se aceptan y se almacenan como binario (handler fallback).
+        """
         original_extension = self._get_file_extension(file.filename)
         unique_base = str(uuid.uuid4())
         unique_filename = f"{unique_base}{original_extension}"
         content = await file.read()
         converted = False
-        if (
-            original_extension not in {".pdf", ".jpg", ".jpeg", ".png", ".gif", ".webp"}
-            and original_extension in OFFICE_CONVERTIBLE_EXTENSIONS
-        ):
+
+        LEGACY_CONVERT_EXT = {".doc", ".xls", ".ppt"}  # mantenemos compatibilidad
+        ODF_EXT = {".odt", ".ods", ".odp"}
+        convertible_now = LEGACY_CONVERT_EXT.union(ODF_EXT)
+
+        if original_extension in convertible_now:
             try:
                 pdf_bytes = self.doc_converter.to_pdf(
                     content, file.filename or unique_filename
@@ -145,6 +133,7 @@ class MongoGridFSStorageService(BaseUseCase, LoggingMixin):
                 self.logger.warning(
                     f"Error inesperado al convertir {file.filename}: {ce2}. Se guarda original."
                 )
+
         return {
             "filename": unique_filename,
             "content": content,
@@ -216,15 +205,15 @@ class MongoGridFSStorageService(BaseUseCase, LoggingMixin):
     def _validate_file(self, file: IFile) -> None:
         if not file.filename:
             raise ValueError("El archivo debe tener un nombre")
-
         file_extension = self._get_file_extension(file.filename)
-        allowed_extensions = set(self.storage_settings.storage_allowed_extensions)
-        # Asegurar que los convertibles estén aceptados aunque la config antigua no se haya refrescado
-        effective_allowed = allowed_extensions.union(OFFICE_CONVERTIBLE_EXTENSIONS)
+        allowed_extensions = set(LOCAL_ALLOWED_EXTENSIONS)
+        effective_allowed = allowed_extensions.union(
+            OFFICE_CONVERTIBLE_EXTENSIONS
+        ).union({".pdf"})
         if file_extension not in effective_allowed:
-            raise ValueError(
-                f"Extensión de archivo no permitida: {file_extension}. "
-                f"Extensiones permitidas/convertibles: {', '.join(sorted(effective_allowed))}"
+            # Ya no bloqueamos: el BinaryFallbackHandler podrá manejarlo; solo log.
+            self.logger.warning(
+                f"Extensión no listada {file_extension}; se almacenará como binario (fallback)."
             )
 
     def _get_file_extension(self, filename: Optional[str]) -> str:

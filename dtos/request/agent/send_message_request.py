@@ -11,6 +11,16 @@ class SendMessageRequestDTO(BaseModel):
     quieras asociar al mensaje del usuario.
     """
 
+
+    content: str = Field(..., description="Contenido del mensaje del usuario")
+    session_id: Optional[str] = Field(
+        None, description="ID de sesión existente; si se omite se crea una nueva"
+    )
+    file_ids: List[str] = Field(
+        default_factory=list,
+        description="Lista de IDs de archivos (imágenes / PDFs) asociados al mensaje",
+    )
+    
     model_config = ConfigDict(
         json_schema_extra={
             "examples": [
@@ -25,13 +35,4 @@ class SendMessageRequestDTO(BaseModel):
                 },
             ]
         }
-    )
-
-    content: str = Field(..., description="Contenido del mensaje del usuario")
-    session_id: Optional[str] = Field(
-        None, description="ID de sesión existente; si se omite se crea una nueva"
-    )
-    file_ids: List[str] = Field(
-        default_factory=list,
-        description="Lista de IDs de archivos (imágenes / PDFs) asociados al mensaje",
     )

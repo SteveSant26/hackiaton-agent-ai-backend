@@ -3,7 +3,6 @@ from .company_scrapper import ICompanyDataSource
 from .document_converter import IDocumentConverter
 from .file import IFile
 from .password_hasher import IPasswordHasher
-from .pdf_handler import IPDFHandler
 from .persistence_mapper import IPersistenceMapper
 from .token_provider import ITokenProvider
 from .vector_store import IVectorStore
@@ -17,7 +16,6 @@ __all__ = [
     "ITokenProvider",
     "IPersistenceMapper",
     "ICompanyDataSource",
-    "IPDFHandler",
     "IVectorStore",
     "IDocumentConverter",
     "IVectorAugmentationService",
