@@ -1,4 +1,5 @@
 from typing import List, Optional, Tuple
+from datetime import datetime, timezone
 
 from beanie import PydanticObjectId, SortDirection
 
@@ -10,6 +11,63 @@ from application.mappers.persistence.company_persistence_mapper import \
 from domain.entities import CompanyEntity
 from domain.repositories.company_repository import ICompanyRepository
 from infrastructure.db.beanie_models.company_document import CompanyDocument
+
+# Constantes para cláusulas regex
+REGEX_KEY = "$regex"
+OPTIONS_KEY = "$options"
+
+
+def _regex_clause(field: str, value: str) -> dict:
+    return {field: {REGEX_KEY: value, OPTIONS_KEY: "i"}}
+
+
+def _parse_date(value):
+    if isinstance(value, str):
+        try:
+            return datetime.fromisoformat(value.replace("Z", "+00:00"))
+        except ValueError:
+            try:
+                return datetime.strptime(value, "%Y-%m-%d").replace(
+                    tzinfo=timezone.utc
+                )
+            except ValueError:
+                return None
+    return value
+
+
+def build_company_query(filters: Optional[BaseFilterParams]) -> dict:
+    """Construye el diccionario de consulta Mongo para CompanyDocument."""
+    if not filters:
+        return {}
+
+    and_clauses: list[dict] = []
+
+    # Búsqueda global
+    if getattr(filters, "search", None):
+        and_clauses.append(
+            {
+                "$or": [
+                    _regex_clause("tax_id", filters.search),
+                    _regex_clause("business_name", filters.search),
+                ]
+            }
+        )
+
+    # Filtros específicos
+    for field in ("tax_id", "business_name", "legal_status", "ciiu", "company_type"):
+        value = getattr(filters, field, None)
+        if value:
+            and_clauses.append(_regex_clause(field, value))
+
+    # Rangos created_at
+    created_after = _parse_date(getattr(filters, "created_after", None))
+    if created_after:
+        and_clauses.append({"created_at": {"$gte": created_after}})
+    created_before = _parse_date(getattr(filters, "created_before", None))
+    if created_before:
+        and_clauses.append({"created_at": {"$lte": created_before}})
+
+    return {"$and": and_clauses} if and_clauses else {}
 
 
 class BeanieCompanyRepository(ICompanyRepository):
@@ -24,19 +82,13 @@ class BeanieCompanyRepository(ICompanyRepository):
         filters: Optional[BaseFilterParams] = None,
         sort_params: Optional[SortParams] = None,
     ) -> Tuple[List[CompanyEntity], int]:
-        query = {}
-        if filters and getattr(filters, "search", None):
-            # Buscar por RUC o razón social
-            query = {
-                "$or": [
-                    {"tax_id": {"$regex": filters.search, "$options": "i"}},
-                    {"business_name": {"$regex": filters.search, "$options": "i"}},
-                ]
-            }
+        query = build_company_query(filters)
 
         total = await CompanyDocument.find(query).count()
 
         cursor = CompanyDocument.find(query)
+
+        # Ordenamiento: por defecto updated_at/created_at desc si no se especifica
         if sort_params and sort_params.sort_by:
             direction = (
                 SortDirection.ASCENDING
@@ -44,6 +96,9 @@ class BeanieCompanyRepository(ICompanyRepository):
                 else SortDirection.DESCENDING
             )
             cursor = cursor.sort((sort_params.sort_by, direction))
+        else:
+            # Fallback: created_at desc (si existe)
+            cursor = cursor.sort(("created_at", SortDirection.DESCENDING))
 
         skip = (pagination.page - 1) * pagination.limit
         docs = await cursor.skip(skip).limit(pagination.limit).to_list()
