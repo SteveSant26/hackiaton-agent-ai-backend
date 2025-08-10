@@ -41,12 +41,13 @@ def build_company_query(filters: Optional[BaseFilterParams]) -> dict:
     and_clauses: list[dict] = []
 
     # Búsqueda global
-    if getattr(filters, "search", None):
+    search_val = getattr(filters, "search", None)
+    if isinstance(search_val, str) and search_val.strip():
         and_clauses.append(
             {
                 "$or": [
-                    _regex_clause("tax_id", filters.search),
-                    _regex_clause("business_name", filters.search),
+                    _regex_clause("tax_id", search_val),
+                    _regex_clause("business_name", search_val),
                 ]
             }
         )
@@ -108,9 +109,8 @@ class BeanieCompanyRepository(ICompanyRepository):
 
     async def save(self, entity: CompanyEntity) -> CompanyEntity:
         # Upsert por tax_id
-        existing = await CompanyDocument.find_one(
-            CompanyDocument.tax_id == entity.tax_id
-        )
+    # Usamos dict query para evitar AttributeError en pydantic v2/Beanie
+        existing = await CompanyDocument.find_one({"tax_id": entity.tax_id})
         if existing:
             existing.business_name = entity.business_name
             existing.legal_status = entity.legal_status

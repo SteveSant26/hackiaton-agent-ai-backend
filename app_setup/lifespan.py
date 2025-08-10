@@ -16,7 +16,6 @@ async def lifespan(app: FastAPI):
     # Startup
     logger.info("🚀 Starting application...")
 
-    # Inicializar Beanie (MongoDB ODM)
     try:
         await init_beanie_odm()
         logger.info("✅ Beanie ODM initialized")
