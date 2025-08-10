@@ -46,14 +46,23 @@ class FileRepositoryImpl(IFileRepository):
         type_file: Optional[str] = None,
         sort_params: Optional[SortParams] = None,
     ) -> Tuple[List[FileEntity], int]:
-        query = {}
+        # Base query
+        query: dict = {}
         if owner_id:
             query["owner_id"] = PydanticObjectId(owner_id)
         if subfolder:
             query["subfolder"] = subfolder
         if type_file in {"image", "pdf", "document"}:
             query["type_file"] = type_file
-        cursor = FileDocument.find(query)
+        # Safety: ensure we only fetch documents that match the new schema
+        # (older/legacy docs might be missing required fields like owner_id/session_id).
+        effective_query = dict(query)
+        if "owner_id" not in effective_query:
+            effective_query["owner_id"] = {"$exists": True}
+        if "session_id" not in effective_query:
+            effective_query["session_id"] = {"$exists": True}
+
+        cursor = FileDocument.find(effective_query)
         total = await cursor.count()
         # Sorting
         if sort_params and sort_params.sort_by:
@@ -65,7 +74,14 @@ class FileRepositoryImpl(IFileRepository):
         # Pagination
         cursor = cursor.skip(pagination.offset).limit(pagination.limit)
         docs = await cursor.to_list()
-        return self.mapper.to_entities(docs), total
+        # Defensive mapping: skip any document that still fails validation/mapping
+        entities: List[FileEntity] = []
+        for d in docs:
+            try:
+                entities.append(self.mapper.to_entity(d))
+            except Exception:  # pragma: no cover - unexpected legacy/dirty doc
+                continue
+        return entities, total
 
     async def list_by_ids(self, owner_id: str, file_ids: List[str]) -> List[FileEntity]:
         if not file_ids:
