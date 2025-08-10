@@ -117,20 +117,17 @@ class BeanieAgentRepository(IAgentRepository):
         return self.message_mapper.to_entity(doc)
 
     async def list_messages(
-        self, user_id: str, session_id: str, limit: int = 50
+        self, user_id: str, session_id: str, limit: int | None = 50
     ) -> List[AgentMessageEntity]:
         if not beanie_state.beanie_initialized:
             raise DomainException(DB_NOT_INITIALIZED_MSG, 503, "database_unavailable")
-        docs = (
-            await AgentMessageDocument.find(
-                {"user_id": user_id, "session_id": session_id}
-            )
-            .sort(("created_at", -1)) # type: ignore
-            .limit(limit)
-            .to_list()
-        )
-        # reverse to chronological
-        return [self.message_mapper.to_entity(d) for d in docs][::-1]
+        cursor = AgentMessageDocument.find(
+            {"user_id": user_id, "session_id": session_id}
+        ).sort(("created_at", 1))  # type: ignore  # ascendente directamente
+        if limit:
+            cursor = cursor.limit(limit)
+        docs = await cursor.to_list()
+        return [self.message_mapper.to_entity(d) for d in docs]
 
     async def clear_session(self, user_id: str, session_id: str) -> None:
         if not beanie_state.beanie_initialized:

@@ -1,6 +1,3 @@
-from pathlib import Path
-from typing import Optional
-
 from application.use_cases.base_use_case import BaseUseCase
 from domain.interfaces import IFile
 from infrastructure.core import settings
@@ -20,25 +17,14 @@ class FileUploadService(BaseUseCase):
         self.storage_service = MongoGridFSStorageService()
 
     async def execute(self, file: IFile, subfolder: str) -> dict:
-        """
-        Sube un archivo (imagen o PDF) y retorna la URL pública
+        """Sube un archivo y retorna metadata enriquecida.
 
-        Args:
-            file: Archivo a subir
-            subfolder: Subcarpeta donde guardar el archivo
-
-        Returns:
-            URL pública del archivo subido
+        Ahora soporta cualquier tipo permitido o desconocido (fallback binario) gracias
+        a los file handlers modulares. Devuelve directamente el dict producido por
+        MongoGridFSStorageService que ya incluye: id, url, content_type, filename,
+        original_filename, converted y type_file.
         """
-        # Utilizar MongoDB GridFS
         return await self.storage_service.execute(file, subfolder)
-
-    def _get_file_extension(self, filename: Optional[str]) -> str:
-        """Obtiene la extensión del archivo"""
-        if not filename:
-            return ".jpg"  # Extensión por defecto
-
-        return Path(filename).suffix.lower()
 
     async def delete_image(self, image_url: str) -> bool:
         """
@@ -50,7 +36,6 @@ class FileUploadService(BaseUseCase):
             Returns:
                 True si se eliminó exitosamente, False en caso contrario
         """
-        # Utilizar MongoDB GridFS
         return await self.storage_service.delete_image(image_url)
 
     def get_upload_directory(self) -> str:
