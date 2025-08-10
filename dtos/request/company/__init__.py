@@ -1,0 +1,1 @@
+from .get_company_by_ruc_request import GetCompanyByRucRequest

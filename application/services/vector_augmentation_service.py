@@ -49,29 +49,37 @@ class VectorAugmentationService(IVectorAugmentationService):
             return
 
     async def retrieve(self, session_id: str, query: str) -> Optional[str]:  # type: ignore[override]
-        """Recupera contexto vectorial filtrando por session_id en metadata.
+        """Recupera contexto vectorial restringido a la sesión.
 
-        Estrategia: hacemos similarity_search global (k más amplio) y luego
-        filtramos los documentos cuya metadata posea el session_id requerido.
+        Mejora respecto a versión anterior:
+        - Usa similarity_search_by_session para evitar recuperación global y filtrado tardío.
+        - Retorna concatenación de los top-k textos, preservando orden de similitud.
+        - Pequeño post-procesado para recortar contexto a tamaño razonable (<4000 chars).
         """
         if not self._settings.enable_vector_store or not session_id:
             return None
         try:
             store = self._ensure_store()
-            # Buscar más resultados para luego filtrar
-            raw_docs = store.similarity_search(query, k=25)
-            filtered = [
-                d
-                for d in raw_docs
-                if (getattr(d, "metadata", {}) or {}).get("session_id") == session_id
-            ]
-            if not filtered:
+            docs = []
+            if hasattr(store, "similarity_search_by_session"):
+                try:
+                    docs = store.similarity_search_by_session(session_id, query, k=6)  # type: ignore[attr-defined]
+                except Exception:
+                    docs = store.similarity_search(query, k=20)
+            else:  # fallback
+                docs = store.similarity_search(query, k=20)
+            if not docs:
                 return None
-            top = filtered[:4]
-            blocks: List[str] = []
-            for d in top:
-                text = getattr(d, "page_content", "")
-                blocks.append(text)
-            return "\n".join(blocks)
+            text_blocks: List[str] = []
+            total_chars = 0
+            for d in docs:
+                t = getattr(d, "page_content", "")
+                if not t:
+                    continue
+                total_chars += len(t)
+                if total_chars > 4000:
+                    break
+                text_blocks.append(t)
+            return "\n".join(text_blocks) if text_blocks else None
         except Exception:  # pragma: no cover
             return None

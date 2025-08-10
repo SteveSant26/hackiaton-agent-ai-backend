@@ -17,7 +17,7 @@ from infrastructure.dependencies.use_cases.company_use_cases import (
 from infrastructure.logging import get_logger
 
 logger = get_logger("routes.company")
-company_router = APIRouter(prefix="/companies", tags=["Companies"])
+company_router = APIRouter(prefix="/companies", tags=["companies"])
 
 
 @company_router.get(
@@ -29,9 +29,7 @@ async def list_companies(
     pagination=Depends(get_pagination_params),
     filters=Depends(get_base_filter_params),
     sort=Depends(get_sort_params),
-    use_case: GetCompaniesPaginatedUseCase = Depends(
-        get_companies_paginated_use_case
-    ),
+    use_case: GetCompaniesPaginatedUseCase = Depends(get_companies_paginated_use_case),
 ) -> list[CompanyResponseDTO]:
     """Devuelve una lista paginada/filtrada de compañías."""
     logger.info(

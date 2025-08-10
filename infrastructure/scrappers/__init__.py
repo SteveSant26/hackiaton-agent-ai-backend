@@ -1,1 +1,1 @@
-from .supercias_scrapper import SuperciasScraper
+from .supercias_playwright_scraper import SuperciasScraper

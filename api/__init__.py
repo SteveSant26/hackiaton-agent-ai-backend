@@ -1,3 +1,4 @@
-from .http.routes import http_routers
+from .http.routes import http_routers as routers
 
-routers = http_routers
+
+__all__ = ["routers"]

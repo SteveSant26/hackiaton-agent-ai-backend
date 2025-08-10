@@ -1,29 +1,11 @@
 from __future__ import annotations
 
-"""Herramientas relacionadas a datos de empresa.
-
-Se encapsula la construcción de StructuredTool para aislar detalles de LangChain
-respecto a los casos de uso.
-"""
 from typing import Any
-from pydantic import BaseModel, Field, field_validator
 from langchain.tools import StructuredTool
 from application.use_cases.company.get_company_by_ruc import GetCompanyByRucUseCase
-import re
-
-RUC_PATTERN = re.compile(r"^\d{13}$")
-
-
-class GetCompanyProfileInput(BaseModel):
-    ruc: str = Field(..., description="RUC ecuatoriano de 13 dígitos")
-
-    @field_validator("ruc")
-    @classmethod
-    def validate_ruc(cls, v: str) -> str:
-        v = (v or "").strip()
-        if not RUC_PATTERN.match(v):
-            raise ValueError("Formato de RUC inválido, 13 dígitos requeridos")
-        return v
+from dtos.request.company.get_company_by_ruc_request import (
+    GetCompanyByRucRequest as GetCompanyProfileInput,
+)
 
 
 def build_company_profile_tool(use_case: GetCompanyByRucUseCase) -> StructuredTool:

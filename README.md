@@ -31,7 +31,6 @@ Ver detalles ampliados en `ARCHITECTURE.md`.
 - Eliminado `domain.interfaces.base_use_case` duplicado (evita dependencia inversa domain→application).
 - Unificada interfaz `IRetriever` (eliminado archivo mal nombrado `retirever.py`).
 - Refactor de `MongoGridFSStorageService` (menor complejidad, constantes centralizadas).
-- Interfaz `IRiskScoringService` ahora expone método async opcional `compute_with_enrichment` para reducir `hasattr` en casos de uso.
 
 ## Endpoints clave (resumen)
 - Auth: login / register / me

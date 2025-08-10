@@ -30,7 +30,7 @@ from ..common.filters.specific_filters import (
 from dtos.request.user import UpdateUserRequestDTO
 
 logger = get_logger("routes.user")
-user_router = APIRouter(prefix="/users", tags=["Users"])
+user_router = APIRouter(prefix="/users", tags=["user"])
 
 
 @user_router.get(

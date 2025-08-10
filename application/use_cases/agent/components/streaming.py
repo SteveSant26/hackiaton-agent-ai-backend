@@ -16,7 +16,7 @@ from domain.entities.agent.agent_message import AgentMessageEntity
 from domain.enums.conversation_roles import ConversationRole
 from domain.exceptions import ResourceNotFoundError
 from dtos.request.agent.send_message_request import SendMessageRequestDTO
-from infrastructure.db.repositories.agent_repository import BeanieAgentRepository
+from domain.repositories.agent_repository import IAgentRepository
 
 
 def sse_event(data: Dict[str, Any], event: str) -> str:
@@ -34,7 +34,7 @@ async def _prepare_session_and_user_message(
     payload: SendMessageRequestDTO,
     user_id: str,
     use_case: SendAgentMessageUseCase,
-    repo: BeanieAgentRepository,
+    repo: IAgentRepository,
 ):
     sid = payload.session_id or _dt.datetime.now(_dt.timezone.utc).strftime(
         "%Y%m%d%H%M%S"
@@ -63,7 +63,7 @@ async def agent_stream_generator(
     payload: SendMessageRequestDTO,
     user_id: str,
     use_case: SendAgentMessageUseCase,
-    repo: BeanieAgentRepository,
+    repo: IAgentRepository,
 ) -> AsyncGenerator[str, None]:
     yield sse_event({"status": "starting"}, "start")
     try:

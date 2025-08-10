@@ -5,20 +5,9 @@ from typing import Any, Callable, List
 from pydantic import BaseModel, Field, field_validator
 from langchain.tools import StructuredTool
 from application.use_cases.company.get_company_by_ruc import GetCompanyByRucUseCase
-
-RUC_PATTERN = re.compile(r"^\d{13}$")
-
-
-class GetCompanyProfileInput(BaseModel):
-    ruc: str = Field(..., description="RUC ecuatoriano de 13 dígitos")
-
-    @field_validator("ruc")
-    @classmethod
-    def validate_ruc(cls, v: str) -> str:  # basic format check
-        v = (v or "").strip()
-        if not RUC_PATTERN.match(v):
-            raise ValueError("Formato de RUC inválido, 13 dígitos requeridos")
-        return v
+from dtos.request.company import (
+    GetCompanyByRucRequest,
+)
 
 
 def build_company_profile_tool(use_case: GetCompanyByRucUseCase) -> StructuredTool:
@@ -27,6 +16,7 @@ def build_company_profile_tool(use_case: GetCompanyByRucUseCase) -> StructuredTo
 
     def sync_wrapper(ruc: str) -> Any:
         import asyncio
+
         return asyncio.run(_run(ruc))
 
     return StructuredTool.from_function(
@@ -37,8 +27,8 @@ def build_company_profile_tool(use_case: GetCompanyByRucUseCase) -> StructuredTo
             "fecha constitución, dirección, representante y metadatos."
         ),
         func=sync_wrapper,  # LangChain tools expect sync by default
-        args_schema=GetCompanyProfileInput,
+        args_schema=GetCompanyByRucRequest,
     )
 
 
-__all__ = ["build_company_profile_tool", "GetCompanyProfileInput"]
+__all__ = ["build_company_profile_tool", "GetCompanyByRucRequest"]

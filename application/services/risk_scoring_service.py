@@ -12,12 +12,9 @@ import time
 from dataclasses import dataclass
 from typing import Any, Dict, List, Optional, Tuple
 
-from application.services.risk_scoring.dto_adapter import \
-    structured_request_to_payload
-from domain.interfaces.company_scrapper import ICompanyDataSource
-from domain.interfaces.retriever import IRetriever
+from application.services.risk_scoring.dto_adapter import structured_request_to_payload
 from domain.interfaces.risk_scoring_service import IRiskScoringService
-from dtos.request.risk_scoring_structured import RiskScoringStructuredRequest
+from dtos.request.risk.risk_scoring_structured import RiskScoringStructuredRequest
 
 # Default weighting matrix (sum must be 1.0). Can be overridden at runtime
 DEFAULT_WEIGHTS: Dict[str, float] = {
@@ -76,8 +73,7 @@ class RiskScoringService(IRiskScoringService):
     def __init__(
         self,
         weights: Dict[str, float] | None = None,
-        company_data_source: Optional[ICompanyDataSource] = None,
-        retriever: Optional[IRetriever] = None,
+    # Removed external enrichment dependencies for simplicity
         impute_missing: bool = True,
         imputation_values: Optional[Dict[str, float]] = None,
         cache_enabled: bool = True,
@@ -86,8 +82,7 @@ class RiskScoringService(IRiskScoringService):
     ):
         self.weights = weights.copy() if weights else DEFAULT_WEIGHTS.copy()
         self._validate_weights()
-        self.company_data_source = company_data_source
-        self.retriever = retriever
+    # Enrichment dependencies removed
         self.impute_missing = impute_missing
         self.imputation_values = (
             DEFAULT_IMPUTATION_VALUES.copy()
@@ -154,49 +149,6 @@ class RiskScoringService(IRiskScoringService):
         flat = structured_request_to_payload(structured)
         return self.compute(flat)
 
-    async def compute_with_enrichment(self, payload: Dict[str, Any]) -> Dict[str, Any]:
-        """Async variant that attempts enrichment and contextual interpretation."""
-        tax_id = self._extract_tax_id(payload)
-        await self._maybe_enrich_company_metadata(payload, tax_id)
-        result = self.compute(payload)
-        await self._maybe_append_context(result, tax_id)
-        return result
-
-    def _extract_tax_id(self, payload: Dict[str, Any]) -> Optional[str]:
-        company = payload.get("company", {}) or {}
-        return company.get("tax_id") or company.get("ruc")
-
-    async def _maybe_enrich_company_metadata(
-        self, payload: Dict[str, Any], tax_id: Optional[str]
-    ) -> None:
-        if not (tax_id and self.company_data_source):
-            return
-        try:
-            extra = await self.company_data_source.get_company_info_by_ruc(tax_id)
-            payload.setdefault("company_metadata", {})
-            meta = payload["company_metadata"]
-            for k in ("business_name", "legal_status", "company_type", "ciiu"):
-                if k not in meta and k in extra:
-                    meta[k] = extra[k]
-        except Exception:
-            pass
-
-    async def _maybe_append_context(
-        self, base_result: Dict[str, Any], tax_id: Optional[str]
-    ) -> None:
-        if not (self.retriever and tax_id) or base_result.get("error"):
-            return
-        try:
-            context = self.retriever.build_company_context(tax_id, "riesgo financiero", k=3)  # type: ignore[arg-type]
-            if context:
-                snippet = context[:400]
-                if len(context) > 400:
-                    snippet += "..."
-                base_result["interpretation"] += (
-                    " Contexto sectorial resumido: " + snippet
-                )
-        except Exception:
-            pass
 
     # Internal helpers -----------------------------------------------------
     def _extract_and_flatten(

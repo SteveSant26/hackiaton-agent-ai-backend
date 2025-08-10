@@ -12,7 +12,7 @@ from infrastructure.dependencies import (
 from infrastructure.logging import get_logger
 
 logger = get_logger("routes.auth")
-auth_router = APIRouter(prefix="/auth", tags=["Authentication"])
+auth_router = APIRouter(prefix="/auth", tags=["auth"])
 
 
 @auth_router.post(
@@ -29,7 +29,7 @@ async def login(
     response = await login_use_case.execute(user_login)
     logger.info(
         "[POST /auth/login] success user_id=%s email=%s",
-        response.user.id if response.user else None,
+        response.user.user_id if response.user else None,
         response.user.email if response.user else None,
     )
     return response
@@ -37,18 +37,23 @@ async def login(
 
 @auth_router.post(
     "/register",
-    response_model=UserBaseResponseDTO,
+    response_model=LoginResponseDTO,
     summary="Registrar nuevo usuario",
 )
 async def register(
     user_data: UserCreateRequestDTO,
     register_use_case: RegisterUserUseCase = Depends(get_register_user_use_case),
-) -> UserBaseResponseDTO:
+    login_use_case: LoginUserUseCase = Depends(get_login_use_case),
+) -> LoginResponseDTO:
     """Registra un usuario nuevo y retorna su representación básica."""
     logger.info("[POST /auth/register] email=%s", user_data.email)
     created = await register_use_case.execute(user_data)
-    logger.info("[POST /auth/register] created user_id=%s", getattr(created, "id", None))
-    return created
+    logger.info(
+        "[POST /auth/register] created user_id=%s", getattr(created, "user_id", None)
+    )
+    login_request = LoginRequestDTO(email=user_data.email, password=user_data.password)
+
+    return await login_use_case.execute(login_request)
 
 
 @auth_router.get(
@@ -61,4 +66,8 @@ async def get_current_user_info(
 ) -> UserBaseResponseDTO:
     """Devuelve la información del usuario autenticado actual."""
     logger.debug("[GET /auth/me] user_id=%s", getattr(current_user, "id", None))
+    # Use correct attribute name user_id (the DTO exposes user_id, not id)
+    logger.debug(
+        "[GET /auth/me] user_id=%s (validated)", getattr(current_user, "user_id", None)
+    )
     return current_user

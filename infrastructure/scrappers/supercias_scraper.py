@@ -1,7 +1,7 @@
 """HTTP-based scraper for Supercias using httpx + BeautifulSoup.
 
 This complements (not replaces) the existing Playwright driven scraper found in
-`supercias_scrapper.py`. The Playwright version is more resilient for dynamic
+`supercias_playwright_scraper.py` (antes `supercias_scrapper.py`). The Playwright version is more resilient for dynamic
 flows (captcha, JS rendered components). This lightweight variant attempts a
 pure HTTP extraction first (faster, cheaper) and can gracefully fall back to
 returning a minimal structure if the site flow changes or JS is required.

@@ -2,7 +2,7 @@ from application.mixins import EntityToDTOMapper
 from domain.exceptions.app_info import AppInfoNotFound
 from domain.repositories.app_info_repository import IAppInfoRepository
 
-from .base_use_case import BaseUseCase
+from ..base_use_case import BaseUseCase
 
 
 class GetAppInfoUseCase(BaseUseCase):

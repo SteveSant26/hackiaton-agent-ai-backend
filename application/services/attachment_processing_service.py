@@ -14,7 +14,10 @@ from infrastructure.db.beanie_models.file_document import FileDocument
 from infrastructure.db.connection import _build_mongo_client
 import infrastructure.db.beanie_state as beanie_state
 from infrastructure.handlers.pdf_handler import PDFHandler  # added
-from application.common.text_utils import truncate_snippet, TRUNCATION_SUFFIX  # shared constant
+from application.common.text_utils import (
+    truncate_snippet,
+    TRUNCATION_SUFFIX,
+)  # shared constant
 
 try:  # optional OCR
     import pytesseract  # type: ignore
@@ -52,7 +55,7 @@ class AttachmentProcessingService(IAttachmentProcessingService):
                     text_blocks.append((fid, t_block))
                 image_parts.extend(imgs)
             except Exception as e:  # pragma: no cover
-                text_blocks.append((fid, f"[Archivo {fid} no procesado: {e}]") )
+                text_blocks.append((fid, f"[Archivo {fid} no procesado: {e}]"))
         return text_blocks, image_parts
 
     async def _process_single(self, fid: str) -> Tuple[str, List[Dict[str, Any]]]:
@@ -60,7 +63,9 @@ class AttachmentProcessingService(IAttachmentProcessingService):
         data, meta = await self._fetch_file_bytes(fid)
         filename = meta.get("original_filename") or meta.get("filename") or fid
         content_type = (
-            file_doc.content_type if file_doc else meta.get("content_type", "application/octet-stream")
+            file_doc.content_type
+            if file_doc
+            else meta.get("content_type", "application/octet-stream")
         )
         lower_name = filename.lower()
         if content_type.startswith("image/"):
@@ -99,7 +104,9 @@ class AttachmentProcessingService(IAttachmentProcessingService):
         except Exception:
             return None
 
-    async def _handle_image(self, file_doc, filename: str, content_type: str, data: bytes):
+    async def _handle_image(
+        self, file_doc, filename: str, content_type: str, data: bytes
+    ):
         img_part = self._image_part(filename, content_type, data)
         ocr_text = await self._maybe_ocr(file_doc, data)
         text_label = f"[IMAGEN {filename}]" + (f"\n{ocr_text}" if ocr_text else "")
@@ -107,7 +114,11 @@ class AttachmentProcessingService(IAttachmentProcessingService):
 
     async def _handle_pdf(self, file_doc, filename: str, data: bytes):
         if file_doc and file_doc.extracted_text:
-            return (f"[PDF {filename} cache]\n" + truncate_snippet(file_doc.extracted_text, 5000), [])
+            return (
+                f"[PDF {filename} cache]\n"
+                + truncate_snippet(file_doc.extracted_text, 5000),
+                [],
+            )
         pdf_handler = PDFHandler()
         text = ""
         try:
@@ -137,7 +148,11 @@ class AttachmentProcessingService(IAttachmentProcessingService):
 
     async def _handle_docx(self, file_doc, filename: str, data: bytes):
         if file_doc and file_doc.extracted_text:
-            return (f"DOCX {filename} texto extraído (cache):\n" + truncate_snippet(file_doc.extracted_text, 5000), [])
+            return (
+                f"DOCX {filename} texto extraído (cache):\n"
+                + truncate_snippet(file_doc.extracted_text, 5000),
+                [],
+            )
         text = self._extract_docx_text(data)
         if text:
             snippet = truncate_snippet(text, 5000)
@@ -154,7 +169,11 @@ class AttachmentProcessingService(IAttachmentProcessingService):
     async def _handle_pptx(self, file_doc, filename: str, data: bytes):
         text = self._extract_pptx_text(data)
         if file_doc and file_doc.extracted_text:
-            return (f"PPTX {filename} (cache)\n" + truncate_snippet(file_doc.extracted_text, 5000), [])
+            return (
+                f"PPTX {filename} (cache)\n"
+                + truncate_snippet(file_doc.extracted_text, 5000),
+                [],
+            )
         if text:
             snippet = truncate_snippet(text, 5000)
             try:
@@ -170,7 +189,11 @@ class AttachmentProcessingService(IAttachmentProcessingService):
     async def _handle_xlsx(self, file_doc, filename: str, data: bytes):
         text = self._extract_xlsx_text(data)
         if file_doc and file_doc.extracted_text:
-            return (f"XLSX {filename} (cache)\n" + truncate_snippet(file_doc.extracted_text, 5000), [])
+            return (
+                f"XLSX {filename} (cache)\n"
+                + truncate_snippet(file_doc.extracted_text, 5000),
+                [],
+            )
         if text:
             snippet = truncate_snippet(text, 5000)
             try:
@@ -225,9 +248,17 @@ class AttachmentProcessingService(IAttachmentProcessingService):
                     pix = page.get_pixmap(matrix=fitz.Matrix(120 / 72, 120 / 72))
                     img_bytes = pix.tobytes("png")
                     b64 = base64.b64encode(img_bytes).decode("utf-8")
-                    parts.append({"type": "image_url", "image_url": {"url": f"data:image/png;base64,{b64}"}})
+                    parts.append(
+                        {
+                            "type": "image_url",
+                            "image_url": {"url": f"data:image/png;base64,{b64}"},
+                        }
+                    )
                 if parts:
-                    return (f"PDF {filename} convertido a imágenes (sin texto detectable)", parts)
+                    return (
+                        f"PDF {filename} convertido a imágenes (sin texto detectable)",
+                        parts,
+                    )
             except Exception:
                 pass
         return (f"PDF {filename} sin texto detectable", [])
@@ -283,7 +314,11 @@ class AttachmentProcessingService(IAttachmentProcessingService):
             bio = BytesIO(data)
             with zipfile.ZipFile(bio) as z:
                 slide_names = sorted(
-                    [n for n in z.namelist() if n.startswith("ppt/slides/slide") and n.endswith(".xml")]
+                    [
+                        n
+                        for n in z.namelist()
+                        if n.startswith("ppt/slides/slide") and n.endswith(".xml")
+                    ]
                 )[:25]
                 texts = []
                 for idx, name in enumerate(slide_names, start=1):
@@ -324,17 +359,27 @@ class AttachmentProcessingService(IAttachmentProcessingService):
                     sample = rows[1:6]
                     header_line = ", ".join(header[:12])
                     sample_lines = [", ".join(r[:12]) for r in sample]
-                    previews.append(f"[Hoja {idx}] Encabezados: {header_line}\n" + "\n".join(sample_lines))
+                    previews.append(
+                        f"[Hoja {idx}] Encabezados: {header_line}\n"
+                        + "\n".join(sample_lines)
+                    )
                 return "\n\n".join(previews)
         except Exception:
             return ""
 
     # ---- XLSX small helpers ---- #
     def _xlsx_list_sheets(self, z):
-        return sorted([n for n in z.namelist() if n.startswith("xl/worksheets/sheet") and n.endswith(".xml")])
+        return sorted(
+            [
+                n
+                for n in z.namelist()
+                if n.startswith("xl/worksheets/sheet") and n.endswith(".xml")
+            ]
+        )
 
     def _xlsx_shared_strings(self, z):
         import xml.etree.ElementTree as ET
+
         shared: List[str] = []
         if "xl/sharedStrings.xml" not in z.namelist():
             return shared
@@ -349,6 +394,7 @@ class AttachmentProcessingService(IAttachmentProcessingService):
 
     def _xlsx_sheet_preview(self, z, sname: str, shared: List[str], limit: int):
         import xml.etree.ElementTree as ET
+
         try:
             root = ET.fromstring(z.read(sname))
         except Exception:
@@ -406,4 +452,7 @@ class AttachmentProcessingService(IAttachmentProcessingService):
         MAX_BYTES = 400_000
         trimmed = data[:MAX_BYTES]
         b64 = base64.b64encode(trimmed).decode("utf-8")
-        return {"type": "image_url", "image_url": {"url": f"data:{content_type};base64,{b64}"}}
+        return {
+            "type": "image_url",
+            "image_url": {"url": f"data:{content_type};base64,{b64}"},
+        }
