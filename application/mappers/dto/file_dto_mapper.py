@@ -2,8 +2,11 @@ from __future__ import annotations
 
 from application.mixins.logging_mixin import LoggingMixin
 from domain.entities.file_entity import FileEntity
-from dtos.response import (FileMetaResponseDTO, FilePublicResponseDTO,
-                           FileUploadResponseDTO)
+from dtos.response import (
+    FileMetaResponseDTO,
+    FilePublicResponseDTO,
+    FileUploadResponseDTO,
+)
 
 
 class FileDTOMapper(LoggingMixin):
@@ -24,6 +27,11 @@ class FileDTOMapper(LoggingMixin):
             bucket=entity.bucket,
         )
 
+    def to_upload_dto_lists(
+        self, entities: list[FileEntity]
+    ) -> list[FileUploadResponseDTO]:
+        return [self.to_upload_dto(e) for e in entities]
+
     def to_public_dto(self, entity: FileEntity) -> FilePublicResponseDTO:
         return FilePublicResponseDTO(
             id=entity.file_id,
@@ -35,6 +43,11 @@ class FileDTOMapper(LoggingMixin):
             source_extension=entity.source_extension,
             extracted_available=bool(entity.extracted_text),
         )
+
+    def to_public_dto_lists(
+        self, entities: list[FileEntity]
+    ) -> list[FilePublicResponseDTO]:
+        return [self.to_public_dto(e) for e in entities]
 
     def to_meta_dto(self, entity: FileEntity) -> FileMetaResponseDTO:
         return FileMetaResponseDTO(
@@ -49,6 +62,11 @@ class FileDTOMapper(LoggingMixin):
                 entity.extracted_at.isoformat() if entity.extracted_at else None
             ),
         )
+
+    def to_meta_dto_lists(
+        self, entities: list[FileEntity]
+    ) -> list[FileMetaResponseDTO]:
+        return [self.to_meta_dto(e) for e in entities]
 
 
 __all__ = ["FileDTOMapper"]

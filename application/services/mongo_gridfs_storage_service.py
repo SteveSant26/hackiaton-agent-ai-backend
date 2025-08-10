@@ -7,12 +7,12 @@ from io import BytesIO
 from pathlib import Path
 from typing import Literal, Optional, Tuple
 
-from beanie import PydanticObjectId
 from bson import ObjectId
 from motor.motor_asyncio import AsyncIOMotorGridFSBucket
 
-from application.mappers.persistence.file_persistence_mapper import \
-    FilePersistenceMapper
+from application.mappers.persistence.file_persistence_mapper import (
+    FilePersistenceMapper,
+)
 from application.mixins.logging_mixin import LoggingMixin
 from application.use_cases.base_use_case import BaseUseCase
 from domain.entities.file_entity import FileEntity
@@ -21,20 +21,20 @@ from domain.interfaces.document_converter import IDocumentConverter
 from domain.repositories.file_repository import IFileRepository
 from dtos.response.user.user_response import UserBaseResponseDTO
 from infrastructure.core import settings
-from infrastructure.db.beanie_models.file_document import FileDocument
 from infrastructure.db.connection import _build_mongo_client
 
-from .document_conversion_service import (DocumentConversionError,
-                                          DocumentConversionService)
-from .files_types import (APPLICATION_PDF, CONTENT_TYPES,
-                          LOCAL_ALLOWED_EXTENSIONS,
-                          OFFICE_CONVERTIBLE_EXTENSIONS)
+from .document_conversion_service import (
+    DocumentConversionError,
+    DocumentConversionService,
+)
+from .files_types import (
+    APPLICATION_PDF,
+    CONTENT_TYPES,
+    LOCAL_ALLOWED_EXTENSIONS,
+    OFFICE_CONVERTIBLE_EXTENSIONS,
+)
 
-try:  # Pillow is optional but listed in requirements
-    from PIL import ExifTags, Image  # type: ignore
-except Exception:  # pragma: no cover
-    Image = None  # type: ignore
-    ExifTags = None  # type: ignore
+from PIL import Image  # type: ignore
 
 
 class MongoGridFSStorageService(BaseUseCase, LoggingMixin):
@@ -74,7 +74,7 @@ class MongoGridFSStorageService(BaseUseCase, LoggingMixin):
             )
         return self.bucket
 
-    async def execute(self, current_user: UserBaseResponseDTO, file: IFile, subfolder: str) -> FileEntity:  # type: ignore[override]
+    async def execute(self, session_id, current_user: UserBaseResponseDTO, file: IFile, subfolder: str) -> FileEntity:  # type: ignore[override]
         """Sube un archivo a GridFS y retorna metadata mínima y URL pública.
 
         Mejoras para imágenes:
@@ -116,6 +116,7 @@ class MongoGridFSStorageService(BaseUseCase, LoggingMixin):
                 file_id=str(file_id),
                 filename=upload_ctx["filename"],
                 owner_id=str(current_user.user_id),
+                session_id=str(session_id),
                 original_filename=file.filename or upload_ctx["filename"],
                 url=public_url,
                 content_type=metadata["content_type"],
@@ -129,18 +130,20 @@ class MongoGridFSStorageService(BaseUseCase, LoggingMixin):
                 height=metadata.get("height"),
                 sha256=metadata.get("sha256"),
             )
-            # Persist metadata vía repositorio si está disponible; fallback Beanie directo
-            try:
-                if self.file_repository:
-                    await self.file_repository.save(entity)
-                else:  # fallback legacy
-                    await self._persist_metadata_document(
-                        current_user, file, file_id, upload_ctx, public_url, subfolder
-                    )
-            except Exception as m_err:  # pragma: no cover
-                self.logger.warning(
-                    f"Fallo persistiendo metadata (se continúa): {m_err}"
+            # Persistir siempre vía repositorio (obligatorio ahora)
+            if not self.file_repository:
+                raise RuntimeError(
+                    "FileRepository no inyectado en MongoGridFSStorageService"
                 )
+            try:
+                await self.file_repository.save(entity)
+            except Exception as m_err:  # pragma: no cover
+                self.logger.error(
+                    "Error persistiendo metadata de archivo id=%s: %s",
+                    entity.file_id,
+                    m_err,
+                )
+                raise
 
             self.logger.info(f"Archivo subido exitosamente a GridFS: {public_url}")
             return entity
@@ -211,39 +214,7 @@ class MongoGridFSStorageService(BaseUseCase, LoggingMixin):
                 f"El archivo no pudo verificarse en GridFS: {verify_err}"
             )
 
-    async def _persist_metadata_document(
-        self,
-        current_user: UserBaseResponseDTO,
-        file: IFile,
-        file_id,
-        upload_ctx: dict,
-        public_url: str,
-        subfolder: str,
-    ) -> None:
-        try:
-            await FileDocument(
-                file_id=PydanticObjectId(str(file_id)),
-                filename=upload_ctx["filename"],
-                owner_id=PydanticObjectId(str(current_user.user_id)),
-                original_filename=file.filename or upload_ctx["filename"],
-                url=public_url,
-                content_type=upload_ctx["metadata"]["content_type"],
-                type_file=self._infer_type_file(
-                    upload_ctx["metadata"]["content_type"],
-                    converted=upload_ctx["converted"],
-                ),
-                subfolder=subfolder,
-                size=(
-                    len(upload_ctx["content"])
-                    if hasattr(upload_ctx["content"], "__len__")
-                    else None
-                ),
-                bucket=self.bucket_name,
-                source_extension=self._get_file_extension(file.filename),
-                converted=upload_ctx["converted"],
-            ).insert()
-        except Exception as m_err:  # pragma: no cover - no bloquear flujo
-            self.logger.warning(f"No se pudo guardar metadata de archivo: {m_err}")
+    # Método legacy _persist_metadata_document eliminado: repositorio obligatorio.
 
     async def delete_file(self, file_url: str) -> bool:
         """Elimina un archivo de GridFS a partir de su URL pública."""

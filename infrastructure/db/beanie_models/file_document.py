@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 import datetime
-from typing import Literal, Optional
+from typing import Literal, Optional, ClassVar, List
 
 from beanie import PydanticObjectId
 from pydantic import ConfigDict
@@ -20,6 +20,7 @@ class FileDocument(TimeStampMixin):
     file_id: PydanticObjectId
     filename: str  # stored name in GridFS
     owner_id: PydanticObjectId
+    session_id: str
     original_filename: str
     url: str  # public URL served by the API
     content_type: str
@@ -37,7 +38,7 @@ class FileDocument(TimeStampMixin):
         """Beanie collection settings for FileDocument."""
 
         name = "files"
-        indexes = ["url", "type_file", "subfolder"]
+        indexes = ["url", "type_file", "subfolder", "session_id"]
 
     # Pydantic v2 model configuration
     model_config = ConfigDict(arbitrary_types_allowed=True)

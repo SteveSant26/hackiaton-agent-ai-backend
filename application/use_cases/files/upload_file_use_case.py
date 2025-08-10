@@ -14,9 +14,9 @@ class UploadFileUseCase(BaseUseCase):
         self.mapper = mapper or FileDTOMapper()
 
     async def execute(
-        self, current_user: UserBaseResponseDTO, upload, subfolder: str
+        self, session_id, current_user: UserBaseResponseDTO, upload, subfolder: str
     ) -> FileUploadResponseDTO:
-        entity = await self.service.execute(current_user, upload, subfolder)
+        entity = await self.service.execute(session_id, current_user, upload, subfolder)
         dto = self.mapper.to_upload_dto(entity)
         self.logger.info(
             "[UploadFileUseCase] uploaded id=%s type=%s converted=%s size=%s",

@@ -4,7 +4,7 @@ from domain.interfaces import IFile
 from domain.repositories.file_repository import IFileRepository
 from dtos.response.user.user_response import UserBaseResponseDTO
 from infrastructure.core import settings
-from infrastructure.repositories.file_repository_impl import FileRepositoryImpl
+from infrastructure.db.repositories.file_repository_impl import FileRepositoryImpl
 
 from .mongo_gridfs_storage_service import MongoGridFSStorageService
 
@@ -22,7 +22,7 @@ class FileUploadService(BaseUseCase):
         self.storage_service = MongoGridFSStorageService(file_repository=repo)
 
     async def execute(
-        self, current_user: UserBaseResponseDTO, file: IFile, subfolder: str
+        self, session_id, current_user: UserBaseResponseDTO, file: IFile, subfolder: str
     ) -> FileEntity:
         """Sube un archivo y retorna metadata enriquecida.
 
@@ -30,7 +30,9 @@ class FileUploadService(BaseUseCase):
         un FileEntity con: file_id, url, content_type, filename, original_filename,
         converted, type_file, size, bucket, source_extension, width, height, sha256.
         """
-        return await self.storage_service.execute(current_user, file, subfolder)
+        return await self.storage_service.execute(
+            session_id, current_user, file, subfolder
+        )
 
     async def delete_file(self, file_url: str) -> bool:
         """Elimina cualquier archivo del storage (no solo imágenes)."""

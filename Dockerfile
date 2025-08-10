@@ -1,4 +1,4 @@
-FROM python:3.11.8-slim
+FROM python:3.13
 
 # Instalar dependencias del sistema necesarias para Tesseract
 ENV PYTHONDONTWRITEBYTECODE 1

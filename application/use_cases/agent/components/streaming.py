@@ -7,10 +7,10 @@ from langchain_core.messages import AIMessage, HumanMessage, SystemMessage
 from langchain_openai import ChatOpenAI
 
 from application.prompts.agent_persona_propmt import DEFAULT_AGENT_PERSONA
-from application.use_cases.agent.components.prompt_builder import \
-    build_llm_parts
-from application.use_cases.agent.send_agent_message_use_case import \
-    SendAgentMessageUseCase
+from application.use_cases.agent.components.prompt_builder import build_llm_parts
+from application.use_cases.agent.send_agent_message_use_case import (
+    SendAgentMessageUseCase,
+)
 from domain.entities.agent.agent_message import AgentMessageEntity
 from domain.enums.conversation_roles import ConversationRole
 from domain.exceptions import ResourceNotFoundError

@@ -8,10 +8,12 @@ from infrastructure.db.beanie_models.file_document import FileDocument
 
 class FilePersistenceMapper(LoggingMixin, IPersistenceMapper[FileEntity, FileDocument]):
     def to_entity(self, doc: FileDocument) -> FileEntity:
+
         return FileEntity(
             file_id=str(doc.file_id),
             filename=doc.filename,
             owner_id=str(doc.owner_id),
+            session_id=str(doc.session_id),
             original_filename=doc.original_filename,
             url=doc.url,
             content_type=doc.content_type,
@@ -31,6 +33,7 @@ class FilePersistenceMapper(LoggingMixin, IPersistenceMapper[FileEntity, FileDoc
             file_id=entity.file_id,  # type: ignore[arg-type]
             filename=entity.filename,
             owner_id=entity.owner_id,  # type: ignore[arg-type]
+            session_id=entity.session_id,  # type: ignore[arg-type]
             original_filename=entity.original_filename,
             url=entity.url,
             content_type=entity.content_type,

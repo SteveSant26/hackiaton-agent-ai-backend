@@ -10,6 +10,7 @@ class FileEntity:
     file_id: str
     filename: str
     owner_id: str
+    session_id: str
     original_filename: str
     url: str
     content_type: str

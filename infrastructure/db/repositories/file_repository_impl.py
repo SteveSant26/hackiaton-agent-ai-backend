@@ -3,10 +3,13 @@ from __future__ import annotations
 from typing import List, Optional, Tuple
 
 from beanie import PydanticObjectId
-
+from beanie.odm.enums import (
+    SortDirection,
+)
 from application.common import PaginationParams, SortParams
-from application.mappers.persistence.file_persistence_mapper import \
-    FilePersistenceMapper
+from application.mappers.persistence.file_persistence_mapper import (
+    FilePersistenceMapper,
+)
 from domain.entities.file_entity import FileEntity
 from domain.repositories.file_repository import IFileRepository
 from infrastructure.db.beanie_models.file_document import FileDocument
@@ -55,10 +58,6 @@ class FileRepositoryImpl(IFileRepository):
         # Sorting
         if sort_params and sort_params.sort_by:
             sort_field = sort_params.sort_by
-            # Beanie expects ('field', 1 | -1) inside list for multiple or tuple for single with proper SortDirection
-            from beanie.odm.enums import \
-                SortDirection  # lazy import to avoid top-level dependency
-
             direction: SortDirection = (
                 -1 if (sort_params.sort_order or "desc") == "desc" else 1  # type: ignore[assignment]
             )
@@ -66,4 +65,36 @@ class FileRepositoryImpl(IFileRepository):
         # Pagination
         cursor = cursor.skip(pagination.offset).limit(pagination.limit)
         docs = await cursor.to_list()
-        return [self.mapper.to_entity(d) for d in docs], total
+        return self.mapper.to_entities(docs), total
+
+    async def list_by_ids(self, owner_id: str, file_ids: List[str]) -> List[FileEntity]:
+        if not file_ids:
+            return []
+        # Convert valid ids preserving order
+        valid_ids = []
+        for fid in file_ids:
+            try:
+                oid = PydanticObjectId(fid)
+            except Exception:
+                continue
+            valid_ids.append(oid)
+        if not valid_ids:
+            return []
+        docs = await FileDocument.find(
+            {
+                "file_id": {"$in": valid_ids},
+                "owner_id": PydanticObjectId(owner_id),
+            }
+        ).to_list()
+        entities = self.mapper.to_entities(docs)
+        # Order according to input sequence
+        order_index = {fid: i for i, fid in enumerate(file_ids)}
+        entities.sort(key=lambda e: order_index.get(str(e.file_id), 0))  # type: ignore[attr-defined]
+        return entities
+
+    async def list_by_session(self, owner_id: str, session_id: str) -> List[FileEntity]:
+
+        docs = await FileDocument.find(
+            {"owner_id": PydanticObjectId(owner_id), "session_id": session_id}
+        ).to_list()
+        return self.mapper.to_entities(docs)

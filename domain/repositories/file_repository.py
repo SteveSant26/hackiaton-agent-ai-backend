@@ -27,3 +27,14 @@ class IFileRepository(ABC):
         type_file: Optional[str] = None,
         sort_params: Optional[SortParams] = None,
     ) -> Tuple[List[FileEntity], int]: ...
+
+    @abstractmethod
+    async def list_by_ids(
+        self, owner_id: str, file_ids: List[str]
+    ) -> List[FileEntity]:
+        """Devuelve los archivos pertenecientes al owner_id cuyos IDs estén en file_ids.
+
+        Debe ignorar silenciosamente IDs inexistentes o que no pertenezcan al usuario.
+        El orden recomendado es el mismo orden de aparición en file_ids (estabilidad
+        de UX al mostrar adjuntos)."""
+        ...

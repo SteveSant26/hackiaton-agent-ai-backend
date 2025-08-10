@@ -1,27 +1,42 @@
 from __future__ import annotations
 
 from bson import ObjectId
-from fastapi import (APIRouter, Depends, File, Form, HTTPException, Request,
-                     UploadFile)
+from fastapi import APIRouter, Depends, File, Form, HTTPException, Request, UploadFile
 from fastapi.responses import StreamingResponse
+from motor.motor_asyncio import AsyncIOMotorGridFSBucket
 
-from api.http.common import (PaginationParams, SortParams,
-                             get_pagination_params, get_sort_params)
-from api.http.common.filters.specific_filters import (FileFilterParams,
-                                                      get_file_filter_params)
+from api.http.common import (
+    PaginationParams,
+    SortParams,
+    get_pagination_params,
+    get_sort_params,
+)
+from api.http.common.filters.specific_filters import (
+    FileFilterParams,
+    get_file_filter_params,
+)
 from api.http.common.response_utils import create_paginated_response
-from application.use_cases.files import (GetFileMetaUseCase,
-                                         GetFilePublicUseCase,
-                                         ListFilesUseCase, UploadFileUseCase)
+from application.use_cases.files import (
+    GetFileMetaUseCase,
+    GetFilePublicUseCase,
+    ListFilesUseCase,
+    ListSessionFilesUseCase,
+    UploadFileUseCase,
+)
 from dtos.common import PaginatedResponseDTO
 from dtos.response import FileMetaResponseDTO, FilePublicResponseDTO
 from dtos.response.user.user_response import UserBaseResponseDTO
 from infrastructure.core import settings
 from infrastructure.db.connection import _build_mongo_client
-from infrastructure.dependencies.use_cases.auth_use_cases import \
-    get_current_user_from_request_use_case
+from infrastructure.dependencies.use_cases.auth_use_cases import (
+    get_current_user_from_request_use_case,
+)
 from infrastructure.dependencies.use_cases.file_use_cases import (
-    get_file_meta_use_case, get_list_files_use_case, get_upload_file_use_case)
+    get_file_meta_use_case,
+    get_list_files_use_case,
+    get_list_session_files_use_case,
+    get_upload_file_use_case,
+)
 from infrastructure.logging import get_logger
 
 logger = get_logger("routes.file")
@@ -50,7 +65,6 @@ async def get_file(
     try:
         client = _build_mongo_client()
         db = client[settings.database_settings.mongo_db_name]
-        from motor.motor_asyncio import AsyncIOMotorGridFSBucket
 
         bucket = AsyncIOMotorGridFSBucket(db, bucket_name="fs")
         grid_out = await bucket.open_download_stream(ObjectId(file_id))
@@ -96,6 +110,7 @@ async def get_file(
     description="Carga un archivo a GridFS, convierte a PDF documentos soportados y retorna metadata básica.",
 )
 async def upload_file(
+    session_id: str,
     upload: UploadFile = File(...),
     subfolder: str = Form(""),
     current_user: UserBaseResponseDTO = Depends(get_current_user_from_request_use_case),
@@ -115,7 +130,7 @@ async def upload_file(
         upload.content_type,
         subfolder,
     )
-    result = await use_case.execute(current_user, upload, subfolder)
+    result = await use_case.execute(session_id,current_user, upload, subfolder)
     logger.debug("[POST /files] stored id=%s converted=%s", result.id, result.converted)
     return result
 
@@ -157,3 +172,31 @@ async def get_file_meta(
         dto.extracted_available,
     )
     return dto
+
+
+@file_router.get(
+    "/session/{session_id}",
+    summary="Listar archivos adjuntos de una sesión",
+    response_model=list[FilePublicResponseDTO],
+    description=(
+        "Devuelve todos los archivos (únicos) que han sido adjuntados en los mensajes de la sesión en orden de primera aparición."
+    ),
+)
+async def list_session_files(
+    session_id: str,
+    current_user: UserBaseResponseDTO = Depends(get_current_user_from_request_use_case),
+    use_case: ListSessionFilesUseCase = Depends(get_list_session_files_use_case),
+):
+    user_id = current_user.user_id
+    logger.info(
+        "[GET /files/session/%s] user_id=%s",
+        session_id,
+        user_id,
+    )
+    items = await use_case.execute(user_id=user_id, session_id=session_id)
+    logger.debug(
+        "[GET /files/session/%s] returning %s items",
+        session_id,
+        len(items),
+    )
+    return items

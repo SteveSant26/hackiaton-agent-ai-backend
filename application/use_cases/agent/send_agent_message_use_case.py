@@ -7,27 +7,24 @@ from typing import Any, Dict, List, Optional, Tuple
 
 from beanie import PydanticObjectId
 from bson import ObjectId
-from langchain_core.messages import (AIMessage, HumanMessage, SystemMessage,
-                                     ToolMessage)
+from langchain_core.messages import AIMessage, HumanMessage, SystemMessage, ToolMessage
 from langchain_openai import ChatOpenAI  # type: ignore
 
 from application.agent.tools import build_company_profile_tool
-from application.services.attachment_processing_service import \
-    AttachmentProcessingService
+from application.services.attachment_processing_service import (
+    AttachmentProcessingService,
+)
 from application.services.risk_scoring_service import RiskScoringService
-from application.services.vector_augmentation_service import \
-    VectorAugmentationService
+from application.services.vector_augmentation_service import VectorAugmentationService
 from application.use_cases.base_use_case import BaseUseCase
-from application.use_cases.company.get_company_by_ruc import \
-    GetCompanyByRucUseCase
+from application.use_cases.company.get_company_by_ruc import GetCompanyByRucUseCase
 from domain.entities.agent.agent_message import AgentMessageEntity
 from domain.entities.agent.agent_session import AgentSessionEntity
 from domain.enums.conversation_roles import ConversationRole
 from domain.exceptions import DomainException
 from domain.repositories.agent_repository import IAgentRepository
 from dtos.request.agent.send_message_request import SendMessageRequestDTO
-from dtos.response.agent.message_models import (AgentMessageDTO,
-                                                SendMessageResponseDTO)
+from dtos.response.agent.message_models import AgentMessageDTO, SendMessageResponseDTO
 from infrastructure.core.settings_config import settings
 from infrastructure.db.beanie_models.file_document import FileDocument
 
@@ -46,6 +43,7 @@ class SendAgentMessageUseCase(
         openai_model: str = "gpt-4o-mini",
         company_profile_uc: Optional[GetCompanyByRucUseCase] = None,
         risk_scoring_service: Optional[RiskScoringService] = None,
+        file_repo=None,  # Add file_repo as an optional dependency
     ) -> None:
         super().__init__()
         self.agent_repository = agent_repository
@@ -56,6 +54,7 @@ class SendAgentMessageUseCase(
         self._risk_scoring_service = risk_scoring_service or RiskScoringService()
         self._ruc_regex = re.compile(r"\b(\d{13})\b")
         self._current_session_id: Optional[str] = None  # type: ignore[attr-defined]
+        self._file_repo = file_repo  # Initialize _file_repo
 
     # --------------------------- Public API --------------------------- #
     async def execute(
@@ -83,6 +82,20 @@ class SendAgentMessageUseCase(
         user_msg = await self._persist_user_message(
             session.session_id, user_id, payload.content, payload.file_ids or []
         )
+        # Marcar uso de archivos en la sesión (denormalización)
+        try:
+            if payload.file_ids and self._file_repo is not None:
+                await self._file_repo.add_session_usage(  # type: ignore[union-attr]
+                    user_id,
+                    payload.file_ids,
+                    session.session_id,
+                )
+        except Exception:  # pragma: no cover - no debe interrumpir flujo
+            self.logger.warning(
+                "[SendAgentMessageUseCase] add_session_usage_failed session_id=%s file_count=%s",
+                session.session_id,
+                len(payload.file_ids or []),
+            )
         agent_cfg = settings.agent_settings
         # Recuperar todo el historial para proveer máximo contexto (optimizable con summary)
         history = await self.agent_repository.list_messages(
