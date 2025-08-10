@@ -21,7 +21,6 @@ from infrastructure.dependencies.use_cases.file_use_cases import (
     get_list_files_use_case,
     get_file_meta_use_case,
     get_upload_file_use_case,
-    get_file_public_use_case,
 )
 from infrastructure.logging import get_logger
 from api.http.common import (
@@ -76,7 +75,9 @@ async def get_file(
     # Metadata y headers
     metadata = getattr(grid_out, "metadata", {}) or {}
     content_type = metadata.get("content_type", "application/octet-stream")
-    filename = metadata.get("original_filename") or getattr(grid_out, "filename", file_id)
+    filename = metadata.get("original_filename") or getattr(
+        grid_out, "filename", file_id
+    )
     content_length = getattr(grid_out, "length", None)
 
     # Generador asíncrono por chunks
@@ -90,13 +91,13 @@ async def get_file(
                 yield chunk
         finally:
             try:
-                await grid_out.close()
+                grid_out.close()
             except Exception:
                 pass
 
     headers = {}
     disp_type = "attachment" if download else "inline"
-    headers["Content-Disposition"] = f"{disp_type}; filename=\"{filename}\""
+    headers["Content-Disposition"] = f'{disp_type}; filename="{filename}"'
     if content_length is not None:
         headers["Content-Length"] = str(content_length)
 

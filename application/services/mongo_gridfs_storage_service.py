@@ -18,6 +18,11 @@ from domain.interfaces.document_converter import IDocumentConverter
 from dtos.response.user.user_response import UserBaseResponseDTO
 from infrastructure.core import settings
 from infrastructure.db.beanie_models.file_document import FileDocument
+from domain.repositories.file_repository import IFileRepository
+from domain.entities.file_entity import FileEntity
+from application.mappers.persistence.file_persistence_mapper import (
+    FilePersistenceMapper,
+)
 from infrastructure.db.connection import _build_mongo_client
 
 from .document_conversion_service import (
@@ -47,6 +52,8 @@ class MongoGridFSStorageService(BaseUseCase, LoggingMixin):
         bucket_name: Optional[str] = None,
         *,
         converter: IDocumentConverter | None = None,
+        file_repository: IFileRepository | None = None,
+        persistence_mapper: FilePersistenceMapper | None = None,
     ):
         super().__init__()
         # Configuración
@@ -56,10 +63,13 @@ class MongoGridFSStorageService(BaseUseCase, LoggingMixin):
         db_name = settings.database_settings.mongo_db_name
         self.db = self.client[db_name]
         self.bucket_name = bucket_name or "fs"
-        # type: Optional[AsyncIOMotorGridFSBucket]
-        self.bucket = None
+        # Bucket GridFS (lazy initialization)
+        self.bucket: Optional[AsyncIOMotorGridFSBucket] = None
         # Conversor de documentos (office -> pdf) - permite inyección
         self.doc_converter = converter or DocumentConversionService()
+        # Repositorio y mapper para persistencia de metadata como entidad
+        self.file_repository = file_repository
+        self.file_persistence_mapper = persistence_mapper or FilePersistenceMapper()
 
     async def _get_bucket(self) -> AsyncIOMotorGridFSBucket:
         """Ensure GridFS bucket is created within an active event loop."""
@@ -71,7 +81,7 @@ class MongoGridFSStorageService(BaseUseCase, LoggingMixin):
             )
         return self.bucket
 
-    async def execute(self, current_user: UserBaseResponseDTO, file: IFile, subfolder: str) -> dict:  # type: ignore[override]
+    async def execute(self, current_user: UserBaseResponseDTO, file: IFile, subfolder: str) -> FileEntity:  # type: ignore[override]
         """Sube un archivo a GridFS y retorna metadata mínima y URL pública.
 
         Mejoras para imágenes:
@@ -101,27 +111,46 @@ class MongoGridFSStorageService(BaseUseCase, LoggingMixin):
 
             await self._verify_persisted(file_id)
             public_url = f"{self.app_settings.base_url}/files/{file_id}"
-            await self._persist_metadata_document(
-                current_user, file, file_id, upload_ctx, public_url, subfolder
-            )
-
-            self.logger.info(f"Archivo subido exitosamente a GridFS: {public_url}")
             inferred_type = self._infer_type_file(
                 metadata["content_type"], converted=upload_ctx["converted"]
-            )  # reuse logic
-            return {
-                "id": str(file_id),
-                "url": public_url,
-                "content_type": metadata["content_type"],
-                "owner_id": PydanticObjectId(str(current_user.user_id)),
-                "filename": upload_ctx["filename"],
-                "original_filename": file.filename or upload_ctx["filename"],
-                "converted": upload_ctx["converted"],
-                "type_file": inferred_type,
-                "width": metadata.get("width"),
-                "height": metadata.get("height"),
-                "sha256": metadata.get("sha256"),
-            }
+            )
+            size_val = (
+                len(upload_ctx["content"])
+                if hasattr(upload_ctx["content"], "__len__")
+                else None
+            )
+            entity = FileEntity(
+                file_id=str(file_id),
+                filename=upload_ctx["filename"],
+                owner_id=str(current_user.user_id),
+                original_filename=file.filename or upload_ctx["filename"],
+                url=public_url,
+                content_type=metadata["content_type"],
+                type_file=inferred_type,
+                subfolder=subfolder or None,
+                size=size_val,
+                bucket=self.bucket_name,
+                source_extension=self._get_file_extension(file.filename),
+                converted=upload_ctx["converted"],
+                width=metadata.get("width"),
+                height=metadata.get("height"),
+                sha256=metadata.get("sha256"),
+            )
+            # Persist metadata vía repositorio si está disponible; fallback Beanie directo
+            try:
+                if self.file_repository:
+                    await self.file_repository.save(entity)
+                else:  # fallback legacy
+                    await self._persist_metadata_document(
+                        current_user, file, file_id, upload_ctx, public_url, subfolder
+                    )
+            except Exception as m_err:  # pragma: no cover
+                self.logger.warning(
+                    f"Fallo persistiendo metadata (se continúa): {m_err}"
+                )
+
+            self.logger.info(f"Archivo subido exitosamente a GridFS: {public_url}")
+            return entity
         except Exception as e:  # pragma: no cover - errores inesperados
             self.logger.error(f"Error al subir archivo a GridFS: {e}")
             raise RuntimeError(f"Error al subir archivo: {e}")
@@ -223,19 +252,17 @@ class MongoGridFSStorageService(BaseUseCase, LoggingMixin):
         except Exception as m_err:  # pragma: no cover - no bloquear flujo
             self.logger.warning(f"No se pudo guardar metadata de archivo: {m_err}")
 
-    async def delete_image(self, image_url: str) -> bool:
+    async def delete_file(self, file_url: str) -> bool:
         """Elimina un archivo de GridFS a partir de su URL pública."""
         try:
-            file_id = self._extract_file_id_from_url(image_url)
+            file_id = self._extract_file_id_from_url(file_url)
             if not file_id:
-                self.logger.warning(
-                    f"No se pudo extraer file_id de la URL: {image_url}"
-                )
+                self.logger.warning(f"No se pudo extraer file_id de la URL: {file_url}")
                 return False
 
             bucket = await self._get_bucket()
             await bucket.delete(ObjectId(file_id))
-            self.logger.info(f"Archivo eliminado exitosamente de GridFS: {image_url}")
+            self.logger.info(f"Archivo eliminado exitosamente de GridFS: {file_url}")
             return True
         except Exception as e:
             self.logger.error(f"Error al eliminar archivo de GridFS: {str(e)}")

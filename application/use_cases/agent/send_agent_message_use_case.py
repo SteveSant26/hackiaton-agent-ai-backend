@@ -55,6 +55,7 @@ class SendAgentMessageUseCase(
         self._company_profile_uc = company_profile_uc
         self._risk_scoring_service = risk_scoring_service or RiskScoringService()
         self._ruc_regex = re.compile(r"\b(\d{13})\b")
+        self._current_session_id: Optional[str] = None  # type: ignore[attr-defined]
 
     # --------------------------- Public API --------------------------- #
     async def execute(

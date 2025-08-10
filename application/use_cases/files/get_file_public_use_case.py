@@ -8,9 +8,8 @@ from bson import ObjectId
 from application.use_cases.base_use_case import BaseUseCase
 from dtos.response.file_public_response import FilePublicResponseDTO
 from domain.exceptions import BadRequestError, ResourceNotFoundError
-import infrastructure.db.beanie_state as beanie_state
 from infrastructure.core import settings
-from infrastructure.db.beanie_models.file_document import FileDocument
+from domain.repositories.file_repository import IFileRepository
 from infrastructure.db.connection import _build_mongo_client
 
 
@@ -23,8 +22,9 @@ class GetFilePublicUseCase(BaseUseCase[str, FilePublicResponseDTO]):
     - Normaliza campos y determina type_file (image|pdf|document).
     """
 
-    def __init__(self) -> None:
+    def __init__(self, repo: IFileRepository) -> None:
         super().__init__()
+        self.repo = repo
         self._client = _build_mongo_client()
         self._db = self._client[settings.database_settings.mongo_db_name]
         self._bucket = None
@@ -40,14 +40,22 @@ class GetFilePublicUseCase(BaseUseCase[str, FilePublicResponseDTO]):
 
     async def execute(self, file_id: str) -> FilePublicResponseDTO:  # type: ignore[override]
         oid = self._parse_id(file_id)
-        # Intento con Beanie
-        if beanie_state.beanie_initialized:
-            try:
-                doc = await FileDocument.find_one({"file_id": oid})
-                if doc:
-                    return self._from_beanie(doc)
-            except Exception:
-                pass  # fallback a GridFS
+        # Intento con repositorio (metadata persistida)
+        try:
+            entity = await self.repo.get_by_id(file_id)
+            if entity:
+                return FilePublicResponseDTO(
+                    id=entity.file_id,
+                    url=entity.url or f"{settings.app_settings.base_url}/files/{entity.file_id}",
+                    filename=entity.original_filename or entity.filename,
+                    content_type=entity.content_type,
+                    type_file=entity.type_file,
+                    converted=entity.converted,
+                    source_extension=entity.source_extension,
+                    extracted_available=bool(entity.extracted_text),
+                )
+        except Exception:
+            pass  # fallback a GridFS
         # Fallback GridFS
         return await self._from_gridfs(file_id, oid)
 
@@ -58,17 +66,7 @@ class GetFilePublicUseCase(BaseUseCase[str, FilePublicResponseDTO]):
         except Exception as e:
             raise BadRequestError("file_id inválido") from e
 
-    def _from_beanie(self, doc: FileDocument) -> FilePublicResponseDTO:
-        return FilePublicResponseDTO(
-            id=str(doc.file_id),
-            url=doc.url or f"{settings.app_settings.base_url}/files/{doc.file_id}",
-            filename=doc.original_filename or doc.filename,
-            content_type=doc.content_type,
-            type_file=doc.type_file,
-            converted=getattr(doc, "converted", False),
-            source_extension=getattr(doc, "source_extension", None),
-            extracted_available=bool(getattr(doc, "extracted_text", None)),
-        )
+    # _from_beanie removed (now handled via repository entity)
 
     async def _from_gridfs(self, file_id: str, oid: ObjectId) -> FilePublicResponseDTO:
         try:

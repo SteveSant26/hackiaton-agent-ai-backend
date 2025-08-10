@@ -5,21 +5,26 @@ from application.use_cases.files.get_file_meta_use_case import GetFileMetaUseCas
 from application.use_cases.files.get_file_public_use_case import GetFilePublicUseCase
 from application.use_cases.files.list_files_use_case import ListFilesUseCase
 from application.use_cases.files.upload_file_use_case import UploadFileUseCase
+from infrastructure.repositories.file_repository_impl import FileRepositoryImpl
 from infrastructure.dependencies.services.file_upload_service import (
     get_file_upload_service,
 )
 
 
-def get_list_files_use_case() -> ListFilesUseCase:
-    return ListFilesUseCase()
+def get_file_repository() -> FileRepositoryImpl:
+    return FileRepositoryImpl()
 
 
-def get_file_meta_use_case() -> GetFileMetaUseCase:
-    return GetFileMetaUseCase()
+def get_list_files_use_case(repo: FileRepositoryImpl = Depends(get_file_repository)) -> ListFilesUseCase:
+    return ListFilesUseCase(repo)
 
 
-def get_file_public_use_case() -> GetFilePublicUseCase:
-    return GetFilePublicUseCase()
+def get_file_meta_use_case(repo: FileRepositoryImpl = Depends(get_file_repository)) -> GetFileMetaUseCase:
+    return GetFileMetaUseCase(repo)
+
+
+def get_file_public_use_case(repo: FileRepositoryImpl = Depends(get_file_repository)) -> GetFilePublicUseCase:
+    return GetFilePublicUseCase(repo)
 
 
 def get_upload_file_use_case(
@@ -29,6 +34,7 @@ def get_upload_file_use_case(
 
 
 __all__ = [
+    "get_file_repository",
     "get_list_files_use_case",
     "get_file_meta_use_case",
     "get_file_public_use_case",
