@@ -9,9 +9,8 @@ import infrastructure.db.beanie_state as beanie_state
 from application.common.base_filter import BaseFilterParams
 from application.common.pagination import PaginationParams
 from application.common.sort import SortParams
-from application.mappers.persistence.user_persistence_mapper import (
-    UserPersistenceMapper,
-)
+from application.mappers.persistence.user_persistence_mapper import \
+    UserPersistenceMapper
 from application.mixins.logging_mixin import LoggingMixin
 from domain.entities import UserEntity
 from domain.exceptions import DomainException

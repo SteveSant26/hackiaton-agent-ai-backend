@@ -1,2 +1,2 @@
-from .financial_risk_prompt import SYSTEM_PROMPT
 from .agent_persona_propmt import DEFAULT_AGENT_PERSONA
+from .financial_risk_prompt import SYSTEM_PROMPT

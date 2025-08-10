@@ -15,8 +15,8 @@ from typing import List, Optional
 from domain.entities.agent.agent_message import AgentMessageEntity
 
 try:
-    from langchain_openai import ChatOpenAI  # type: ignore
     from langchain_core.messages import HumanMessage  # type: ignore
+    from langchain_openai import ChatOpenAI  # type: ignore
 except Exception:  # pragma: no cover
     ChatOpenAI = None  # type: ignore
     HumanMessage = None  # type: ignore

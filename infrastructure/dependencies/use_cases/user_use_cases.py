@@ -1,12 +1,9 @@
 from fastapi import Depends
 
-from application.mixins.dto_mapper_mixin import EntityToDTOMapper, BidirectionalMapper
-from application.use_cases.user import (
-    GetAllUsersUseCase,
-    GetUserByIdUseCase,
-    UpdateUserUseCase,
-    DeleteUserUseCase,
-)
+from application.mixins.dto_mapper_mixin import (BidirectionalMapper,
+                                                 EntityToDTOMapper)
+from application.use_cases.user import (DeleteUserUseCase, GetAllUsersUseCase,
+                                        GetUserByIdUseCase, UpdateUserUseCase)
 from domain.repositories import IUserRepository
 
 from ..mappers import get_user_bidireccional_mapper

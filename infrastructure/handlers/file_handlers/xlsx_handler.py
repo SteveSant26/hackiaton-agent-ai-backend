@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from typing import Any, List
+
 from application.common.text_utils import truncate_snippet
 from domain.interfaces.file_handler import IFileHandler
 
@@ -36,9 +37,9 @@ class XlsxFileHandler(IFileHandler):
 
     def _extract_xlsx_text(self, data: bytes) -> str:
         try:
+            import xml.etree.ElementTree as ET
             import zipfile
             from io import BytesIO
-            import xml.etree.ElementTree as ET
 
             bio = BytesIO(data)
             with zipfile.ZipFile(bio) as z:

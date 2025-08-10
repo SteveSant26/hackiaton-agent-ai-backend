@@ -3,7 +3,7 @@ from __future__ import annotations
 import base64
 import datetime
 import io
-from typing import Any, Dict, List, Tuple, Optional
+from typing import Any, Dict, List, Optional, Tuple
 
 from application.common.text_utils import truncate_snippet
 from domain.interfaces.file_handler import IFileHandler

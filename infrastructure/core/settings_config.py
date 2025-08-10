@@ -1,10 +1,5 @@
-from .specific_settings import (
-    AgentSettings,
-    AppSettings,
-    DatabaseSettings,
-    JWTSettings,
-    StorageSettings,
-)
+from .specific_settings import (AgentSettings, AppSettings, DatabaseSettings,
+                                JWTSettings, StorageSettings)
 
 
 class Settings:

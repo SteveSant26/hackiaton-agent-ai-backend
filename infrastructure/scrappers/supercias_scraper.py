@@ -24,7 +24,6 @@ from bs4 import BeautifulSoup  # type: ignore
 from application.mixins.logging_mixin import LoggingMixin
 from domain.interfaces.company_scrapper import ICompanyDataSource
 
-
 RUC_REGEX = re.compile(r"^\d{13}$")
 
 

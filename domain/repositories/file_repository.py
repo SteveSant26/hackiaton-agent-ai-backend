@@ -1,9 +1,10 @@
 from __future__ import annotations
+
 from abc import ABC, abstractmethod
 from typing import List, Optional, Tuple
 
-from domain.entities.file_entity import FileEntity
 from application.common import PaginationParams, SortParams
+from domain.entities.file_entity import FileEntity
 
 
 class IFileRepository(ABC):

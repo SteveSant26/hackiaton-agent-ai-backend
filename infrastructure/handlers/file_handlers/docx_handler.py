@@ -1,8 +1,9 @@
 from __future__ import annotations
 
 from typing import Any, List
-from domain.interfaces.file_handler import IFileHandler
+
 from application.common.text_utils import truncate_snippet
+from domain.interfaces.file_handler import IFileHandler
 
 
 class DocxFileHandler(IFileHandler):

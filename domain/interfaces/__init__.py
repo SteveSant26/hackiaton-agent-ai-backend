@@ -5,9 +5,8 @@ from .file import IFile
 from .password_hasher import IPasswordHasher
 from .persistence_mapper import IPersistenceMapper
 from .token_provider import ITokenProvider
-from .vector_store import IVectorStore
 from .vector_augmentation_service import IVectorAugmentationService
-
+from .vector_store import IVectorStore
 
 __all__ = [
     "IPasswordHasher",

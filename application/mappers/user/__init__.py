@@ -1,5 +1,2 @@
-from .user_mapper import (
-    UserBidirectionalMapper,
-    UserDTOToEntityMapper,
-    UserEntityToDTOMapper,
-)
+from .user_mapper import (UserBidirectionalMapper, UserDTOToEntityMapper,
+                          UserEntityToDTOMapper)

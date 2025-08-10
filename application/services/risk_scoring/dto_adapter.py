@@ -5,7 +5,8 @@ from __future__ import annotations
 
 from typing import Any, Dict
 
-from dtos.request.risk.risk_scoring_structured import RiskScoringStructuredRequest
+from dtos.request.risk.risk_scoring_structured import \
+    RiskScoringStructuredRequest
 
 
 def structured_request_to_payload(req: RiskScoringStructuredRequest) -> Dict[str, Any]:

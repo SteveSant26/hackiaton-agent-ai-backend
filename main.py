@@ -1,5 +1,6 @@
-import uvicorn
 from pathlib import Path
+
+import uvicorn
 
 from app_setup import AppConfigurator
 

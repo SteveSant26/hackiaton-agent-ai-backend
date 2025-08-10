@@ -6,8 +6,6 @@ import tempfile
 from pathlib import Path
 
 from domain.exceptions.base import DocumentConversionError
-
-
 from domain.interfaces.document_converter import IDocumentConverter
 
 

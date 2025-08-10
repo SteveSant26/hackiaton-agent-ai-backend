@@ -6,8 +6,10 @@ from beanie import init_beanie
 from motor.motor_asyncio import AsyncIOMotorClient
 
 from infrastructure.core import settings
-from infrastructure.db.beanie_models.agent_message_document import AgentMessageDocument
-from infrastructure.db.beanie_models.agent_session_document import AgentSessionDocument
+from infrastructure.db.beanie_models.agent_message_document import \
+    AgentMessageDocument
+from infrastructure.db.beanie_models.agent_session_document import \
+    AgentSessionDocument
 
 from .beanie_models import AppInfoDocument, FileDocument, UserDocument
 from .connection import _build_mongo_client

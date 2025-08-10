@@ -1,16 +1,16 @@
 from fastapi import Depends
 
 from application.mixins.dto_mapper_mixin import EntityToDTOMapper
-from application.use_cases.company.get_companies_paginated import (
-    GetCompaniesPaginatedUseCase,
-)
-from application.use_cases.company.get_company_by_ruc import GetCompanyByRucUseCase
-from infrastructure.scrappers.supercias_playwright_scraper import SuperciasScraper
+from application.use_cases.company.get_companies_paginated import \
+    GetCompaniesPaginatedUseCase
+from application.use_cases.company.get_company_by_ruc import \
+    GetCompanyByRucUseCase
 from domain.repositories.company_repository import ICompanyRepository
 from infrastructure.dependencies.mappers import get_company_mapper
-from infrastructure.dependencies.repositories.database_repos import (
-    get_company_repository,
-)
+from infrastructure.dependencies.repositories.database_repos import \
+    get_company_repository
+from infrastructure.scrappers.supercias_playwright_scraper import \
+    SuperciasScraper
 from infrastructure.scrappers.supercias_scraper import SuperciasHttpScraper
 
 
@@ -41,10 +41,11 @@ def get_company_by_ruc_use_case(
     http_scraper = SuperciasHttpScraper()
     playwright_scraper = SuperciasScraper()  # usa cache interna data/supercias_results
 
-    from domain.interfaces.company_scrapper import ICompanyDataSource
-    from pathlib import Path
     import json
     from datetime import datetime, timezone
+    from pathlib import Path
+
+    from domain.interfaces.company_scrapper import ICompanyDataSource
 
     class FallbackCompanyDataSource(ICompanyDataSource):  # type: ignore
         CACHE_DIR = Path("data/supercias_results")

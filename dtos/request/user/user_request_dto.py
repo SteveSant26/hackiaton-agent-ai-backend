@@ -3,13 +3,9 @@ from typing import Optional
 from pydantic import BaseModel, EmailStr, Field, field_validator
 
 from domain.enums.user_roles import UserRole
-from dtos.common.constants import (
-    EXAMPLE_CONFIRM_PSW,
-    EXAMPLE_EMAIL,
-    EXAMPLE_PSW,
-    EXAMPLE_USER_ROLE,
-    EXAMPLE_USERNAME,
-)
+from dtos.common.constants import (EXAMPLE_CONFIRM_PSW, EXAMPLE_EMAIL,
+                                   EXAMPLE_PSW, EXAMPLE_USER_ROLE,
+                                   EXAMPLE_USERNAME)
 
 
 class UserRegistrationRequestDTO(BaseModel):

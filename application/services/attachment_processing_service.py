@@ -6,21 +6,18 @@ from typing import Any, Dict, List, Tuple
 from bson import ObjectId
 from motor.motor_asyncio import AsyncIOMotorGridFSBucket
 
-from domain.interfaces.attachment_processing_service import IAttachmentProcessingService
+import infrastructure.db.beanie_state as beanie_state
+from domain.interfaces.attachment_processing_service import \
+    IAttachmentProcessingService
+from domain.interfaces.file_handler import IFileHandler
 from infrastructure.core.settings_config import settings
 from infrastructure.db.beanie_models.file_document import FileDocument
 from infrastructure.db.connection import _build_mongo_client
-import infrastructure.db.beanie_state as beanie_state
-
-from domain.interfaces.file_handler import IFileHandler
-from infrastructure.handlers.file_handlers import (
-    PDFHandler,
-    ImageFileHandler,
-    DocxFileHandler,
-    PptxFileHandler,
-    XlsxFileHandler,
-    BinaryFallbackHandler,
-)
+from infrastructure.handlers.file_handlers import (BinaryFallbackHandler,
+                                                   DocxFileHandler,
+                                                   ImageFileHandler,
+                                                   PDFHandler, PptxFileHandler,
+                                                   XlsxFileHandler)
 
 
 class AttachmentProcessingService(IAttachmentProcessingService):

@@ -12,9 +12,11 @@ import time
 from dataclasses import dataclass
 from typing import Any, Dict, List, Optional, Tuple
 
-from application.services.risk_scoring.dto_adapter import structured_request_to_payload
+from application.services.risk_scoring.dto_adapter import \
+    structured_request_to_payload
 from domain.interfaces.risk_scoring_service import IRiskScoringService
-from dtos.request.risk.risk_scoring_structured import RiskScoringStructuredRequest
+from dtos.request.risk.risk_scoring_structured import \
+    RiskScoringStructuredRequest
 
 # Default weighting matrix (sum must be 1.0). Can be overridden at runtime
 DEFAULT_WEIGHTS: Dict[str, float] = {

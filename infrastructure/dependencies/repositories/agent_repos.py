@@ -1,7 +1,8 @@
 from fastapi import Depends
 
 from domain.repositories.agent_repository import IAgentRepository
-from infrastructure.db.repositories.agent_repository import BeanieAgentRepository
+from infrastructure.db.repositories.agent_repository import \
+    BeanieAgentRepository
 
 # Simple singleton-style repo instance (could be replaced by provider/factory if needed)
 _repo_instance: IAgentRepository | None = None

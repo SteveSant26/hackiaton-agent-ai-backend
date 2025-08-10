@@ -1,8 +1,8 @@
 from __future__ import annotations
 
 import asyncio
-import uuid
 import hashlib
+import uuid
 from io import BytesIO
 from pathlib import Path
 from typing import Literal, Optional, Tuple
@@ -11,34 +11,27 @@ from beanie import PydanticObjectId
 from bson import ObjectId
 from motor.motor_asyncio import AsyncIOMotorGridFSBucket
 
+from application.mappers.persistence.file_persistence_mapper import \
+    FilePersistenceMapper
 from application.mixins.logging_mixin import LoggingMixin
 from application.use_cases.base_use_case import BaseUseCase
+from domain.entities.file_entity import FileEntity
 from domain.interfaces import IFile
 from domain.interfaces.document_converter import IDocumentConverter
+from domain.repositories.file_repository import IFileRepository
 from dtos.response.user.user_response import UserBaseResponseDTO
 from infrastructure.core import settings
 from infrastructure.db.beanie_models.file_document import FileDocument
-from domain.repositories.file_repository import IFileRepository
-from domain.entities.file_entity import FileEntity
-from application.mappers.persistence.file_persistence_mapper import (
-    FilePersistenceMapper,
-)
 from infrastructure.db.connection import _build_mongo_client
 
-from .document_conversion_service import (
-    DocumentConversionError,
-    DocumentConversionService,
-)
-
-from .files_types import (
-    OFFICE_CONVERTIBLE_EXTENSIONS,
-    LOCAL_ALLOWED_EXTENSIONS,
-    CONTENT_TYPES,
-    APPLICATION_PDF,
-)
+from .document_conversion_service import (DocumentConversionError,
+                                          DocumentConversionService)
+from .files_types import (APPLICATION_PDF, CONTENT_TYPES,
+                          LOCAL_ALLOWED_EXTENSIONS,
+                          OFFICE_CONVERTIBLE_EXTENSIONS)
 
 try:  # Pillow is optional but listed in requirements
-    from PIL import Image, ExifTags  # type: ignore
+    from PIL import ExifTags, Image  # type: ignore
 except Exception:  # pragma: no cover
     Image = None  # type: ignore
     ExifTags = None  # type: ignore

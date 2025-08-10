@@ -1,19 +1,18 @@
 from fastapi import Depends
 
+from application.use_cases.agent import (ClearAgentSessionUseCase,
+                                         DeleteAgentSessionUseCase,
+                                         ListAgentMessagesUseCase,
+                                         ListAgentSessionsUseCase,
+                                         SendAgentMessageUseCase,
+                                         UpdateAgentSessionUseCase)
+from application.use_cases.company.get_company_by_ruc import \
+    GetCompanyByRucUseCase
 from domain.repositories.agent_repository import IAgentRepository
-from infrastructure.dependencies.repositories.agent_repos import get_agent_repository
-from application.use_cases.agent import (
-    SendAgentMessageUseCase,
-    ListAgentSessionsUseCase,
-    ListAgentMessagesUseCase,
-    DeleteAgentSessionUseCase,
-    ClearAgentSessionUseCase,
-    UpdateAgentSessionUseCase,
-)
-from infrastructure.dependencies.use_cases.company_use_cases import (
-    get_company_by_ruc_use_case,
-)
-from application.use_cases.company.get_company_by_ruc import GetCompanyByRucUseCase
+from infrastructure.dependencies.repositories.agent_repos import \
+    get_agent_repository
+from infrastructure.dependencies.use_cases.company_use_cases import \
+    get_company_by_ruc_use_case
 
 
 def get_send_agent_message_use_case(

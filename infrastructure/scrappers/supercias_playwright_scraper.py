@@ -22,14 +22,9 @@ from playwright.async_api import async_playwright
 from application.mixins.logging_mixin import LoggingMixin
 from domain.interfaces.company_scrapper import ICompanyDataSource
 
-from .supercias import (
-    SUPERCIAS_SELECTORS,
-    CaptchaSolver,
-    SuperciasScraperConfig,
-    none_if_no_aplica,
-    normalize_date,
-    yn_to_bool,
-)
+from .supercias import (SUPERCIAS_SELECTORS, CaptchaSolver,
+                        SuperciasScraperConfig, none_if_no_aplica,
+                        normalize_date, yn_to_bool)
 
 
 class SuperciasScraper(ICompanyDataSource, LoggingMixin):

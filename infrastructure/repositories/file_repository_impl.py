@@ -1,14 +1,15 @@
 from __future__ import annotations
+
 from typing import List, Optional, Tuple
 
 from beanie import PydanticObjectId
+
+from application.common import PaginationParams, SortParams
+from application.mappers.persistence.file_persistence_mapper import \
+    FilePersistenceMapper
 from domain.entities.file_entity import FileEntity
 from domain.repositories.file_repository import IFileRepository
-from application.common import PaginationParams, SortParams
 from infrastructure.db.beanie_models.file_document import FileDocument
-from application.mappers.persistence.file_persistence_mapper import (
-    FilePersistenceMapper,
-)
 
 
 class FileRepositoryImpl(IFileRepository):
@@ -55,9 +56,8 @@ class FileRepositoryImpl(IFileRepository):
         if sort_params and sort_params.sort_by:
             sort_field = sort_params.sort_by
             # Beanie expects ('field', 1 | -1) inside list for multiple or tuple for single with proper SortDirection
-            from beanie.odm.enums import (
-                SortDirection,
-            )  # lazy import to avoid top-level dependency
+            from beanie.odm.enums import \
+                SortDirection  # lazy import to avoid top-level dependency
 
             direction: SortDirection = (
                 -1 if (sort_params.sort_order or "desc") == "desc" else 1  # type: ignore[assignment]

@@ -7,16 +7,16 @@ from typing import List
 
 import infrastructure.db.beanie_state as beanie_state
 from application.mappers.persistence.agent_persistence_mapper import (
-    AgentMessagePersistenceMapper,
-    AgentSessionPersistenceMapper,
-)
+    AgentMessagePersistenceMapper, AgentSessionPersistenceMapper)
 from domain.entities.agent.agent_message import AgentMessageEntity
 from domain.entities.agent.agent_session import AgentSessionEntity
 from domain.exceptions import DomainException
 from domain.repositories.agent_repository import IAgentRepository
-from infrastructure.db.beanie_models.agent_message_document import AgentMessageDocument
-from infrastructure.db.beanie_models.agent_session_document import AgentSessionDocument
 from infrastructure.core.settings_config import settings
+from infrastructure.db.beanie_models.agent_message_document import \
+    AgentMessageDocument
+from infrastructure.db.beanie_models.agent_session_document import \
+    AgentSessionDocument
 
 DB_NOT_INITIALIZED_MSG = "Database not initialized"
 
@@ -97,10 +97,9 @@ class BeanieAgentRepository(IAgentRepository):
             session_doc.updated_at = datetime.datetime.now(datetime.timezone.utc)
             # Intentar generar título si aún no existe
             if not session_doc.title:
+                from application.use_cases.agent.components.title_generator import \
+                    maybe_generate_title
                 from infrastructure.core.settings_config import settings
-                from application.use_cases.agent.components.title_generator import (
-                    maybe_generate_title,
-                )
 
                 # Recuperar pequeño historial para título (mensajes más antiguos primero)
                 msgs = (

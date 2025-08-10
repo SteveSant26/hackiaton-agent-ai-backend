@@ -1,10 +1,11 @@
 from __future__ import annotations
 
-from typing import Optional, List
+from typing import List, Optional
 
-from domain.interfaces.vector_augmentation_service import IVectorAugmentationService
-from infrastructure.vectorstore.vector_store_service import VectorStoreService
+from domain.interfaces.vector_augmentation_service import \
+    IVectorAugmentationService
 from infrastructure.core.settings_config import settings
+from infrastructure.vectorstore.vector_store_service import VectorStoreService
 
 
 class VectorAugmentationService(IVectorAugmentationService):

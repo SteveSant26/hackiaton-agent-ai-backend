@@ -1,11 +1,7 @@
 from pydantic import BaseModel, Field
 
-from dtos.common.constants import (
-    EXAMPLE_CREATED_AT,
-    EXAMPLE_EMAIL,
-    EXAMPLE_TOKEN,
-    EXAMPLE_USER_ID,
-)
+from dtos.common.constants import (EXAMPLE_CREATED_AT, EXAMPLE_EMAIL,
+                                   EXAMPLE_TOKEN, EXAMPLE_USER_ID)
 
 from ..user.user_response import UserBaseResponseDTO
 

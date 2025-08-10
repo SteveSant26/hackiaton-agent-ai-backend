@@ -1,9 +1,7 @@
 from application.mixins.dto_mapper_mixin import EntityToDTOMapper
 from domain.entities.company import CompanyEntity
 from dtos.response.company.company_response_dto import (
-    CompanyAdditionalInfoDTO,
-    CompanyResponseDTO,
-)
+    CompanyAdditionalInfoDTO, CompanyResponseDTO)
 
 
 class CompanyEntityToDTOMapper(EntityToDTOMapper[CompanyEntity, CompanyResponseDTO]):

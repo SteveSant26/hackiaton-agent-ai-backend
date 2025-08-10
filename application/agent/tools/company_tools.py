@@ -1,11 +1,13 @@
 from __future__ import annotations
 
 from typing import Any
+
 from langchain.tools import StructuredTool
-from application.use_cases.company.get_company_by_ruc import GetCompanyByRucUseCase
-from dtos.request.company.get_company_by_ruc_request import (
-    GetCompanyByRucRequest as GetCompanyProfileInput,
-)
+
+from application.use_cases.company.get_company_by_ruc import \
+    GetCompanyByRucUseCase
+from dtos.request.company.get_company_by_ruc_request import \
+    GetCompanyByRucRequest as GetCompanyProfileInput
 
 
 def build_company_profile_tool(use_case: GetCompanyByRucUseCase) -> StructuredTool:

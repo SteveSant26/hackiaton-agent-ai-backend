@@ -1,39 +1,39 @@
 from __future__ import annotations
 
 import datetime
+import re
 import uuid
 from typing import Any, Dict, List, Optional, Tuple
-import re
 
 from beanie import PydanticObjectId
 from bson import ObjectId
-from application.use_cases.base_use_case import BaseUseCase
-from dtos.request.agent.send_message_request import SendMessageRequestDTO
-from infrastructure.core.settings_config import settings
-from infrastructure.db.beanie_models.file_document import FileDocument
+from langchain_core.messages import (AIMessage, HumanMessage, SystemMessage,
+                                     ToolMessage)
+from langchain_openai import ChatOpenAI  # type: ignore
 
-from langchain_core.messages import HumanMessage, ToolMessage, AIMessage, SystemMessage
+from application.agent.tools import build_company_profile_tool
+from application.services.attachment_processing_service import \
+    AttachmentProcessingService
+from application.services.risk_scoring_service import RiskScoringService
+from application.services.vector_augmentation_service import \
+    VectorAugmentationService
+from application.use_cases.base_use_case import BaseUseCase
+from application.use_cases.company.get_company_by_ruc import \
+    GetCompanyByRucUseCase
 from domain.entities.agent.agent_message import AgentMessageEntity
 from domain.entities.agent.agent_session import AgentSessionEntity
 from domain.enums.conversation_roles import ConversationRole
 from domain.exceptions import DomainException
 from domain.repositories.agent_repository import IAgentRepository
-from application.services.attachment_processing_service import (
-    AttachmentProcessingService,
-)
-from application.services.vector_augmentation_service import VectorAugmentationService
-from dtos.response.agent.message_models import (
-    SendMessageResponseDTO,
-    AgentMessageDTO,
-)
+from dtos.request.agent.send_message_request import SendMessageRequestDTO
+from dtos.response.agent.message_models import (AgentMessageDTO,
+                                                SendMessageResponseDTO)
+from infrastructure.core.settings_config import settings
+from infrastructure.db.beanie_models.file_document import FileDocument
+
 from .components.persona_summary import resolve_persona_and_summary
 from .components.prompt_builder import build_llm_parts
 from .components.summary_updater import maybe_update_summary
-from application.agent.tools import build_company_profile_tool
-from application.use_cases.company.get_company_by_ruc import GetCompanyByRucUseCase
-from application.services.risk_scoring_service import RiskScoringService
-
-from langchain_openai import ChatOpenAI  # type: ignore
 
 
 # imported from common.text_utils

@@ -1,42 +1,28 @@
 from __future__ import annotations
 
-from fastapi import APIRouter, Depends, File, Form, UploadFile, Request, HTTPException
+from bson import ObjectId
+from fastapi import (APIRouter, Depends, File, Form, HTTPException, Request,
+                     UploadFile)
 from fastapi.responses import StreamingResponse
 
-from application.use_cases.files import (
-    GetFileMetaUseCase,
-    ListFilesUseCase,
-    UploadFileUseCase,
-    GetFilePublicUseCase,
-)
-from dtos.response import FilePublicResponseDTO, FileMetaResponseDTO
-from dtos.common import PaginatedResponseDTO
-
-
-from dtos.response.user.user_response import UserBaseResponseDTO
-from infrastructure.dependencies.use_cases.auth_use_cases import (
-    get_current_user_from_request_use_case,
-)
-from infrastructure.dependencies.use_cases.file_use_cases import (
-    get_list_files_use_case,
-    get_file_meta_use_case,
-    get_upload_file_use_case,
-)
-from infrastructure.logging import get_logger
-from api.http.common import (
-    PaginationParams,
-    SortParams,
-    get_pagination_params,
-    get_sort_params,
-)
+from api.http.common import (PaginationParams, SortParams,
+                             get_pagination_params, get_sort_params)
+from api.http.common.filters.specific_filters import (FileFilterParams,
+                                                      get_file_filter_params)
 from api.http.common.response_utils import create_paginated_response
-from api.http.common.filters.specific_filters import (
-    FileFilterParams,
-    get_file_filter_params,
-)
+from application.use_cases.files import (GetFileMetaUseCase,
+                                         GetFilePublicUseCase,
+                                         ListFilesUseCase, UploadFileUseCase)
+from dtos.common import PaginatedResponseDTO
+from dtos.response import FileMetaResponseDTO, FilePublicResponseDTO
+from dtos.response.user.user_response import UserBaseResponseDTO
 from infrastructure.core import settings
 from infrastructure.db.connection import _build_mongo_client
-from bson import ObjectId
+from infrastructure.dependencies.use_cases.auth_use_cases import \
+    get_current_user_from_request_use_case
+from infrastructure.dependencies.use_cases.file_use_cases import (
+    get_file_meta_use_case, get_list_files_use_case, get_upload_file_use_case)
+from infrastructure.logging import get_logger
 
 logger = get_logger("routes.file")
 file_router = APIRouter(prefix="/files", tags=["files"])

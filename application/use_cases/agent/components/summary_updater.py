@@ -1,7 +1,10 @@
 from __future__ import annotations
+
 import datetime
 from typing import List
+
 from langchain_core.messages import HumanMessage
+
 from domain.entities.agent.agent_message import AgentMessageEntity
 
 try:
@@ -45,9 +48,8 @@ async def maybe_update_summary(
             : agent_cfg.summary_max_chars
         ]
         try:
-            from infrastructure.db.beanie_models.agent_session_document import (
-                AgentSessionDocument,
-            )
+            from infrastructure.db.beanie_models.agent_session_document import \
+                AgentSessionDocument
 
             session_doc = await AgentSessionDocument.find_one(
                 {"user_id": user_id, "session_id": session.session_id}

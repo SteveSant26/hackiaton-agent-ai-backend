@@ -1,5 +1,7 @@
 from __future__ import annotations
-from typing import List, Dict, Any
+
+from typing import Any, Dict, List
+
 from domain.entities.agent.agent_message import AgentMessageEntity
 
 TRUNCATION_SUFFIX = "\n...[texto recortado]"

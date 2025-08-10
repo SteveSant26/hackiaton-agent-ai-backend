@@ -2,12 +2,13 @@ from __future__ import annotations
 
 import re
 from typing import Any, Callable, List
-from pydantic import BaseModel, Field, field_validator
+
 from langchain.tools import StructuredTool
-from application.use_cases.company.get_company_by_ruc import GetCompanyByRucUseCase
-from dtos.request.company import (
-    GetCompanyByRucRequest,
-)
+from pydantic import BaseModel, Field, field_validator
+
+from application.use_cases.company.get_company_by_ruc import \
+    GetCompanyByRucUseCase
+from dtos.request.company import GetCompanyByRucRequest
 
 
 def build_company_profile_tool(use_case: GetCompanyByRucUseCase) -> StructuredTool:

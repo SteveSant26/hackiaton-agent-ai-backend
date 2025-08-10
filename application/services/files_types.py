@@ -1,6 +1,5 @@
 from typing import Dict
 
-
 OFFICE_CONVERTIBLE_EXTENSIONS = {
     ".doc",
     ".docx",

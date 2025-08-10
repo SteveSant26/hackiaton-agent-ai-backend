@@ -1,8 +1,10 @@
 from fastapi import Depends
 
 from application.mixins.dto_mapper_mixin import EntityToDTOMapper
-from application.use_cases.app_info.get_app_info_use_case import GetAppInfoUseCase
-from application.use_cases.app_info.update_app_info_use_case import UpdateAppInfoUseCase
+from application.use_cases.app_info.get_app_info_use_case import \
+    GetAppInfoUseCase
+from application.use_cases.app_info.update_app_info_use_case import \
+    UpdateAppInfoUseCase
 from domain.repositories.app_info_repository import IAppInfoRepository
 
 from ..mappers import get_app_info_mapper

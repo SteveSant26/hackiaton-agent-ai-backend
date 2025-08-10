@@ -1,17 +1,15 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.middleware.trustedhost import TrustedHostMiddleware
-
-from infrastructure.core.settings_config import AppSettings
-from infrastructure.logging import get_logger
-from infrastructure.middleware import (
-    LoggingMiddleware,
-    SimpleProxyHeadersMiddleware,
-)
-from domain.exceptions import BadRequestError
 from starlette.middleware.base import BaseHTTPMiddleware
 from starlette.requests import Request
 from starlette.responses import Response
+
+from domain.exceptions import BadRequestError
+from infrastructure.core.settings_config import AppSettings
+from infrastructure.logging import get_logger
+from infrastructure.middleware import (LoggingMiddleware,
+                                       SimpleProxyHeadersMiddleware)
 
 
 class ValueErrorToBadRequestMiddleware(BaseHTTPMiddleware):

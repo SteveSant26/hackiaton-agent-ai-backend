@@ -1,10 +1,7 @@
-from infrastructure.handlers.file_handlers import (
-    PDFHandler,
-    ImageFileHandler,
-    DocxFileHandler,
-    PptxFileHandler,
-    XlsxFileHandler,
-)
+from infrastructure.handlers.file_handlers import (DocxFileHandler,
+                                                   ImageFileHandler,
+                                                   PDFHandler, PptxFileHandler,
+                                                   XlsxFileHandler)
 
 
 def get_pdf_handler() -> PDFHandler:
