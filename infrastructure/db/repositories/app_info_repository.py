@@ -2,8 +2,9 @@ from typing import Optional
 
 from beanie.exceptions import CollectionWasNotInitialized
 
-from application.mappers.persistence.app_info_persistence_mapper import \
-    AppInfoPersistenceMapper
+from application.mappers.persistence.app_info_persistence_mapper import (
+    AppInfoPersistenceMapper,
+)
 from application.mixins.logging_mixin import LoggingMixin
 from domain.entities import AppInfoEntity
 from domain.repositories.app_info_repository import IAppInfoRepository

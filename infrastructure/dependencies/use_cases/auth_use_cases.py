@@ -2,19 +2,20 @@ from fastapi import Depends
 from fastapi.security import HTTPAuthorizationCredentials
 
 from application.mixins.dto_mapper_mixin import BidirectionalMapper
-from application.use_cases.auth import (GetCurrentUserUseCase,
-                                        LoginUserUseCase, RegisterUserUseCase)
+from application.use_cases.auth import (
+    GetCurrentUserUseCase,
+    LoginUserUseCase,
+    RegisterUserUseCase,
+)
 from domain.interfaces import BaseAssembler, IPasswordHasher, ITokenProvider
 from domain.repositories import IUserRepository
 from dtos.response.auth.auth_response_dto import LoginResponseDTO
 from dtos.response.user.user_response import UserBaseResponseDTO
-from infrastructure.dependencies.mappers.auth_mappers import \
-    get_login_assembler
+from infrastructure.dependencies.mappers.auth_mappers import get_login_assembler
 
 from ..mappers import get_user_bidireccional_mapper
 from ..repositories import get_user_repository
-from ..services import (get_password_hasher, get_security_scheme,
-                        get_token_provider)
+from ..services import get_password_hasher, get_security_scheme, get_token_provider
 
 security = get_security_scheme()
 

@@ -10,7 +10,9 @@ from langchain_core.messages import ToolMessage
 async def invoke_tools_loop(logger, llm, messages, tool_map: Dict[str, Any]):
     """Ejecuta hasta 2 rondas de tool-calls del LLM y devuelve (texto_final, resultados)."""
     logger.debug(
-        "[invoke_tools_loop] start tools=%s initial_msgs=%s", len(tool_map), len(messages)
+        "[invoke_tools_loop] start tools=%s initial_msgs=%s",
+        len(tool_map),
+        len(messages),
     )
     final_response_text: Optional[str] = None
     collected_tool_results: List[str] = []

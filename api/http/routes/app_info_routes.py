@@ -1,13 +1,13 @@
 from fastapi import APIRouter, Depends
 
-from application.use_cases.app_info.get_app_info_use_case import \
-    GetAppInfoUseCase
-from application.use_cases.app_info.update_app_info_use_case import \
-    UpdateAppInfoUseCase
+from application.use_cases.app_info.get_app_info_use_case import GetAppInfoUseCase
+from application.use_cases.app_info.update_app_info_use_case import UpdateAppInfoUseCase
 from dtos.request.app_info_request import UpdateAppInfoRequestDTO
 from dtos.response.app_info_response import AppInfoResponseDTO
 from infrastructure.dependencies.use_cases.app_info_use_cases import (
-    get_app_info_use_case, get_update_app_info_use_case)
+    get_app_info_use_case,
+    get_update_app_info_use_case,
+)
 from infrastructure.logging import get_logger
 
 logger = get_logger("routes.app_info")

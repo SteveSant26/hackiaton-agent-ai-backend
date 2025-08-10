@@ -2,10 +2,7 @@ from __future__ import annotations
 
 from typing import Any, Dict, Tuple
 
-try:  # Optional import only for type checking / docs
-    from langchain_openai import ChatOpenAI  # type: ignore
-except Exception:  # pragma: no cover
-    ChatOpenAI = Any  # type: ignore
+from langchain_openai import ChatOpenAI  # type: ignore
 
 from application.agent.tools import build_company_profile_tool
 

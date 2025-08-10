@@ -7,6 +7,9 @@ from beanie.odm.enums import (
     SortDirection,
 )
 from application.common import PaginationParams, SortParams
+from application.common.base_filter import (
+    BaseFilterParams,
+)  # placeholder (not used yet)
 from application.mappers.persistence.file_persistence_mapper import (
     FilePersistenceMapper,
 )
@@ -24,15 +27,19 @@ class FileRepositoryImpl(IFileRepository):
         await doc.save()
         return self.mapper.to_entity(doc)
 
-    async def get_by_id(self, file_id: str) -> Optional[FileEntity]:
+    async def get_by_id(self, entity_id: str) -> Optional[FileEntity]:
         doc = await FileDocument.find_one(
-            FileDocument.file_id == PydanticObjectId(file_id)
+            FileDocument.file_id == PydanticObjectId(entity_id)
         )
         return self.mapper.to_entity(doc) if doc else None
 
-    async def delete(self, file_id: str) -> None:
+    # Backwards compatibility alias required by interface
+    async def get_file_by_id(self, entity_id: str) -> Optional[FileEntity]:  # type: ignore[override]
+        return await self.get_by_id(entity_id)
+
+    async def delete(self, entity_id: str) -> None:
         doc = await FileDocument.find_one(
-            FileDocument.file_id == PydanticObjectId(file_id)
+            FileDocument.file_id == PydanticObjectId(entity_id)
         )
         if doc:
             await doc.delete()
@@ -82,6 +89,49 @@ class FileRepositoryImpl(IFileRepository):
             except Exception:  # pragma: no cover - unexpected legacy/dirty doc
                 continue
         return entities, total
+
+    async def get_paginated(
+        self,
+        pagination: PaginationParams,
+        filters: Optional[BaseFilterParams] = None,  # unused for now
+        sort_params: Optional[SortParams] = None,
+    ) -> Tuple[List[FileEntity], int]:  # type: ignore[override]
+        """Generic paginated fetch to satisfy base repository.
+
+        Since we don't have a rich filtering object yet, we delegate to list_files
+        without owner/type filters. Future: apply filters mapping -> query.
+        """
+        return await self.list_files(pagination, sort_params=sort_params)
+
+    async def update(self, entity_id: str, entity: FileEntity) -> FileEntity:  # type: ignore[override]
+        """Update mutable fields of a file metadata document.
+
+        Only updates fields present in FileEntity while preserving created_at.
+        """
+        doc = await FileDocument.find_one(
+            FileDocument.file_id == PydanticObjectId(entity_id)
+        )
+        if not doc:
+            # If not exists create new document using provided entity
+            return await self.save(entity)
+
+        # Update fields (avoid overwriting immutable ids)
+        doc.filename = entity.filename
+        doc.owner_id = PydanticObjectId(entity.owner_id)  # type: ignore[arg-type]
+        doc.session_id = entity.session_id  # type: ignore[assignment]
+        doc.original_filename = entity.original_filename
+        doc.url = entity.url
+        doc.content_type = entity.content_type
+        doc.type_file = entity.type_file  # type: ignore[assignment]
+        doc.subfolder = entity.subfolder
+        doc.size = entity.size
+        doc.bucket = entity.bucket
+        doc.source_extension = entity.source_extension
+        doc.converted = entity.converted
+        doc.extracted_text = entity.extracted_text
+        doc.extracted_at = entity.extracted_at
+        await doc.save()
+        return self.mapper.to_entity(doc)
 
     async def list_by_ids(self, owner_id: str, file_ids: List[str]) -> List[FileEntity]:
         if not file_ids:

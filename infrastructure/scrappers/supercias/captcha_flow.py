@@ -10,7 +10,9 @@ if TYPE_CHECKING:  # pragma: no cover
     from .supercias_playwright_scraper import SuperciasPlaywrightScraper
 
 
-async def solve_and_submit_with_retries(scraper: "SuperciasPlaywrightScraper", page: "Page") -> bool:
+async def solve_and_submit_with_retries(
+    scraper: "SuperciasPlaywrightScraper", page: "Page"
+) -> bool:
     logger = scraper.logger
     selectors = scraper.SELECTORS
     logger.debug(
@@ -35,13 +37,17 @@ async def solve_and_submit_with_retries(scraper: "SuperciasPlaywrightScraper", p
         if state.get("ok"):
             logger.info("Submit exitoso, redirigido a información de compañía.")
             return True
-        logger.info(f"Intento {attempt}: submit no exitoso. hasMsg={state.get('hasMsg')}")
+        logger.info(
+            f"Intento {attempt}: submit no exitoso. hasMsg={state.get('hasMsg')}"
+        )
         await maybe_wait_captcha_refresh(scraper, page, state)
     logger.warning("[supercias_pw:captcha] Fallaron todos los intentos de captcha")
     return False
 
 
-async def click_consult_button(scraper: "SuperciasPlaywrightScraper", page: "Page") -> None:
+async def click_consult_button(
+    scraper: "SuperciasPlaywrightScraper", page: "Page"
+) -> None:
     logger = scraper.logger
     logger.debug("[supercias_pw:form] Click en botón Consultar...")
     btn = page.locator(scraper.SELECTORS["consult_buttons"])
@@ -53,7 +59,9 @@ async def click_consult_button(scraper: "SuperciasPlaywrightScraper", page: "Pag
         timeout=15000,
     )
     try:
-        await page.evaluate("el => { el.scrollIntoView({block:'center'}); el.click(); }", el)
+        await page.evaluate(
+            "el => { el.scrollIntoView({block:'center'}); el.click(); }", el
+        )
         logger.debug("[supercias_pw:form] Click principal ejecutado")
     except Exception:
         try:
@@ -63,7 +71,9 @@ async def click_consult_button(scraper: "SuperciasPlaywrightScraper", page: "Pag
             logger.warning(f"Fallo al intentar click del botón: {e}")
 
 
-async def handle_processing_overlay(scraper: "SuperciasPlaywrightScraper", page: "Page") -> None:
+async def handle_processing_overlay(
+    scraper: "SuperciasPlaywrightScraper", page: "Page"
+) -> None:
     overlay_selector = scraper.SELECTORS["overlay_mask"]
     logger = scraper.logger
     try:
@@ -74,12 +84,16 @@ async def handle_processing_overlay(scraper: "SuperciasPlaywrightScraper", page:
             await overlay.wait_for(state="detached", timeout=15000)
             logger.debug("[supercias_pw:overlay] Overlay desapareció")
         except PlaywrightTimeoutError:
-            logger.debug("[supercias_pw:overlay] Overlay no se ocultó a tiempo (continuando)")
+            logger.debug(
+                "[supercias_pw:overlay] Overlay no se ocultó a tiempo (continuando)"
+            )
     except PlaywrightTimeoutError:
         logger.debug("[supercias_pw:overlay] Overlay no apareció (ok)")
 
 
-async def maybe_wait_captcha_refresh(scraper: "SuperciasPlaywrightScraper", page: "Page", state: Dict[str, Any]) -> None:
+async def maybe_wait_captcha_refresh(
+    scraper: "SuperciasPlaywrightScraper", page: "Page", state: Dict[str, Any]
+) -> None:
     logger = scraper.logger
     prev_src = state.get("captchaSrc")
     try:
@@ -95,7 +109,9 @@ async def maybe_wait_captcha_refresh(scraper: "SuperciasPlaywrightScraper", page
         logger.debug("[supercias_pw:captcha] Imagen captcha NO refrescó en tiempo")
 
 
-async def ensure_hidden_fields(scraper: "SuperciasPlaywrightScraper", page: "Page") -> None:
+async def ensure_hidden_fields(
+    scraper: "SuperciasPlaywrightScraper", page: "Page"
+) -> None:
     logger = scraper.logger
     logger.debug("[supercias_pw:form] Rellenando campos ocultos...")
     await page.evaluate(

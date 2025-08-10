@@ -1,7 +1,8 @@
 import re
 
-from application.services.risk_analysis_service.risk_analysis_service import \
-    RiskAnalysisService
+from application.services.risk_analysis_service.risk_analysis_service import (
+    RiskAnalysisService,
+)
 from application.use_cases.base_use_case import BaseUseCase
 from domain.interfaces.file_handler import IFileHandler
 from dtos.response.risk_analysis import RiskAnalysisResponse

@@ -1,9 +1,13 @@
 from pydantic import Field
 
 from domain.enums.user_roles import UserRole
-from dtos.common.constants import (EXAMPLE_CREATED_AT, EXAMPLE_EMAIL,
-                                   EXAMPLE_USER_ID, EXAMPLE_USER_ROLE,
-                                   EXAMPLE_USERNAME)
+from dtos.common.constants import (
+    EXAMPLE_CREATED_AT,
+    EXAMPLE_EMAIL,
+    EXAMPLE_USER_ID,
+    EXAMPLE_USER_ROLE,
+    EXAMPLE_USERNAME,
+)
 
 from ..time_stamp_base import TimeStampBase
 

@@ -8,8 +8,7 @@ from starlette.responses import Response
 from domain.exceptions import BadRequestError
 from infrastructure.core.settings_config import AppSettings
 from infrastructure.logging import get_logger
-from infrastructure.middleware import (LoggingMiddleware,
-                                       SimpleProxyHeadersMiddleware)
+from infrastructure.middleware import LoggingMiddleware, SimpleProxyHeadersMiddleware
 
 
 class ValueErrorToBadRequestMiddleware(BaseHTTPMiddleware):

@@ -4,7 +4,7 @@ from infrastructure.handlers.file_handlers import (
     PDFHandler,
     PptxFileHandler,
     XlsxFileHandler,
-    BinaryFallbackHandler
+    BinaryFallbackHandler,
 )
 
 

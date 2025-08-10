@@ -6,8 +6,9 @@ from beanie import PydanticObjectId, SortDirection
 from application.common.base_filter import BaseFilterParams
 from application.common.pagination import PaginationParams
 from application.common.sort import SortParams
-from application.mappers.persistence.company_persistence_mapper import \
-    CompanyPersistenceMapper
+from application.mappers.persistence.company_persistence_mapper import (
+    CompanyPersistenceMapper,
+)
 from domain.entities import CompanyEntity
 from domain.repositories.company_repository import ICompanyRepository
 from infrastructure.db.beanie_models.company_document import CompanyDocument
@@ -109,7 +110,7 @@ class BeanieCompanyRepository(ICompanyRepository):
 
     async def save(self, entity: CompanyEntity) -> CompanyEntity:
         # Upsert por tax_id
-    # Usamos dict query para evitar AttributeError en pydantic v2/Beanie
+        # Usamos dict query para evitar AttributeError en pydantic v2/Beanie
         existing = await CompanyDocument.find_one({"tax_id": entity.tax_id})
         if existing:
             existing.business_name = entity.business_name

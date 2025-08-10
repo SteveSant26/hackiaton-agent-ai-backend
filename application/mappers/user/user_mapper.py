@@ -1,8 +1,10 @@
 from typing import Optional, Union
 
-from application.mixins.dto_mapper_mixin import (BidirectionalMapper,
-                                                 DTOToEntityMapper,
-                                                 EntityToDTOMapper)
+from application.mixins.dto_mapper_mixin import (
+    BidirectionalMapper,
+    DTOToEntityMapper,
+    EntityToDTOMapper,
+)
 from application.mixins.logging_mixin import LoggingMixin
 from domain.entities.user.user import UserEntity
 from domain.enums.user_roles import UserRole

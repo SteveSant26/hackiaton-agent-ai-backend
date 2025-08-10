@@ -15,15 +15,18 @@ from infrastructure.db.repositories.file_repository_impl import FileRepositoryIm
 from infrastructure.dependencies.use_cases.company_use_cases import (
     get_company_by_ruc_use_case,
 )
+from infrastructure.dependencies.use_cases.file_use_cases import get_file_repository
 
 
 def get_send_agent_message_use_case(
     repo: IAgentRepository = Depends(get_agent_repository),
     company_uc: GetCompanyByRucUseCase = Depends(get_company_by_ruc_use_case),
+    file_repository: FileRepositoryImpl = Depends(get_file_repository),
 ) -> SendAgentMessageUseCase:
-    file_repo = FileRepositoryImpl()
     return SendAgentMessageUseCase(
-        repo, file_repo=file_repo, company_profile_uc=company_uc
+        repo,
+        company_profile_uc=company_uc,
+        file_repo=file_repository,
     )
 
 

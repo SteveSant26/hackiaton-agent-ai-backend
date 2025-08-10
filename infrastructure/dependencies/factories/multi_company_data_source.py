@@ -13,7 +13,7 @@ from infrastructure.scrappers.sri.sri_http_client import SRIHTTPClient  # type: 
 class MultiSourceCompanyDataSource(ICompanyDataSource, LoggingMixin):  # type: ignore[misc]
     def __init__(
         self,
-        supercias_scraper: Optional[Any] = None,  # type: ignore[type-arg]
+        supercias_scraper: Optional[SuperciasPlaywrightScraper] = None,
         sri_scraper: Optional[SRIHTTPClient] = None,
         *,
         disable_supercias: bool = False,

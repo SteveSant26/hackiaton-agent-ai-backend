@@ -2,8 +2,7 @@ from __future__ import annotations
 
 from typing import List, Optional
 
-from domain.interfaces.vector_augmentation_service import \
-    IVectorAugmentationService
+from domain.interfaces.vector_augmentation_service import IVectorAugmentationService
 from infrastructure.core.settings_config import settings
 from infrastructure.vectorstore.vector_store_service import VectorStoreService
 
