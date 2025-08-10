@@ -3,15 +3,24 @@ from pathlib import Path
 
 from infrastructure.vectorstore.vector_store_service import VectorStoreService
 
+
 def test_session_isolation_local(tmp_path: Path):
     # Crear store forzando modo local para prueba determinista
     vs = VectorStoreService(persist_path=tmp_path, force_local=True)
-    vs.add_texts([
-        "ventas crecieron 10% trimestre", "flujo de caja positivo sostenido"
-    ], metadatas=[{"session_id": "s1", "file_id": "f1"}, {"session_id": "s1", "file_id": "f2"}])
-    vs.add_texts([
-        "liquidez deteriorada en el último año", "endeudamiento elevado"
-    ], metadatas=[{"session_id": "s2", "file_id": "f3"}, {"session_id": "s2", "file_id": "f4"}])
+    vs.add_texts(
+        ["ventas crecieron 10% trimestre", "flujo de caja positivo sostenido"],
+        metadatas=[
+            {"session_id": "s1", "file_id": "f1"},
+            {"session_id": "s1", "file_id": "f2"},
+        ],
+    )
+    vs.add_texts(
+        ["liquidez deteriorada en el último año", "endeudamiento elevado"],
+        metadatas=[
+            {"session_id": "s2", "file_id": "f3"},
+            {"session_id": "s2", "file_id": "f4"},
+        ],
+    )
 
     # Consulta relacionada a liquidez debería traer resultados de s2 y no de s1
     docs_s2 = vs.similarity_search_by_session("s2", "liquidez")

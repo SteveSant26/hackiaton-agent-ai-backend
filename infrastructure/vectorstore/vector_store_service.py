@@ -96,7 +96,7 @@ class VectorStoreService(IVectorStore):
             meta_rec.update(meta_safe)
             store["metas"].append(meta_rec)
         # Persist all touched sessions
-        touched = { (m or {}).get("session_id") or "__all__" for m in metadatas }
+        touched = {(m or {}).get("session_id") or "__all__" for m in metadatas}
         for sid in touched:
             self._persist_session(sid)
 
@@ -167,9 +167,11 @@ class VectorStoreService(IVectorStore):
         result = []
         for idx, _score in sims[:k]:
             meta = metas[idx]
+
             class _Doc:
                 page_content = meta.get("text", "")
                 metadata = {k: v for k, v in meta.items() if k != "text"}
+
             result.append(_Doc())
         return result
 

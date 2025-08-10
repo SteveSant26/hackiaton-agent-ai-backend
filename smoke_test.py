@@ -12,7 +12,17 @@ def main() -> int:
     checks = []
     try:
         r = client.get("/app-info")
-        checks.append(("GET /app-info", r.status_code, r.json() if r.headers.get("content-type","" ).startswith("application/json") else r.text[:200]))
+        checks.append(
+            (
+                "GET /app-info",
+                r.status_code,
+                (
+                    r.json()
+                    if r.headers.get("content-type", "").startswith("application/json")
+                    else r.text[:200]
+                ),
+            )
+        )
     except Exception as e:
         checks.append(("GET /app-info", "EXC", str(e)))
 

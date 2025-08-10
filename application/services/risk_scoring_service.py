@@ -73,7 +73,7 @@ class RiskScoringService(IRiskScoringService):
     def __init__(
         self,
         weights: Dict[str, float] | None = None,
-    # Removed external enrichment dependencies for simplicity
+        # Removed external enrichment dependencies for simplicity
         impute_missing: bool = True,
         imputation_values: Optional[Dict[str, float]] = None,
         cache_enabled: bool = True,
@@ -82,7 +82,7 @@ class RiskScoringService(IRiskScoringService):
     ):
         self.weights = weights.copy() if weights else DEFAULT_WEIGHTS.copy()
         self._validate_weights()
-    # Enrichment dependencies removed
+        # Enrichment dependencies removed
         self.impute_missing = impute_missing
         self.imputation_values = (
             DEFAULT_IMPUTATION_VALUES.copy()
@@ -148,7 +148,6 @@ class RiskScoringService(IRiskScoringService):
         """
         flat = structured_request_to_payload(structured)
         return self.compute(flat)
-
 
     # Internal helpers -----------------------------------------------------
     def _extract_and_flatten(

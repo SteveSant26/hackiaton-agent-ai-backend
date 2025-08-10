@@ -44,7 +44,15 @@ class RiskScoringStructuredRequest(BaseModel):
     historical_behavior: HistoricalBehavior
     simulations: SimulationInputs
 
-    @field_validator("company", "financial_data", "digital_reputation", "commercial_references", "historical_behavior", "simulations", mode="before")
+    @field_validator(
+        "company",
+        "financial_data",
+        "digital_reputation",
+        "commercial_references",
+        "historical_behavior",
+        "simulations",
+        mode="before",
+    )
     @classmethod
     def _passthrough(cls, v):  # placeholder for future normalization
         return v

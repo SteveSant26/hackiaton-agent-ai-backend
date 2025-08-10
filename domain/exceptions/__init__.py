@@ -3,9 +3,15 @@ Excepciones del dominio - Organizadas por módulos
 """
 
 from .app_info import AppInfoNotFound
+
 # Excepciones de autenticación
-from .auth import (AuthenticationError, ExpiredTokenError,
-                   InsufficientPermissionsError, InvalidTokenError)
+from .auth import (
+    AuthenticationError,
+    ExpiredTokenError,
+    InsufficientPermissionsError,
+    InvalidTokenError,
+)
+
 # Excepciones base
 from .base import (
     BusinessRuleViolationError,
@@ -19,10 +25,16 @@ from .base import (
     UnsupportedMediaTypeError,
     DocumentConversionError,
 )
+
 # Excepciones de usuario
-from .user import (FailedToRetrieveUserError, InsufficientFundsError,
-                   InvalidEmailFormatError, UserAlreadyExistsError,
-                   UserNotFoundError, WeakPasswordError)
+from .user import (
+    FailedToRetrieveUserError,
+    InsufficientFundsError,
+    InvalidEmailFormatError,
+    UserAlreadyExistsError,
+    UserNotFoundError,
+    WeakPasswordError,
+)
 
 __all__ = [
     # Base

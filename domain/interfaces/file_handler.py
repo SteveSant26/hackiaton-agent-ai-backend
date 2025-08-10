@@ -16,7 +16,9 @@ class IFileHandler(ABC):
     """
 
     @abstractmethod
-    def can_handle(self, filename: str, content_type: str) -> bool:  # pragma: no cover - interface
+    def can_handle(
+        self, filename: str, content_type: str
+    ) -> bool:  # pragma: no cover - interface
         raise NotImplementedError
 
     @abstractmethod
@@ -26,7 +28,9 @@ class IFileHandler(ABC):
         filename: str,
         content_type: str,
         data: bytes,
-    ) -> Tuple[str, List[Dict[str, Any]], Optional[str]]:  # pragma: no cover - interface
+    ) -> Tuple[
+        str, List[Dict[str, Any]], Optional[str]
+    ]:  # pragma: no cover - interface
         raise NotImplementedError
 
     def format_cache(self, filename: str, cached_text: str) -> str:

@@ -10,8 +10,15 @@ except Exception:  # pragma: no cover
     ChatOpenAI = None  # type: ignore
 
 
-async def maybe_update_summary(*, llm, summary_text: str, history: List[AgentMessageEntity], agent_cfg,
-                               user_id: str, session) -> None:
+async def maybe_update_summary(
+    *,
+    llm,
+    summary_text: str,
+    history: List[AgentMessageEntity],
+    agent_cfg,
+    user_id: str,
+    session,
+) -> None:
     try:
         if ChatOpenAI is None:
             return
@@ -26,13 +33,25 @@ async def maybe_update_summary(*, llm, summary_text: str, history: List[AgentMes
         convo_lines = [f"{m.role}:{m.content}" for m in hist_for_summary]
         summary_parts.append("Conversación:\n" + "\n".join(convo_lines))
         summary_message = HumanMessage(
-            content=[{"type": "text", "text": f"{summary_prompt}\n\n" + "\n\n".join(summary_parts)}]
+            content=[
+                {
+                    "type": "text",
+                    "text": f"{summary_prompt}\n\n" + "\n\n".join(summary_parts),
+                }
+            ]
         )
         summary_resp = llm.invoke([summary_message])
-        new_summary = getattr(summary_resp, "content", "")[: agent_cfg.summary_max_chars]
+        new_summary = getattr(summary_resp, "content", "")[
+            : agent_cfg.summary_max_chars
+        ]
         try:
-            from infrastructure.db.beanie_models.agent_session_document import AgentSessionDocument
-            session_doc = await AgentSessionDocument.find_one({"user_id": user_id, "session_id": session.session_id})
+            from infrastructure.db.beanie_models.agent_session_document import (
+                AgentSessionDocument,
+            )
+
+            session_doc = await AgentSessionDocument.find_one(
+                {"user_id": user_id, "session_id": session.session_id}
+            )
             if session_doc:
                 session_doc.summary = new_summary
                 session_doc.updated_at = datetime.datetime.now(datetime.timezone.utc)

@@ -22,7 +22,9 @@ class UserEntityToDTOMapper(
         try:
 
             # Ensure username is always a string; fallback to email local-part if missing
-            safe_username = entity.username or (entity.email.split("@")[0] if entity.email else "user")
+            safe_username = entity.username or (
+                entity.email.split("@")[0] if entity.email else "user"
+            )
 
             dto = UserBaseResponseDTO(
                 user_id=str(entity.user_id),

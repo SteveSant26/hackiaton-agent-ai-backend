@@ -11,7 +11,9 @@ class FileUploadResponseDTO(BaseModel):
     original_filename: str = Field(..., description="Nombre original subido")
     content_type: str = Field(..., description="MIME type final en storage")
     type_file: str = Field(..., description="Clasificación simple: image|pdf|document")
-    converted: bool = Field(..., description="Se convirtió (ej. a PDF) durante la carga")
+    converted: bool = Field(
+        ..., description="Se convirtió (ej. a PDF) durante la carga"
+    )
     original_extension: Optional[str] = Field(
         None, description="Extensión original ('.pdf', '.jpg', etc.)"
     )

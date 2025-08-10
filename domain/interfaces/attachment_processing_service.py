@@ -13,5 +13,9 @@ class IAttachmentProcessingService(ABC):
     """
 
     @abstractmethod
-    async def process(self, file_ids: List[str]) -> Tuple[List[Tuple[str, str]], List[Dict[str, Any]]]:  # pragma: no cover - interface
+    async def process(
+        self, file_ids: List[str]
+    ) -> Tuple[
+        List[Tuple[str, str]], List[Dict[str, Any]]
+    ]:  # pragma: no cover - interface
         raise NotImplementedError

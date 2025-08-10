@@ -1,4 +1,3 @@
-
 from pydantic import BaseModel
 
 from domain.enums import RiskFactorImpact, RiskFactorType

@@ -8,4 +8,5 @@ def truncate_snippet(text: str, limit: int) -> str:
         return text
     return text[:limit] + TRUNCATION_SUFFIX
 
+
 __all__ = ["truncate_snippet", "TRUNCATION_SUFFIX"]

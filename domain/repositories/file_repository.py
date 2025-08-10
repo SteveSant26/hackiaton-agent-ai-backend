@@ -23,6 +23,6 @@ class IFileRepository(ABC):
         *,
         owner_id: Optional[str] = None,
         subfolder: Optional[str] = None,
-    type_file: Optional[str] = None,
+        type_file: Optional[str] = None,
         sort_params: Optional[SortParams] = None,
     ) -> Tuple[List[FileEntity], int]: ...

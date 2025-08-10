@@ -15,8 +15,7 @@ from infrastructure.core.settings_config import settings
 
 from ...prompts.financial_risk_prompt import SYSTEM_PROMPT
 from .components.chunk_processor import ChunkProcessor
-from .components.post_processor import (NumericAugmentor, PartialAggregator,
-                                        RiskScorer)
+from .components.post_processor import NumericAugmentor, PartialAggregator, RiskScorer
 
 logger = logging.getLogger(__name__)
 
@@ -249,4 +248,3 @@ class RiskAnalysisService(IRiskAnalyzer):
         for b in banned:
             safe = safe.replace(b, "")
         return safe[:4000]
-

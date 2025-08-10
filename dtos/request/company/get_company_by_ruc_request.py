@@ -2,6 +2,7 @@
 
 Centraliza la validación del RUC para reutilizarse entre capa HTTP, agentes y casos de uso.
 """
+
 from __future__ import annotations
 
 from pydantic import BaseModel, Field, field_validator

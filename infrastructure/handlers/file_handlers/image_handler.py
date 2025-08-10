@@ -31,7 +31,9 @@ class ImageFileHandler(IFileHandler):
     ) -> Tuple[str, List[Dict[str, Any]], Optional[str]]:
         part = self._image_part(content_type, data)
         ocr_text = await self._maybe_ocr(file_doc, data)
-        display = f"[IMAGEN {filename}]" + (f"\n{truncate_snippet(ocr_text, 5000)}" if ocr_text else "")
+        display = f"[IMAGEN {filename}]" + (
+            f"\n{truncate_snippet(ocr_text, 5000)}" if ocr_text else ""
+        )
         raw_cache = ocr_text[:20000] if ocr_text else None
         if raw_cache and file_doc:
             try:  # cache
@@ -48,7 +50,10 @@ class ImageFileHandler(IFileHandler):
     def _image_part(self, content_type: str, data: bytes):
         trimmed = data[: self.MAX_IMAGE_BYTES]
         b64 = base64.b64encode(trimmed).decode("utf-8")
-        return {"type": "image_url", "image_url": {"url": f"data:{content_type};base64,{b64}"}}
+        return {
+            "type": "image_url",
+            "image_url": {"url": f"data:{content_type};base64,{b64}"},
+        }
 
     async def _maybe_ocr(self, file_doc, data: bytes) -> Optional[str]:
         if pytesseract is None or Image is None:

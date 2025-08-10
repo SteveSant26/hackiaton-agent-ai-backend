@@ -15,15 +15,21 @@ def get_file_repository() -> FileRepositoryImpl:
     return FileRepositoryImpl()
 
 
-def get_list_files_use_case(repo: FileRepositoryImpl = Depends(get_file_repository)) -> ListFilesUseCase:
+def get_list_files_use_case(
+    repo: FileRepositoryImpl = Depends(get_file_repository),
+) -> ListFilesUseCase:
     return ListFilesUseCase(repo)
 
 
-def get_file_meta_use_case(repo: FileRepositoryImpl = Depends(get_file_repository)) -> GetFileMetaUseCase:
+def get_file_meta_use_case(
+    repo: FileRepositoryImpl = Depends(get_file_repository),
+) -> GetFileMetaUseCase:
     return GetFileMetaUseCase(repo)
 
 
-def get_file_public_use_case(repo: FileRepositoryImpl = Depends(get_file_repository)) -> GetFilePublicUseCase:
+def get_file_public_use_case(
+    repo: FileRepositoryImpl = Depends(get_file_repository),
+) -> GetFilePublicUseCase:
     return GetFilePublicUseCase(repo)
 
 

@@ -1,11 +1,10 @@
 from fastapi import Depends
 
-from application.services.risk_analysis_service.risk_analysis_service import \
-    RiskAnalysisService
-from application.use_cases.risk_analysis.analyze_pdf_use_case import \
-    AnalyzePDFUseCase
-from application.use_cases.risk_analysis.analyze_text_use_case import \
-    AnalyzeTextUseCase
+from application.services.risk_analysis_service.risk_analysis_service import (
+    RiskAnalysisService,
+)
+from application.use_cases.risk_analysis.analyze_pdf_use_case import AnalyzePDFUseCase
+from application.use_cases.risk_analysis.analyze_text_use_case import AnalyzeTextUseCase
 from domain.interfaces.file_handler import IFileHandler
 from infrastructure.dependencies.services import get_risk_analysis_service
 from infrastructure.handlers.file_handlers.pdf_handler import PDFHandler

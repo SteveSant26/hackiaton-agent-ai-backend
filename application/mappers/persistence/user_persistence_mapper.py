@@ -1,4 +1,3 @@
-
 from beanie import PydanticObjectId
 
 from application.mixins.logging_mixin import LoggingMixin

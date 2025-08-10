@@ -11,4 +11,5 @@ def setup_exception_handlers(app: FastAPI) -> None:
     logger.info("Setting up standardized global exception handlers")
     # Import diferido para evitar problemas de path durante carga temprana de tests
     from api.http.common.exception_handler import GlobalExceptionHandler  # type: ignore
+
     GlobalExceptionHandler.setup_error_handlers(app)

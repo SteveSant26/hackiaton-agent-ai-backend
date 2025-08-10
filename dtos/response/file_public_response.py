@@ -8,7 +8,9 @@ class FilePublicResponseDTO(BaseModel):
     url: str = Field(..., description="URL pública para acceder al archivo")
     filename: str = Field(..., description="Nombre original o normalizado del archivo")
     content_type: str = Field(..., description="MIME type detectado")
-    type_file: str = Field(..., description="Clasificación simple: pdf | image | document")
+    type_file: str = Field(
+        ..., description="Clasificación simple: pdf | image | document"
+    )
     converted: bool = Field(..., description="Indica si fue convertido (p.ej. a PDF)")
     source_extension: str | None = Field(
         None, description="Extensión original antes de conversión si aplica"
@@ -30,5 +32,6 @@ class FilePublicResponseDTO(BaseModel):
                 "extracted_available": True,
             }
         }
+
 
 __all__ = ["FilePublicResponseDTO"]

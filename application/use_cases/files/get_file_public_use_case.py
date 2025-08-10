@@ -46,7 +46,8 @@ class GetFilePublicUseCase(BaseUseCase[str, FilePublicResponseDTO]):
             if entity:
                 return FilePublicResponseDTO(
                     id=entity.file_id,
-                    url=entity.url or f"{settings.app_settings.base_url}/files/{entity.file_id}",
+                    url=entity.url
+                    or f"{settings.app_settings.base_url}/files/{entity.file_id}",
                     filename=entity.original_filename or entity.filename,
                     content_type=entity.content_type,
                     type_file=entity.type_file,

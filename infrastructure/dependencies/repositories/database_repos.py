@@ -5,13 +5,14 @@ Este módulo contiene las funciones que crean instancias de repositorios
 configurados con las conexiones de base de datos apropiadas.
 """
 
-
 from domain.repositories import IUserRepository
 from domain.repositories.app_info_repository import IAppInfoRepository
 from domain.repositories.company_repository import ICompanyRepository
-from infrastructure.db.repositories import (BeanieAppInfoRepository,
-                                            BeanieCompanyRepository,
-                                            BeanieUserRepository)
+from infrastructure.db.repositories import (
+    BeanieAppInfoRepository,
+    BeanieCompanyRepository,
+    BeanieUserRepository,
+)
 
 
 def get_user_repository() -> IUserRepository:

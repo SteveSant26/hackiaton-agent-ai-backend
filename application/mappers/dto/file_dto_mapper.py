@@ -47,7 +47,10 @@ class FileDTOMapper(LoggingMixin):
             converted=entity.converted,
             original_extension=entity.source_extension,
             extracted_available=bool(entity.extracted_text),
-            extracted_at=entity.extracted_at.isoformat() if entity.extracted_at else None,
+            extracted_at=(
+                entity.extracted_at.isoformat() if entity.extracted_at else None
+            ),
         )
+
 
 __all__ = ["FileDTOMapper"]

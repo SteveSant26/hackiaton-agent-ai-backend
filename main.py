@@ -14,7 +14,7 @@ if __name__ == "__main__":
         port=8080,
         # reload=True,
         # reload_dirs=[backend_dir],
-        # reload_excludes=[".venv/*"], 
+        # reload_excludes=[".venv/*"],
         # workers=1,
         # log_level="info",
     )

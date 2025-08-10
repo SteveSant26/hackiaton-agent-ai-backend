@@ -10,6 +10,7 @@ Clean Architecture: Implements ICompanyDataSource so it can be injected into
 application layer use cases (e.g., GetCompanyByRucUseCase) without leaking
 infrastructure concerns.
 """
+
 from __future__ import annotations
 
 import asyncio
@@ -80,7 +81,9 @@ class SuperciasHttpScraper(ICompanyDataSource, LoggingMixin):
         for tpl in self.DETAIL_URL_PATTERNS:
             url = tpl.format(ruc=ruc)
             try:
-                async with httpx.AsyncClient(timeout=self.TIMEOUT, follow_redirects=True) as client:
+                async with httpx.AsyncClient(
+                    timeout=self.TIMEOUT, follow_redirects=True
+                ) as client:
                     resp = await client.get(url, headers=self._headers())
                 if resp.status_code != 200:
                     continue
@@ -116,13 +119,19 @@ class SuperciasHttpScraper(ICompanyDataSource, LoggingMixin):
             return t or None
 
         # Heuristic selectors (adjust as real structure is confirmed)
-        business_name = txt(".razon-social, #razonSocial, th:contains('Razón Social') + td")
+        business_name = txt(
+            ".razon-social, #razonSocial, th:contains('Razón Social') + td"
+        )
         legal_status = txt(".estado, #estado, th:contains('Estado') + td")
         ciiu = txt(".ciiu, #ciiu, th:contains('CIUU'), th:contains('CIIU') + td")
         company_type = txt(".tipo-compania, #tipoCompania, th:contains('Tipo') + td")
-        incorporation_date = txt(".fecha-constitucion, #fechaConstitucion, th:contains('Constitución') + td")
+        incorporation_date = txt(
+            ".fecha-constitucion, #fechaConstitucion, th:contains('Constitución') + td"
+        )
         address = txt(".direccion, #direccion, th:contains('Dirección') + td")
-        representative = txt(".representante, #representanteLegal, th:contains('Representante') + td")
+        representative = txt(
+            ".representante, #representanteLegal, th:contains('Representante') + td"
+        )
 
         return {
             "tax_id": ruc,

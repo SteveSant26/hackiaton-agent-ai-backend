@@ -23,6 +23,7 @@ class ValueErrorToBadRequestMiddleware(BaseHTTPMiddleware):
         except ValueError as ve:
             raise BadRequestError(str(ve)) from ve
 
+
 # Configurar logger
 logger = get_logger("middlewares")
 

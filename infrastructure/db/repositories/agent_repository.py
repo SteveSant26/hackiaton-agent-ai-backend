@@ -101,10 +101,16 @@ class BeanieAgentRepository(IAgentRepository):
                 from application.use_cases.agent.components.title_generator import (
                     maybe_generate_title,
                 )
+
                 # Recuperar pequeño historial para título (mensajes más antiguos primero)
-                msgs = await AgentMessageDocument.find(
-                    {"user_id": message.user_id, "session_id": message.session_id}
-                ).sort(("created_at", 1)).limit(12).to_list()  # type: ignore
+                msgs = (
+                    await AgentMessageDocument.find(
+                        {"user_id": message.user_id, "session_id": message.session_id}
+                    )
+                    .sort(("created_at", 1))
+                    .limit(12)
+                    .to_list()
+                )  # type: ignore
                 history_entities = [self.message_mapper.to_entity(m) for m in msgs]
                 new_title = maybe_generate_title(
                     history=history_entities,
@@ -123,7 +129,9 @@ class BeanieAgentRepository(IAgentRepository):
             raise DomainException(DB_NOT_INITIALIZED_MSG, 503, "database_unavailable")
         cursor = AgentMessageDocument.find(
             {"user_id": user_id, "session_id": session_id}
-        ).sort(("created_at", 1))  # type: ignore  # ascendente directamente
+        ).sort(
+            ("created_at", 1)
+        )  # type: ignore  # ascendente directamente
         if limit:
             cursor = cursor.limit(limit)
         docs = await cursor.to_list()
@@ -149,7 +157,7 @@ class BeanieAgentRepository(IAgentRepository):
         *,
         reset_summary: bool = False,
         summary_override: str | None = None,
-    title_override: str | None = None,
+        title_override: str | None = None,
     ) -> AgentSessionEntity:
         if not beanie_state.beanie_initialized:
             raise DomainException(DB_NOT_INITIALIZED_MSG, 503, "database_unavailable")
