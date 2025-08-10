@@ -48,6 +48,7 @@ class SendMessageResponseDTO(BaseModel):
 
 class SessionItemDTO(BaseModel):
     session_id: str
+    user_id: str
     title: str
     created_at: str
     updated_at: str
@@ -57,6 +58,7 @@ class SessionItemDTO(BaseModel):
         json_schema_extra={
             "example": {
                 "session_id": "abc123",
+                "user_id": "64fa1e...",
                 "title": "Análisis inicial",
                 "created_at": "2025-08-08T12:30:00Z",
                 "updated_at": "2025-08-08T12:45:10Z",

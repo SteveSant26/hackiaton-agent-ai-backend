@@ -145,6 +145,7 @@ async def list_sessions(
     items = [
         SessionItemDTO(
             session_id=s.session_id,
+            user_id=s.user_id,
             title=s.title or "",
             created_at=s.created_at.isoformat(),
             updated_at=s.updated_at.isoformat(),
@@ -177,6 +178,7 @@ async def get_session_meta(
         raise ResourceNotFoundError("Session not found")
     return {
         "session_id": session.session_id,
+    "user_id": session.user_id,
         "summary": getattr(session, "summary", None),
         "updated_at": session.updated_at.isoformat(),
     }

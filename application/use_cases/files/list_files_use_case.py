@@ -41,6 +41,8 @@ class ListFilesUseCase(BaseUseCase):
                 converted=e.converted,
                 source_extension=e.source_extension,
                 extracted_available=bool(e.extracted_text),
+                owner_id=getattr(e, "owner_id", None),
+                session_id=getattr(e, "session_id", None),
             )
             for e in entities
         ]

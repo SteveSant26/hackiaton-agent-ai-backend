@@ -54,6 +54,8 @@ class GetFilePublicUseCase(BaseUseCase[str, FilePublicResponseDTO]):
                     converted=entity.converted,
                     source_extension=entity.source_extension,
                     extracted_available=bool(entity.extracted_text),
+                    owner_id=getattr(entity, "owner_id", None),
+                    session_id=getattr(entity, "session_id", None),
                 )
         except Exception:
             pass  # fallback a GridFS
@@ -89,6 +91,8 @@ class GetFilePublicUseCase(BaseUseCase[str, FilePublicResponseDTO]):
             converted=False,
             source_extension=None,
             extracted_available=False,
+            owner_id=None,
+            session_id=None,
         )
 
     def _infer_type(self, content_type: str) -> str:

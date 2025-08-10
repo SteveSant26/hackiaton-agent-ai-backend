@@ -18,6 +18,13 @@ class FilePublicResponseDTO(BaseModel):
     extracted_available: bool = Field(
         False, description="Si existe texto extraído almacenado para el archivo"
     )
+    # Campos adicionales para trazabilidad en admin y cabeceras de chat
+    owner_id: str | None = Field(
+        None, description="ID del usuario propietario del archivo"
+    )
+    session_id: str | None = Field(
+        None, description="ID de la sesión a la que pertenece el archivo"
+    )
 
     class Config:
         json_schema_extra = {
@@ -30,6 +37,8 @@ class FilePublicResponseDTO(BaseModel):
                 "converted": True,
                 "source_extension": ".docx",
                 "extracted_available": True,
+                "owner_id": "64fa1e...",
+                "session_id": "session-abc123",
             }
         }
 
