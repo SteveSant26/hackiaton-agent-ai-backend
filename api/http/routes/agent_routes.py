@@ -1,8 +1,8 @@
 from __future__ import annotations
 
-from typing import Any, Dict, List
+from typing import Any, Dict, List, Optional
 
-from fastapi import APIRouter, Depends, Request
+from fastapi import APIRouter, Depends, Request, Query
 from fastapi.responses import StreamingResponse
 from infrastructure.logging import get_logger
 
@@ -43,8 +43,9 @@ from infrastructure.dependencies.use_cases.agent_use_cases import (
 )
 from domain.repositories.agent_repository import IAgentRepository
 from domain.exceptions import ResourceNotFoundError, BadRequestError
-from api.http.common import PaginationParams, get_pagination_params
+from api.http.common import PaginationParams, get_pagination_params, SortParams, get_sort_params
 from api.http.common.response_utils import create_paginated_response
+import datetime
 
 
 logger = get_logger("routes.agent")
@@ -98,12 +99,37 @@ async def send_message(
 async def list_sessions(
     request: Request,
     pagination: PaginationParams = Depends(get_pagination_params),
+    sort_params: SortParams = Depends(get_sort_params),
+    search: Optional[str] = Query(None, description="Buscar por título/resumen"),
     current_user: UserBaseResponseDTO = Depends(get_current_user_from_request_use_case),
     use_case: ListAgentSessionsUseCase = Depends(get_list_agent_sessions_use_case),
 ):
     user_id = current_user.user_id
     logger.info("[GET /agent/sessions] user_id=%s", user_id)
     sessions = await use_case.execute(user_id=user_id)
+    # Filtro por búsqueda (título/resumen)
+    if search:
+        needle = search.casefold()
+        sessions = [
+            s for s in sessions if (s.title or "").casefold().find(needle) >= 0 or (getattr(s, "summary", "") or "").casefold().find(needle) >= 0
+        ]
+    # Orden
+    sort_by = sort_params.sort_by or "updated_at"
+    reverse = (sort_params.sort_order or "desc") == "desc"
+    def _sort_key(s):
+        try:
+            if sort_by == "title":
+                return (s.title or "").casefold()
+            if sort_by == "created_at":
+                return s.created_at
+            # default updated_at
+            return s.updated_at
+        except Exception:
+            return None
+    try:
+        sessions = sorted(sessions, key=_sort_key, reverse=reverse)
+    except Exception:
+        pass
     total = len(sessions)
     start = pagination.offset
     end = start + pagination.limit
@@ -212,6 +238,8 @@ async def list_messages(
     session_id: str,
     request: Request,
     pagination: PaginationParams = Depends(get_pagination_params),
+    sort_params: SortParams = Depends(get_sort_params),
+    search: Optional[str] = Query(None, description="Buscar por contenido del mensaje"),
     current_user: UserBaseResponseDTO = Depends(get_current_user_from_request_use_case),
     use_case: ListAgentMessagesUseCase = Depends(get_list_agent_messages_use_case),
 ):
@@ -224,6 +252,22 @@ async def list_messages(
     raw = await use_case.execute(
         user_id=user_id, session_id=session_id, limit=max(fetch_upto, pagination.limit)
     )
+    # Filtrar por búsqueda
+    if search:
+        needle = search.casefold()
+        raw = [m for m in raw if (m.get("content") or "").casefold().find(needle) >= 0]
+    # Orden por fecha
+    def parse_dt(v: str):
+        try:
+            return datetime.datetime.fromisoformat(v)
+        except Exception:
+            return datetime.datetime.min
+    if (sort_params.sort_by or "created_at") == "created_at":
+        desc = (sort_params.sort_order or "asc") == "desc"
+        try:
+            raw = sorted(raw, key=lambda m: parse_dt(m.get("created_at", "")), reverse=desc)
+        except Exception:
+            pass
     total = len(raw)
     page_raw = raw[pagination.offset : pagination.offset + pagination.limit]
     items = [MessageListItemDTO(**m) for m in page_raw]
