@@ -4,6 +4,7 @@ from .auth_routes import auth_router
 from .company_routes import company_router
 from .file_routes import file_router
 from .user_routes import user_router
+from .admin_stats_routes import stats_router
 
 http_routers = [
     app_info_router,
@@ -11,5 +12,6 @@ http_routers = [
     auth_router,
     file_router,
     company_router,
+    stats_router,
     agent_router,
 ]
