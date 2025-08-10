@@ -20,7 +20,7 @@ from playwright.async_api import async_playwright
 from application.mixins.logging_mixin import LoggingMixin
 from domain.interfaces.company_scrapper import ICompanyDataSource
 
-from .supercias import (
+from . import (
     SUPERCIAS_SELECTORS,
     CaptchaSolver,
     SuperciasScraperConfig,
@@ -28,16 +28,15 @@ from .supercias import (
     normalize_date,
     yn_to_bool,
 )
-from .supercias.playwright_helpers import value_or_text
-from .supercias.captcha_flow import (
+from .playwright_helpers import value_or_text
+from .captcha_flow import (
     solve_and_submit_with_retries as captcha_solve_and_submit,
 )
-from .supercias.form_helpers import (
+from .form_helpers import (
     select_ruc_radio as helper_select_ruc_radio,
     type_ruc_and_select_autocomplete as helper_type_ruc_and_select_autocomplete,
 )
-from .supercias.cache_helpers import (
-    cache_path as helper_cache_path,
+from .cache_helpers import (
     load_cached_if_fresh as helper_load_cached_if_fresh,
     save_cache as helper_save_cache,
 )
@@ -75,7 +74,7 @@ class SuperciasPlaywrightScraper(ICompanyDataSource, LoggingMixin):
         if not ruc:
             return {}
         if not force_refresh:
-            cached = self._load_cached_if_fresh(ruc)
+            cached = helper_load_cached_if_fresh(self, ruc)
             if cached is not None:
                 self.logger.info(
                     "[supercias_pw] Cache HIT ruc=%s fetched_at=%s",
@@ -121,20 +120,8 @@ class SuperciasPlaywrightScraper(ICompanyDataSource, LoggingMixin):
             f"[supercias_pw] Fin scraping ruc={ruc} keys_count={len(data)} error={data.get('error')}"
         )
         if self.config.save_dir and data:
-            self._save_cache(ruc, data)
+            helper_save_cache(self, ruc, data)
         return data
-
-    # ---- Caché ----
-    def _cache_path(self, ruc: str) -> Optional[Path]:  # mantener compatibilidad interna
-        return helper_cache_path(self, ruc)
-
-# _load_cached_if_fresh: ignora si trae error
-    def _load_cached_if_fresh(self, ruc: str) -> Optional[Dict[str, Any]]:
-        return helper_load_cached_if_fresh(self, ruc)
-
-
-    def _save_cache(self, ruc: str, data: Dict[str, Any]) -> None:
-        helper_save_cache(self, ruc, data)
 
     # ---- Context manager navegador ----
     class _BrowserAsyncContext:
@@ -190,20 +177,32 @@ class SuperciasPlaywrightScraper(ICompanyDataSource, LoggingMixin):
         legal_status = await value_or_text(page, s["legal_status"], self.logger)
         ciiu = await value_or_text(page, s["ciiu"], self.logger)
         company_type = await value_or_text(page, s["company_type"], self.logger)
-        incorporation_date_raw = await value_or_text(page, s["incorporation_date"], self.logger)
+        incorporation_date_raw = await value_or_text(
+            page, s["incorporation_date"], self.logger
+        )
         incorporation_date = normalize_date(incorporation_date_raw)
         street = await value_or_text(page, s["address_street"], self.logger)
         number = await value_or_text(page, s["address_number"], self.logger)
         province = await value_or_text(page, s["address_province"], self.logger)
-        address = ", ".join([p.strip() for p in [street, number, province] if p and p.strip()])
+        address = ", ".join(
+            [p.strip() for p in [street, number, province] if p and p.strip()]
+        )
         representative = ""
         try:
-            self.logger.debug("[supercias_pw:data] Intentando abrir datos de representante...")
+            self.logger.debug(
+                "[supercias_pw:data] Intentando abrir datos de representante..."
+            )
             await page.locator(s["representative_button"]).click()
-            await page.locator(s["representative_name"]).first.wait_for(state="visible", timeout=10000)
-            representative = await value_or_text(page, s["representative_name"], self.logger)
+            await page.locator(s["representative_name"]).first.wait_for(
+                state="visible", timeout=10000
+            )
+            representative = await value_or_text(
+                page, s["representative_name"], self.logger
+            )
         except Exception:
-            self.logger.debug("[supercias_pw:data] Representante no disponible o fallo al abrir modal")
+            self.logger.debug(
+                "[supercias_pw:data] Representante no disponible o fallo al abrir modal"
+            )
         self.logger.debug("[supercias_pw:data] Colectando información adicional...")
         additional = await self._get_aditional_data(page)
         self.logger.debug("[supercias_pw:data] Datos básicos recolectados ruc=%s", ruc)
@@ -268,10 +267,6 @@ class SuperciasPlaywrightScraper(ICompanyDataSource, LoggingMixin):
             "is_foreign_domiciled": is_foreign_domiciled,
         }
 
-    # Wrappers eliminados: se usan helpers directamente en get_company_info_by_ruc o en módulos auxiliares.
-
-    # Eliminados wrappers _safe_text y _value_or_text; usar helpers directamente donde se necesiten.
-
     async def _handle_captcha(self, page: Page) -> str:
         return await self._captcha_solver().solve(page)
 
@@ -323,8 +318,6 @@ class SuperciasPlaywrightScraper(ICompanyDataSource, LoggingMixin):
             timeout=10000,
         )
         self.logger.debug("[supercias_pw:ui] Tab Información adicional abierta")
-
-    # Element helper wrappers eliminados; se usan helpers directamente donde corresponde.
 
 
 __all__ = ["SuperciasPlaywrightScraper"]

@@ -7,17 +7,19 @@ from bson import ObjectId
 from motor.motor_asyncio import AsyncIOMotorGridFSBucket
 
 import infrastructure.db.beanie_state as beanie_state
-from domain.interfaces.attachment_processing_service import \
-    IAttachmentProcessingService
+from domain.interfaces.attachment_processing_service import IAttachmentProcessingService
 from domain.interfaces.file_handler import IFileHandler
 from infrastructure.core.settings_config import settings
 from infrastructure.db.beanie_models.file_document import FileDocument
 from infrastructure.db.connection import _build_mongo_client
-from infrastructure.handlers.file_handlers import (BinaryFallbackHandler,
-                                                   DocxFileHandler,
-                                                   ImageFileHandler,
-                                                   PDFHandler, PptxFileHandler,
-                                                   XlsxFileHandler)
+from infrastructure.dependencies.handlers.file_handlers import (
+    get_pdf_handler,
+    get_docx_handler,
+    get_image_handler,
+    get_pptx_handler,
+    get_xlsx_handler,
+    get_binary_fallback_handler,
+)
 
 
 class AttachmentProcessingService(IAttachmentProcessingService):
@@ -27,12 +29,12 @@ class AttachmentProcessingService(IAttachmentProcessingService):
         self._bucket: AsyncIOMotorGridFSBucket | None = None
         # Registro ordenado de handlers; el último es fallback binario
         self._handlers: list[IFileHandler] = [
-            ImageFileHandler(),
-            PDFHandler(),
-            DocxFileHandler(),
-            PptxFileHandler(),
-            XlsxFileHandler(),
-            BinaryFallbackHandler(),
+            get_pdf_handler(),
+            get_docx_handler(),
+            get_image_handler(),
+            get_pptx_handler(),
+            get_xlsx_handler(),
+            get_binary_fallback_handler(),
         ]
 
     async def process(self, file_ids: List[str]) -> Tuple[List[Tuple[str, str]], List[Dict[str, Any]]]:  # type: ignore[override]

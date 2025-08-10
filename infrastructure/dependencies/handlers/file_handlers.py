@@ -1,7 +1,11 @@
-from infrastructure.handlers.file_handlers import (DocxFileHandler,
-                                                   ImageFileHandler,
-                                                   PDFHandler, PptxFileHandler,
-                                                   XlsxFileHandler)
+from infrastructure.handlers.file_handlers import (
+    DocxFileHandler,
+    ImageFileHandler,
+    PDFHandler,
+    PptxFileHandler,
+    XlsxFileHandler,
+    BinaryFallbackHandler
+)
 
 
 def get_pdf_handler() -> PDFHandler:
@@ -22,3 +26,7 @@ def get_pptx_handler() -> PptxFileHandler:
 
 def get_xlsx_handler() -> XlsxFileHandler:
     return XlsxFileHandler()
+
+
+def get_binary_fallback_handler() -> BinaryFallbackHandler:
+    return BinaryFallbackHandler()

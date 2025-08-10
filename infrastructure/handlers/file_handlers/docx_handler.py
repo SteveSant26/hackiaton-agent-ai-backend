@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from typing import Any, List
+from typing import Any
 
 from application.common.text_utils import truncate_snippet
 from domain.interfaces.file_handler import IFileHandler

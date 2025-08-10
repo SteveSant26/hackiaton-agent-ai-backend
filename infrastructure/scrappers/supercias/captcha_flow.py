@@ -7,7 +7,7 @@ from .playwright_helpers import wait_submit_result_state
 if TYPE_CHECKING:  # pragma: no cover
     from .supercias_scrapper_config import SuperciasScraperConfig
     from playwright.async_api import Page
-    from ..supercias_playwright_scraper import SuperciasPlaywrightScraper
+    from .supercias_playwright_scraper import SuperciasPlaywrightScraper
 
 
 async def solve_and_submit_with_retries(scraper: "SuperciasPlaywrightScraper", page: "Page") -> bool:

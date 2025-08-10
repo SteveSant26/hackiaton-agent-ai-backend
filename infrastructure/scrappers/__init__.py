@@ -1,1 +1,2 @@
-from .supercias_playwright_scraper import SuperciasPlaywrightScraper
+from .supercias.supercias_playwright_scraper import SuperciasPlaywrightScraper
+from .sri.sri_http_client import SRIHTTPClient

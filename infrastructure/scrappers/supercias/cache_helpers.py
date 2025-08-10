@@ -6,7 +6,7 @@ from pathlib import Path
 from typing import Any, Dict, Optional, TYPE_CHECKING
 
 if TYPE_CHECKING:  # pragma: no cover
-    from ..supercias_playwright_scraper import SuperciasPlaywrightScraper
+    from .supercias_playwright_scraper import SuperciasPlaywrightScraper
 
 
 def cache_path(scraper: "SuperciasPlaywrightScraper", ruc: str) -> Optional[Path]:
@@ -31,6 +31,12 @@ def load_cached_if_fresh(scraper: "SuperciasPlaywrightScraper", ruc: str) -> Opt
 
 def save_cache(scraper: "SuperciasPlaywrightScraper", ruc: str, data: Dict[str, Any]) -> None:
     try:
+        # No guardar si hubo error
+        if data.get("error"):
+            scraper.logger.debug(
+                "[supercias_pw:cache] SKIP save (tiene error) ruc=%s error=%s", ruc, data.get("error")
+            )
+            return
         path = cache_path(scraper, ruc)
         if not path:
             return

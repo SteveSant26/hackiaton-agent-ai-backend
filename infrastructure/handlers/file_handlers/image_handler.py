@@ -8,12 +8,8 @@ from typing import Any, Dict, List, Optional, Tuple
 from application.common.text_utils import truncate_snippet
 from domain.interfaces.file_handler import IFileHandler
 
-try:  # optional OCR
-    import pytesseract  # type: ignore
-    from PIL import Image  # type: ignore
-except Exception:  # pragma: no cover
-    pytesseract = None  # type: ignore
-    Image = None  # type: ignore
+import pytesseract
+from PIL import Image
 
 
 class ImageFileHandler(IFileHandler):
