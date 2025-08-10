@@ -30,14 +30,13 @@ from application.agent.tools import build_company_profile_tool
 from application.use_cases.company.get_company_by_ruc import GetCompanyByRucUseCase
 from application.services.risk_scoring_service import RiskScoringService
 
-try:  # optional langchain import
-    from langchain_openai import ChatOpenAI  # type: ignore
-except Exception:  # pragma: no cover
-    ChatOpenAI = None  # type: ignore
+from langchain_openai import ChatOpenAI  # type: ignore
 
 
 # imported from common.text_utils
-class SendAgentMessageUseCase(BaseUseCase):
+class SendAgentMessageUseCase(
+    BaseUseCase,
+):
     def __init__(
         self,
         agent_repository: IAgentRepository,
@@ -61,9 +60,18 @@ class SendAgentMessageUseCase(BaseUseCase):
         """Main interaction entry point."""
         session_id = payload.session_id
         content = payload.content
-
+        self.logger.debug(
+            "[execute] start user_id=%s session_id=%s content_len=%s file_ids=%s",
+            user_id,
+            session_id,
+            len(content or ""),
+            len(payload.file_ids or []),
+        )
         self._validate_message(content)
         session = await self._get_session(user_id, session_id)
+        self.logger.info(
+            "[SendAgentMessageUseCase] user_id=%s session_id=%s", user_id, session_id
+        )
         self._current_session_id = session.session_id  # type: ignore[attr-defined]
         txt_blocks, img_parts = await self._gather_attachments(
             user_id, payload.file_ids or []
@@ -79,6 +87,12 @@ class SendAgentMessageUseCase(BaseUseCase):
             limit=None,
         )
         persona, summary_text = resolve_persona_and_summary(session)
+        self.logger.debug(
+            "[execute] persona_resolved persona_len=%s summary_len=%s history_msgs=%s",
+            len(persona or ""),
+            len(summary_text or ""),
+            len(history),
+        )
         response_text = await self._generate_response(
             agent_cfg,
             persona,
@@ -93,14 +107,30 @@ class SendAgentMessageUseCase(BaseUseCase):
         agent_msg = await self._persist_agent_message(
             session.session_id, user_id, response_text
         )
+        self.logger.debug(
+            "[execute] agent_message_persisted id=%s len=%s",
+            agent_msg.message_id,
+            len(agent_msg.content or ""),
+        )
         # Intentar refrescar título autogenerado (puede generarse al añadir mensajes)
         session_title = session.title
         try:
             refreshed = await self.agent_repository.get_session(session.session_id)  # type: ignore
             if refreshed and getattr(refreshed, "title", None):
                 session_title = refreshed.title
+                self.logger.debug(
+                    "[execute] session_title_refreshed new_title_len=%s",
+                    len(session_title or ""),
+                )
         except Exception:
-            pass
+            self.logger.exception("[execute] failed_refresh_session_title", exc_info=True)
+        self.logger.info(
+            "[execute] completed session_id=%s user_msg_id=%s agent_msg_id=%s title_len=%s",  # noqa: E501
+            session.session_id,
+            user_msg.message_id,
+            agent_msg.message_id,
+            len(session_title or ""),
+        )
         return self._format_result(
             session.session_id, user_msg, agent_msg, session_title
         )
@@ -109,26 +139,54 @@ class SendAgentMessageUseCase(BaseUseCase):
     def _validate_message(self, content: str) -> None:
         if not content or not content.strip():
             raise DomainException("Mensaje vacío", 400, "empty_message")
+        self.logger.debug(
+            "[_validate_message] content_valid length=%s", len(content or "")
+        )
 
     async def _get_session(
         self, user_id: str, session_id: Optional[str]
     ) -> AgentSessionEntity:
         if session_id is None:
             session_id = uuid.uuid4().hex
-        return await self.agent_repository.get_or_create_session(
+        self.logger.debug(
+            "[_get_session] resolving_session user_id=%s session_id=%s", user_id, session_id
+        )
+        sess = await self.agent_repository.get_or_create_session(
             user_id=user_id, session_id=session_id
         )
+        self.logger.debug(
+            "[_get_session] resolved session_id=%s title_len=%s",
+            sess.session_id,
+            len(getattr(sess, "title", "") or ""),
+        )
+        return sess
 
     async def _gather_attachments(
         self, user_id: str, file_ids: List[str]
     ) -> Tuple[List[str], List[Dict[str, Any]]]:
+        self.logger.debug(
+            "[_gather_attachments] start file_ids=%s", len(file_ids or [])
+        )
         if not file_ids:
+            self.logger.debug("[_gather_attachments] no_files")
             return [], []
+        # filter by ownership
         safe_ids = [fid for fid in file_ids if await self._user_owns_file(user_id, fid)]
+        self.logger.debug(
+            "[_gather_attachments] ownership_filtered kept=%s", len(safe_ids)
+        )
         text_pairs, image_parts = await self._attachments_service.process(safe_ids)
+        self.logger.debug(
+            "[_gather_attachments] processed text_pairs=%s images=%s",
+            len(text_pairs),
+            len(image_parts),
+        )
         # index each text block (vector augmentation service)
         for fid, txt in text_pairs:
             await self._vector_aug.index_text(self._current_session_id, fid, txt)  # type: ignore[attr-defined]
+        self.logger.debug(
+            "[_gather_attachments] indexed text_blocks=%s", len(text_pairs)
+        )
         # Only the pure text values passed to prompt builder
         text_blocks = [t for _fid, t in text_pairs]
         return text_blocks, image_parts
@@ -136,6 +194,12 @@ class SendAgentMessageUseCase(BaseUseCase):
     async def _persist_user_message(
         self, session_id: str, user_id: str, content: str, file_ids: List[str]
     ) -> AgentMessageEntity:
+        self.logger.debug(
+            "[_persist_user_message] session_id=%s content_len=%s file_ids=%s",
+            session_id,
+            len(content or ""),
+            len(file_ids or []),
+        )
         entity = AgentMessageEntity(
             message_id=None,
             session_id=session_id,
@@ -145,11 +209,22 @@ class SendAgentMessageUseCase(BaseUseCase):
             created_at=datetime.datetime.now(datetime.timezone.utc),
             file_ids=file_ids,
         )
-        return await self.agent_repository.add_message(entity)
+        saved = await self.agent_repository.add_message(entity)
+        self.logger.debug(
+            "[_persist_user_message] saved id=%s created_at=%s",
+            saved.message_id,
+            saved.created_at,
+        )
+        return saved
 
     async def _persist_agent_message(
         self, session_id: str, user_id: str, content: str
     ) -> AgentMessageEntity:
+        self.logger.debug(
+            "[_persist_agent_message] session_id=%s content_len=%s",
+            session_id,
+            len(content or ""),
+        )
         entity = AgentMessageEntity(
             message_id=None,
             session_id=session_id,
@@ -159,7 +234,13 @@ class SendAgentMessageUseCase(BaseUseCase):
             created_at=datetime.datetime.now(datetime.timezone.utc),
             file_ids=[],
         )
-        return await self.agent_repository.add_message(entity)
+        saved = await self.agent_repository.add_message(entity)
+        self.logger.debug(
+            "[_persist_agent_message] saved id=%s created_at=%s",
+            saved.message_id,
+            saved.created_at,
+        )
+        return saved
 
     async def _generate_response(
         self,
@@ -178,11 +259,19 @@ class SendAgentMessageUseCase(BaseUseCase):
             total_msgs >= agent_cfg.summary_every
             and total_msgs % agent_cfg.summary_every == 0
         )
-        if ChatOpenAI is None:
-            return "Modelo LLM no disponible"
+        self.logger.debug(
+            "[_generate_response] start history=%s need_summary_update=%s attachments_text=%s attachments_img=%s",  # noqa: E501
+            total_msgs,
+            need_summary_update,
+            len(attachments_text_blocks),
+            len(attachments_image_parts),
+        )
         try:
             llm = ChatOpenAI(model=self.openai_model, temperature=agent_cfg.temperature)
             enrichment_blocks = await self._maybe_enrich_company(user_content)
+            self.logger.debug(
+                "[_generate_response] enrichment_blocks=%s", len(enrichment_blocks)
+            )
             # Construir mensajes estructurados: System + historial resumido + attachments + nuevo mensaje
             parts = build_llm_parts(
                 persona=persona,
@@ -194,6 +283,9 @@ class SendAgentMessageUseCase(BaseUseCase):
                 user_content=user_content,
             )
             llm, tool_map = self._prepare_tools(llm)
+            self.logger.debug(
+                "[_generate_response] tools_registered=%s", len(tool_map)
+            )
             await self._maybe_add_vector_context(agent_cfg, parts, user_content)
             # Convertimos la lista 'parts' (cada dict text) en un solo bloque system y luego añadimos historial individual
             system_blocks = []
@@ -216,12 +308,18 @@ class SendAgentMessageUseCase(BaseUseCase):
             final_response_text, collected_tool_results = await self._invoke_tools_loop(
                 llm, messages, tool_map
             )
+            self.logger.debug(
+                "[_generate_response] llm_response_len=%s tool_results=%s",
+                len(final_response_text or ""),
+                len(collected_tool_results),
+            )
             if not final_response_text and collected_tool_results:
                 final_response_text = "Resultados herramientas:\n" + "\n".join(
                     collected_tool_results
                 )
             text = final_response_text or "(sin respuesta)"
             if need_summary_update:
+                self.logger.debug("[_generate_response] updating_summary")
                 await maybe_update_summary(
                     llm=llm,
                     summary_text=summary_text,
@@ -230,8 +328,12 @@ class SendAgentMessageUseCase(BaseUseCase):
                     user_id=user_id,
                     session=session,
                 )
+            self.logger.debug(
+                "[_generate_response] done response_len=%s", len(text or "")
+            )
             return text
         except Exception as e:  # pragma: no cover
+            self.logger.exception("[_generate_response] error", exc_info=True)
             return f"Error LLM: {e}"
 
     def _prepare_tools(self, llm):
@@ -240,9 +342,10 @@ class SendAgentMessageUseCase(BaseUseCase):
             try:
                 tools.append(build_company_profile_tool(self._company_profile_uc))
             except Exception:
-                pass
+                self.logger.exception("[_prepare_tools] build_company_profile_tool failed", exc_info=True)
         tool_map = {t.name: t for t in tools}
         if tools:
+            self.logger.debug("[_prepare_tools] binding_tools count=%s", len(tools))
             llm = llm.bind_tools(tools, tool_choice="auto")
         return llm, tool_map
 
@@ -253,10 +356,18 @@ class SendAgentMessageUseCase(BaseUseCase):
                 parts.insert(
                     1, {"type": "text", "text": "[Contexto recuperado]\n" + vr}
                 )
+                self.logger.debug(
+                    "[_maybe_add_vector_context] added_context_chars=%s",
+                    len(vr or ""),
+                )
 
     async def _invoke_tools_loop(self, llm, messages, tool_map):
         import json
-
+        self.logger.debug(
+            "[_invoke_tools_loop] start tools=%s initial_msgs=%s",
+            len(tool_map),
+            len(messages),
+        )
         final_response_text: Optional[str] = None
         collected_tool_results: List[str] = []
         for _ in range(2):  # pequeño loop para permitir hasta 2 rondas de tools
@@ -272,6 +383,9 @@ class SendAgentMessageUseCase(BaseUseCase):
                 args = call.get("args") or {}
                 tool = tool_map.get(name)
                 if not tool:
+                    self.logger.warning(
+                        "[_invoke_tools_loop] tool_not_found name=%s", name
+                    )
                     continue
                 try:
                     result = tool.invoke(args)
@@ -279,6 +393,9 @@ class SendAgentMessageUseCase(BaseUseCase):
                 except Exception as te:  # pragma: no cover
                     err = {"error": f"Fallo tool {name}: {te}"}
                     collected_tool_results.append(f"{name} ERROR: {te}")
+                    self.logger.exception(
+                        "[_invoke_tools_loop] tool_error name=%s", name, exc_info=True
+                    )
                     result = err
                 messages.append(resp)  # registrar pensamiento con tool call
                 messages.append(
@@ -287,6 +404,11 @@ class SendAgentMessageUseCase(BaseUseCase):
                         tool_call_id=call.get("id", name),
                     )
                 )
+        self.logger.debug(
+            "[_invoke_tools_loop] done final_len=%s tool_results=%s",
+            len(final_response_text or ""),
+            len(collected_tool_results),
+        )
         return final_response_text, collected_tool_results
 
     def _format_result(
@@ -321,11 +443,19 @@ class SendAgentMessageUseCase(BaseUseCase):
         try:
             doc = await FileDocument.get(file_id)
             if not doc:
+                self.logger.warning(
+                    "[_user_owns_file] file_not_found file_id=%s user_id=%s",
+                    file_id,
+                    user_id,
+                )
                 return False
             # If ownership attribute exists, enforce it; else allow for now
             owner = getattr(doc, "user_id", None)
             return (owner is None) or (owner == user_id)
         except Exception:
+            self.logger.exception(
+                "[_user_owns_file] error file_id=%s user_id=%s", file_id, user_id, exc_info=True
+            )
             return False
 
     async def _maybe_enrich_company(self, user_content: str) -> List[str]:
@@ -335,9 +465,11 @@ class SendAgentMessageUseCase(BaseUseCase):
         """
         blocks: List[str] = []
         if not self._company_profile_uc:
+            self.logger.debug("[_maybe_enrich_company] company_profile_uc_not_configured")
             return blocks
         match = self._ruc_regex.search(user_content or "")
         if not match:
+            self.logger.debug("[_maybe_enrich_company] no_ruc_detected")
             return blocks
         ruc = match.group(1)
         try:
@@ -362,6 +494,12 @@ class SendAgentMessageUseCase(BaseUseCase):
                 confidence_level = "Moderada"
             else:
                 confidence_level = "Baja"
+            self.logger.debug(
+                "[_maybe_enrich_company] ruc=%s risk_score=%.2f risk_level=%s",  # noqa: E501
+                ruc,
+                risk_score,
+                risk_level,
+            )
             blocks.append(
                 (
                     f"[Scoring Automático Inicial]\nScore de riesgo: {risk_score:.2f} ({risk_level})\n"
@@ -371,4 +509,7 @@ class SendAgentMessageUseCase(BaseUseCase):
             )
         except Exception as e:  # pragma: no cover
             blocks.append(f"[Aviso] Fallo al obtener perfil de empresa: {e}")
+            self.logger.exception(
+                "[_maybe_enrich_company] enrichment_error ruc=%s", ruc, exc_info=True
+            )
         return blocks

@@ -73,7 +73,7 @@ async def send_message(
         payload.file_ids,
     )
     try:
-        result = await use_case.execute(user_id,payload)
+        result = await use_case.execute(user_id=user_id,payload=payload)
         logger.debug(
             "[POST /agent/message] response session_id=%s",
             result.session_id,
