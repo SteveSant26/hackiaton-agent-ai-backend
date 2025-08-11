@@ -8,8 +8,16 @@ from typing import Any, Dict, List, Optional, Tuple
 from application.common.text_utils import truncate_snippet
 from domain.interfaces.file_handler import IFileHandler
 
-import pytesseract
-from PIL import Image
+# Optional OCR deps: make imports lazy/optional to prevent startup failures
+try:  # pragma: no cover - optional dependency
+    import pytesseract  # type: ignore
+except Exception:  # pragma: no cover - optional dependency
+    pytesseract = None  # type: ignore
+
+try:  # pragma: no cover - optional dependency
+    from PIL import Image  # type: ignore
+except Exception:  # pragma: no cover - optional dependency
+    Image = None  # type: ignore
 
 
 class ImageFileHandler(IFileHandler):

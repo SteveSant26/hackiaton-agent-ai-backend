@@ -6,7 +6,11 @@ import os
 from pathlib import Path
 from typing import Dict, Iterable, List, Optional, Tuple
 
-import numpy as np  # type: ignore
+# Optional numpy: allow backend to run without heavy deps
+try:  # pragma: no cover - optional dependency
+    import numpy as np  # type: ignore
+except Exception:  # pragma: no cover - optional dependency
+    np = None  # type: ignore
 
 from domain.interfaces.vector_store import IVectorStore
 from infrastructure.core.settings_config import settings
@@ -157,12 +161,24 @@ class VectorStoreService(IVectorStore):
         if not vectors:
             return []
         qvec = self._hash_embed(query)
-        q_norm = np.linalg.norm(qvec) or 1.0
-        # compute cosine similarities
-        sims = []
-        for idx, v in enumerate(vectors):
-            denom = (np.linalg.norm(v) or 1.0) * q_norm
-            sims.append((idx, float(np.dot(v, qvec) / denom)))
+        # pure-Python cosine if numpy is unavailable
+        if np is None:
+            def _dot(a, b):
+                return sum(float(x) * float(y) for x, y in zip(a, b))
+            def _norm(a):
+                return (sum(float(x) * float(x) for x in a) ** 0.5) or 1.0
+            q_norm = _norm(qvec)
+            sims = []
+            for idx, v in enumerate(vectors):
+                denom = _norm(v) * q_norm
+                sims.append((idx, float(_dot(v, qvec) / denom)))
+        else:
+            q_norm = np.linalg.norm(qvec) or 1.0
+            # compute cosine similarities
+            sims = []
+            for idx, v in enumerate(vectors):
+                denom = (np.linalg.norm(v) or 1.0) * q_norm
+                sims.append((idx, float(np.dot(v, qvec) / denom)))
         sims.sort(key=lambda x: x[1], reverse=True)
         result = []
         for idx, _score in sims[:k]:
@@ -222,28 +238,34 @@ class VectorStoreService(IVectorStore):
             self._load_session(session_id)
         return self._memory[session_id]
 
-    def _hash_embed(self, text: str, dims: int = 384) -> np.ndarray:
+    def _hash_embed(self, text: str, dims: int = 384):  # type: ignore[override]
         h = hashlib.sha256(text.encode("utf-8")).digest()
         needed = dims
         buf = (h * ((needed // len(h)) + 1))[:needed]
-        arr = np.frombuffer(buf, dtype=np.uint8).astype(np.float32)
-        arr = (arr - arr.mean()) / (arr.std() + 1e-6)
-        return arr
+        if np is None:
+            # Pure-Python normalized vector
+            arr = [float(b) for b in buf]
+            n = len(arr) or 1
+            mean = sum(arr) / n
+            var = sum((x - mean) ** 2 for x in arr) / n
+            std = (var ** 0.5) or 1e-6
+            return [(x - mean) / std for x in arr]
+        arr_np = np.frombuffer(buf, dtype=np.uint8).astype(np.float32)
+        arr_np = (arr_np - arr_np.mean()) / (arr_np.std() + 1e-6)
+        return arr_np
 
     def _session_file(self, session_id: str) -> Path:
         return self.path / f"{session_id}.npz"
 
     def _persist_session(self, session_id: str) -> None:
-        if self._mode != "local":
+        if self._mode != "local" or np is None:
             return
         store = self._memory.get(session_id)
         if not store:
             return
         try:
             embs = (
-                np.stack(store["embeddings"])
-                if store["embeddings"]
-                else np.zeros((0, 384), dtype=np.float32)
+                np.stack(store["embeddings"]) if store["embeddings"] else np.zeros((0, 384), dtype=np.float32)
             )
             metas_json = json.dumps(store["metas"], ensure_ascii=False)
             np.savez_compressed(
@@ -253,7 +275,7 @@ class VectorStoreService(IVectorStore):
             pass
 
     def _load_session(self, session_id: str) -> None:
-        if self._mode != "local":
+        if self._mode != "local" or np is None:
             return
         f = self._session_file(session_id)
         if not f.exists():

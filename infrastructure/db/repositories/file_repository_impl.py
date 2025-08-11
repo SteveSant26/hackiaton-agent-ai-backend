@@ -176,11 +176,68 @@ class FileRepositoryImpl(IFileRepository):
             return 0
 
     async def list_created_since(self, since: datetime.datetime):  # type: ignore[override]
+        """List files created since a given datetime.
+
+        This method is defensive against legacy/dirty documents that may not
+        conform to the current FileDocument schema (e.g. missing required fields
+        like session_id/type_file). We apply an $exists filter to avoid those
+        documents and, if Beanie still raises validation errors, we fall back to
+        a raw Motor query and manual mapping with safe defaults.
+        """
+        # Filter out legacy docs missing required fields to avoid Pydantic validation errors
+        beanie_query = {
+            "created_at": {"$gte": since},
+            "owner_id": {"$exists": True},
+            "filename": {"$exists": True},
+            "type_file": {"$exists": True},
+        }
         try:
-            docs = await FileDocument.find({"created_at": {"$gte": since}}).to_list()
+            docs = await FileDocument.find(beanie_query).to_list()
         except CollectionWasNotInitialized:
             return []
-        # Defensive mapping (skip invalid legacy docs)
+        except Exception:
+            # Fallback to raw Motor query to bypass Beanie model validation
+            try:
+                motor_coll = FileDocument.get_motor_collection()
+                raw_docs = await motor_coll.find(beanie_query).to_list(length=None)
+            except Exception:
+                return []
+            entities: List[FileEntity] = []
+            for rd in raw_docs:
+                try:
+                    # Manual, tolerant mapping from raw dict -> FileEntity
+                    file_id = rd.get("file_id") or rd.get("_id")
+                    owner_id = rd.get("owner_id")
+                    session_id = rd.get("session_id") or ""
+                    filename = rd.get("filename") or rd.get("original_filename") or "unknown"
+                    original_filename = rd.get("original_filename") or filename
+                    url = rd.get("url") or ""
+                    content_type = rd.get("content_type") or "application/octet-stream"
+                    type_file = rd.get("type_file") or "document"
+                    entities.append(
+                        FileEntity(
+                            file_id=str(file_id),
+                            filename=str(filename),
+                            owner_id=str(owner_id),
+                            session_id=str(session_id),
+                            original_filename=str(original_filename),
+                            url=str(url),
+                            content_type=str(content_type),
+                            type_file=type_file,  # type: ignore[arg-type]
+                            subfolder=rd.get("subfolder"),
+                            size=rd.get("size"),
+                            bucket=rd.get("bucket") or "fs",
+                            source_extension=rd.get("source_extension"),
+                            converted=bool(rd.get("converted") or False),
+                            extracted_text=rd.get("extracted_text"),
+                            extracted_at=rd.get("extracted_at"),
+                            created_at=rd.get("created_at"),
+                        )
+                    )
+                except Exception:
+                    continue
+            return entities
+        # Beanie path: map defensively (skip any document that fails mapping)
         entities: List[FileEntity] = []
         for d in docs:
             try:
