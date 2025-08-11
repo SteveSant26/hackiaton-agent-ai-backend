@@ -62,20 +62,27 @@ class AppConfigurator(LoggingMixin):
         # Metadata de tags para documentación Swagger/OpenAPI
         tags_metadata = [
             {
-                "name": "auth",
+                "name": "Authentication",
                 "description": "Autenticación y gestión de usuarios (login, register, me)",
             },
-            {"name": "user", "description": "Operaciones CRUD / listado de usuarios"},
+            {"name": "User", "description": "Operaciones CRUD / listado de usuarios"},
             {
-                "name": "files",
+                "name": "Files",
                 "description": "Subida y consulta de archivos (imágenes / PDFs)",
             },
             {
-                "name": "agent",
+                "name": "Agent",
                 "description": "Agente conversacional: enviar mensajes, listar sesiones y mensajes, limpiar o eliminar sesiones",
             },
-            {"name": "app-info", "description": "Información básica de la aplicación"},
-            {"name": "risk", "description": "Análisis y evaluación de riesgo"},
+            {"name": "App Info", "description": "Información básica de la aplicación"},
+            {"name": "Company", "description": "Información de las empresas"},
+            {"name": "Admin", "description": "Gestión de administradores"},
+            {"name": "Stats", "description": "Estadísticas y métricas de uso"},
+            {
+                "name": "Credit applications",
+                "description": "Gestión de aplicaciones de créditos",
+            },
+            {"name": "Dashboard", "description": "Panel de control y estadísticas"},
         ]
 
         return FastAPI(

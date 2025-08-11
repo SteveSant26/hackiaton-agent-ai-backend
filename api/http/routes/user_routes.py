@@ -27,7 +27,7 @@ from infrastructure.logging import get_logger
 from ..common.filters.specific_filters import UserFilterParams, get_user_filter_params
 
 logger = get_logger("routes.user")
-user_router = APIRouter(prefix="/users", tags=["user"])
+user_router = APIRouter(prefix="/users", tags=["User"])
 
 
 @user_router.get(

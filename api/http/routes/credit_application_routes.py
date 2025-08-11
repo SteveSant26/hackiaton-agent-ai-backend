@@ -56,7 +56,7 @@ from api.http.schemas.pipeline_step_schemas import (
     ScoreResponse,
 )
 
-router = APIRouter(prefix="/credit-applications", tags=["credit-applications"])
+router = APIRouter(prefix="/credit-applications", tags=["Credit applications"])
 NOT_FOUND_MSG = "Aplicación no encontrada"
 
 

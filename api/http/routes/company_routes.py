@@ -17,7 +17,7 @@ from infrastructure.dependencies.use_cases.company_use_cases import (
 from infrastructure.logging import get_logger
 
 logger = get_logger("routes.company")
-company_router = APIRouter(prefix="/companies", tags=["companies"])
+company_router = APIRouter(prefix="/companies", tags=["Companies"])
 
 
 @company_router.get(

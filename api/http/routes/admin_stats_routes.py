@@ -13,7 +13,7 @@ from infrastructure.dependencies.use_cases.auth_use_cases import (
 from domain.enums.user_roles import UserRole
 from dtos.response.user import UserBaseResponseDTO
 
-stats_router = APIRouter(prefix="/admin/stats", tags=["admin", "stats"])
+stats_router = APIRouter(prefix="/admin/stats", tags=["Stats"])
 
 
 @stats_router.get("/overview", response_model=AdminStatsResponseDTO)

@@ -11,7 +11,7 @@ from infrastructure.dependencies.use_cases.app_info_use_cases import (
 from infrastructure.logging import get_logger
 
 logger = get_logger("routes.app_info")
-app_info_router = APIRouter(prefix="/app-info", tags=["app-info"])
+app_info_router = APIRouter(prefix="/app-info", tags=["App Info"])
 
 
 @app_info_router.get(

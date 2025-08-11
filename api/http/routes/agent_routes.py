@@ -53,7 +53,7 @@ from infrastructure.dependencies.use_cases.company_use_cases import (
 from infrastructure.logging import get_logger
 
 logger = get_logger("routes.agent")
-agent_router = APIRouter(prefix="/agent", tags=["agent"])
+agent_router = APIRouter(prefix="/agent", tags=["Agent"])
 
 
 @agent_router.post(
@@ -167,7 +167,7 @@ async def get_session_meta(
     session_id: str,
     current_user: UserBaseResponseDTO = Depends(get_current_user_from_request_use_case),
     repo: IAgentRepository = Depends(get_agent_repository),
-    llm_factory = Depends(get_llm_factory),
+    llm_factory=Depends(get_llm_factory),
 ):
     logger.info(
         "[GET /agent/sessions/%s/meta] user_id=%s", session_id, current_user.user_id
@@ -180,7 +180,7 @@ async def get_session_meta(
         raise ResourceNotFoundError("Session not found")
     return {
         "session_id": session.session_id,
-    "user_id": session.user_id,
+        "user_id": session.user_id,
         "summary": getattr(session, "summary", None),
         "updated_at": session.updated_at.isoformat(),
     }
@@ -338,7 +338,7 @@ async def send_message_stream(
     current_user: UserBaseResponseDTO = Depends(get_current_user_from_request_use_case),
     use_case: SendAgentMessageUseCase = Depends(get_send_agent_message_use_case),
     repo: IAgentRepository = Depends(get_agent_repository),
-    llm_factory = Depends(get_llm_factory),
+    llm_factory=Depends(get_llm_factory),
 ):
     user_id = current_user.user_id
     logger.info(
