@@ -1,33 +1,33 @@
 FROM python:3.12-slim
 
+# Config básicos de Python y SSL
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    PIP_NO_CACHE_DIR=1 \
+    SSL_CERT_FILE=/etc/ssl/certs/ca-certificates.crt
 
-# Instalar dependencias del sistema necesarias para Tesseract
-ENV PYTHONDONTWRITEBYTECODE=1
-ENV PYTHONUNBUFFERED=1
-
-# Establecer directorio de trabajo
+# Directorio de trabajo
 WORKDIR /app
 
+# Sistema: certs (TLS), Tesseract
 RUN apt-get update && \
-    apt-get install -y tesseract-ocr libtesseract-dev && \
-    rm -rf /var/lib/apt/lists/*
+    apt-get install -y --no-install-recommends \
+    ca-certificates \
+    tesseract-ocr \
+    libtesseract-dev \
+    && rm -rf /var/lib/apt/lists/*
 
-
-    
-
-# Copiar dependencias primero para aprovechar la cache
+# Dependencias Python (asegúrate que tu requirements incluye pymongo[srv], dnspython, certifi)
 COPY requirements.txt .
-
-# Instalar dependencias de Python
-RUN pip install --upgrade pip && \
+RUN python -m pip install --upgrade pip && \
     pip install --no-cache-dir -r requirements.txt
 
-# Copiar el resto del código
+# Código
 COPY . .
 
-# Expose port
+# Puerto por defecto (Cloud Run inyecta $PORT)
 EXPOSE 8080
+ENV PORT=8080
 
-# Start FastAPI app with Uvicorn
-CMD ["uvicorn", "main:app", "--host", "0.0.0.0", "--port", "8080", "--forwarded-allow-ips='*'", "--proxy-headers"]
-
+# Importante: usar shell para expandir ${PORT} y corregir forwarded-allow-ips
+CMD ["sh","-c","uvicorn main:app --host 0.0.0.0 --port ${PORT:-8080} --proxy-headers --forwarded-allow-ips=*"]
