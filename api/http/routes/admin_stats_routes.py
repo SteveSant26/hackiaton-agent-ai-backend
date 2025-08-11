@@ -60,5 +60,3 @@ async def get_company_dashboard(
     insights = await insights_uc.execute(dashboard)
     dashboard["llm_insights"] = insights
     return dashboard
-
-

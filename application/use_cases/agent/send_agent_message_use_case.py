@@ -5,8 +5,7 @@ import re
 import uuid
 from typing import Any, Dict, List, Optional
 
-from langchain_core.messages import AIMessage, HumanMessage, SystemMessage
-from domain.interfaces.llm import IChatLLMFactory, IChatLLM
+from domain.interfaces.llm import IChatLLMFactory
 
 from application.services.attachment_processing_service import (
     AttachmentProcessingService,
@@ -17,8 +16,6 @@ from application.use_cases.base_use_case import BaseUseCase
 from application.use_cases.company.get_company_by_ruc import GetCompanyByRucUseCase
 from domain.entities.agent.agent_message import AgentMessageEntity
 from domain.entities.agent.agent_session import AgentSessionEntity
-from domain.enums.conversation_roles import ConversationRole
-from domain.exceptions import DomainException
 from domain.repositories.agent_repository import IAgentRepository
 from dtos.request.agent.send_message_request import SendMessageRequestDTO
 from dtos.response.agent.message_models import AgentMessageDTO, SendMessageResponseDTO
@@ -27,10 +24,6 @@ from domain.repositories.file_repository import IFileRepository
 
 from .components import (
     resolve_persona_and_summary,
-    build_llm_parts,
-    maybe_update_summary,
-    prepare_tools,
-    invoke_tools_loop,
     enrich_company,
     gather_attachments,
     persist_user_message,
@@ -40,7 +33,6 @@ from .components.response_generation import generate_agent_response, ResponseGen
 from .components.validation import validate_user_message
 
 
-# imported from common.text_utils
 class SendAgentMessageUseCase(
     BaseUseCase,
 ):
@@ -51,11 +43,15 @@ class SendAgentMessageUseCase(
         llm_factory: IChatLLMFactory,
         company_profile_uc: Optional[GetCompanyByRucUseCase] = None,
         risk_scoring_service: Optional[RiskScoringService] = None,
+        attachment_service: Optional[AttachmentProcessingService] = None,
     ) -> None:
         super().__init__()
         self.agent_repository = agent_repository
         self.openai_model = settings.agent_settings.model_name
-        self._attachments_service = AttachmentProcessingService()
+        # Attachment processing service (inject or default)
+        self._attachments_service = attachment_service or AttachmentProcessingService(
+            file_repository=file_repo
+        )
         self._vector_aug = VectorAugmentationService()
         self._company_profile_uc = company_profile_uc
         self._risk_scoring_service = risk_scoring_service or RiskScoringService()

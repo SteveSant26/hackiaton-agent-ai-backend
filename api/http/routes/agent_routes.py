@@ -43,13 +43,12 @@ from infrastructure.dependencies.use_cases.agent_use_cases import (
     get_list_agent_sessions_use_case,
     get_send_agent_message_use_case,
     get_update_agent_session_use_case,
+    get_analyze_session_companies_use_case,
 )
 from infrastructure.dependencies.use_cases.auth_use_cases import (
     get_current_user_from_request_use_case,
 )
-from infrastructure.dependencies.use_cases.company_use_cases import (
-    get_company_by_ruc_use_case,
-)
+
 from infrastructure.logging import get_logger
 
 logger = get_logger("routes.agent")
@@ -69,10 +68,6 @@ async def send_message(
     current_user: UserBaseResponseDTO = Depends(get_current_user_from_request_use_case),
     use_case: SendAgentMessageUseCase = Depends(get_send_agent_message_use_case),
 ):
-    print()
-    print()
-    print(payload)
-
     user_id = current_user.user_id
     logger.info(
         "[POST /agent/message] user_id=%s session_id=%s file_ids=%s",
@@ -160,6 +155,27 @@ async def list_sessions(
     return create_paginated_response(
         items=items, total_count=total, pagination=pagination, request=request
     )
+
+
+@agent_router.get(
+    "/sessions/{session_id}/companies/analysis",
+    summary="Análisis consolidado de compañías mencionadas en la sesión",
+    description=(
+        "Detecta RUCs mencionados en los mensajes de la sesión, genera dashboard + insights por cada empresa y un meta-resumen comparativo."
+    ),
+)
+async def analyze_session_companies(
+    session_id: str,
+    current_user: UserBaseResponseDTO = Depends(get_current_user_from_request_use_case),
+    use_case=Depends(get_analyze_session_companies_use_case),
+):
+    logger.info(
+        "[GET /agent/sessions/%s/companies/analysis] user_id=%s",
+        session_id,
+        current_user.user_id,
+    )
+    result = await use_case.execute(user_id=current_user.user_id, session_id=session_id)
+    return result
 
 
 @agent_router.get("/sessions/{session_id}/meta", response_model=Dict[str, Any])
