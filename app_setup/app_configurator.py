@@ -81,7 +81,6 @@ class AppConfigurator(LoggingMixin):
                 "name": "Credit applications",
                 "description": "Gestión de aplicaciones de créditos",
             },
-            {"name": "Dashboard", "description": "Panel de control y estadísticas"},
         ]
 
         return FastAPI(
