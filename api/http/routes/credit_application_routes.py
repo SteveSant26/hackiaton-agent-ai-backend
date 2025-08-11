@@ -9,9 +9,11 @@ from api.http.schemas.credit_application_schemas import (
 from application.use_cases.submit_credit_application import SubmitCreditApplicationUseCase
 from application.use_cases.compute_alt_score import ComputeAltScoreUseCase
 from application.use_cases.simulate_scenario import SimulateScenarioUseCase
-from infrastructure.db.repositories.alt_risk_score_repository import BeanieAltRiskScoreRepository
-from infrastructure.db.repositories.credit_application_repository import BeanieCreditApplicationRepository
-from infrastructure.db.repositories.scenario_simulation_repository import BeanieScenarioSimulationRepository
+from infrastructure.dependencies.repositories.database_repos import (
+    get_credit_application_repository,
+    get_alt_risk_score_repository,
+    get_scenario_simulation_repository,
+)
 from domain.entities.scenario_simulation import ScenarioSimulationEntity
 from application.use_cases.process_credit_application import ProcessCreditApplicationUseCase
 from domain.exceptions.base import ResourceNotFoundError
@@ -39,11 +41,11 @@ async def simulate_application(
     simulate_uc: SimulateScenarioUseCase = Depends(get_simulate_scenario_use_case),
     compute_uc: ComputeAltScoreUseCase = Depends(get_compute_alt_score_use_case),
 ):
-    credit_repo = BeanieCreditApplicationRepository()
+    credit_repo = get_credit_application_repository()
     app = await credit_repo.get_by_id(application_id)
     if not app:
         raise ResourceNotFoundError("Aplicación no encontrada")
-    score_repo = BeanieAltRiskScoreRepository()
+    score_repo = get_alt_risk_score_repository()
     last = await score_repo.get_last_for_company(app.tax_id)
     base_vector = {}
     base_score = None
@@ -53,7 +55,7 @@ async def simulate_application(
     sim = await simulate_uc.execute(base_vector, body.deltas)
     score_delta = sim["score"] - base_score if base_score is not None else sim["score"]
     # Persistir escenario
-    scenario_repo = BeanieScenarioSimulationRepository()
+    scenario_repo = get_scenario_simulation_repository()
     scenario_entity = ScenarioSimulationEntity(
         id=application_id + "-" + str(len(body.deltas)),
         tax_id=app.tax_id,

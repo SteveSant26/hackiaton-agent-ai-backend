@@ -8,9 +8,13 @@ from domain.repositories.financial_statement_repository import (
 from infrastructure.db.beanie_models.financial_statement_document import (
     FinancialStatementDocument,
 )
+from application.mappers.persistence import FinancialStatementPersistenceMapper
 
 
 class BeanieFinancialStatementRepository(IFinancialStatementRepository):
+    def __init__(self, mapper: FinancialStatementPersistenceMapper | None = None):
+        self._mapper = mapper or FinancialStatementPersistenceMapper()
+
     async def get_paginated(self, pagination, filters=None, sort_params=None):
         cursor = FinancialStatementDocument.find({}).sort(
             ("period", SortDirection.DESCENDING)
@@ -18,16 +22,16 @@ class BeanieFinancialStatementRepository(IFinancialStatementRepository):
         total = await cursor.count()
         skip = (pagination.page - 1) * pagination.limit
         docs = await cursor.skip(skip).limit(pagination.limit).to_list()
-        return [self._to_entity(d) for d in docs], total
+        return [self._mapper.to_entity(d) for d in docs], total
 
     async def get_by_id(self, entity_id: str) -> Optional[FinancialStatementEntity]:
         doc = await FinancialStatementDocument.get(entity_id)
-        return self._to_entity(doc) if doc else None
+        return self._mapper.to_entity(doc) if doc else None
 
     async def save(self, entity: FinancialStatementEntity) -> FinancialStatementEntity:
-        doc = self._to_doc(entity)
+        doc = self._mapper.to_document(entity)
         await doc.insert()
-        return self._to_entity(doc)
+        return self._mapper.to_entity(doc)
 
     async def delete(self, entity_id: str) -> None:
         doc = await FinancialStatementDocument.get(entity_id)
@@ -39,6 +43,7 @@ class BeanieFinancialStatementRepository(IFinancialStatementRepository):
     ) -> FinancialStatementEntity:
         doc = await FinancialStatementDocument.get(entity_id)
         if not doc:
+            # Upsert semantics: create new if missing
             return await self.save(entity)
         for field in [
             "tax_id",
@@ -56,7 +61,7 @@ class BeanieFinancialStatementRepository(IFinancialStatementRepository):
         ]:
             setattr(doc, field, getattr(entity, field))
         await doc.save()
-        return self._to_entity(doc)
+        return self._mapper.to_entity(doc)
 
     async def get_latest(
         self, tax_id: str, limit: int = 3
@@ -67,38 +72,4 @@ class BeanieFinancialStatementRepository(IFinancialStatementRepository):
             .limit(limit)
             .to_list()
         )
-        return [self._to_entity(d) for d in docs]
-
-    def _to_entity(self, d: FinancialStatementDocument) -> FinancialStatementEntity:
-        return FinancialStatementEntity(
-            id=str(d.id),
-            tax_id=d.tax_id,
-            period=d.period,
-            sales=d.sales,
-            cash_flow=d.cash_flow,
-            assets=d.assets,
-            liabilities=d.liabilities,
-            equity=d.equity,
-            op_margin=d.op_margin,
-            liquidity_ratio=d.liquidity_ratio,
-            debt_ratio=d.debt_ratio,
-            income_volatility=d.income_volatility,
-            source_file_id=d.source_file_id,
-        )
-
-    def _to_doc(self, e: FinancialStatementEntity) -> FinancialStatementDocument:
-        return FinancialStatementDocument(
-            id=e.id,
-            tax_id=e.tax_id,
-            period=e.period,
-            sales=e.sales,
-            cash_flow=e.cash_flow,
-            assets=e.assets,
-            liabilities=e.liabilities,
-            equity=e.equity,
-            op_margin=e.op_margin,
-            liquidity_ratio=e.liquidity_ratio,
-            debt_ratio=e.debt_ratio,
-            income_volatility=e.income_volatility,
-            source_file_id=e.source_file_id,
-        )
+        return [self._mapper.to_entity(d) for d in docs]

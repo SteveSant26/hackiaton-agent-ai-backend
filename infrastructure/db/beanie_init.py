@@ -14,6 +14,10 @@ from .beanie_models import (
     AgentMessageDocument,
     AgentSessionDocument,
     CompanyDocument,
+    CreditApplicationDocument,
+    FinancialStatementDocument,
+    AltRiskScoreDocument,
+    ScenarioSimulationDocument,
 )
 from .connection import _build_mongo_client
 
@@ -58,5 +62,9 @@ async def init_beanie_odm(*, client: AsyncIOMotorClient | None = None) -> None:
             CompanyDocument,
             AgentSessionDocument,
             AgentMessageDocument,
+            CreditApplicationDocument,
+            FinancialStatementDocument,
+            AltRiskScoreDocument,
+            ScenarioSimulationDocument,
         ],
     )

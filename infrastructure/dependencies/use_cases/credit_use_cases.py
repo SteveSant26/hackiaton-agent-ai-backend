@@ -9,13 +9,15 @@ from infrastructure.dependencies.services.nlp_and_scraper_services import (
     get_social_scraper,
     get_nlp_service,
 )
-from infrastructure.db.repositories.credit_application_repository import BeanieCreditApplicationRepository
-from infrastructure.db.repositories.financial_statement_repository import BeanieFinancialStatementRepository
-from infrastructure.db.repositories.alt_risk_score_repository import BeanieAltRiskScoreRepository
+from infrastructure.dependencies.repositories.database_repos import (
+    get_credit_application_repository,
+    get_financial_statement_repository,
+    get_alt_risk_score_repository,
+)
 
 
 def get_submit_credit_application_use_case() -> SubmitCreditApplicationUseCase:
-    return SubmitCreditApplicationUseCase(BeanieCreditApplicationRepository())
+    return SubmitCreditApplicationUseCase(get_credit_application_repository())
 
 def get_compute_alt_score_use_case() -> ComputeAltScoreUseCase:
     return ComputeAltScoreUseCase(get_alt_scoring_service())
@@ -25,9 +27,9 @@ def get_simulate_scenario_use_case() -> SimulateScenarioUseCase:
 
 def get_process_credit_application_use_case() -> ProcessCreditApplicationUseCase:
     return ProcessCreditApplicationUseCase(
-        BeanieCreditApplicationRepository(),
-        BeanieFinancialStatementRepository(),
-        BeanieAltRiskScoreRepository(),
+        get_credit_application_repository(),
+        get_financial_statement_repository(),
+        get_alt_risk_score_repository(),
         get_alt_scoring_service(),
         FeatureEngineeringService(),
         get_social_scraper(),

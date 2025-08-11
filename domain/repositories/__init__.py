@@ -7,7 +7,7 @@ from .file_repository import IFileRepository
 from .credit_application_repository import ICreditApplicationRepository
 from .financial_statement_repository import IFinancialStatementRepository
 from .score_repository import IScoreRepository
-
+from .scenario_simulation_repository import IScenarioSimulationRepository
 __all__ = [
 	"IAppInfoRepository",
 	"ICompanyRepository",

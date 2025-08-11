@@ -1,17 +1,21 @@
-"""
-Proveedores de repositorios para acceso a datos.
+from domain.repositories import (
+    IScoreRepository,
+    IScenarioSimulationRepository,
+    IFinancialStatementRepository,
+    ICreditApplicationRepository,
+    IUserRepository,
+    IAppInfoRepository,
+    ICompanyRepository,
+)
 
-Este módulo contiene las funciones que crean instancias de repositorios
-configurados con las conexiones de base de datos apropiadas.
-"""
-
-from domain.repositories import IUserRepository
-from domain.repositories.app_info_repository import IAppInfoRepository
-from domain.repositories.company_repository import ICompanyRepository
 from infrastructure.db.repositories import (
     BeanieAppInfoRepository,
     BeanieCompanyRepository,
     BeanieUserRepository,
+    BeanieFinancialStatementRepository,
+    BeanieCreditApplicationRepository,
+    BeanieAltRiskScoreRepository,
+    BeanieScenarioSimulationRepository,
 )
 
 
@@ -47,9 +51,33 @@ def get_company_repository() -> ICompanyRepository:
     return BeanieCompanyRepository()
 
 
+def get_credit_application_repository() -> ICreditApplicationRepository:
+    """Proveedor para repositorio de solicitudes de crédito (abstracción)."""
+    return BeanieCreditApplicationRepository()
+
+
+def get_financial_statement_repository() -> IFinancialStatementRepository:
+    """Proveedor para repositorio de estados financieros."""
+    return BeanieFinancialStatementRepository()
+
+
+def get_alt_risk_score_repository() -> IScoreRepository:
+    """Proveedor para repositorio de puntajes alternativos."""
+    return BeanieAltRiskScoreRepository()
+
+
+def get_scenario_simulation_repository() -> IScenarioSimulationRepository:
+    """Proveedor para repositorio de simulaciones de escenario."""
+    return BeanieScenarioSimulationRepository()
+
+
 # Exportar todos los proveedores
 __all__ = [
     "get_user_repository",
     "get_app_info_repository",
     "get_company_repository",
+    "get_credit_application_repository",
+    "get_financial_statement_repository",
+    "get_alt_risk_score_repository",
+    "get_scenario_simulation_repository",
 ]
