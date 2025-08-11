@@ -6,7 +6,9 @@ from api.http.schemas.credit_application_schemas import (
     SimulationRequest,
     SimulationResponse,
 )
-from application.use_cases.submit_credit_application import SubmitCreditApplicationUseCase
+from application.use_cases.submit_credit_application import (
+    SubmitCreditApplicationUseCase,
+)
 from application.use_cases.compute_alt_score import ComputeAltScoreUseCase
 from application.use_cases.simulate_scenario import SimulateScenarioUseCase
 from infrastructure.dependencies.repositories.database_repos import (
@@ -15,24 +17,59 @@ from infrastructure.dependencies.repositories.database_repos import (
     get_scenario_simulation_repository,
 )
 from domain.entities.scenario_simulation import ScenarioSimulationEntity
-from application.use_cases.process_credit_application import ProcessCreditApplicationUseCase
+from application.use_cases.process_credit_application import (
+    ProcessCreditApplicationUseCase,
+)
 from domain.exceptions.base import ResourceNotFoundError
 from infrastructure.dependencies.use_cases.credit_use_cases import (
     get_submit_credit_application_use_case,
     get_compute_alt_score_use_case,
     get_simulate_scenario_use_case,
     get_process_credit_application_use_case,
+    get_ingest_financials_use_case,
+    get_run_social_scraping_use_case,
+    get_run_nlp_extraction_use_case,
+    get_build_feature_vector_use_case,
+)
+from application.use_cases.ingest_financials import IngestFinancialsUseCase
+from application.use_cases.run_social_scraping import RunSocialScrapingUseCase
+from application.use_cases.run_nlp_extraction import RunNLPExtractionUseCase
+from application.use_cases.build_feature_vector import BuildFeatureVectorUseCase
+from domain.repositories.financial_statement_repository import (
+    IFinancialStatementRepository,
+)
+from domain.entities.alt_risk_score import AltRiskScoreEntity, DriverContribution
+from infrastructure.dependencies.repositories.database_repos import (
+    get_financial_statement_repository,
+    get_credit_application_repository,
+    get_alt_risk_score_repository,
+)
+from api.http.schemas.pipeline_step_schemas import (
+    IngestFinancialsRequest,
+    IngestFinancialsResponseItem,
+    SocialScrapeResponse,
+    NLPExtractionRequest,
+    NLPExtractionResponse,
+    FeatureVectorBuildRequest,
+    FeatureVectorBuildResponse,
+    ScoreRequest,
+    ScoreResponse,
 )
 
 router = APIRouter(prefix="/credit-applications", tags=["credit-applications"])
+NOT_FOUND_MSG = "Aplicación no encontrada"
+
 
 @router.post("/", response_model=CreditApplicationCreateResponse)
 async def create_credit_application(
     body: CreditApplicationCreateRequest,
-    use_case: SubmitCreditApplicationUseCase = Depends(get_submit_credit_application_use_case),
+    use_case: SubmitCreditApplicationUseCase = Depends(
+        get_submit_credit_application_use_case
+    ),
 ):
     result = await use_case.execute(body.model_dump())
     return CreditApplicationCreateResponse(**result)
+
 
 @router.post("/{application_id}/simulate", response_model=SimulationResponse)
 async def simulate_application(
@@ -44,7 +81,7 @@ async def simulate_application(
     credit_repo = get_credit_application_repository()
     app = await credit_repo.get_by_id(application_id)
     if not app:
-        raise ResourceNotFoundError("Aplicación no encontrada")
+        raise ResourceNotFoundError(NOT_FOUND_MSG)
     score_repo = get_alt_risk_score_repository()
     last = await score_repo.get_last_for_company(app.tax_id)
     base_vector = {}
@@ -75,9 +112,146 @@ async def simulate_application(
         recommended_credit_limit=sim.get("recommended_credit_limit", 0.0),
     )
 
+
 @router.post("/{application_id}/process")
 async def process_pipeline(
     application_id: str,
-    use_case: ProcessCreditApplicationUseCase = Depends(get_process_credit_application_use_case),
+    use_case: ProcessCreditApplicationUseCase = Depends(
+        get_process_credit_application_use_case
+    ),
 ):
     return await use_case.execute(application_id)
+
+
+# --- Pipeline paso a paso ---
+
+
+@router.post(
+    "/{application_id}/financials/ingest",
+    response_model=list[IngestFinancialsResponseItem],
+)
+async def ingest_financials(
+    application_id: str,
+    body: IngestFinancialsRequest,
+    uc: IngestFinancialsUseCase = Depends(get_ingest_financials_use_case),
+):
+    app_repo = get_credit_application_repository()
+    app = await app_repo.get_by_id(application_id)
+    if not app:
+        raise ResourceNotFoundError(NOT_FOUND_MSG)
+    entities = await uc.execute({"tax_id": app.tax_id, "statements": body.statements})
+    return [
+        IngestFinancialsResponseItem(
+            id=e.id,
+            period=e.period,
+            sales=e.sales,
+            cash_flow=e.cash_flow,
+            assets=e.assets,
+            liabilities=e.liabilities,
+            equity=e.equity,
+            op_margin=e.op_margin,
+            liquidity_ratio=e.liquidity_ratio,
+            debt_ratio=e.debt_ratio,
+            income_volatility=e.income_volatility,
+        )
+        for e in entities
+    ]
+
+
+@router.post("/{application_id}/social/scrape", response_model=SocialScrapeResponse)
+async def run_social_scrape(
+    application_id: str,
+    uc: RunSocialScrapingUseCase = Depends(get_run_social_scraping_use_case),
+):
+    app_repo = get_credit_application_repository()
+    app = await app_repo.get_by_id(application_id)
+    if not app:
+        raise ResourceNotFoundError(NOT_FOUND_MSG)
+    handle = app.social_handle or ""
+    snapshot = await uc.execute(handle)
+    return SocialScrapeResponse(**snapshot)
+
+
+@router.post("/{application_id}/nlp/extract", response_model=NLPExtractionResponse)
+async def run_nlp_extraction(
+    application_id: str,
+    body: NLPExtractionRequest,
+    uc: RunNLPExtractionUseCase = Depends(get_run_nlp_extraction_use_case),
+):
+    # Solo verifica que la app exista (futuro: asociar resultado a la app)
+    app_repo = get_credit_application_repository()
+    app = await app_repo.get_by_id(application_id)
+    if not app:
+        raise ResourceNotFoundError(NOT_FOUND_MSG)
+    result = await uc.execute(body.model_dump())
+    return NLPExtractionResponse(**result)
+
+
+@router.post(
+    "/{application_id}/feature-vector/build", response_model=FeatureVectorBuildResponse
+)
+async def build_feature_vector(
+    application_id: str,
+    body: FeatureVectorBuildRequest,
+    uc: BuildFeatureVectorUseCase = Depends(get_build_feature_vector_use_case),
+    fin_repo: IFinancialStatementRepository = Depends(
+        get_financial_statement_repository
+    ),
+):
+    app_repo = get_credit_application_repository()
+    app = await app_repo.get_by_id(application_id)
+    if not app:
+        raise ResourceNotFoundError(NOT_FOUND_MSG)
+    financials = [
+        f.model_dump() for f in await fin_repo.get_latest(app.tax_id, limit=3)
+    ]
+    payload = {
+        "financials": financials,
+        "reputation": body.reputation or body.social_snapshot,
+        "references": body.references or app.references_raw,
+        "behavior": body.behavior,
+    }
+    result = await uc.execute(payload)
+    return FeatureVectorBuildResponse(**result)
+
+
+@router.post("/{application_id}/score", response_model=ScoreResponse)
+async def compute_score_endpoint(
+    application_id: str,
+    body: ScoreRequest,
+    score_uc: ComputeAltScoreUseCase = Depends(get_compute_alt_score_use_case),
+):
+    # Verifica existencia de la aplicación
+    app_repo = get_credit_application_repository()
+    app = await app_repo.get_by_id(application_id)
+    if not app:
+        raise ResourceNotFoundError(NOT_FOUND_MSG)
+    result = await score_uc.execute(body.feature_vector)
+    # Persistir score básico
+    try:
+        score_repo = get_alt_risk_score_repository()
+        breakdown = result.get("dimension_breakdown") or {}
+        drivers_raw = result.get("drivers", [])
+        driver_contribs = []
+        for d in drivers_raw:
+            if isinstance(d, dict):
+                name = d.get("dimension") or ""
+                contrib = d.get("weighted_contribution", 0.0)
+                driver_contribs.append(
+                    DriverContribution(name=name, contribution=contrib)
+                )
+        entity = AltRiskScoreEntity(
+            id=f"{application_id}-score",
+            tax_id=app.tax_id,
+            application_id=app.id,
+            score=result["score"],
+            risk_class=result["risk_class"],
+            recommended_credit_limit=result.get("recommended_credit_limit", 0.0),
+            dimension_breakdown=breakdown,
+            driver_contributions=driver_contribs,
+            missing_variables=result.get("missing", []),
+        )
+        await score_repo.save(entity)  # type: ignore[arg-type]
+    except Exception:
+        pass
+    return ScoreResponse(**result)

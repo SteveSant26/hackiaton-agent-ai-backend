@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from typing import Tuple
 
-from application.prompts.agent_persona_propmt import DEFAULT_AGENT_PERSONA
+from application.prompts.agent_persona_prompt import DEFAULT_AGENT_PERSONA
 from domain.entities.agent.agent_session import AgentSessionEntity
 
 

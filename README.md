@@ -31,6 +31,19 @@ Ver detalles ampliados en `ARCHITECTURE.md`.
 - Eliminado `domain.interfaces.base_use_case` duplicado (evita dependencia inversa domain→application).
 - Unificada interfaz `IRetriever` (eliminado archivo mal nombrado `retirever.py`).
 - Refactor de `MongoGridFSStorageService` (menor complejidad, constantes centralizadas).
+- Modularización de scoring alternativo: nuevos casos de uso `IngestFinancialsUseCase`, `RunSocialScrapingUseCase`, `RunNLPExtractionUseCase`, `BuildFeatureVectorUseCase`, `GetDashboardDataUseCase`.
+
+## Flujo E2E (Paso a Paso Scoring Alternativo)
+1. Submit credit application: `SubmitCreditApplicationUseCase` (tax_id + archivos + social_handle + referencias)
+2. Ingest financials: `IngestFinancialsUseCase` (parse PDFs/Excels → normaliza métricas y ratios)
+3. Social scraping: `RunSocialScrapingUseCase` (snapshot reputación digital)
+4. NLP extraction: `RunNLPExtractionUseCase` (sentimiento y temas → reputación normalizada 0..1)
+5. Feature vector: `BuildFeatureVectorUseCase` (unifica finanzas + reputación + referencias + comportamiento + escenarios base, imputación y marcaje de faltantes)
+6. Compute alt score: `ComputeAltScoreUseCase` (matriz ponderada transparente + clase riesgo + límite crédito recomendado)
+7. Dashboard data: `GetDashboardDataUseCase` (compone score, contribuciones, últimos estados, faltantes, placeholders comparativos)
+8. Simulate scenario: `SimulateScenarioUseCase` (aplica deltas y reporta variación de score/clase)
+
+Cada caso de uso permanece pequeño y testeable; el pipeline completo puede orquestarse secuencialmente (o vía `ProcessCreditApplicationUseCase` legado) según necesidades.
 
 ## Endpoints clave (resumen)
 - Auth: login / register / me

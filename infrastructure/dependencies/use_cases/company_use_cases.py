@@ -1,13 +1,13 @@
 from fastapi import Depends
 
 from application.mixins.dto_mapper_mixin import EntityToDTOMapper
-from application.use_cases.company.get_companies_paginated import (
+from application.use_cases.company import (
     GetCompaniesPaginatedUseCase,
+    GetCompanyByRucUseCase,
 )
-from application.use_cases.company.get_company_by_ruc import GetCompanyByRucUseCase
 from domain.repositories.company_repository import ICompanyRepository
 from infrastructure.dependencies.mappers import get_company_mapper
-from infrastructure.dependencies.repositories.database_repos import (
+from infrastructure.dependencies.repositories import (
     get_company_repository,
 )
 from infrastructure.dependencies.factories.multi_company_data_source import (

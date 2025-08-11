@@ -1,0 +1,2 @@
+from .get_companies_paginated import GetCompaniesPaginatedUseCase
+from .get_company_by_ruc import GetCompanyByRucUseCase
