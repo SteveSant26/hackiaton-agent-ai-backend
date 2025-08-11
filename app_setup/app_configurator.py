@@ -163,6 +163,4 @@ class AppConfigurator(LoggingMixin):
             "environment": self.app_settings.environment,
             "debug": self.app_settings.debug,
             "configured_components": list(self._configured_components),
-            "storage_configured": hasattr(settings, "storage_settings"),
-            "using_cloud_storage": True,  # Siempre usamos Cloud Storage
         }
