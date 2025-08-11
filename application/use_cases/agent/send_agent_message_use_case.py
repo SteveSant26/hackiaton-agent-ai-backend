@@ -36,6 +36,8 @@ from .components import (
     persist_user_message,
     persist_agent_message,
 )
+from .components.response_generation import generate_agent_response, ResponseGenContext
+from .components.validation import validate_user_message
 
 
 # imported from common.text_utils
@@ -77,17 +79,26 @@ class SendAgentMessageUseCase(
         history, persona, summary_text = await self._exec_step_context(session, user_id)
         # 4. Generar respuesta LLM
         agent_cfg = settings.agent_settings
-        response_text = await self._generate_response(
-            agent_cfg,
-            persona,
-            summary_text,
-            history,
-            txt_blocks,
-            img_parts,
-            payload.content,
-            user_id,
-            session,
+        ctx = ResponseGenContext(
+            llm_factory=self._llm_factory,
+            model_name=self.openai_model,
+            agent_cfg=agent_cfg,
+            persona=persona,
+            summary_text=summary_text,
+            history=history,
+            attachments_text_blocks=txt_blocks,
+            attachments_image_parts=img_parts,
+            user_content=payload.content,
+            user_id=user_id,
+            session=session,
+            company_profile_uc=self._company_profile_uc,
+            risk_scoring_service=self._risk_scoring_service,
+            ruc_regex=self._ruc_regex,
+            current_session_id=self._current_session_id,
+            vector_aug_service=self._vector_aug,
+            agent_repository=self.agent_repository,
         )
+        response_text, _ = await generate_agent_response(logger=self.logger, ctx=ctx)
         # 5. Persistir respuesta del agente
         agent_msg = await persist_agent_message(
             self.logger,
@@ -117,8 +128,10 @@ class SendAgentMessageUseCase(
             user_id,
             payload.session_id,
         )
-        self._validate_message(payload.content)
+        validate_user_message(payload.content, min_len=1, max_len=8000)
+        # Obtener o crear la sesión
         session = await self._get_session(user_id, payload.session_id)
+
         self._current_session_id = session.session_id  # type: ignore[attr-defined]
         return session
 
@@ -193,14 +206,6 @@ class SendAgentMessageUseCase(
             )
         return title
 
-    # --------------------------- Execute Helpers (extracted) --------------------------- #
-    def _validate_message(self, content: str) -> None:
-        if not content or not content.strip():
-            raise DomainException("Mensaje vacío", 400, "empty_message")
-        self.logger.debug(
-            "[_validate_message] content_valid length=%s", len(content or "")
-        )
-
     async def _get_session(
         self, user_id: str, session_id: Optional[str]
     ) -> AgentSessionEntity:
@@ -252,119 +257,6 @@ class SendAgentMessageUseCase(
         return await persist_agent_message(
             self.logger, self.agent_repository, session_id, user_id, content
         )
-
-    async def _generate_response(
-        self,
-        agent_cfg,
-        persona: str,
-        summary_text: str,
-        history: List[AgentMessageEntity],
-        attachments_text_blocks: List[str],
-        attachments_image_parts: List[Dict[str, Any]],
-        user_content: str,
-        user_id: str,
-        session: AgentSessionEntity,
-    ) -> str:
-        total_msgs = len(history)
-        need_summary_update = (
-            total_msgs >= agent_cfg.summary_every
-            and total_msgs % agent_cfg.summary_every == 0
-        )
-        self.logger.debug(
-            "[_generate_response] start history=%s need_summary_update=%s attachments_text=%s attachments_img=%s",  # noqa: E501
-            total_msgs,
-            need_summary_update,
-            len(attachments_text_blocks),
-            len(attachments_image_parts),
-        )
-        try:
-            llm: IChatLLM = self._llm_factory.create(
-                model=self.openai_model, temperature=agent_cfg.temperature
-            )
-            enrichment_blocks = await enrich_company(
-                self.logger,
-                self._company_profile_uc,
-                self._risk_scoring_service,
-                self._ruc_regex,
-                user_content,
-            )
-            self.logger.debug(
-                "[_generate_response] enrichment_blocks=%s", len(enrichment_blocks)
-            )
-            # Construir mensajes estructurados: System + historial resumido + attachments + nuevo mensaje
-            parts = build_llm_parts(
-                persona=persona,
-                summary_text=summary_text,
-                history=history,
-                agent_cfg=agent_cfg,
-                attachments_text_blocks=enrichment_blocks + attachments_text_blocks,
-                attachments_image_parts=attachments_image_parts,
-                user_content=user_content,
-            )
-            llm, tool_map = prepare_tools(self.logger, llm, self._company_profile_uc)
-            self.logger.debug("[_generate_response] tools_registered=%s", len(tool_map))
-            await self._maybe_add_vector_context(agent_cfg, parts, user_content)
-            # Convertimos la lista 'parts' (cada dict text) en un solo bloque system y luego añadimos historial individual
-            system_blocks = []
-            # All system/context blocks except the final user content block
-            for p in parts[:-1]:
-                if p.get("type") == "text":
-                    system_blocks.append(p.get("text", ""))
-            system_prompt = "\n\n".join(system_blocks)
-            structured_messages: List[Any] = [SystemMessage(content=system_prompt)]
-            # Añadir historial previo como mensajes user/assistant individuales
-            for m in history:
-                role = m.role
-                if role == ConversationRole.USER:
-                    structured_messages.append(HumanMessage(content=m.content))
-                else:
-                    structured_messages.append(AIMessage(content=m.content))
-            # Finalmente el nuevo mensaje del usuario
-            structured_messages.append(HumanMessage(content=parts[-1]["text"]))
-            messages: List[Any] = structured_messages
-            final_response_text, collected_tool_results = await invoke_tools_loop(
-                self.logger, llm, messages, tool_map
-            )
-            self.logger.debug(
-                "[_generate_response] llm_response_len=%s tool_results=%s",
-                len(final_response_text or ""),
-                len(collected_tool_results),
-            )
-            if not final_response_text and collected_tool_results:
-                final_response_text = "Resultados herramientas:\n" + "\n".join(
-                    collected_tool_results
-                )
-            text = final_response_text or "(sin respuesta)"
-            if need_summary_update:
-                self.logger.debug("[_generate_response] updating_summary")
-                await maybe_update_summary(
-                    llm=llm.as_langchain(),
-                    summary_text=summary_text,
-                    history=history,
-                    agent_cfg=agent_cfg,
-                    user_id=user_id,
-                    session=session,
-                    agent_repository=self.agent_repository,
-                )
-            self.logger.debug(
-                "[_generate_response] done response_len=%s", len(text or "")
-            )
-            return text
-        except Exception as e:  # pragma: no cover
-            self.logger.exception("[_generate_response] error", exc_info=True)
-            return f"Error LLM: {e}"
-
-    async def _maybe_add_vector_context(self, agent_cfg, parts, user_content):
-        if agent_cfg.enable_vector_store:
-            vr = await self._vector_aug.retrieve(self._current_session_id, user_content)  # type: ignore[attr-defined]
-            if vr:
-                parts.insert(
-                    1, {"type": "text", "text": "[Contexto recuperado]\n" + vr}
-                )
-                self.logger.debug(
-                    "[_maybe_add_vector_context] added_context_chars=%s",
-                    len(vr or ""),
-                )
 
     def _format_result(
         self,

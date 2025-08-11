@@ -9,7 +9,7 @@ class AgentSettings(BaseSettingsConfig):
     """Configuración para el agente"""
 
     # OpenAI API settings
-    openai_api_key: SecretStr
+    agent_ai_api_key: SecretStr
     model_name: str
     temperature: float = 0.2
     chunk_size: int = 1000
