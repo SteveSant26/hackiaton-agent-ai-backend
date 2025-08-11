@@ -5,7 +5,7 @@ from motor.motor_asyncio import AsyncIOMotorDatabase
 
 from application.services.risk_scoring_service import RiskScoringService
 from infrastructure.db.connection import get_mongo_db
-from infrastructure.mongo.risk_weights_repository import MongoRiskWeightsRepository
+from infrastructure.db.repositories.risk_weights_repository import MongoRiskWeightsRepository
 
 
 async def get_scoring_service(
