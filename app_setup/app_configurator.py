@@ -75,9 +75,8 @@ class AppConfigurator(LoggingMixin):
                 "description": "Agente conversacional: enviar mensajes, listar sesiones y mensajes, limpiar o eliminar sesiones",
             },
             {"name": "App Info", "description": "Información básica de la aplicación"},
-            {"name": "Company", "description": "Información de las empresas"},
-            {"name": "Admin", "description": "Gestión de administradores"},
-            {"name": "Stats", "description": "Estadísticas y métricas de uso"},
+            {"name": "Companies", "description": "Información de las empresas"},
+            {"name": "Stats", "description" : "Estadísticas y métricas de uso"},
             {
                 "name": "Credit applications",
                 "description": "Gestión de aplicaciones de créditos",
