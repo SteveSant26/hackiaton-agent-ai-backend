@@ -22,4 +22,4 @@ class DatabaseSettings(BaseSettingsConfig):
     # Dev fallback options
     mongo_force_local: bool = False
     mongo_fallback_local: bool = True
-    mongo_fallback_uri: str = "mongodb://127.0.0.1:27017"
+    mongo_fallback_uri: str

@@ -14,15 +14,11 @@ class AppSettings(BaseSettingsConfig):
     def is_development(self) -> bool:
         """Verifica si estamos en ambiente de desarrollo"""
         env = (self.environment or "").lower()
-        return (
-            env
-            in [
-                "dev",
-                "development",
-                "local",
-            ]
-            or self.is_production()
-        )  # TODO: Revisar
+        return env in [
+            "dev",
+            "development",
+            "local",
+        ]  
 
     def is_production(self) -> bool:
         """Verifica si estamos en ambiente de producción"""

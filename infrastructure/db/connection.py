@@ -6,7 +6,6 @@ from motor.motor_asyncio import AsyncIOMotorClient, AsyncIOMotorDatabase
 from pymongo.server_api import ServerApi
 
 from infrastructure.core import settings
-
 from .config import get_mongo_uri
 
 _mongo_client: Optional[AsyncIOMotorClient] = None
@@ -15,6 +14,7 @@ _mongo_client: Optional[AsyncIOMotorClient] = None
 def _build_mongo_client() -> AsyncIOMotorClient:
     uri = get_mongo_uri()
     ds = settings.database_settings
+    app = settings.app_settings
     logger = logging.getLogger(__name__)
 
     if ds.mongo_force_local:
@@ -23,41 +23,46 @@ def _build_mongo_client() -> AsyncIOMotorClient:
         )
         return AsyncIOMotorClient(ds.mongo_fallback_uri)
 
-    tls_ca_file = None
-    if ds.mongo_tls_ca_file:
-        tls_ca_file = ds.mongo_tls_ca_file
-    elif ds.mongo_use_certifi:
-        tls_ca_file = certifi.where()
+    # --- TLS / CA bundle ---
+    # Usa certifi SIEMPRE en Cloud para evitar depender del sistema
+    tls_ca_file = (
+        ds.mongo_tls_ca_file or (certifi.where() if ds.mongo_use_certifi else None)
+    ) or certifi.where()
+    logger.info(f"Mongo: usando tlsCAFile={tls_ca_file}")
 
-    kwargs = {}
+    # No uses 'insecure' en prod
+    allow_insecure = ds.mongo_tls_allow_invalid_certificates or app.is_development()
+    if allow_insecure and app.is_production():
+        allow_insecure = False
+        logger.warning("Mongo: ignorando tlsAllowInvalid* en producción")
 
-    if tls_ca_file:
-        kwargs["tlsCAFile"] = tls_ca_file
+    client_kwargs = {
+        "server_api": ServerApi("1"),
+        "tls": True,  # explícito, aunque sea mongodb+srv
+        "tlsCAFile": tls_ca_file,
+        "serverSelectionTimeoutMS": 30000,  # sube a 30s
+        "connectTimeoutMS": 30000,
+        "retryWrites": True,
+    }
 
-    insecure = (
-        ds.mongo_tls_allow_invalid_certificates
-        or settings.app_settings.is_development()
-    )
-
-    if insecure:
-        kwargs["tlsAllowInvalidCertificates"] = True
-        kwargs["tlsAllowInvalidHostnames"] = True
+    if allow_insecure:
+        client_kwargs["tlsAllowInvalidCertificates"] = True
+        client_kwargs["tlsAllowInvalidHostnames"] = True
+        logger.warning("Mongo: tlsAllowInvalid* habilitado (solo dev).")
 
     try:
-        return AsyncIOMotorClient(uri, server_api=ServerApi("1"), **kwargs)
+        client = AsyncIOMotorClient(uri, **client_kwargs)
+        return client
     except Exception as e:
-        if ds.mongo_force_local or (
-            settings.app_settings.is_development() and ds.mongo_fallback_local
-        ):
+        if ds.mongo_force_local or (app.is_development() and ds.mongo_fallback_local):
             logger.warning(
-                f"Mongo primary connection failed ({e}); falling back to local MongoDB at {ds.mongo_fallback_uri}"
+                f"Mongo primary connection failed ({e}); fallback local={ds.mongo_fallback_uri}"
             )
             return AsyncIOMotorClient(ds.mongo_fallback_uri)
         raise
 
 
 def get_mongo_client() -> AsyncIOMotorClient:
-    """Singleton Mongo client for the process."""
     global _mongo_client
     if _mongo_client is None:
         _mongo_client = _build_mongo_client()
@@ -65,7 +70,6 @@ def get_mongo_client() -> AsyncIOMotorClient:
 
 
 async def get_mongo_db() -> AsyncIterator[AsyncIOMotorDatabase]:
-    """FastAPI dependency: yields the configured Mongo database."""
     client = get_mongo_client()
     db_name = settings.database_settings.mongo_db_name
     yield client[db_name]
