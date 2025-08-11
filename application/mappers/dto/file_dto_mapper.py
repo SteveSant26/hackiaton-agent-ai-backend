@@ -42,6 +42,8 @@ class FileDTOMapper(LoggingMixin):
             converted=entity.converted,
             source_extension=entity.source_extension,
             extracted_available=bool(entity.extracted_text),
+            owner_id=getattr(entity, "owner_id", None),
+            session_id=getattr(entity, "session_id", None),
         )
 
     def to_public_dto_lists(

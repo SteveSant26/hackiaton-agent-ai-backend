@@ -24,7 +24,8 @@ async def get_overview(
 ) -> AdminStatsResponseDTO:
     # Admin-only endpoint
     role = getattr(_user, "role", None)
-    if str(role) != UserRole.ADMIN.value and str(role) != "admin":
+    # Compare enum directly; pydantic returns a UserRole enum instance
+    if role != UserRole.ADMIN:
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="forbidden")
 
     return await use_case.execute(days=days)

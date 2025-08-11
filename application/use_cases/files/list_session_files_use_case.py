@@ -38,12 +38,6 @@ class ListSessionFilesUseCase(BaseUseCase):
         # Intento rápido: leer por sessions ya denormalizado
         entities = await self.file_repository.list_by_session(user_id, session_id)  # type: ignore[attr-defined]
 
-        print()
-        print()
-        print()
-        print()
-        print(entities)
-
         return self.dto_mapper.to_public_dto_lists(entities)
 
 
