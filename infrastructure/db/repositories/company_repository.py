@@ -1,7 +1,7 @@
 from datetime import datetime, timezone
 from typing import List, Optional, Tuple
 
-from beanie import PydanticObjectId, SortDirection
+from beanie import SortDirection
 
 from application.common.base_filter import BaseFilterParams
 from application.common.pagination import PaginationParams
@@ -105,7 +105,12 @@ class BeanieCompanyRepository(ICompanyRepository):
         return [self.mapper.to_entity(d) for d in docs], total
 
     async def get_by_id(self, entity_id: str) -> Optional[CompanyEntity]:
-        doc = await CompanyDocument.get(PydanticObjectId(entity_id))
+        """Obtiene una empresa por su tax_id (RUC).
+
+        Nota: En esta capa 'entity_id' es el RUC. No usamos ObjectId como identificador
+        lógico de dominio para Company.
+        """
+        doc = await CompanyDocument.find_one({"tax_id": entity_id})
         return self.mapper.to_entity(doc) if doc else None
 
     async def save(self, entity: CompanyEntity) -> CompanyEntity:
@@ -136,15 +141,16 @@ class BeanieCompanyRepository(ICompanyRepository):
         return self.mapper.to_entity(doc)
 
     async def delete(self, entity_id: str) -> None:
-        doc = await CompanyDocument.get(PydanticObjectId(entity_id))
+        doc = await CompanyDocument.find_one({"tax_id": entity_id})
         if doc:
             await doc.delete()
 
     async def update(self, entity_id: str, entity: CompanyEntity) -> CompanyEntity:
-        doc = await CompanyDocument.get(PydanticObjectId(entity_id))
+        doc = await CompanyDocument.find_one({"tax_id": entity_id})
         if not doc:
             # si no existe, creamos basado en tax_id
             return await self.save(entity)
+        # Actualizamos campos (tax_id podría cambiar, pero normalmente se mantiene)
         doc.tax_id = entity.tax_id
         doc.business_name = entity.business_name
         doc.legal_status = entity.legal_status

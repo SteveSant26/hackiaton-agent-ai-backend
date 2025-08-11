@@ -209,7 +209,9 @@ class FileRepositoryImpl(IFileRepository):
                     file_id = rd.get("file_id") or rd.get("_id")
                     owner_id = rd.get("owner_id")
                     session_id = rd.get("session_id") or ""
-                    filename = rd.get("filename") or rd.get("original_filename") or "unknown"
+                    filename = (
+                        rd.get("filename") or rd.get("original_filename") or "unknown"
+                    )
                     original_filename = rd.get("original_filename") or filename
                     url = rd.get("url") or ""
                     content_type = rd.get("content_type") or "application/octet-stream"
