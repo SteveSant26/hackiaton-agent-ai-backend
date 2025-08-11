@@ -41,11 +41,7 @@ class BeanieUserRepository(IUserRepository, LoggingMixin):
 
         # If Beanie isn't initialized, return empty results gracefully
         if not beanie_state.beanie_initialized:
-            raise DomainException(
-                DB_NOT_INITIALIZED_MSG,
-                503,
-                "database_unavailable",
-            )
+            raise DomainException(DB_NOT_INITIALIZED_MSG, 503, "database_unavailable")
         # total count
         try:
             total = await UserDocument.find(query).count()
@@ -78,11 +74,7 @@ class BeanieUserRepository(IUserRepository, LoggingMixin):
 
     async def get_by_id(self, entity_id: str) -> Optional[UserEntity]:
         if not beanie_state.beanie_initialized:
-            raise DomainException(
-                DB_NOT_INITIALIZED_MSG,
-                503,
-                "database_unavailable",
-            )
+            raise DomainException(DB_NOT_INITIALIZED_MSG, 503, "database_unavailable")
         try:
             doc = await UserDocument.get(PydanticObjectId(entity_id))
         except CollectionWasNotInitialized:
@@ -122,11 +114,7 @@ class BeanieUserRepository(IUserRepository, LoggingMixin):
 
     async def save(self, entity: UserEntity) -> UserEntity:
         if not beanie_state.beanie_initialized:
-            raise DomainException(
-                DB_NOT_INITIALIZED_MSG,
-                503,
-                "database_unavailable",
-            )
+            raise DomainException(DB_NOT_INITIALIZED_MSG, 503, "database_unavailable")
         if entity.user_id:
             try:
                 doc = await UserDocument.get(PydanticObjectId(entity.user_id))
@@ -187,11 +175,7 @@ class BeanieUserRepository(IUserRepository, LoggingMixin):
 
     async def update(self, entity_id: str, entity: UserEntity) -> UserEntity:
         if not beanie_state.beanie_initialized:
-            raise DomainException(
-                "Database not initialized",
-                503,
-                "database_unavailable",
-            )
+            raise DomainException("Database not initialized", 503, "database_unavailable")
         try:
             doc = await UserDocument.get(PydanticObjectId(entity_id))
         except CollectionWasNotInitialized:
