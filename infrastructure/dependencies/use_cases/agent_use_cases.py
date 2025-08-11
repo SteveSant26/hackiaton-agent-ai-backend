@@ -9,12 +9,22 @@ from application.use_cases.agent import (
     UpdateAgentSessionUseCase,
 )
 from application.use_cases.agent.analyze_session_companies import AnalyzeSessionCompaniesUseCase
+from application.use_cases.get_dashboard_data import GetDashboardDataUseCase
 from application.use_cases.company.get_company_by_ruc import GetCompanyByRucUseCase
 from domain.repositories.agent_repository import IAgentRepository
 from infrastructure.dependencies.repositories.agent_repos import get_agent_repository
 from infrastructure.db.repositories.file_repository_impl import FileRepositoryImpl
 from infrastructure.dependencies.use_cases.company_use_cases import (
     get_company_by_ruc_use_case,
+)
+from infrastructure.dependencies.use_cases.risk_use_cases import get_scoring_service
+from infrastructure.dependencies.use_cases.admin_stats_use_cases import (
+    get_generate_company_insights_use_case,
+)
+from infrastructure.dependencies.repositories.database_repos import (
+    get_alt_risk_score_repository,
+    get_financial_statement_repository,
+    get_company_repository,
 )
 from infrastructure.dependencies.llm import get_llm_factory
 from infrastructure.dependencies.use_cases.file_use_cases import get_file_repository
@@ -71,20 +81,25 @@ def get_update_agent_session_use_case(
 
 def get_analyze_session_companies_use_case(
     repo: IAgentRepository = Depends(get_agent_repository),
+    scoring_service=Depends(get_scoring_service),  # type: ignore
 ):
-    # Reutilizamos dashboard + insights use cases existentes
-    from infrastructure.dependencies.use_cases.admin_stats_use_cases import (
-        get_dashboard_use_case,
-        get_generate_company_insights_use_case,
+    """Factory del use case de análisis de compañías de sesión.
+
+    Inyecta RiskScoringService real para evitar que llegue un objeto Depends al dashboard_uc.
+    """
+    dashboard_uc = GetDashboardDataUseCase(
+        score_repo=get_alt_risk_score_repository(),
+        fin_repo=get_financial_statement_repository(),
+        company_repo=get_company_repository(),
+        risk_scoring_service=scoring_service,
     )
-    dash_uc = get_dashboard_use_case()
     insights_uc = get_generate_company_insights_use_case()
     from infrastructure.dependencies.llm import get_llm_factory
 
     llm_factory = get_llm_factory()
     return AnalyzeSessionCompaniesUseCase(
         agent_repository=repo,
-        dashboard_uc=dash_uc,
+        dashboard_uc=dashboard_uc,
         insights_uc=insights_uc,
         llm_factory=llm_factory,
     )

@@ -75,19 +75,12 @@ async def send_message(
         payload.session_id,
         payload.file_ids,
     )
-    try:
-        result = await use_case.execute(user_id=user_id, payload=payload)
-        logger.debug(
-            "[POST /agent/message] response session_id=%s",
-            result.session_id,
-        )
-        return result
-    except ResourceNotFoundError:
-        raise
-    except BadRequestError:
-        raise
-    except Exception as e:  # pragma: no cover
-        raise BadRequestError(str(e)) from e
+    result = await use_case.execute(user_id=user_id, payload=payload)
+    logger.debug(
+        "[POST /agent/message] response session_id=%s",
+        result.session_id,
+    )
+    return result
 
 
 @agent_router.get(

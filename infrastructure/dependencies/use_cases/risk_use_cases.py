@@ -16,4 +16,5 @@ async def get_scoring_service(
     repo = MongoRiskWeightsRepository(db)
     weights_cfg = await repo.get_active()
     weights = weights_cfg.apply() if weights_cfg else None
-    return RiskScoringService(weights=weights)
+    # impute_missing False para exigir datos completos en cálculos on-the-fly
+    return RiskScoringService(weights=weights, impute_missing=False)
