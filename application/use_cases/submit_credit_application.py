@@ -2,12 +2,16 @@ from __future__ import annotations
 from application.use_cases.base_use_case import BaseUseCase
 from domain.entities.credit_application import CreditApplicationEntity
 from domain.enums import CreditApplicationStatus
-from domain.repositories.credit_application_repository import ICreditApplicationRepository
+from domain.repositories.credit_application_repository import (
+    ICreditApplicationRepository,
+)
+
 
 class SubmitCreditApplicationUseCase(BaseUseCase[dict, dict]):
     def __init__(self, credit_repo: ICreditApplicationRepository):
         super().__init__()
         self.credit_repo = credit_repo
+
     async def execute(self, payload: dict) -> dict:
         tax_id = payload.get("tax_id")
         if not tax_id:

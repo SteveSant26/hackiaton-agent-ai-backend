@@ -6,8 +6,10 @@ from typing import Any, Dict, Optional
 from application.mixins.logging_mixin import LoggingMixin
 from domain.interfaces.company_scrapper import ICompanyDataSource
 
-from infrastructure.scrappers.supercias.supercias_playwright_scraper import SuperciasPlaywrightScraper  # type: ignore
-from infrastructure.scrappers.sri.sri_http_client import SRIHTTPClient  # type: ignore
+from infrastructure.scrappers import (
+    SuperciasPlaywrightScraper,  # puede ser None si no hay playwright
+    SRIHTTPClient,
+)
 
 
 class MultiSourceCompanyDataSource(ICompanyDataSource, LoggingMixin):  # type: ignore[misc]
@@ -28,9 +30,13 @@ class MultiSourceCompanyDataSource(ICompanyDataSource, LoggingMixin):  # type: i
                 self.supercias_scraper = supercias_scraper
             elif SuperciasPlaywrightScraper is not None:
                 try:
-                    self.supercias_scraper = SuperciasPlaywrightScraper()
+                    self.supercias_scraper = SuperciasPlaywrightScraper()  # type: ignore[call-arg]
                 except Exception as e:  # pragma: no cover
                     self.logger.warning("[multi_ds] Supercias deshabilitado: %s", e)
+            else:
+                self.logger.warning(
+                    "[multi_ds] SuperciasPlaywrightScraper no disponible (Playwright no instalado)"
+                )
         self.sri_scraper = sri_scraper or SRIHTTPClient()
         if self.supercias_scraper:
             self.logger.info("[multi_ds] Fuentes activas: supercias + sri")
