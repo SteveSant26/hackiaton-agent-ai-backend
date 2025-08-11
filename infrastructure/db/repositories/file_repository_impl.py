@@ -66,8 +66,8 @@ class FileRepositoryImpl(IFileRepository):
         effective_query = dict(query)
         if "owner_id" not in effective_query:
             effective_query["owner_id"] = {"$exists": True}
-        if "session_id" not in effective_query:
-            effective_query["session_id"] = {"$exists": True}
+    # Do NOT require session_id to exist so legacy files (without a session linkage)
+    # are still listed in admin views. Specific session-scoped listings already filter by session_id.
 
         cursor = FileDocument.find(effective_query)
         total = await cursor.count()
