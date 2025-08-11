@@ -6,7 +6,7 @@ from motor.motor_asyncio import AsyncIOMotorDatabase
 from domain.entities.risk_weights import RiskWeightsConfig
 from infrastructure.mongo.risk_weights_repository import MongoRiskWeightsRepository
 
-weights_router = APIRouter(prefix="/risk/weights", tags=["Risk Weights Config"])
+weights_router = APIRouter(prefix="/risk/weights", tags=["risk"])
 
 
 class UpdateWeightsRequest(BaseModel):

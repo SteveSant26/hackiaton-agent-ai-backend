@@ -6,20 +6,20 @@ from dtos.response.user.user_response import UserBaseResponseDTO
 from infrastructure.core import settings
 from infrastructure.db.repositories.file_repository_impl import FileRepositoryImpl
 
-from .mongo_gridfs_storage_service import MongoGridFSStorageService
+from .mongo_gridfs_storage_service import UploadMongoGridFSStorageService
 
 
 class FileUploadService(BaseUseCase):
     """Servicio para manejar la subida de archivos"""
 
-    storage_service: MongoGridFSStorageService
+    storage_service: UploadMongoGridFSStorageService
 
     def __init__(self, file_repository: IFileRepository | None = None):
         super().__init__()
         self.app_settings = settings.app_settings
         repo = file_repository or FileRepositoryImpl()
         # Inicializar servicio de almacenamiento en MongoDB GridFS con repo
-        self.storage_service = MongoGridFSStorageService(file_repository=repo)
+        self.storage_service = UploadMongoGridFSStorageService(file_repository=repo)
 
     async def execute(
         self, session_id, current_user: UserBaseResponseDTO, file: IFile, subfolder: str

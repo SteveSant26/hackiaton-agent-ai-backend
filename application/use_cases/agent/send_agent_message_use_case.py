@@ -5,13 +5,9 @@ import re
 import uuid
 from typing import Any, Dict, List, Optional
 
-from bson import ObjectId
-from langchain_core.messages import AIMessage, HumanMessage, SystemMessage, ToolMessage
-from langchain_openai import ChatOpenAI  # type: ignore
+from langchain_core.messages import AIMessage, HumanMessage, SystemMessage
+from domain.interfaces.llm import IChatLLMFactory, IChatLLM
 
-from application.agent.tools import (
-    build_company_profile_tool,
-)  # legacy import (may be removed)
 from application.services.attachment_processing_service import (
     AttachmentProcessingService,
 )
@@ -27,7 +23,6 @@ from domain.repositories.agent_repository import IAgentRepository
 from dtos.request.agent.send_message_request import SendMessageRequestDTO
 from dtos.response.agent.message_models import AgentMessageDTO, SendMessageResponseDTO
 from infrastructure.core.settings_config import settings
-from infrastructure.db.beanie_models.file_document import FileDocument
 from domain.repositories.file_repository import IFileRepository
 
 from .components import (
@@ -51,6 +46,7 @@ class SendAgentMessageUseCase(
         self,
         agent_repository: IAgentRepository,
         file_repo: IFileRepository,
+        llm_factory: IChatLLMFactory,
         company_profile_uc: Optional[GetCompanyByRucUseCase] = None,
         risk_scoring_service: Optional[RiskScoringService] = None,
     ) -> None:
@@ -64,27 +60,71 @@ class SendAgentMessageUseCase(
         self._ruc_regex = re.compile(r"\b(\d{13})\b")
         self._current_session_id: Optional[str] = None  # type: ignore[attr-defined]
         self._file_repo = file_repo  # Initialize _file_repo
+        self._llm_factory = llm_factory
 
     # --------------------------- Public API --------------------------- #
     async def execute(
         self, *, user_id: str, payload: SendMessageRequestDTO
     ) -> SendMessageResponseDTO:  # type: ignore[override]
-        """Main interaction entry point."""
-        session_id = payload.session_id
-        content = payload.content
-        self.logger.debug(
-            "[execute] start user_id=%s session_id=%s content_len=%s file_ids=%s",
+        """Main interaction entry point (high-level orchestration)."""
+        # 1. Validación y sesión
+        session = await self._exec_step_prepare_session(user_id, payload)
+        # 2. Adjuntos y persistencia del mensaje de usuario
+        txt_blocks, img_parts, user_msg = await self._exec_step_user_message(
+            user_id, session, payload
+        )
+        # 3. Historial + contexto
+        history, persona, summary_text = await self._exec_step_context(session, user_id)
+        # 4. Generar respuesta LLM
+        agent_cfg = settings.agent_settings
+        response_text = await self._generate_response(
+            agent_cfg,
+            persona,
+            summary_text,
+            history,
+            txt_blocks,
+            img_parts,
+            payload.content,
             user_id,
-            session_id,
-            len(content or ""),
-            len(payload.file_ids or []),
+            session,
         )
-        self._validate_message(content)
-        session = await self._get_session(user_id, session_id)
-        self.logger.info(
-            "[SendAgentMessageUseCase] user_id=%s session_id=%s", user_id, session_id
+        # 5. Persistir respuesta del agente
+        agent_msg = await persist_agent_message(
+            self.logger,
+            self.agent_repository,
+            session.session_id,
+            user_id,
+            response_text,
         )
+        self.logger.debug(
+            "[execute] agent_message_persisted id=%s len=%s",
+            agent_msg.message_id,
+            len(agent_msg.content or ""),
+        )
+        # 6. Refrescar título (si se generó asíncronamente)
+        session_title = await self._exec_step_refresh_title(session)
+        # 7. Resultado
+        return self._format_result(
+            session.session_id, user_msg, agent_msg, session_title
+        )
+
+    # --------- Internal execute step helpers (single responsibility each) --------- #
+    async def _exec_step_prepare_session(
+        self, user_id: str, payload: SendMessageRequestDTO
+    ) -> AgentSessionEntity:
+        self.logger.debug(
+            "[execute.prepare_session] user_id=%s session_id=%s",
+            user_id,
+            payload.session_id,
+        )
+        self._validate_message(payload.content)
+        session = await self._get_session(user_id, payload.session_id)
         self._current_session_id = session.session_id  # type: ignore[attr-defined]
+        return session
+
+    async def _exec_step_user_message(
+        self, user_id: str, session: AgentSessionEntity, payload: SendMessageRequestDTO
+    ) -> tuple[List[str], List[Dict[str, Any]], AgentMessageEntity]:
         txt_blocks, img_parts = await gather_attachments(
             self.logger,
             self._attachments_service,
@@ -102,81 +142,56 @@ class SendAgentMessageUseCase(
             payload.content,
             payload.file_ids or [],
         )
-        # Marcar uso de archivos en la sesión (denormalización)
-        try:
-            if payload.file_ids and self._file_repo is not None:
-                await self._file_repo.add_session_usage(  # type: ignore[union-attr]
-                    user_id,
-                    payload.file_ids,
-                    session.session_id,
-                )
-        except Exception:  # pragma: no cover - no debe interrumpir flujo
-            self.logger.warning(
-                "[SendAgentMessageUseCase] add_session_usage_failed session_id=%s file_count=%s",
-                session.session_id,
-                len(payload.file_ids or []),
+        await self._exec_step_mark_file_usage(user_id, session, payload.file_ids)
+        return txt_blocks, img_parts, user_msg
+
+    async def _exec_step_mark_file_usage(
+        self, user_id: str, session: AgentSessionEntity, file_ids: Optional[List[str]]
+    ) -> None:
+        if not file_ids or not self._file_repo:
+            return
+        try:  # pragma: no branch - simple attempt
+            await self._file_repo.add_session_usage(  # type: ignore[union-attr]
+                user_id, file_ids, session.session_id
             )
-        agent_cfg = settings.agent_settings
-        # Recuperar todo el historial para proveer máximo contexto (optimizable con summary)
+        except Exception:  # pragma: no cover
+            self.logger.warning(
+                "[execute.mark_file_usage] failed session_id=%s file_count=%s",
+                session.session_id,
+                len(file_ids or []),
+            )
+
+    async def _exec_step_context(
+        self, session: AgentSessionEntity, user_id: str
+    ) -> tuple[List[AgentMessageEntity], str, str]:
         history = await self.agent_repository.list_messages(
-            user_id=user_id,
-            session_id=session.session_id,
-            limit=None,
+            user_id=user_id, session_id=session.session_id, limit=None
         )
         persona, summary_text = resolve_persona_and_summary(session)
         self.logger.debug(
-            "[execute] persona_resolved persona_len=%s summary_len=%s history_msgs=%s",
+            "[execute.context] persona_len=%s summary_len=%s history_msgs=%s",
             len(persona or ""),
             len(summary_text or ""),
             len(history),
         )
-        response_text = await self._generate_response(
-            agent_cfg,
-            persona,
-            summary_text,
-            history,
-            txt_blocks,
-            img_parts,
-            payload.content,
-            user_id,
-            session,
-        )
-        agent_msg = await persist_agent_message(
-            self.logger,
-            self.agent_repository,
-            session.session_id,
-            user_id,
-            response_text,
-        )
-        self.logger.debug(
-            "[execute] agent_message_persisted id=%s len=%s",
-            agent_msg.message_id,
-            len(agent_msg.content or ""),
-        )
-        # Intentar refrescar título autogenerado (puede generarse al añadir mensajes)
-        session_title = session.title
+        return history, persona, summary_text
+
+    async def _exec_step_refresh_title(
+        self, session: AgentSessionEntity
+    ) -> Optional[str]:
+        title = session.title
         try:
             refreshed = await self.agent_repository.get_session(session.session_id)  # type: ignore
             if refreshed and getattr(refreshed, "title", None):
-                session_title = refreshed.title
+                title = refreshed.title
                 self.logger.debug(
-                    "[execute] session_title_refreshed new_title_len=%s",
-                    len(session_title or ""),
+                    "[execute.refresh_title] new_title_len=%s", len(title or "")
                 )
-        except Exception:
+        except Exception:  # pragma: no cover
             self.logger.exception(
-                "[execute] failed_refresh_session_title", exc_info=True
+                "[execute.refresh_title] failed session_id=%s", session.session_id
             )
-        self.logger.info(
-            "[execute] completed session_id=%s user_msg_id=%s agent_msg_id=%s title_len=%s",  # noqa: E501
-            session.session_id,
-            user_msg.message_id,
-            agent_msg.message_id,
-            len(session_title or ""),
-        )
-        return self._format_result(
-            session.session_id, user_msg, agent_msg, session_title
-        )
+        return title
 
     # --------------------------- Execute Helpers (extracted) --------------------------- #
     def _validate_message(self, content: str) -> None:
@@ -205,8 +220,6 @@ class SendAgentMessageUseCase(
             len(getattr(sess, "title", "") or ""),
         )
         return sess
-
-    # _gather_attachments moved to components.attachments_handler.gather_attachments
 
     async def _persist_user_message(
         self, session_id: str, user_id: str, content: str, file_ids: List[str]
@@ -265,10 +278,8 @@ class SendAgentMessageUseCase(
             len(attachments_image_parts),
         )
         try:
-            llm = ChatOpenAI(
-                model=self.openai_model,
-                temperature=agent_cfg.temperature,
-                api_key=agent_cfg.openai_api_key,
+            llm: IChatLLM = self._llm_factory.create(
+                model=self.openai_model, temperature=agent_cfg.temperature
             )
             enrichment_blocks = await enrich_company(
                 self.logger,
@@ -327,12 +338,13 @@ class SendAgentMessageUseCase(
             if need_summary_update:
                 self.logger.debug("[_generate_response] updating_summary")
                 await maybe_update_summary(
-                    llm=llm,
+                    llm=llm.as_langchain(),
                     summary_text=summary_text,
                     history=history,
                     agent_cfg=agent_cfg,
                     user_id=user_id,
                     session=session,
+                    agent_repository=self.agent_repository,
                 )
             self.logger.debug(
                 "[_generate_response] done response_len=%s", len(text or "")
@@ -381,25 +393,19 @@ class SendAgentMessageUseCase(
         )
 
     async def _user_owns_file(self, user_id: str, file_id: str) -> bool:
+        """Verifica pertenencia usando solo el repositorio (sin tocar modelos Beanie)."""
+        if not self._file_repo:
+            return False
         try:
-            user_obj_id = (
-                ObjectId(user_id) if not isinstance(user_id, ObjectId) else user_id
-            )
-            file_obj_id = (
-                ObjectId(file_id) if not isinstance(file_id, ObjectId) else file_id
-            )
-            doc = await self._file_repo.get_file_by_id(file_obj_id)  # type: ignore[union-attr]
-            doc = await FileDocument.find_one(FileDocument.file_id == file_obj_id)
-            if not doc:
+            entity = await self._file_repo.get_file_by_id(file_id)  # type: ignore[arg-type]
+            if not entity:
                 self.logger.warning(
                     "[_user_owns_file] file_not_found file_id=%s user_id=%s",
                     file_id,
                     user_id,
                 )
                 return False
-
-            owner = doc.owner_id == user_obj_id
-            return owner
+            return str(getattr(entity, "owner_id", "")) == str(user_id)
         except Exception:
             self.logger.exception(
                 "[_user_owns_file] error file_id=%s user_id=%s",

@@ -16,6 +16,7 @@ from domain.exceptions import DomainException
 from domain.repositories.agent_repository import IAgentRepository
 from infrastructure.core.settings_config import settings
 from infrastructure.db.beanie_models.agent_message_document import AgentMessageDocument
+from beanie.exceptions import CollectionWasNotInitialized
 from infrastructure.db.beanie_models.agent_session_document import AgentSessionDocument
 
 DB_NOT_INITIALIZED_MSG = "Database not initialized"
@@ -107,15 +108,22 @@ class BeanieAgentRepository(IAgentRepository):
                     await AgentMessageDocument.find(
                         {"user_id": message.user_id, "session_id": message.session_id}
                     )
-                    .sort(("created_at", 1))
+                    .sort(("created_at", 1))  # type: ignore
                     .limit(12)
                     .to_list()
-                )  # type: ignore
+                )
                 history_entities = [self.message_mapper.to_entity(m) for m in msgs]
+                try:
+                    from infrastructure.dependencies.llm import get_llm_factory
+
+                    llm_factory = get_llm_factory()
+                except Exception:  # pragma: no cover
+                    llm_factory = None  # type: ignore
                 new_title = maybe_generate_title(
                     history=history_entities,
                     existing_title=session_doc.title,
                     agent_cfg=settings.agent_settings,
+                    llm_factory=llm_factory,
                 )
                 if new_title:
                     session_doc.title = new_title
@@ -130,8 +138,8 @@ class BeanieAgentRepository(IAgentRepository):
         cursor = AgentMessageDocument.find(
             {"user_id": user_id, "session_id": session_id}
         ).sort(
-            ("created_at", 1)
-        )  # type: ignore  # ascendente directamente
+            ("created_at", 1)  # type: ignore
+        )
         if limit:
             cursor = cursor.limit(limit)
         docs = await cursor.to_list()
@@ -188,3 +196,37 @@ class BeanieAgentRepository(IAgentRepository):
             archived=doc.archived,
             summary=getattr(doc, "summary", None),
         )
+
+    async def count_sessions(self) -> int:  # type: ignore[override]
+        if not beanie_state.beanie_initialized:
+            raise DomainException(DB_NOT_INITIALIZED_MSG, 503, "database_unavailable")
+        try:
+            return int(await AgentSessionDocument.find({}).count())
+        except CollectionWasNotInitialized:
+            return 0
+
+    async def count_messages(self) -> int:  # type: ignore[override]
+        if not beanie_state.beanie_initialized:
+            raise DomainException(DB_NOT_INITIALIZED_MSG, 503, "database_unavailable")
+        try:
+            return int(await AgentMessageDocument.find({}).count())
+        except CollectionWasNotInitialized:
+            return 0
+
+    async def list_sessions_created_since(self, since: datetime.datetime):  # type: ignore[override]
+        if not beanie_state.beanie_initialized:
+            raise DomainException(DB_NOT_INITIALIZED_MSG, 503, "database_unavailable")
+        try:
+            docs = await AgentSessionDocument.find({"created_at": {"$gte": since}}).to_list()
+        except CollectionWasNotInitialized:
+            return []
+        return [self.session_mapper.to_entity(d) for d in docs]
+
+    async def list_messages_created_since(self, since: datetime.datetime):  # type: ignore[override]
+        if not beanie_state.beanie_initialized:
+            raise DomainException(DB_NOT_INITIALIZED_MSG, 503, "database_unavailable")
+        try:
+            docs = await AgentMessageDocument.find({"created_at": {"$gte": since}}).to_list()
+        except CollectionWasNotInitialized:
+            return []
+        return [self.message_mapper.to_entity(d) for d in docs]

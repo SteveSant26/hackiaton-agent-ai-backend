@@ -6,7 +6,7 @@ from typing import Any, AsyncGenerator, Dict, List, Any
 import json
 
 from langchain_core.messages import AIMessage, HumanMessage, SystemMessage
-from langchain_openai import ChatOpenAI
+from domain.interfaces.llm import IChatLLMFactory
 
 from application.use_cases.agent.components.prompt_builder import build_llm_parts
 from application.use_cases.agent.components import (
@@ -135,6 +135,7 @@ async def agent_stream_generator(
     user_id: str,
     use_case: SendAgentMessageUseCase,
     repo: IAgentRepository,
+    llm_factory: IChatLLMFactory,
 ) -> AsyncGenerator[str, None]:
     yield sse_event({"status": "starting"}, "start")
     try:
@@ -177,7 +178,7 @@ async def agent_stream_generator(
             user_content=payload.content,
         )
         try:
-            llm = ChatOpenAI(
+            llm = llm_factory.create(
                 model=use_case.openai_model,  # type: ignore[attr-defined]
                 temperature=settings.agent_settings.temperature,
             )

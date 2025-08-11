@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from abc import ABC, abstractmethod
 from typing import List, Optional, Tuple
+import datetime
 
 from application.common import PaginationParams, SortParams
 from application.common.base_filter import BaseFilterParams
@@ -42,3 +43,8 @@ class IFileRepository(IBaseRepository[FileEntity, BaseFilterParams, ModelType]):
         El orden recomendado es el mismo orden de aparición en file_ids (estabilidad
         de UX al mostrar adjuntos)."""
         ...
+    @abstractmethod
+    async def count_all(self) -> int: ...
+
+    @abstractmethod
+    async def list_created_since(self, since: datetime.datetime) -> List[FileEntity]: ...

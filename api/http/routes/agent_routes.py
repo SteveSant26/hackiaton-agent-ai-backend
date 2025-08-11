@@ -22,6 +22,7 @@ from application.use_cases.agent import (
     UpdateAgentSessionUseCase,
 )
 from application.use_cases.agent.components.streaming import agent_stream_generator
+from infrastructure.dependencies.llm import get_llm_factory
 from domain.exceptions import BadRequestError, ResourceNotFoundError
 from domain.repositories.agent_repository import IAgentRepository
 from dtos.common import PaginatedResponseDTO
@@ -166,6 +167,7 @@ async def get_session_meta(
     session_id: str,
     current_user: UserBaseResponseDTO = Depends(get_current_user_from_request_use_case),
     repo: IAgentRepository = Depends(get_agent_repository),
+    llm_factory = Depends(get_llm_factory),
 ):
     logger.info(
         "[GET /agent/sessions/%s/meta] user_id=%s", session_id, current_user.user_id
@@ -336,6 +338,7 @@ async def send_message_stream(
     current_user: UserBaseResponseDTO = Depends(get_current_user_from_request_use_case),
     use_case: SendAgentMessageUseCase = Depends(get_send_agent_message_use_case),
     repo: IAgentRepository = Depends(get_agent_repository),
+    llm_factory = Depends(get_llm_factory),
 ):
     user_id = current_user.user_id
     logger.info(
@@ -344,6 +347,6 @@ async def send_message_stream(
         payload.session_id,
     )
     return StreamingResponse(
-        agent_stream_generator(payload, user_id, use_case, repo),
+        agent_stream_generator(payload, user_id, use_case, repo, llm_factory),
         media_type="text/event-stream",
     )

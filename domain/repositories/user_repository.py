@@ -1,5 +1,6 @@
 from abc import abstractmethod
-from typing import Optional
+from typing import Optional, List
+import datetime
 
 from application.common import BaseFilterParams
 from domain.entities import UserEntity
@@ -19,3 +20,11 @@ class IUserRepository(IBaseRepository[UserEntity, BaseFilterParams, ModelType]):
         :param email: The email address of the user to retrieve.
         :return: The User object corresponding to the given email.
         """
+
+    @abstractmethod
+    async def count_all(self) -> int:
+        """Return total number of users."""
+
+    @abstractmethod
+    async def list_created_since(self, since: datetime.datetime) -> List[UserEntity]:
+        """Return users created on/after given UTC datetime."""

@@ -9,14 +9,11 @@ from domain.repositories.admin_stats_repository import (
     IAdminStatsRepository,
     TimeSeriesPoint,
 )
-from infrastructure.db.beanie_models.agent_message_document import (
-    AgentMessageDocument,
+from domain.repositories import (
+    IAgentRepository,
+    IFileRepository,
+    IUserRepository,
 )
-from infrastructure.db.beanie_models.agent_session_document import (
-    AgentSessionDocument,
-)
-from infrastructure.db.beanie_models.file_document import FileDocument
-from infrastructure.db.beanie_models.user_document import UserDocument
 
 
 def _day_key(dt: datetime.datetime | None) -> str:
@@ -26,53 +23,55 @@ def _day_key(dt: datetime.datetime | None) -> str:
 
 
 class BeanieAdminStatsRepository(IAdminStatsRepository):
+    def __init__(
+        self,
+        user_repo: IUserRepository,
+        agent_repo: IAgentRepository,
+        file_repo: IFileRepository,
+    ):
+        # Repositorios inyectados (no crear instancias aquí para respetar DI)
+        self.user_repo = user_repo
+        self.agent_repo = agent_repo
+        self.file_repo = file_repo
+
     async def get_stats(self, days: int = 30) -> AdminStats:
         since = datetime.datetime.now(datetime.timezone.utc) - datetime.timedelta(
             days=days
         )
 
-        # Some older records may not have all required fields for FileDocument.
-        # Filter by existence of required fields to avoid Pydantic validation errors.
-        required_file_fields = [
-            "file_id",
-            "filename",
-            "owner_id",
-            "session_id",
-            "url",
-            "content_type",
-            "type_file",
-        ]
-        valid_files_filter: dict = {f: {"$exists": True} for f in required_file_fields}
+        # Counts via repositories
+        total_users = await self.user_repo.count_all()
+        total_sessions = await self.agent_repo.count_sessions()
+        total_messages = await self.agent_repo.count_messages()
+        total_files = await self.file_repo.count_all()
 
-        # counts
-        total_users = await UserDocument.find({}).count()
-        total_sessions = await AgentSessionDocument.find({}).count()
-        total_messages = await AgentMessageDocument.find({}).count()
-        total_files = await FileDocument.find(valid_files_filter).count()
-
-        # files breakdown
+        # Files breakdown (iterate all files; using epoch start to include all with created_at)
         file_type_counts: Dict[str, int] = {}
-        async for doc in FileDocument.find(valid_files_filter):
-            t = doc.type_file or "other"
+        epoch = datetime.datetime.fromtimestamp(0, datetime.timezone.utc)
+        for f in await self.file_repo.list_created_since(epoch):
+            t = getattr(f, "type_file", None) or "other"
             file_type_counts[t] = file_type_counts.get(t, 0) + 1
 
-        # time series (last N days)
+        # Time series (last N days) using creation dates
         users_ts: Dict[str, int] = defaultdict(int)
         sessions_ts: Dict[str, int] = defaultdict(int)
         messages_ts: Dict[str, int] = defaultdict(int)
         files_ts: Dict[str, int] = defaultdict(int)
 
-        async for u in UserDocument.find({"created_at": {"$gte": since}}):
-            users_ts[_day_key(u.created_at)] += 1
-        async for s in AgentSessionDocument.find({"created_at": {"$gte": since}}):
-            sessions_ts[_day_key(s.created_at)] += 1
-        async for m in AgentMessageDocument.find({"created_at": {"$gte": since}}):
-            messages_ts[_day_key(m.created_at)] += 1
-        async for f in FileDocument.find({**valid_files_filter, "created_at": {"$gte": since}}):
-            files_ts[_day_key(f.created_at)] += 1
+        for u in await self.user_repo.list_created_since(since):
+            users_ts[_day_key(getattr(u, "created_at", None))] += 1
+        for s in await self.agent_repo.list_sessions_created_since(since):
+            sessions_ts[_day_key(getattr(s, "created_at", None))] += 1
+        for m in await self.agent_repo.list_messages_created_since(since):
+            messages_ts[_day_key(getattr(m, "created_at", None))] += 1
+        for f in await self.file_repo.list_created_since(since):
+            files_ts[_day_key(getattr(f, "created_at", None))] += 1
 
         def _to_series(d: Dict[str, int]) -> List[TimeSeriesPoint]:
-            return [{"date": k, "count": v} for k, v in sorted(d.items(), key=lambda x: x[0])]
+            return [
+                {"date": k, "count": v}
+                for k, v in sorted(d.items(), key=lambda x: x[0])
+            ]
 
         return {
             "totals": {

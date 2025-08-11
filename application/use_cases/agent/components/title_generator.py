@@ -15,7 +15,7 @@ from typing import List, Optional
 from domain.entities.agent.agent_message import AgentMessageEntity
 
 from langchain_core.messages import HumanMessage  # type: ignore
-from langchain_openai import ChatOpenAI  # type: ignore
+from domain.interfaces.llm import IChatLLMFactory
 
 
 def _heuristic_title(history: List[AgentMessageEntity], max_chars: int) -> str:
@@ -33,16 +33,20 @@ def _heuristic_title(history: List[AgentMessageEntity], max_chars: int) -> str:
 
 
 def maybe_generate_title(
-    *, history: List[AgentMessageEntity], existing_title: Optional[str], agent_cfg
+    *,
+    history: List[AgentMessageEntity],
+    existing_title: Optional[str],
+    agent_cfg,
+    llm_factory: Optional[IChatLLMFactory] = None,
 ) -> Optional[str]:
     if existing_title:  # ya hay título explícito
         return None
     if len(history) < agent_cfg.title_after_messages:
         return None
     # Intento con LLM si disponible
-    if ChatOpenAI is not None and HumanMessage is not None:
+    if llm_factory is not None and HumanMessage is not None:
         try:
-            llm = ChatOpenAI(model=agent_cfg.model_name, temperature=0.0)
+            llm = llm_factory.create(model=agent_cfg.model_name, temperature=0.0)
             # Tomar primeros mensajes relevantes (máx 6) para contexto de título
             subset = history[:6]
             convo = []

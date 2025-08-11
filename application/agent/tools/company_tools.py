@@ -7,10 +7,7 @@ from dtos.request.company.get_company_by_ruc_request import (
     GetCompanyByRucRequest as GetCompanyProfileInput,
 )
 
-try:  # LangChain core tool decorator
-    from langchain_core.tools import tool  # type: ignore
-except Exception:  # pragma: no cover
-    tool = None  # type: ignore
+from langchain_core.tools import tool  # type: ignore
 
 
 def build_company_profile_tool(use_case: GetCompanyByRucUseCase):

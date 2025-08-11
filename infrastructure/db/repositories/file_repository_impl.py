@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from typing import List, Optional, Tuple
+import datetime
 
 from beanie import PydanticObjectId
 from beanie.odm.enums import (
@@ -16,6 +17,7 @@ from application.mappers.persistence.file_persistence_mapper import (
 from domain.entities.file_entity import FileEntity
 from domain.repositories.file_repository import IFileRepository
 from infrastructure.db.beanie_models.file_document import FileDocument
+from beanie.exceptions import CollectionWasNotInitialized
 
 
 class FileRepositoryImpl(IFileRepository):
@@ -66,8 +68,8 @@ class FileRepositoryImpl(IFileRepository):
         effective_query = dict(query)
         if "owner_id" not in effective_query:
             effective_query["owner_id"] = {"$exists": True}
-    # Do NOT require session_id to exist so legacy files (without a session linkage)
-    # are still listed in admin views. Specific session-scoped listings already filter by session_id.
+        # Do NOT require session_id to exist so legacy files (without a session linkage)
+        # are still listed in admin views. Specific session-scoped listings already filter by session_id.
 
         cursor = FileDocument.find(effective_query)
         total = await cursor.count()
@@ -75,7 +77,9 @@ class FileRepositoryImpl(IFileRepository):
         if sort_params and sort_params.sort_by:
             sort_field = sort_params.sort_by
             direction: SortDirection = (
-                -1 if (sort_params.sort_order or "desc") == "desc" else 1  # type: ignore[assignment]
+                SortDirection.DESCENDING
+                if (sort_params.sort_order or "desc") == "desc"
+                else SortDirection.ASCENDING
             )
             cursor = cursor.sort([(sort_field, direction)])
         # Pagination
@@ -164,3 +168,23 @@ class FileRepositoryImpl(IFileRepository):
             {"owner_id": PydanticObjectId(owner_id), "session_id": session_id}
         ).to_list()
         return self.mapper.to_entities(docs)
+
+    async def count_all(self) -> int:  # type: ignore[override]
+        try:
+            return int(await FileDocument.find({}).count())
+        except CollectionWasNotInitialized:
+            return 0
+
+    async def list_created_since(self, since: datetime.datetime):  # type: ignore[override]
+        try:
+            docs = await FileDocument.find({"created_at": {"$gte": since}}).to_list()
+        except CollectionWasNotInitialized:
+            return []
+        # Defensive mapping (skip invalid legacy docs)
+        entities: List[FileEntity] = []
+        for d in docs:
+            try:
+                entities.append(self.mapper.to_entity(d))
+            except Exception:  # pragma: no cover
+                continue
+        return entities

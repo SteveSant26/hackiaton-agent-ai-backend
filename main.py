@@ -7,11 +7,6 @@ import logging
 
 from app_setup import AppConfigurator
 
-# --- Windows asyncio subprocess compatibility (Playwright) ---
-# IMPORTANTE: Playwright necesita soporte de subprocess en el event loop.
-# Forzar WindowsSelectorEventLoopPolicy DESHABILITA create_subprocess_exec (lanza
-# NotImplementedError). El valor por defecto moderno es Proactor, que sí soporta
-# subprocess. Si antes se forzó Selector, revertimos a Proactor.
 if platform.system() == "Windows":  # pragma: no cover (solo ejecuta en Windows)
     try:  # Preferimos Proactor; si falla dejamos el policy existente.
         asyncio.set_event_loop_policy(asyncio.WindowsProactorEventLoopPolicy())  # type: ignore[attr-defined]
@@ -32,9 +27,9 @@ if __name__ == "__main__":
         "main:app",
         host="127.0.0.1",
         port=8080,
-        reload=True,
-        reload_dirs=[backend_dir],
-        reload_excludes=[".venv/*"],
-        workers=1,
-        log_level="info",
+        # reload=True,
+        # reload_dirs=[backend_dir],
+        # reload_excludes=[".venv/*"],
+        # workers=1,
+        # log_level="info",
     )

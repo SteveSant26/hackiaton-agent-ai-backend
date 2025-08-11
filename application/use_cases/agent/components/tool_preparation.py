@@ -2,8 +2,6 @@ from __future__ import annotations
 
 from typing import Any, Dict, Tuple
 
-from langchain_openai import ChatOpenAI  # type: ignore
-
 from application.agent.tools import build_company_profile_tool
 
 

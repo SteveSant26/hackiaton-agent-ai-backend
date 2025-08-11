@@ -17,6 +17,7 @@ from domain.entities import UserEntity
 from domain.exceptions import DomainException
 from domain.repositories import IUserRepository
 from infrastructure.db.beanie_models.user_document import UserDocument
+import datetime
 
 DB_NOT_INITIALIZED_MSG = "Database not initialized"
 
@@ -101,6 +102,23 @@ class BeanieUserRepository(IUserRepository, LoggingMixin):
         except CollectionWasNotInitialized:
             return None
         return self.mapper.to_entity(doc) if doc else None
+
+    async def count_all(self) -> int:  # type: ignore[override]
+        if not beanie_state.beanie_initialized:
+            raise DomainException(DB_NOT_INITIALIZED_MSG, 503, "database_unavailable")
+        try:
+            return int(await UserDocument.find({}).count())
+        except CollectionWasNotInitialized:
+            return 0
+
+    async def list_created_since(self, since: datetime.datetime):  # type: ignore[override]
+        if not beanie_state.beanie_initialized:
+            raise DomainException(DB_NOT_INITIALIZED_MSG, 503, "database_unavailable")
+        try:
+            docs = await UserDocument.find({"created_at": {"$gte": since}}).to_list()
+        except CollectionWasNotInitialized:
+            return []
+        return [self.mapper.to_entity(d) for d in docs]
 
     async def save(self, entity: UserEntity) -> UserEntity:
         if not beanie_state.beanie_initialized:

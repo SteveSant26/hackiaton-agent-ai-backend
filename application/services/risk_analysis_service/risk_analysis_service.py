@@ -7,7 +7,7 @@ from typing import Any, Dict, List
 from langchain.prompts import ChatPromptTemplate
 from langchain.text_splitter import RecursiveCharacterTextSplitter
 from langchain_core.output_parsers import StrOutputParser
-from langchain_openai import ChatOpenAI
+from domain.interfaces.llm import IChatLLMFactory, IChatLLM
 
 from domain.interfaces.risk_analyzer import IRiskAnalyzer
 from dtos.response.risk_analysis import NO_DATA, RiskAnalysisResponse
@@ -23,13 +23,12 @@ logger = logging.getLogger(__name__)
 class RiskAnalysisService(IRiskAnalyzer):
     """Servicio de análisis de riesgo basado en chunks + LLM con contexto externo opcional."""
 
-    def __init__(self):
+    def __init__(self, llm_factory: IChatLLMFactory):
         self.agent_settings = settings.agent_settings
-
-        self.llm = ChatOpenAI(
+        self._llm_factory = llm_factory
+        self.llm: IChatLLM = self._llm_factory.create(
             model=self.agent_settings.model_name,
             temperature=self.agent_settings.temperature,
-            api_key=self.agent_settings.openai_api_key,
         )
         self.prompt = ChatPromptTemplate.from_messages(
             [
@@ -44,8 +43,10 @@ class RiskAnalysisService(IRiskAnalyzer):
                 ),
             ]
         )
-        self.chain = self.prompt | self.llm | StrOutputParser()
-        # Componentes
+        # Pipeline base (prompt -> modelo -> parser)
+        self.chain = self.prompt | self.llm.as_langchain() | StrOutputParser()
+
+        # Componentes de proceso
         self.chunk_processor = ChunkProcessor(
             splitter_factory=lambda: RecursiveCharacterTextSplitter(
                 chunk_size=self.agent_settings.chunk_size,
@@ -57,7 +58,7 @@ class RiskAnalysisService(IRiskAnalyzer):
         self.numeric = NumericAugmentor()
         self.risk_scorer = RiskScorer()
         # Caché simple en memoria (hash documento -> resultado serializado)
-        self._cache = {}
+        self._cache: Dict[str, Any] = {}
 
     # Delegated aggregation & risk picking
     def _merge_partials(self, partials: List[Dict[str, Any]]) -> Dict[str, Any]:

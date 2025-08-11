@@ -9,7 +9,7 @@ from application.use_cases.risk_analysis.analyze_pdf_use_case import AnalyzePDFU
 from application.use_cases.risk_analysis.analyze_text_use_case import AnalyzeTextUseCase
 
 
-analysis_router = APIRouter(prefix="/risk/analysis", tags=["Risk Analysis (LLM)"])
+analysis_router = APIRouter(prefix="/risk/analysis", tags=["risk"])
 
 
 @analysis_router.post("/text", response_model=RiskAnalysisResponse)

@@ -1,5 +1,6 @@
 from abc import ABC, abstractmethod
 from typing import List, Optional
+import datetime
 
 from domain.entities.agent.agent_message import AgentMessageEntity
 from domain.entities.agent.agent_session import AgentSessionEntity
@@ -40,3 +41,16 @@ class IAgentRepository(ABC):
         summary_override: str | None = None,
         title_override: str | None = None,
     ) -> AgentSessionEntity: ...
+
+    # Stats-oriented helpers
+    @abstractmethod
+    async def count_sessions(self) -> int: ...
+
+    @abstractmethod
+    async def count_messages(self) -> int: ...
+
+    @abstractmethod
+    async def list_sessions_created_since(self, since: datetime.datetime) -> List[AgentSessionEntity]: ...
+
+    @abstractmethod
+    async def list_messages_created_since(self, since: datetime.datetime) -> List[AgentMessageEntity]: ...

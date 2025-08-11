@@ -1,9 +1,7 @@
 from application.mixins.logging_mixin import LoggingMixin
 from domain.entities.agent.agent_message import AgentMessageEntity
 from domain.entities.agent.agent_session import AgentSessionEntity
-from domain.enums.conversation_roles import ConversationRole
-from infrastructure.db.beanie_models.agent_message_document import AgentMessageDocument
-from infrastructure.db.beanie_models.agent_session_document import AgentSessionDocument
+from infrastructure.db.beanie_models import AgentMessageDocument, AgentSessionDocument
 
 
 class AgentSessionPersistenceMapper(LoggingMixin):

@@ -37,7 +37,7 @@ from .files_types import (
 from PIL import Image  # type: ignore
 
 
-class MongoGridFSStorageService(BaseUseCase, LoggingMixin):
+class UploadMongoGridFSStorageService(BaseUseCase, LoggingMixin):
     """Servicio para manejar la subida de archivos usando MongoDB GridFS"""
 
     def __init__(

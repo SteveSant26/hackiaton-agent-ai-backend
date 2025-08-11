@@ -1,20 +1,26 @@
 from __future__ import annotations
 
-from typing import Optional
 
 from domain.repositories.admin_stats_repository import IAdminStatsRepository
 from infrastructure.db.repositories.admin_stats_repository_impl import (
     BeanieAdminStatsRepository,
 )
+from infrastructure.dependencies.repositories.agent_repos import get_agent_repository
+from infrastructure.dependencies.use_cases.file_use_cases import get_file_repository
+from infrastructure.dependencies.repositories.database_repos import get_user_repository
+from fastapi import Depends
 
-_repo: Optional[IAdminStatsRepository] = None
 
-
-def get_admin_stats_repository() -> IAdminStatsRepository:
-    global _repo
-    if _repo is None:
-        _repo = BeanieAdminStatsRepository()
-    return _repo
+def get_admin_stats_repository(
+    user_repo=Depends(get_user_repository),
+    agent_repo=Depends(get_agent_repository),
+    file_repo=Depends(get_file_repository),
+) -> IAdminStatsRepository:
+    return BeanieAdminStatsRepository(
+        user_repo=user_repo,
+        agent_repo=agent_repo,
+        file_repo=file_repo,
+    )
 
 
 __all__ = ["get_admin_stats_repository"]

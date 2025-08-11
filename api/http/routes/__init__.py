@@ -6,6 +6,10 @@ from .file_routes import file_router
 from .user_routes import user_router
 from .admin_stats_routes import stats_router
 
+from .risk.analysis_routes import analysis_router
+from .risk.weights_routes import weights_router
+
+
 http_routers = [
     app_info_router,
     user_router,
@@ -14,4 +18,6 @@ http_routers = [
     company_router,
     stats_router,
     agent_router,
+    analysis_router,
+    weights_router
 ]
