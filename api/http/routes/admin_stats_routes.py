@@ -37,23 +37,28 @@ async def get_overview(
     return await use_case.execute(days=days)
 
 
-@stats_router.get("/{tax_id}/")
+@stats_router.get("/company/{tax_id}/")
 async def get_company_dashboard(
     tax_id: str,
     recalc_score: bool = Query(
         False, description="Recalcular score alternativo on-the-fly si no existe"
     ),
-    include_llm: bool = Query(True, description="Incluir insights generados por LLM"),
     uc: GetDashboardDataUseCase = Depends(get_dashboard_use_case),
     insights_uc: GenerateCompanyInsightsUseCase = Depends(
         get_generate_company_insights_use_case
     ),
 ):
+    """Dashboard detallado de la compañía con insights de IA SIEMPRE incluidos.
+
+    Nota: Se eliminó el parámetro include_llm para garantizar que los clientes siempre
+    reciban la clave 'llm_insights'. Si la generación LLM falla, se devuelve None o
+    un mensaje mínimo manejado por el use case.
+    """
     dashboard = await uc.execute(tax_id, recalc=recalc_score)
     dashboard.setdefault("scenarios", [])
-    if include_llm:
-        insights = await insights_uc.execute(dashboard)
-    else:
-        insights = None
+    # Siempre generar insights LLM (robusto a fallos internos -> None)
+    insights = await insights_uc.execute(dashboard)
     dashboard["llm_insights"] = insights
     return dashboard
+
+

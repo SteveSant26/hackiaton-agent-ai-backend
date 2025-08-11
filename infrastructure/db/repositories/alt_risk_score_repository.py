@@ -7,6 +7,7 @@ from infrastructure.db.beanie_models.alt_risk_score_document import AltRiskScore
 from application.mappers.persistence import AltRiskScorePersistenceMapper
 
 
+
 class BeanieAltRiskScoreRepository(IScoreRepository):
     def __init__(self, mapper: AltRiskScorePersistenceMapper | None = None):
         self._mapper = mapper or AltRiskScorePersistenceMapper()

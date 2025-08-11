@@ -5,17 +5,22 @@ Recibe un payload estructurado (company, score, financials, contributions, scena
 un dict con claves bien definidas. Maneja fallback si el modelo falla devolviendo None o mensajes mínimos.
 """
 import json
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict
 
 from application.use_cases.base_use_case import BaseUseCase
 from domain.interfaces.llm import IChatLLMFactory
 
 # Prompt base (breve para controlar costos). Se construye luego con datos dinámicos.
 _BASE_SYSTEM = (
-    "Eres un analista financiero en Ecuador. Genera análisis conciso en español neutro. "
-    "Devuelve SOLO JSON válido sin comentarios con las claves: "
-    "narrative, risk_summary, reputation, credit_recommendation, key_factors, warnings, suggested_actions. "
-    "key_factors y warnings y suggested_actions son listas de strings. Usa tono profesional y claro."
+    "Eres un analista senior de riesgo crediticio y market intelligence en Ecuador con enfoque LATAM. "
+    "Tu objetivo es producir un briefing accionable y profundo, evitando jerga innecesaria, en español neutro. "
+    "Debes evaluar solidez financiera, perfil de riesgo, reputación, señales tempranas y oportunidades de mejora. "
+    "Responde SIEMPRE con JSON válido (UTF-8) sin comentarios ni texto extra antes o después. Claves obligatorias: "
+    "narrative, risk_summary, reputation, credit_recommendation, key_factors, warnings, suggested_actions, "
+    "opportunity_zones, early_alerts, data_quality_flags. "
+    "Estructura: key_factors, warnings, suggested_actions, opportunity_zones, early_alerts, data_quality_flags son listas de strings. "
+    "credit_recommendation debe describir límite recomendado y racional abreviado. narrative es máximo 1200 caracteres. "
+    "Si faltan datos, señala incertidumbre específica en data_quality_flags sin inventar números."
 )
 
 class GenerateCompanyInsightsUseCase(BaseUseCase[Dict[str, Any], Dict[str, Any] | None]):
@@ -31,9 +36,9 @@ class GenerateCompanyInsightsUseCase(BaseUseCase[Dict[str, Any], Dict[str, Any] 
         # Reducir datos innecesarios para prompt
         company = dashboard_payload.get("company", {})
         score = dashboard_payload.get("score") or {}
-        scenarios = dashboard_payload.get("scenarios", [])[:2]
-        contributions = dashboard_payload.get("contributions", [])[:5]
-        financials = dashboard_payload.get("financials", [])[:2]
+        scenarios = dashboard_payload.get("scenarios", [])  # no truncar para mayor contexto
+        contributions = dashboard_payload.get("contributions", [])
+        financials = dashboard_payload.get("financials", [])
         # Construir user content
         user_obj = {
             "company_summary": {
@@ -73,16 +78,19 @@ class GenerateCompanyInsightsUseCase(BaseUseCase[Dict[str, Any], Dict[str, Any] 
             json_str = _extract_json(text)
             data = json.loads(json_str)
             # Validación mínima
-            for k in [
-                "narrative",
-                "risk_summary",
-                "reputation",
-                "credit_recommendation",
-                "key_factors",
-                "warnings",
-                "suggested_actions",
+            for k, default in [
+                ("narrative", ""),
+                ("risk_summary", ""),
+                ("reputation", ""),
+                ("credit_recommendation", ""),
+                ("key_factors", []),
+                ("warnings", []),
+                ("suggested_actions", []),
+                ("opportunity_zones", []),
+                ("early_alerts", []),
+                ("data_quality_flags", []),
             ]:
-                data.setdefault(k, "" if not k.endswith("s") else [])
+                data.setdefault(k, default)
             if self._debug:
                 data["raw_model"] = {"raw": text[:4000]}
             return data
@@ -103,7 +111,7 @@ def _extract_json(text: str) -> str:
             pass
     # fallback mínimo
     return (
-        '{"narrative":"No se pudo generar análisis.","risk_summary":"","reputation":"","credit_recommendation":"","key_factors":[],"warnings":["LLM error"],"suggested_actions":[]}'
+        '{"narrative":"No se pudo generar análisis.","risk_summary":"","reputation":"","credit_recommendation":"","key_factors":[],"warnings":["LLM error"],"suggested_actions":[],"opportunity_zones":[],"early_alerts":[],"data_quality_flags":["fallback-json"]}'
     )
 
 
