@@ -1,230 +1,154 @@
-<<<<<<< HEAD
-# Backend de Análisis de Riesgo Crediticio
+# Backend API para Análisis de Riesgo Financiero con IA
 
-## 1. Descripción General
+Este proyecto es un backend robusto y escalable construido con FastAPI que proporciona una solución integral para la evaluación de riesgo crediticio de Pequeñas y Medianas Empresas (PYMEs). La aplicación integra web scraping para la recolección de datos públicos, procesamiento de documentos financieros y modelos de lenguaje avanzados (LLMs) para generar análisis de riesgo y scores alternativos.
 
-Este proyecto es un sistema de backend robusto y escalable diseñado para la evaluación y análisis de riesgo crediticio. La plataforma automatiza el procesamiento de solicitudes de crédito, desde la ingesta de documentos financieros hasta la generación de un score de riesgo alternativo, utilizando técnicas de Machine Learning, procesamiento de lenguaje natural (NLP) y scraping web.
+## ✨ Características Principales
 
-El núcleo del sistema se centra en proporcionar una evaluación crediticia integral, combinando datos financieros tradicionales con información no estructurada y datos obtenidos de fuentes públicas para enriquecer el perfil de riesgo de las empresas solicitantes.
+-   **Arquitectura Limpia (Hexagonal):** Alta cohesión y bajo acoplamiento entre las capas de dominio, aplicación e infraestructura.
+-   **Autenticación Segura:** Sistema de autenticación basado en JWT (JSON Web Tokens).
+-   **Gestión de Empresas:** Creación, consulta y actualización de información de empresas, enriquecida con datos de fuentes públicas.
+-   **Procesamiento de Documentos:** Capacidad para ingestar y procesar archivos (`.pdf`, `.xlsx`) para extraer datos financieros clave.
+-   **Web Scraping Automatizado:** Módulo de scraping (con Playwright y BeautifulSoup) para obtener datos actualizados de portales como la Superintendencia de Compañías.
+-   **Análisis de Riesgo con IA:** Utiliza modelos de lenguaje (OpenAI/LangChain) para analizar la información financiera y cualitativa, generando insights y resúmenes de riesgo.
+-   **Scoring Alternativo:** Calcula un score de riesgo basado en un modelo propio, complementando los análisis tradicionales.
+-   **API Auto-documentada:** Documentación interactiva de la API generada automáticamente por FastAPI (Swagger UI y ReDoc).
 
----
+## 🏗️ Arquitectura
 
-## 2. Características Principales
+La aplicación sigue una **Arquitectura Limpia / Hexagonal** para asegurar una clara separación de responsabilidades y facilitar el mantenimiento y la escalabilidad.
 
-- **Procesamiento Automatizado de Solicitudes:** Orquesta el flujo completo de una solicitud de crédito.
-- **Ingesta y Conversión de Documentos:** Soporta múltiples formatos de archivo (PDFs, imágenes) y los convierte a texto para su análisis.
-- **Extracción de Datos con NLP:** Utiliza modelos de lenguaje para extraer información financiera y comercial clave de documentos no estructurados.
-- **Scraping Web Inteligente:** Recopila datos relevantes de fuentes públicas (ej. SRI, Supercias) y redes sociales para complementar el análisis.
-- **Motor de Scoring de Riesgo:**
-  - Calcula un **score de riesgo tradicional** basado en estados financieros.
-  - Genera un **score alternativo** utilizando datos no convencionales.
-- **Análisis de Sentimiento y Comportamiento:** Evalúa la percepción pública y el comportamiento en línea de las empresas.
-- **Vectorización y Aumento de Datos:** Emplea embeddings vectoriales para encontrar similitudes y enriquecer los datos para los modelos de IA.
-- **Autenticación y Seguridad:** Gestión de usuarios y acceso seguro a los endpoints.
-- **API para Dashboards:** Provee endpoints optimizados para la visualización de datos en un frontend.
+-   **`domain`**: Contiene las entidades de negocio, interfaces de repositorios y lógica de dominio pura, sin dependencias de frameworks.
+-   **`application`**: Orquesta los flujos de trabajo (Casos de Uso), contiene la lógica de la aplicación y los servicios que interactúan con herramientas externas (como los LLMs).
+-   **`infrastructure`**: Implementa las interfaces definidas en el dominio. Aquí se encuentran las configuraciones de la base de datos (MongoDB con Beanie), los scrapers, y los servicios de logging y autenticación.
+-   **`api`**: La capa de presentación (FastAPI), responsable de manejar las peticiones HTTP, la validación de datos (con Pydantic) y la serialización de respuestas.
 
----
+Para más detalles, consulta el documento de [Arquitectura Detallada](./docs/Architecture.md).
 
-## 3. Arquitectura del Software
-=======
+## 🛠️ Stack Tecnológico
 
-# hackiaton-agent-ai-backend
+-   **Framework:** [FastAPI](https://fastapi.tiangolo.com/)
+-   **Base de Datos:**
+    -   [MongoDB](https://www.mongodb.com/) como base de datos principal.
+    -   [Beanie ODM](https://github.com/roman-right/beanie) para la interacción con MongoDB.
+    -   [ChromaDB](https://www.trychroma.com/) como Vector Store para embeddings.
+-   **Autenticación:** [Passlib](https://passlib.readthedocs.io/en/stable/), [Bcrypt](https://pypi.org/project/bcrypt/), [python-jose](https://pypi.org/project/python-jose/) para JWT.
+-   **Inteligencia Artificial y LLMs:**
+    -   [OpenAI](https://openai.com/)
+    -   [LangChain](https://www.langchain.com/)
+    -   [Tiktoken](https://github.com/openai/tiktoken)
+-   **Web Scraping:**
+    -   [Playwright](https://playwright.dev/python/)
+    -   [BeautifulSoup4](https://www.crummy.com/software/BeautifulSoup/bs4/doc/)
+    -   [Requests](https://requests.readthedocs.io/en/latest/)
+-   **Procesamiento de Datos y Documentos:**
+    -   [Pandas](https://pandas.pydata.org/) & [NumPy](https://numpy.org/)
+    -   [PDFPlumber](https://github.com/jsvine/pdfplumber) y [PyTesseract](https://pypi.org/project/pytesseract/) para extracción de datos de PDFs.
+    -   [Openpyxl](https://openpyxl.readthedocs.io/en/stable/) para archivos Excel.
+-   **Asincronía:** [Uvicorn](https://www.uvicorn.org/)
+-   **Logging:** [Loguru](https://loguru.readthedocs.io/en/stable/)
 
-Backend API para autenticación, gestión de usuarios y archivos, y evaluación inteligente de riesgo financiero para PYMEs ecuatorianas. Arquitectura basada en FastAPI, Beanie (MongoDB ODM), y principios Clean/Hexagonal. Incluye scraping de Supercias, análisis con LLM, RAG y pipeline de scoring alternativo.
+## 🚀 Cómo Empezar
 
+Sigue estos pasos para configurar y ejecutar el proyecto en tu entorno local.
 
-## Quick start
-1. Configura los archivos de entorno en `infrastructure/core/envs/` (`.app.env`, `.db.env`, `.jwt.env`, `.storage.env`, `.agent.env`) según los modelos de settings.
-2. Instala dependencias:
-	```bash
-	pip install -r requirements.txt
-	```
-3. Ejecuta la API (modo desarrollo):
-	```bash
-	python main.py
-	```
-4. (Opcional) Ejecuta scrapers o pipelines específicos según necesidades.
+### Prerrequisitos
 
+-   Python 3.10 o superior
+-   Una instancia de MongoDB en ejecución.
+-   Credenciales de API para OpenAI.
 
-## Arquitectura (Clean/Hexagonal)
-| Capa             | Rol principal |
-|------------------|---------------|
-| **api/**         | Routers HTTP, validaciones y dependencias |
-| **application/** | Casos de uso, servicios de aplicación, mapeadores, lógica transversal |
-| **domain/**      | Entidades de negocio, interfaces, excepciones |
-| **infrastructure/** | Persistencia (Beanie/Mongo), scrapers, logging, middlewares, settings |
-| **dtos/**        | Modelos Pydantic para requests/responses |
-| **app_setup/**   | Bootstrapping modular (config, middlewares, routers, handlers) |
-| **data/**        | Almacenamiento auxiliar (docs, vector store, etc.) |
-| **logs/**        | Salida de logging estructurada |
+### Instalación
 
-Ver detalles ampliados en [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
-
-
-## Endpoints principales
-- **Auth:** `/auth/login`, `/auth/register`, `/auth/me`
-- **Users:** `/users` (CRUD, paginación, filtros)
-- **Files:** `/files` (subida, descarga, eliminación, GridFS)
-- **Companies:** `/companies` (listado, scraping y upsert por RUC)
-- **Agent:** `/agent/message` (chat con LLM, RAG, referencia a archivos)
-- **Risk/Scoring:** `/credit-applications`, `/companies/{tax_id}/dashboard` (pipeline de scoring alternativo, simulaciones)
-- **Admin/Stats:** `/admin/stats/overview`, `/admin/stats/company/{tax_id}`
-- **App Info:** `/app-info` (metadatos de despliegue)
-
-
-## Flujo de análisis de riesgo (pipeline alternativo)
-1. **Submit credit application:** tax_id + archivos + social_handle + referencias
-2. **Ingest financials:** parseo y normalización de PDFs/Excels
-3. **Social scraping:** snapshot de reputación digital
-4. **NLP extraction:** análisis de sentimiento y temas
-5. **Feature vector:** unificación de features (finanzas, reputación, referencias, etc.)
-6. **Compute alt score:** matriz ponderada, clase de riesgo, límite de crédito
-7. **Dashboard data:** score, contribuciones, estados, faltantes
-8. **Simulate scenario:** simulación de escenarios y variación de score
-
-Cada caso de uso es pequeño, testeable y orquestable secuencialmente.
-
-
-## ¿Cómo alimentar a la IA con documentos?
-
-No es necesario copiar archivos a `data/docs` (esa carpeta no se indexa automáticamente). La forma soportada es subirlos por la API y referenciarlos en el chat del agente.
-
-Formatos soportados:
-- Imágenes: `.jpg`, `.jpeg`, `.png`, `.gif`, `.webp` (OCR opcional si está instalado Tesseract)
-- PDF: `.pdf`
-- Documentos Office/OpenDocument: `.doc`, `.docx`, `.xls`, `.xlsx`, `.ppt`, `.pptx`, `.odt`, `.ods`, `.odp`
-- Texto plano: `.txt`
-
-Notas de conversión y extracción:
-- Los documentos no-PDF se intentan convertir a PDF (LibreOffice/unoconv o docx2pdf si están disponibles). Si no es posible, el archivo se guarda tal cual.
-- Se extrae texto de PDFs, DOCX, PPTX, XLSX. En imágenes se hace OCR si Tesseract/Pillow están instalados.
-- El texto extraído se indexa en el vector store cuando envías un mensaje que referencia el/los archivo(s).
-
-Pasos para usar documentos en el chat del agente:
-1. Inicia la API y autentícate para obtener tu token (ver Quick start y endpoints de Auth).
-2. Sube el archivo vía `POST /files` con `session_id` y el campo de formulario `upload` (multipart/form-data). Respuesta incluye `id` del archivo.
-3. Envía un mensaje al agente con `POST /agent/message` incluyendo `file_ids: ["<id devuelto>"]`. El backend procesará e indexará el contenido para esa sesión y lo usará como contexto.
-
-Tip: Puedes probar todo desde Swagger UI en `http://localhost:8080/docs`:
-- Primero `POST /files` (subir)
-- Luego `POST /agent/message` (enviar mensaje con `file_ids`)
-
-¿Necesitas ingestión masiva desde una carpeta?
-- Actualmente no hay un watcher de `data/docs`. Si lo necesitas, se puede añadir un script de ingestión por lotes que lea esa carpeta, extraiga texto con los mismos handlers y lo indexe por `session_id`.
-
->>>>>>> 95cc7b6e127037d6afeb579400f0bfe21049573b
-
-El sistema está diseñado siguiendo los principios de la **Arquitectura Limpia (Clean Architecture)** y el **Diseño Orientado al Dominio (DDD)**, lo que garantiza una alta cohesión, bajo acoplamiento y una excelente mantenibilidad.
-
-<<<<<<< HEAD
-- **`domain`**: La capa más interna. Contiene la lógica de negocio pura, las entidades (ej. `CreditApplication`, `Company`), los enums, las excepciones de negocio y las interfaces de los repositorios. No depende de ninguna otra capa.
-- **`application`**: La capa de orquestación. Contiene los casos de uso (`use_cases`) que dirigen el flujo de las operaciones y los servicios de aplicación (`services`) que implementan la lógica específica. Depende únicamente de la capa de `domain`.
-- **`infrastructure`**: La capa externa. Contiene las implementaciones concretas de las interfaces definidas en el dominio. Aquí se encuentran los clientes de bases de datos (MongoDB), los clientes de LLMs, los servicios de scraping (Playwright), el almacenamiento de archivos (GridFS) y la configuración del vector store (ChromaDB).
-- **`api` (http)**: La capa de presentación. Expone los casos de uso al exterior a través de una API RESTful (FastAPI). Se encarga de la validación de datos de entrada (`schemas`), el enrutamiento y la serialización de las respuestas.
-- **`dtos`**: Objetos de Transferencia de Datos utilizados para comunicar las diferentes capas de forma desacoplada.
-=======
-Para más detalles consulte [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
->>>>>>> 95cc7b6e127037d6afeb579400f0bfe21049573b
-
-![Arquitectura](https://miro.medium.com/v2/resize:fit:1400/1*Z_n7i__bA1Iq1x3i2V5T2g.png)
-
----
-
-## 4. Stack Tecnológico
-
-- **Lenguaje:** Python 3.11+
-- **Framework Principal:** FastAPI
-- **Servidor ASGI:** Uvicorn
-- **Base de Datos:** MongoDB (con Beanie como ODM)
-- **Almacenamiento de Archivos:** Mongo GridFS
-- **Base de Datos Vectorial:** ChromaDB
-- **Web Scraping:** Playwright
-- **Modelos de Lenguaje (LLM):** Integración con proveedores como OpenAI.
-- **Contenerización:** Docker
-
-*(Nota: Esta lista se basa en el análisis de la estructura del proyecto. Se recomienda revisar `requirements.txt` para obtener la lista completa y exacta de dependencias).*
-
----
-
-## 5. Estructura del Proyecto
-
-```
-├───api/                # Módulos de la API (rutas, schemas)
-├───app_setup/          # Configuración inicial de la app FastAPI (middlewares, lifespan)
-├───application/        # Lógica de aplicación (casos de uso, servicios)
-│   ├───use_cases/      # Endpoints de lógica de negocio
-│   └───services/       # Servicios específicos (scoring, procesamiento de archivos)
-├───data/               # Datos persistentes (documentos, resultados de scraping, etc.)
-├───domain/             # Lógica de negocio central (entidades, repositorios)
-│   ├───entities/
-│   └───interfaces/
-├───dtos/               # Data Transfer Objects
-├───infrastructure/     # Implementaciones externas (DB, LLMs, scrapers)
-│   ├───mongo/
-│   ├───llm/
-│   └───scrappers/
-├───main.py             # Punto de entrada de la aplicación
-├───Dockerfile          # Definición del contenedor Docker
-├───requirements.txt    # Dependencias de Python
-└───.env.example        # Archivo de ejemplo para variables de entorno
-```
-
----
-
-## 6. Instalación y Puesta en Marcha
-
-### 6.1. Prerrequisitos
-
-- Python 3.11 o superior
-- Docker y Docker Compose (recomendado)
-- Git
-
-### 6.2. Configuración Local
-
-1.  **Clonar el repositorio:**
+1.  **Clona el repositorio:**
     ```bash
-    git clone <URL_DEL_REPOSITORIO>
+    git clone <URL-DEL-REPOSITORIO>
     cd backend
     ```
 
-2.  **Crear y activar un entorno virtual:**
+2.  **Crea y activa un entorno virtual:**
     ```bash
     python -m venv .venv
     source .venv/bin/activate  # En Windows: .venv\Scripts\activate
     ```
 
-3.  **Instalar dependencias:**
+3.  **Instala las dependencias:**
     ```bash
     pip install -r requirements.txt
     ```
 
-4.  **Configurar variables de entorno:**
-    - Renombra el archivo `.env.example` a `.env`.
-    - Completa las variables de entorno necesarias (credenciales de base de datos, API keys de LLMs, etc.).
+4.  **Configura las variables de entorno:**
+    Crea un archivo `.env` en la raíz del proyecto (puedes duplicar y renombrar `.env.example` si existe) y añade las siguientes variables:
 
-### 6.3. Ejecución
+    ```env
+    # Configuración de la aplicación
+    APP_NAME="Financial Risk API"
+    ENVIRONMENT="development"
+    DEBUG=True
 
-#### Ejecutar con Uvicorn (Desarrollo)
+    # Base de Datos (MongoDB)
+    DB_CONNECTION_STRING="mongodb://user:password@host:port"
+    DB_NAME="financial_risk_db"
 
-Una vez que las dependencias estén instaladas y el `.env` configurado, puedes iniciar el servidor de desarrollo:
+    # JWT
+    JWT_SECRET_KEY="tu_clave_secreta_muy_larga_y_segura"
+    JWT_ALGORITHM="HS256"
+    ACCESS_TOKEN_EXPIRE_MINUTES=30
+
+    # OpenAI
+    OPENAI_API_KEY="tu_api_key_de_openai"
+
+    # Otras configuraciones...
+    ```
+
+### Ejecución
+
+Para iniciar la aplicación, utiliza Uvicorn:
 
 ```bash
-uvicorn main:app --host 127.0.0.1 --port 8080 --reload
+uvicorn main:app --reload
 ```
 
-La API estará disponible en `http://127.0.0.1:8080/docs`.
+La API estará disponible en `http://127.0.0.1:8000`.
 
-#### Ejecutar con Docker (Producción)
+## 📚 API Endpoints
 
-1.  **Construir la imagen de Docker:**
-    ```bash
-    docker build -t credit-risk-backend .
-    ```
+La API está auto-documentada utilizando el estándar OpenAPI. Una vez que la aplicación esté en ejecución, puedes acceder a la documentación interactiva en:
 
-2.  **Ejecutar el contenedor:**
-    Asegúrate de pasar las variables de entorno necesarias. Puedes hacerlo con un archivo `.env` y el flag `--env-file`.
-    ```bash
-    docker run -d -p 8080:8080 --env-file .env --name credit-risk-app credit-risk-backend
-    ```
+-   **Swagger UI:** `http://127.0.0.1:8000/docs`
+-   **ReDoc:** `http://127.0.0.1:8000/redoc`
 
----
+Los principales grupos de endpoints incluyen:
+-   `/auth`: Autenticación y gestión de tokens.
+-   `/users`: Gestión de usuarios.
+-   `/companies`: Gestión de información de empresas.
+-   `/files`: Subida y procesamiento de documentos.
+-   `/risk-analysis`: Endpoints para ejecutar los análisis de riesgo.
+
+## 📁 Estructura del Proyecto
+
+```
+├── api/            # Routers de FastAPI y validación de datos HTTP.
+├── application/    # Lógica de aplicación, casos de uso y servicios.
+├── app_setup/      # Configuración inicial de la app FastAPI.
+├── data/           # Datos auxiliares (documentos, stores, etc.).
+├── domain/         # Entidades, interfaces y lógica de negocio pura.
+├── dtos/           # Data Transfer Objects (Pydantic Schemas para la API).
+├── infrastructure/ # Implementaciones concretas (DB, scrapers, etc.).
+├── logs/           # Archivos de log.
+├── main.py         # Punto de entrada de la aplicación.
+├── requirements.txt# Dependencias del proyecto.
+└── Dockerfile      # Configuración para contenedorización.
+```
+
+## 🤝 Contribuciones
+
+Las contribuciones son bienvenidas. Por favor, sigue los siguientes pasos:
+1.  Haz un Fork del proyecto.
+2.  Crea una nueva rama (`git checkout -b feature/nueva-funcionalidad`).
+3.  Realiza tus cambios y haz commit (`git commit -m \'\'\'Añade nueva funcionalidad\'\'\'`).
+4.  Haz push a tu rama (`git push origin feature/nueva-funcionalidad`).
+5.  Abre un Pull Request.
+
+## 📄 Licencia
+
+Este proyecto está bajo la Licencia MIT. Consulta el archivo `LICENSE` para más detalles.
