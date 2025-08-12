@@ -76,7 +76,7 @@ class BeanieUserRepository(IUserRepository, LoggingMixin):
         if not beanie_state.beanie_initialized:
             raise DomainException(DB_NOT_INITIALIZED_MSG, 503, "database_unavailable")
         try:
-            doc = await UserDocument.get(PydanticObjectId(entity_id))
+            doc = await UserDocument.get(entity_id)
         except CollectionWasNotInitialized:
             return None
         return self.mapper.to_entity(doc) if doc else None
@@ -175,7 +175,9 @@ class BeanieUserRepository(IUserRepository, LoggingMixin):
 
     async def update(self, entity_id: str, entity: UserEntity) -> UserEntity:
         if not beanie_state.beanie_initialized:
-            raise DomainException("Database not initialized", 503, "database_unavailable")
+            raise DomainException(
+                "Database not initialized", 503, "database_unavailable"
+            )
         try:
             doc = await UserDocument.get(PydanticObjectId(entity_id))
         except CollectionWasNotInitialized:
