@@ -45,9 +45,9 @@ async def _prepare_session_and_user_message(
     También procesa adjuntos usando el mismo gather_attachments que el use case principal
     para evitar duplicar lógica interna (indexación, imágenes, etc.).
     """
-    sid = payload.session_id or _dt.datetime.now(_dt.timezone.utc).strftime(
-        "%Y%m%d%H%M%S"
-    )
+    # Reutiliza o crea un UUID estándar para evitar colisiones y mantener consistencia con el use case principal
+    import uuid as _uuid
+    sid = payload.session_id or _uuid.uuid4().hex
     session = await repo.get_or_create_session(user_id=user_id, session_id=sid)
     file_ids = payload.file_ids or []
     txt_blocks: List[str] = []
@@ -59,7 +59,7 @@ async def _prepare_session_and_user_message(
                 use_case.logger,
                 use_case._attachments_service,  # type: ignore[attr-defined]
                 use_case._vector_aug,  # type: ignore[attr-defined]
-                getattr(use_case, "_current_session_id", None),
+                sid,
                 user_id,
                 file_ids,
                 lambda u, f: use_case._user_owns_file(u, f),  # type: ignore[attr-defined]

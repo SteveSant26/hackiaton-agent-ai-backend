@@ -33,6 +33,7 @@ class ResponseGenContext:
     user_id: str
     session: AgentSessionEntity
     company_profile_uc: Any
+    update_company_uc: Any | None
     risk_scoring_service: Any
     ruc_regex: Any
     current_session_id: str | None
@@ -77,7 +78,9 @@ async def generate_agent_response(*, logger, ctx: ResponseGenContext) -> Tuple[s
             attachments_image_parts=ctx.attachments_image_parts,
             user_content=ctx.user_content,
         )
-        llm, tool_map = prepare_tools(logger, llm, ctx.company_profile_uc)
+        llm, tool_map = prepare_tools(
+            logger, llm, ctx.company_profile_uc, ctx.update_company_uc
+        )
         logger.debug(
             "[response_generation] tools_registered=%s", len(tool_map)
         )

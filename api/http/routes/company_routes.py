@@ -8,11 +8,14 @@ from application.use_cases.company.get_companies_paginated import (
     GetCompaniesPaginatedUseCase,
 )
 from application.use_cases.company.get_company_by_ruc import GetCompanyByRucUseCase
+from application.use_cases.company.update_company_by_ruc import UpdateCompanyByRucUseCase
 from dtos.common import PaginatedResponseDTO
 from dtos.response.company.company_response_dto import CompanyResponseDTO
+from dtos.request.company.update_company_request import UpdateCompanyRequest
 from infrastructure.dependencies.use_cases.company_use_cases import (
     get_companies_paginated_use_case,
     get_company_by_ruc_use_case,
+    get_update_company_by_ruc_use_case,
 )
 from infrastructure.logging import get_logger
 
@@ -59,4 +62,25 @@ async def get_company_by_ruc(
     logger.info("[GET /companies/%s] request", ruc)
     result = await use_case.execute(ruc)
     logger.debug("[GET /companies/%s] result id=%s", ruc, getattr(result, "id", None))
+    return result
+
+
+@company_router.patch(
+    "/{ruc}",
+    response_model=CompanyResponseDTO,
+    summary="Actualizar información de la empresa (usuario)",
+)
+async def update_company_by_ruc(
+    ruc: str,
+    payload: UpdateCompanyRequest,
+    use_case: UpdateCompanyByRucUseCase = Depends(get_update_company_by_ruc_use_case),
+) -> CompanyResponseDTO:
+    """Permite al usuario actualizar/añadir datos de la empresa. Upsert por RUC.
+
+    Útil cuando el usuario dice: "hay nueva información"; se persiste y queda disponible
+    para análisis posteriores y enriquecimiento en el chat.
+    """
+    logger.info("[PATCH /companies/%s] updating via user payload", ruc)
+    result = await use_case.execute(ruc, payload.model_dump(exclude_none=True))
+    logger.debug("[PATCH /companies/%s] updated business_name=%s", ruc, result.business_name)
     return result

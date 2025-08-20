@@ -2,10 +2,13 @@ from __future__ import annotations
 
 from typing import Any, Dict, Tuple
 
-from application.agent.tools import build_company_profile_tool
+from application.agent.tools.company_tools import (
+    build_company_profile_tool,
+    build_update_company_tool,
+)
 
 
-def prepare_tools(logger, llm: Any, company_profile_uc) -> Tuple[Any, Dict[str, Any]]:
+def prepare_tools(logger, llm: Any, company_profile_uc, update_company_uc=None) -> Tuple[Any, Dict[str, Any]]:
     """Registra herramientas y retorna (llm_bind, tool_map).
 
     Nota: llm.bind_tools devuelve un Runnable, no necesariamente ChatOpenAI; se
@@ -18,6 +21,13 @@ def prepare_tools(logger, llm: Any, company_profile_uc) -> Tuple[Any, Dict[str, 
         except Exception:  # pragma: no cover
             logger.exception(
                 "[prepare_tools] build_company_profile_tool failed", exc_info=True
+            )
+    if update_company_uc is not None:
+        try:
+            tools.append(build_update_company_tool(update_company_uc))
+        except Exception:  # pragma: no cover
+            logger.exception(
+                "[prepare_tools] build_update_company_tool failed", exc_info=True
             )
     tool_map = {t.name: t for t in tools}
     if tools:

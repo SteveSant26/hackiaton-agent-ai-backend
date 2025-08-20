@@ -4,6 +4,7 @@ from application.mixins.dto_mapper_mixin import EntityToDTOMapper
 from application.use_cases.company import (
     GetCompaniesPaginatedUseCase,
     GetCompanyByRucUseCase,
+    UpdateCompanyByRucUseCase,
 )
 from domain.repositories.company_repository import ICompanyRepository
 from infrastructure.dependencies.mappers import get_company_mapper
@@ -35,7 +36,15 @@ def get_company_by_ruc_use_case(
     )
 
 
+def get_update_company_by_ruc_use_case(
+    company_repo: ICompanyRepository = Depends(get_company_repository),
+    company_mapper: EntityToDTOMapper = Depends(get_company_mapper),
+) -> UpdateCompanyByRucUseCase:
+    return UpdateCompanyByRucUseCase(company_repo=company_repo, company_mapper=company_mapper)
+
+
 __all__ = [
     "get_companies_paginated_use_case",
     "get_company_by_ruc_use_case",
+    "get_update_company_by_ruc_use_case",
 ]

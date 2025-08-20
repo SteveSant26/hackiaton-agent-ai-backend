@@ -16,6 +16,7 @@ from infrastructure.dependencies.repositories.agent_repos import get_agent_repos
 from infrastructure.db.repositories.file_repository_impl import FileRepositoryImpl
 from infrastructure.dependencies.use_cases.company_use_cases import (
     get_company_by_ruc_use_case,
+    get_update_company_by_ruc_use_case,
 )
 from infrastructure.dependencies.use_cases.risk_use_cases import get_scoring_service
 from infrastructure.dependencies.use_cases.admin_stats_use_cases import (
@@ -34,6 +35,7 @@ from application.services.attachment_processing_service import AttachmentProcess
 def get_send_agent_message_use_case(
     repo: IAgentRepository = Depends(get_agent_repository),
     company_uc: GetCompanyByRucUseCase = Depends(get_company_by_ruc_use_case),
+    update_company_uc = Depends(get_update_company_by_ruc_use_case),
     file_repository: FileRepositoryImpl = Depends(get_file_repository),
 ) -> SendAgentMessageUseCase:
     llm_factory = get_llm_factory()
@@ -45,6 +47,7 @@ def get_send_agent_message_use_case(
         file_repo=file_repository,
         llm_factory=llm_factory,
         company_profile_uc=company_uc,
+    update_company_uc=update_company_uc,
         attachment_service=attachment_service,
     )
 

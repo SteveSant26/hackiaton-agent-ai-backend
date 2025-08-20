@@ -14,6 +14,7 @@ from application.services.risk_scoring_service import RiskScoringService
 from application.services.vector_augmentation_service import VectorAugmentationService
 from application.use_cases.base_use_case import BaseUseCase
 from application.use_cases.company.get_company_by_ruc import GetCompanyByRucUseCase
+from application.use_cases.company.update_company_by_ruc import UpdateCompanyByRucUseCase
 from domain.entities.agent.agent_message import AgentMessageEntity
 from domain.entities.agent.agent_session import AgentSessionEntity
 from domain.repositories.agent_repository import IAgentRepository
@@ -42,6 +43,7 @@ class SendAgentMessageUseCase(
         file_repo: IFileRepository,
         llm_factory: IChatLLMFactory,
         company_profile_uc: Optional[GetCompanyByRucUseCase] = None,
+    update_company_uc: Optional[UpdateCompanyByRucUseCase] = None,
         risk_scoring_service: Optional[RiskScoringService] = None,
         attachment_service: Optional[AttachmentProcessingService] = None,
     ) -> None:
@@ -54,6 +56,7 @@ class SendAgentMessageUseCase(
         )
         self._vector_aug = VectorAugmentationService()
         self._company_profile_uc = company_profile_uc
+        self._update_company_uc = update_company_uc
         self._risk_scoring_service = risk_scoring_service or RiskScoringService()
         self._ruc_regex = re.compile(r"\b(\d{13})\b")
         self._current_session_id: Optional[str] = None  # type: ignore[attr-defined]
@@ -88,6 +91,7 @@ class SendAgentMessageUseCase(
             user_id=user_id,
             session=session,
             company_profile_uc=self._company_profile_uc,
+            update_company_uc=self._update_company_uc,
             risk_scoring_service=self._risk_scoring_service,
             ruc_regex=self._ruc_regex,
             current_session_id=self._current_session_id,
