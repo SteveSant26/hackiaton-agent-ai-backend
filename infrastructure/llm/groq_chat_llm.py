@@ -9,7 +9,7 @@ from domain.interfaces.llm import IChatLLM, IChatLLMFactory
 from .runnable_wrapper import RunnableChatWrapper
 from infrastructure.core.settings_config import settings
 
-from langchain_groq import ChatGroq  # type: ignore
+from langchain_groq import ChatGroq 
 
 
 class GroqChatLLM(IChatLLM):

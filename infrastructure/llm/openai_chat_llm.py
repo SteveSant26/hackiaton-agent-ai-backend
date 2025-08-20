@@ -22,7 +22,7 @@ class OpenAIChatLLM(IChatLLM):
         if api_key_value is None:
             raise ValueError("API key must not be None")
         self._inner = ChatOpenAI(
-            name=model,
+            model=model,
             temperature=temperature if temperature is not None else 0.0,
             api_key=SecretStr(str(api_key_value)),
             streaming=streaming,
