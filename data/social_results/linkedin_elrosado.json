@@ -1,0 +1,29 @@
+{
+  "platform": "linkedin",
+  "identifier": "elrosado",
+  "ok": true,
+  "error": null,
+  "data": {
+    "company_name": "Corporación El Rosado S.A.",
+    "linkedin_universal_name": "elrosado",
+    "linkedin_internal_id": "1200562",
+    "linkedin_url": "https://www.linkedin.com/company/elrosado",
+    "website_domain": "www.elrosado.com",
+    "industry": "Retail",
+    "company_size_employees": {
+      "min": 5001,
+      "max": 10000
+    },
+    "followers": null,
+    "tagline": "Siempre",
+    "about_length": 185,
+    "hq": {
+      "address_line_1": "En todo el Territorio Nacional.",
+      "address_line_2": null
+    },
+    "similar_companies_count": 10,
+    "affiliated_companies_count": 0,
+    "recent_updates_count": 10
+  },
+  "fetched_at": "2025-08-20T07:44:07.511121+00:00"
+}

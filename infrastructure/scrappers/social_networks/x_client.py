@@ -20,15 +20,21 @@ class XClient(ScrapingDogHTTPClient):
         try:
             s = str(v).strip().upper().replace(",", "")
             if s.endswith("M"):
-                return int(float(s[:-1]) * 1_000_000)
-            if s.endswith("K"):
-                return int(float(s[:-1]) * 1_000)
-            return int(float(s))
-        except Exception:
+                result = int(float(s[:-1]) * 1_000_000)
+            elif s.endswith("K"):
+                result = int(float(s[:-1]) * 1_000)
+            else:
+                result = int(float(s))
+            self.logger.debug(f"Parsed X/Twitter number '{v}' -> {result}")
+            return result
+        except Exception as e:
+            self.logger.warning(f"Could not parse X/Twitter number '{v}': {e}")
             return None
 
     def _map_to_footprint(self, identifier: str, payload: Dict[str, Any]) -> SocialFootprint:
         # Ajustamos a campos comunes; distintos proveedores usan nombres distintos
+        self.logger.info(f"Mapping X/Twitter data for identifier: {identifier}")
+        
         username = payload.get("username") or payload.get("screen_name") or identifier
         display_name = payload.get("name") or payload.get("title")
         verified = bool(payload.get("verified") or payload.get("is_verified", False))
@@ -45,6 +51,8 @@ class XClient(ScrapingDogHTTPClient):
         description = payload.get("description") or payload.get("bio")
         profile_url = payload.get("url") or (f"https://x.com/{username}" if username else None)
 
+        self.logger.debug(f"X/Twitter profile processed: @{username}, verified={verified}, followers={followers}, following={following}")
+
         data = {
             "username": username,
             "display_name": display_name,
@@ -54,6 +62,7 @@ class XClient(ScrapingDogHTTPClient):
             "description": description,
             "profile_url": profile_url,
         }
+        self.logger.debug(f"X/Twitter footprint mapped successfully for {identifier}")
         return SocialFootprint(platform=self.platform, identifier=identifier, ok=True, error=None, data=data)
 
 

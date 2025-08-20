@@ -51,7 +51,9 @@ class SendAgentMessageUseCase(
         risk_scoring_service: Optional[RiskScoringService] = None,
         attachment_service: Optional[AttachmentProcessingService] = None,
         social_scrape_all_uc: Optional[ScrapeAllNetworks] = None,
-        social_scrape_single_factory: Optional[Callable[[str], ScrapeSingleNetwork]] = None,
+        social_scrape_single_factory: Optional[
+            Callable[[str], ScrapeSingleNetwork]
+        ] = None,
     ) -> None:
         super().__init__()
         self.agent_repository = agent_repository
@@ -68,7 +70,7 @@ class SendAgentMessageUseCase(
         self._current_session_id: Optional[str] = None  # type: ignore[attr-defined]
         self._file_repo = file_repo  # Initialize _file_repo
         self._llm_factory = llm_factory
-        
+
         self._scrape_all_uc = social_scrape_all_uc
         self._scrape_single_factory = social_scrape_single_factory
 
@@ -77,6 +79,9 @@ class SendAgentMessageUseCase(
         self, *, user_id: str, payload: SendMessageRequestDTO
     ) -> SendMessageResponseDTO:  # type: ignore[override]
         """Main interaction entry point (high-level orchestration)."""
+        print(f"[SendAgentMessageUseCase.execute] INICIANDO - user_id={user_id}, content={payload.content[:100]}...")
+        self.logger.info(f"[execute] Starting message processing for user_id={user_id}")
+        
         # 1. Validación y sesión
         session = await self._exec_step_prepare_session(user_id, payload)
         # 2. Adjuntos y persistencia del mensaje de usuario
@@ -110,6 +115,7 @@ class SendAgentMessageUseCase(
             current_session_id=self._current_session_id,
             vector_aug_service=self._vector_aug,
             agent_repository=self.agent_repository,
+            scrape_all_uc=self._scrape_all_uc,
         )
         response_text, _ = await generate_agent_response(logger=self.logger, ctx=ctx)
         # 5. Persistir respuesta del agente
@@ -336,37 +342,7 @@ class SendAgentMessageUseCase(
         )
         return sess
 
-    async def _persist_user_message(
-        self, session_id: str, user_id: str, content: str, file_ids: List[str]
-    ) -> AgentMessageEntity:
-        self.logger.debug(
-            "[_persist_user_message] session_id=%s content_len=%s file_ids=%s",
-            session_id,
-            len(content or ""),
-            len(file_ids or []),
-        )
-        # moved to components.persistence.persist_user_message
-        return await persist_user_message(
-            self.logger,
-            self.agent_repository,
-            session_id,
-            user_id,
-            content,
-            file_ids,
-        )
 
-    async def _persist_agent_message(
-        self, session_id: str, user_id: str, content: str
-    ) -> AgentMessageEntity:
-        self.logger.debug(
-            "[_persist_agent_message] session_id=%s content_len=%s",
-            session_id,
-            len(content or ""),
-        )
-        # moved to components.persistence.persist_agent_message
-        return await persist_agent_message(
-            self.logger, self.agent_repository, session_id, user_id, content
-        )
 
     def _format_result(
         self,

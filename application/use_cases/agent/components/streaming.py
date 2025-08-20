@@ -13,6 +13,8 @@ from application.use_cases.agent.components import (
     resolve_persona_and_summary,
     gather_attachments,
 )
+from application.use_cases.agent.components.tool_preparation import prepare_tools
+from application.use_cases.agent.components.tool_execution import invoke_tools_loop
 from application.use_cases.agent.send_agent_message_use_case import (
     SendAgentMessageUseCase,
 )
@@ -47,6 +49,7 @@ async def _prepare_session_and_user_message(
     """
     # Reutiliza o crea un UUID estándar para evitar colisiones y mantener consistencia con el use case principal
     import uuid as _uuid
+
     sid = payload.session_id or _uuid.uuid4().hex
     session = await repo.get_or_create_session(user_id=user_id, session_id=sid)
     file_ids = payload.file_ids or []
@@ -120,13 +123,27 @@ def _parts_to_stream_messages(
         final_images.append(img)
     user_content_list.extend(final_images)
     stream_messages: List[Any] = [SystemMessage(content="\n\n".join(system_blocks))]
-    for m in history:
+
+    # Añadir historial EXCLUYENDO el último mensaje (que es el actual del usuario)
+    # ya que lo añadiremos separadamente con el formato correcto
+    for m in history[:-1]:  # Excluir el último mensaje para evitar duplicados
         if m.role == ConversationRole.USER:
             stream_messages.append(HumanMessage(content=m.content))
         else:
             stream_messages.append(AIMessage(content=m.content))
-    # Lista heterogénea (texto + dicts con imágenes) aceptada por LangChain
-    stream_messages.append(HumanMessage(content=user_content_list))  # type: ignore[arg-type]
+
+    # Añadir el mensaje actual del usuario con formato correcto
+    if (
+        user_content_list
+        and len(user_content_list) == 1
+        and isinstance(user_content_list[0], dict)
+        and user_content_list[0].get("type") == "text"
+    ):
+        # Si solo hay texto, usar string simple
+        stream_messages.append(HumanMessage(content=user_content_list[0]["text"]))
+    else:
+        # Si hay imágenes u otros elementos, usar lista
+        stream_messages.append(HumanMessage(content=user_content_list))  # type: ignore[arg-type]
     return stream_messages
 
 
@@ -168,6 +185,18 @@ async def agent_stream_generator(
             enrichment_blocks = await use_case._maybe_enrich_company(payload.content)  # type: ignore[attr-defined]
         except Exception:
             enrichment_blocks = []
+
+        # También intentar scraping social directo
+        try:
+            social_context = await use_case._maybe_scrape_social_from_text(payload.content)  # type: ignore[attr-defined]
+            if social_context:
+                print(
+                    f"[agent_stream_generator] Agregando contexto social: {len(social_context)} items"
+                )
+                enrichment_blocks.extend(social_context)
+        except Exception as e:
+            print(f"[agent_stream_generator] Error en scraping social: {e}")
+
         parts = build_llm_parts(
             persona=persona,
             summary_text=summary_text,
@@ -182,19 +211,93 @@ async def agent_stream_generator(
                 model=use_case.openai_model,  # type: ignore[attr-defined]
                 temperature=settings.agent_settings.temperature,
             )
+
+            print(f"[agent_stream_generator] 🤖 LLM creado: model={use_case.openai_model}, temp={settings.agent_settings.temperature}")  # type: ignore[attr-defined]
+
+            # Preparar herramientas (incluyendo scrape_social)
+            print("[agent_stream_generator] Preparando herramientas para streaming...")
+            llm, tool_map = prepare_tools(
+                logger=getattr(use_case, "logger", None),  # Obtener logger del use case
+                llm=llm,
+                company_profile_uc=getattr(use_case, "_company_profile_uc", None),
+                update_company_uc=getattr(use_case, "_update_company_uc", None),
+                risk_scoring_service=getattr(use_case, "_risk_scoring_service", None),
+                scrape_all_uc=getattr(use_case, "_scrape_all_uc", None),
+            )
+            print(
+                f"[agent_stream_generator] Herramientas registradas: {list(tool_map.keys())}"
+            )
+
         except Exception as e:  # pragma: no cover
+            print(f"❌ [agent_stream_generator] Error creando LLM: {e}")
             yield sse_event({"error": f"Modelo no disponible: {e}"}, "error")
             return
         collected = ""
         try:
             stream_messages = _parts_to_stream_messages(parts=parts, history=history)
+            print(
+                f"[agent_stream_generator] 🚀 Iniciando stream con {len(stream_messages)} mensajes"
+            )
+
+            # Debug: mostrar los primeros mensajes
+            for i, msg in enumerate(stream_messages[:3]):
+                msg_type = type(msg).__name__
+                content_preview = (
+                    str(msg.content)[:200] + "..."
+                    if len(str(msg.content)) > 200
+                    else str(msg.content)
+                )
+                print(f"  📝 Mensaje {i}: {msg_type} - {content_preview}")
+
+            chunk_count = 0
+            tool_calls_detected = False
             for chunk in llm.stream(stream_messages):  # type: ignore[arg-type]
+                chunk_count += 1
+                print(
+                    f"🔄 [agent_stream_generator] Chunk {chunk_count}: {type(chunk).__name__}"
+                )
+                # Si el modelo intenta llamar herramientas en streaming, pivotear a modo no-stream con loop de tools
+                if hasattr(chunk, "tool_calls") and chunk.tool_calls:
+                    print(
+                        f"🔧 [agent_stream_generator] Tool calls detected in stream: {[tc.get('name', 'unknown') for tc in chunk.tool_calls]}"
+                    )
+                    tool_calls_detected = True
+                    break
+                # Debug del contenido del chunk
+                if hasattr(chunk, "content"):
+                    print(
+                        f"  📄 Content: '{chunk.content}' (len={len(chunk.content) if chunk.content else 0})"
+                    )
                 delta = getattr(chunk, "content", None)
                 if not delta:
+                    print(f"  ⚠️  No delta content in chunk {chunk_count}")
                     continue
                 collected += delta
                 yield sse_event({"delta": delta}, "responding")
+
+            if tool_calls_detected or not collected:
+                # Ejecutar loop de herramientas y emitir resultado como bloque
+                print(
+                    "[agent_stream_generator] Switching to tool-exec mode (non-stream)"
+                )
+                final_text, tool_results = await invoke_tools_loop(
+                    getattr(use_case, "logger", None), llm, stream_messages, tool_map
+                )
+                if not final_text and tool_results:
+                    final_text = "Resultados herramientas:\n" + "\n".join(tool_results)
+                final_text = final_text or "(sin respuesta)"
+                collected = final_text
+                yield sse_event({"delta": final_text}, "responding")
+
+            print(
+                f"[agent_stream_generator] ✅ Stream completado. Chunks procesados: {chunk_count}, Respuesta final: {len(collected)} caracteres"
+            )
+
         except Exception as e:  # pragma: no cover
+            print(f"❌ [agent_stream_generator] Error en stream: {e}")
+            import traceback
+
+            print(traceback.format_exc())
             yield sse_event({"error": f"Fallo modelo: {e}"}, "error")
             collected = ""
         agent_msg = AgentMessageEntity(
