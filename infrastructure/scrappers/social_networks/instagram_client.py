@@ -11,7 +11,9 @@ class InstagramClient(ScrapingDogHTTPClient):
     platform = "instagram"
     endpoint_path = "instagram/profile"
 
-    def _map_to_footprint(self, identifier: str, payload: Dict[str, Any]) -> SocialFootprint:
+    def _map_to_footprint(
+        self, identifier: str, payload: Dict[str, Any]
+    ) -> SocialFootprint:
         # Señales inspiradas en scrapingdog/instagram.py
         self.logger.info(f"Mapping Instagram data for identifier: {identifier}")
         followers = int(payload.get("followers_count") or 0)
@@ -52,19 +54,36 @@ class InstagramClient(ScrapingDogHTTPClient):
             "bio_link_domains": domains,
             "posts_per_week": ppw,
             "days_since_last_post": days_last,
-            "median_views_per_follower": self._safe_ratio(med_views, followers) if med_views is not None else None,
+            "median_views_per_follower": (
+                self._safe_ratio(med_views, followers)
+                if med_views is not None
+                else None
+            ),
             "comments_per_follower": self._safe_ratio(avg_comments, followers),
         }
-        self.logger.debug(f"Instagram footprint data mapped successfully for {identifier}: {len(data)} fields")
-        return SocialFootprint(platform=self.platform, identifier=identifier, ok=True, error=None, data=data)
+        self.logger.debug(
+            f"Instagram footprint data mapped successfully for {identifier}: {len(data)} fields"
+        )
+        return SocialFootprint(
+            platform=self.platform,
+            identifier=identifier,
+            ok=True,
+            error=None,
+            data=data,
+        )
 
     def _bio_link_domains(self, bio_links: Any) -> List[str]:
         items = bio_links or []
-        self.logger.debug(f"Extracting bio link domains from {len(items) if isinstance(items, list) else 0} bio links")
+        self.logger.debug(
+            f"Extracting bio link domains from {len(items) if isinstance(items, list) else 0} bio links"
+        )
         try:
             import urllib.parse
+
             domains = {
-                urllib.parse.urlparse((l.get("url") or l.get("lynx_url") or "")).netloc.lower()
+                urllib.parse.urlparse(
+                    (l.get("url") or l.get("lynx_url") or "")
+                ).netloc.lower()
                 for l in items
                 if isinstance(l, dict) and (l.get("url") or l.get("lynx_url"))
             }
@@ -88,7 +107,9 @@ class InstagramClient(ScrapingDogHTTPClient):
         ts_sorted = sorted(ts)
         span_days = max(1.0, (ts_sorted[-1] - ts_sorted[0]) / 86400.0)
         ppw = (len(ts_sorted) / span_days) * 7.0
-        self.logger.debug(f"Calculated posts per week: {ppw:.2f} from {len(ts_sorted)} posts over {span_days:.1f} days")
+        self.logger.debug(
+            f"Calculated posts per week: {ppw:.2f} from {len(ts_sorted)} posts over {span_days:.1f} days"
+        )
         return ppw
 
     def _calc_days_since_last_post(self, ts: List[float]) -> Optional[float]:
@@ -96,6 +117,7 @@ class InstagramClient(ScrapingDogHTTPClient):
             return None
         newest = max(ts)
         import time
+
         now = time.time()
         return max(0.0, (now - float(newest)) / 86400.0)
 
@@ -104,11 +126,14 @@ class InstagramClient(ScrapingDogHTTPClient):
             return None
         try:
             from statistics import median
+
             return float(median(values))
         except Exception:
             return None
 
-    def _safe_ratio(self, a: Optional[float | int], b: Optional[float | int]) -> Optional[float]:
+    def _safe_ratio(
+        self, a: Optional[float | int], b: Optional[float | int]
+    ) -> Optional[float]:
         try:
             if a is None or b is None or float(b) == 0:
                 return None

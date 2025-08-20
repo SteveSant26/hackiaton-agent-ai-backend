@@ -1,0 +1,29 @@
+{
+  "platform": "linkedin",
+  "identifier": "tesla-motors",
+  "ok": true,
+  "error": null,
+  "data": {
+    "company_name": "Tesla",
+    "linkedin_universal_name": "tesla-motors",
+    "linkedin_internal_id": "15564",
+    "linkedin_url": "https://www.linkedin.com/company/tesla-motors",
+    "website_domain": "www.tesla.com",
+    "industry": "Motor Vehicle Manufacturing",
+    "company_size_employees": {
+      "min": 10001,
+      "max": null
+    },
+    "followers": 12259767,
+    "tagline": "Tesla’s mission is to accelerate the world’s transition to sustainable energy.",
+    "about_length": 901,
+    "hq": {
+      "address_line_1": "Austin, Texas",
+      "address_line_2": null
+    },
+    "similar_companies_count": 10,
+    "affiliated_companies_count": 2,
+    "recent_updates_count": 10
+  },
+  "fetched_at": "2025-08-20T22:04:07.378140+00:00"
+}

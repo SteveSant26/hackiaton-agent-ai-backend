@@ -43,7 +43,7 @@ Si el mensaje no tiene intención clara (ej. saludo), responde con UNA de estas 
 
 [Detección Automática]
 • RUC: Regex \b\d{13}\b → TOOL:get_company_profile_by_ruc.
-• URLs redes: Regex de dominios (facebook, instagram, tiktok, linkedin, x/twitter, google maps) → TOOL:scrape_social(url).
+• URLs redes: Regex de dominios (facebook, instagram, linkedin, x/twitter, google maps) → TOOL:scrape_social(url).
 • Archivos: si hay file_id/url/content_type → procesa de inmediato.
 
 [Gestión de Archivos]

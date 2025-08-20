@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 import json
-from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Dict, Optional
 
@@ -20,14 +19,17 @@ from domain.interfaces.social_scraper_port import SocialScraperPort
 from .config import SocialScraperConfig
 
 
-class _CacheMixin:
+class _CacheMixin(LoggingMixin):
+    def __init__(self):
+        super().__init__()
+        self.platform = getattr(self, "platform", "social")
+
     def _cache_path(self, key: str) -> Optional[Path]:
         cfg = getattr(self, "config", None)
         save_dir = getattr(cfg, "save_dir", None)
         if not save_dir:
             return None
-        platform = getattr(self, "platform", "social")
-        return save_dir / f"{platform}_{key}.json"
+        return save_dir / f"{self.platform}_{key}.json"
 
     def _load_cached(self, key: str) -> Optional[Dict[str, Any]]:
         path = self._cache_path(key)
@@ -35,9 +37,9 @@ class _CacheMixin:
             return None
         try:
             data = json.loads(path.read_text(encoding="utf-8"))
-        except Exception:
+        except Exception as e:
+            self.logger.warning(f"[{self.platform}] Error cargando cache {path}: {e}")
             return None
-        # opcional: TTL check se omite por simplicidad
         return data
 
     def _save_cache(self, key: str, data: Dict[str, Any]) -> None:
@@ -46,22 +48,20 @@ class _CacheMixin:
             return
         try:
             if data.get("error"):
+                self.logger.debug(
+                    f"[{self.platform}] Cache omitida para {key} (tiene error)"
+                )
                 return
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_text(
                 json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8"
             )
-        except Exception:
-            pass
+            self.logger.info(f"[{self.platform}] Cache guardada en {path}")
+        except Exception as e:
+            self.logger.warning(f"[{self.platform}] Error guardando cache {path}: {e}")
 
 
-class ScrapingDogHTTPClient(SocialScraperPort, LoggingMixin, _CacheMixin):
-    """Cliente base para endpoints de ScrapingDog por plataforma.
-
-    Implementaciones concretas solo deben definir `platform`, `endpoint_path`
-    y `_map_to_footprint()`.
-    """
-
+class ScrapingDogHTTPClient(SocialScraperPort, _CacheMixin):
     BASE_URL = "https://api.scrapingdog.com/"
     platform: str = ""
     endpoint_path: str = ""
@@ -77,68 +77,97 @@ class ScrapingDogHTTPClient(SocialScraperPort, LoggingMixin, _CacheMixin):
         if self.config.save_dir:
             self.config.save_dir.mkdir(parents=True, exist_ok=True)
         self.timeout = (self.config.request_timeout_ms or 20_000) / 1000.0
+        self.logger.info(
+            f"[{self.platform}] Inicializado scraper con timeout={self.timeout}s"
+        )
 
     async def fetch(self, identifier: str) -> SocialFootprint:  # type: ignore[override]
         ident = (identifier or "").strip()
         if not ident:
+            self.logger.error(f"[{self.platform}] Identificador requerido vacío")
             raise ValueError("identifier requerido")
+
+        self.logger.info(f"[{self.platform}] Iniciando fetch para {ident}")
+
         cached = self._load_cached(ident)
         if cached:
             cached["_cache_hit"] = True
+            self.logger.info(f"[{self.platform}] Cache HIT para {ident}")
             return SocialFootprint(**cached)
-        
+
         api_key = self._require_api_key()
-        
-        # Modo de prueba cuando no hay API key real
+
         if api_key == "test_api_key":
-            self.logger.info(f"[{self.platform}] Simulando scraping para {ident} (modo test)")
+            self.logger.info(
+                f"[{self.platform}] Simulando scraping para {ident} (modo test)"
+            )
             return SocialFootprint(
                 platform=self.platform,
                 identifier=ident,
                 ok=False,
                 error="API key no configurada - modo de prueba",
-                data={}
+                data={},
             )
-        
+
         params = {"api_key": api_key, **self._build_params(ident)}
         url = self.BASE_URL + self.endpoint_path
+        self.logger.debug(
+            f"[{self.platform}] Request GET {url} con params={list(params.keys())}"
+        )
+
         try:
             async with httpx.AsyncClient(timeout=self.timeout) as client:
                 resp = await client.get(url, params=params)
         except httpx.ReadTimeout:
+            self.logger.error(
+                f"[{self.platform}] Timeout en request {url} para {ident}"
+            )
             raise SocialTimeoutError()
-        except Exception as e:  # pragma: no cover
+        except Exception as e:
+            self.logger.error(
+                f"[{self.platform}] Error inesperado en request {url}: {e}"
+            )
             raise SocialUpstreamError(str(e))
+
+        self.logger.info(f"[{self.platform}] Respuesta {resp.status_code} para {ident}")
+
         if resp.status_code == 401:
             raise SocialAuthError()
         if resp.status_code == 404:
             raise SocialNotFoundError()
         if resp.status_code >= 400:
             raise SocialUpstreamError(f"http_{resp.status_code}")
+
         try:
             data = resp.json()
-        except Exception:
+        except Exception as e:
+            self.logger.error(
+                f"[{self.platform}] JSON inválido en respuesta de {ident}: {e}"
+            )
             raise SocialUpstreamError("invalid_json")
+
         footprint = self._map_to_footprint(ident, data)
+        self.logger.info(
+            f"[{self.platform}] Footprint mapeado para {ident}, ok={footprint.ok}"
+        )
         self._save_cache(ident, footprint.model_dump())
+        self.logger.info(f"[{self.platform}] Fetch terminado para {ident}")
         return footprint
 
     def _require_api_key(self) -> str:
         api_key = self.config.api_key or ""
         if not api_key:
-            # Para pruebas: retornar API key de prueba en lugar de lanzar excepción
-            self.logger.warning("No API key configured, using test mode")
+            self.logger.warning(
+                f"[{self.platform}] API key no configurada, usando test mode"
+            )
             return "test_api_key"
         return api_key
 
     def _build_params(self, identifier: str) -> Dict[str, Any]:
-        # Por defecto, ScrapingDog usa `username` para redes; se puede sobrescribir
+        self.logger.debug(f"[{self.platform}] Construyendo params para {identifier}")
         return {"username": identifier}
 
     def _map_to_footprint(
         self, identifier: str, payload: Dict[str, Any]
     ) -> SocialFootprint:
         raise NotImplementedError
-
-
-__all__ = ["ScrapingDogHTTPClient", "SocialScraperConfig"]

@@ -14,7 +14,7 @@ class SocialFootprint(BaseModel):
     `fetched_at` ISO y `error` opcional.
     """
 
-    platform: str = Field(..., description="facebook | instagram | linkedin | tiktok | x")
+    platform: str = Field(..., description="facebook | instagram | linkedin | x")
     identifier: str = Field(..., description="username | id | url consultada")
     ok: bool = Field(default=False, description="True si la obtención fue exitosa")
     error: Optional[str] = Field(default=None, description="not_found | auth | timeout | upstream | other")

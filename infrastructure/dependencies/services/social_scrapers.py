@@ -10,7 +10,6 @@ from infrastructure.scrappers.social_networks import (
     FacebookClient,
     InstagramClient,
     LinkedInCompanyClient,
-    TikTokClient,
     XClient,
 )
 
@@ -22,7 +21,6 @@ def get_social_scrapers() -> Dict[str, SocialScraperPort]:
         "facebook": FacebookClient(cfg),
         "instagram": InstagramClient(cfg),
         "linkedin": LinkedInCompanyClient(cfg),
-        "tiktok": TikTokClient(cfg),
         "x": XClient(cfg),
     }
 

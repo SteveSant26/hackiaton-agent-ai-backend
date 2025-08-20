@@ -241,7 +241,6 @@ class SendAgentMessageUseCase(
         # URLs
         url_patterns = {
             "instagram": r"https?://(?:www\.)?instagram\.com/([A-Za-z0-9_.]+)/?",
-            "tiktok": r"https?://(?:www\.)?tiktok\.com/@([A-Za-z0-9_.]+)/?",
             "facebook": r"https?://(?:www\.)?facebook\.com/([A-Za-z0-9_.]+)/?",
             "linkedin": r"https?://(?:www\.)?linkedin\.com/company/([A-Za-z0-9_.-]+)/?",
             "x": r"https?://(?:www\.)?(?:x|twitter)\.com/([A-Za-z0-9_]+)/?",
@@ -252,7 +251,6 @@ class SendAgentMessageUseCase(
             "instagram": r"(?:instagram|ig)\s*:\s*([A-Za-z0-9_.@-]+)",
             "facebook": r"(?:facebook|fb)\s*:\s*([A-Za-z0-9_.@-]+)",
             "linkedin": r"(?:linkedin|li)\s*:\s*([A-Za-z0-9_.@-]+)",
-            "tiktok": r"(?:tiktok|tt)\s*:\s*([A-Za-z0-9_.@-]+)",
             "x": r"(?:x|twitter)\s*:\s*([A-Za-z0-9_.@-]+)",
         }
         self._update_ids_from_patterns(ids, text, pref_map)
@@ -262,7 +260,6 @@ class SendAgentMessageUseCase(
             text_lower = text.lower()
             fallback_keywords = {
                 "instagram": ["instagram", "ig"],
-                "tiktok": ["tiktok", "tt"],
                 "facebook": ["facebook", "fb"],
                 "linkedin": ["linkedin", "li"],
                 "x": ["x", "twitter"],

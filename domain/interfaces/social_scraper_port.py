@@ -13,7 +13,7 @@ class SocialScraperPort(ABC):
     normalizado en todas las implementaciones.
     """
 
-    platform: str  # nombre corto: facebook | instagram | linkedin | tiktok | x
+    platform: str  # nombre corto: facebook | instagram | linkedin  | x
 
     @abstractmethod
     async def fetch(self, identifier: str) -> SocialFootprint:  # pragma: no cover - interface

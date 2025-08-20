@@ -37,7 +37,7 @@ def build_scrape_social_tool(
     
     @tool("scrape_social", args_schema=ScrapeSocialInput)
     async def _scrape_social(url: str) -> str:
-        """Extrae información de reputación digital desde URLs de redes sociales (LinkedIn, Facebook, Instagram, TikTok, Twitter/X)."""
+        """Extrae información de reputación digital desde URLs de redes sociales (LinkedIn, Facebook, Instagram, Twitter/X)."""
         print(f"🔍 [scrape_social] ¡HERRAMIENTA EJECUTÁNDOSE! URL: {url}")
         
         if logger:
@@ -92,7 +92,6 @@ def _extract_platform_and_identifier(url: str) -> tuple[str | None, str | None]:
     
     # LinkedIn company
     if 'linkedin.com' in domain:
-        # Ejemplos válidos:
         #  - https://www.linkedin.com/company/elrosado/   -> path = 'company/elrosado'
         #  - https://linkedin.com/company/elrosado        -> path = 'company/elrosado'
         if path.startswith('company/') or 'company/' in path:
@@ -115,17 +114,6 @@ def _extract_platform_and_identifier(url: str) -> tuple[str | None, str | None]:
         parts = path.split('/')
         if parts and parts[0]:
             return 'instagram', parts[0]
-    
-    # TikTok
-    elif 'tiktok.com' in domain:
-        # https://www.tiktok.com/@company -> company
-        match = re.search(r'/@([^/]+)', path)
-        if match:
-            return 'tiktok', match.group(1)
-        # Sin @
-        parts = path.split('/')
-        if parts and parts[0]:
-            return 'tiktok', parts[0]
     
     # Twitter/X
     elif 'twitter.com' in domain or 'x.com' in domain:
@@ -168,7 +156,7 @@ def _format_footprint_result(footprint: SocialFootprint) -> str:
             size_str = f"{size.get('min', '?')}-{size.get('max', '?')}" if size.get('min') and size.get('max') else f"{size.get('min', size.get('max', '?'))}+"
             result += f"• Tamaño (empleados): {size_str}\n"
     
-    elif platform in ['facebook', 'instagram', 'x', 'tiktok']:
+    elif platform in ['facebook', 'instagram', 'x']:
         followers = data.get('followers')
         following = data.get('following')
         verified = data.get('verified')
