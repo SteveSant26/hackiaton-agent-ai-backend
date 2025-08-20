@@ -217,7 +217,9 @@ class BeanieAgentRepository(IAgentRepository):
         if not beanie_state.beanie_initialized:
             raise DomainException(DB_NOT_INITIALIZED_MSG, 503, "database_unavailable")
         try:
-            docs = await AgentSessionDocument.find({"created_at": {"$gte": since}}).to_list()
+            docs = await AgentSessionDocument.find(
+                {"created_at": {"$gte": since}}
+            ).to_list()
         except CollectionWasNotInitialized:
             return []
         return [self.session_mapper.to_entity(d) for d in docs]
@@ -226,7 +228,9 @@ class BeanieAgentRepository(IAgentRepository):
         if not beanie_state.beanie_initialized:
             raise DomainException(DB_NOT_INITIALIZED_MSG, 503, "database_unavailable")
         try:
-            docs = await AgentMessageDocument.find({"created_at": {"$gte": since}}).to_list()
+            docs = await AgentMessageDocument.find(
+                {"created_at": {"$gte": since}}
+            ).to_list()
         except CollectionWasNotInitialized:
             return []
         return [self.message_mapper.to_entity(d) for d in docs]
