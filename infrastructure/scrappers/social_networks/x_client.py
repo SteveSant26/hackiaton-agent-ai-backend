@@ -87,7 +87,6 @@ class XClient(ScrapingDogHTTPClient):
         except Exception:
             pass
 
-        # Si no pudimos mapear, devolvemos vacío
         return {}
 
     def _map_to_footprint(

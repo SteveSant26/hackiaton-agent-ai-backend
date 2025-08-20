@@ -6,6 +6,7 @@ from .credit_application_repository import BeanieCreditApplicationRepository
 from .financial_statement_repository import BeanieFinancialStatementRepository
 from .alt_risk_score_repository import BeanieAltRiskScoreRepository
 from .scenario_simulation_repository import BeanieScenarioSimulationRepository
+from .social_footprint_repository import SocialFootprintRepository
 
 __all__ = [
 	"BeanieAppInfoRepository",
@@ -16,4 +17,5 @@ __all__ = [
 	"BeanieFinancialStatementRepository",
 	"BeanieAltRiskScoreRepository",
 	"BeanieScenarioSimulationRepository",
+	"SocialFootprintRepository",
 ]
