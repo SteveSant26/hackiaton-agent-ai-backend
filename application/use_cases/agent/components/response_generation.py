@@ -17,6 +17,11 @@ from . import (
     maybe_add_vector_context,
 )
 from domain.interfaces.llm import IChatLLMFactory, IChatLLM
+from .agent_reflection import (
+    rewrite_query_for_retrieval,
+    verify_answer,
+    self_refine_answer,
+)
 
 
 @dataclass
@@ -81,13 +86,26 @@ async def generate_agent_response(*, logger, ctx: ResponseGenContext) -> Tuple[s
         logger.debug(
             "[response_generation] tools_registered=%s", len(tool_map)
         )
-        await maybe_add_vector_context(
+        # Agentic RAG: optionally rewrite query to improve retrieval
+        rewritten_query = ctx.user_content
+        try:
+            if getattr(ctx.agent_cfg, "rag_query_rewrite", True):
+                rewritten_query = rewrite_query_for_retrieval(
+                    llm,
+                    user_query=ctx.user_content,
+                    task_hint=getattr(ctx.agent_cfg, "task_hint", None),
+                )
+        except Exception:
+            rewritten_query = ctx.user_content
+        # Add vector context, allowing rewritten query passthrough if supported
+        retrieved_ctx = await maybe_add_vector_context(
             logger,
             vector_aug_service=ctx.vector_aug_service,
             session_id=ctx.current_session_id,
             agent_cfg=ctx.agent_cfg,
             parts=parts,
             user_content=ctx.user_content,
+            override_query=rewritten_query,
         )
         system_blocks = [p.get("text", "") for p in parts[:-1] if p.get("type") == "text"]
         system_prompt = "\n\n".join(system_blocks)
@@ -112,6 +130,31 @@ async def generate_agent_response(*, logger, ctx: ResponseGenContext) -> Tuple[s
                 collected_tool_results
             )
         text = final_response_text or "(sin respuesta)"
+        # Judge-gated verification and one-pass self-refine when low confidence
+        if getattr(ctx.agent_cfg, "enable_judge_verify", True):
+            try:
+                # Use only the retrieved context if available to tighten grounding check
+                context_block = retrieved_ctx or "\n\n".join(
+                    [p.get("text", "") for p in parts if p.get("type") == "text"]
+                )
+                judge_model = getattr(ctx.agent_cfg, "judge_model", None) or ctx.model_name
+                judge_llm: IChatLLM = ctx.llm_factory.create(
+                    model=judge_model,
+                    temperature=0.0,
+                )
+                ok, critique = verify_answer(
+                    judge_llm, answer=text, context=context_block
+                )
+                if not ok and getattr(ctx.agent_cfg, "enable_self_refine", True):
+                    text = self_refine_answer(
+                        llm,
+                        task=ctx.user_content,
+                        draft_answer=text,
+                        critique=critique,
+                        context=context_block,
+                    )
+            except Exception:
+                pass
         if need_summary_update:
             logger.debug("[response_generation] updating_summary")
             await maybe_update_summary(
