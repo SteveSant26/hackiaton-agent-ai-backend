@@ -1,10 +1,5 @@
 from __future__ import annotations
 
-"""Implementación concreta de IChatLLM usando langchain_openai.ChatOpenAI.
-
-Objetivo: encapsular detalles de proveedor y exponer una API estable hacia la
-capa de aplicación.
-"""
 
 from dataclasses import dataclass
 from typing import Any, List
@@ -14,7 +9,7 @@ from domain.interfaces.llm import IChatLLM, IChatLLMFactory
 from .runnable_wrapper import RunnableChatWrapper
 from infrastructure.core.settings_config import settings
 
-from langchain_groq import ChatGroq  # type: ignore
+from langchain_groq import ChatGroq 
 
 
 class GroqChatLLM(IChatLLM):
@@ -37,7 +32,7 @@ class GroqChatLLM(IChatLLM):
             model=model,
             temperature=temperature if temperature is not None else 0.0,
             api_key=SecretStr(str(api_key_value)),
-            streaming=True,
+            streaming=streaming,
         )
 
     @property
