@@ -13,7 +13,7 @@ from domain.interfaces.risk_analyzer import IRiskAnalyzer
 from dtos.response.risk_analysis import NO_DATA, RiskAnalysisResponse
 from infrastructure.core.settings_config import settings
 
-from ...prompts.financial_risk_prompt import SYSTEM_PROMPT
+from ...prompts.financial_risk_prompt import FINANCIAL_RISK_PROMPT
 from .components.chunk_processor import ChunkProcessor
 from .components.post_processor import NumericAugmentor, PartialAggregator, RiskScorer
 
@@ -34,7 +34,7 @@ class RiskAnalysisService(IRiskAnalyzer):
             [
                 (
                     "system",
-                    SYSTEM_PROMPT
+                    FINANCIAL_RISK_PROMPT
                     + "\n\nContexto externo opcional:\n{retrieval_context}\n--- FIN CONTEXTO ---",
                 ),
                 (

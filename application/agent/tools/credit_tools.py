@@ -73,29 +73,6 @@ def _apply_deltas(base: Dict[str, float], deltas: Dict[str, float]) -> Dict[str,
 
 
 def build_credit_analysis_tool(risk_service: RiskScoringService):
-    if tool is None:
-        def _fallback(args: Dict[str, Any]):  # type: ignore
-            payload: Dict[str, Any] = {"company": args.get("company")}
-            for sec in (
-                "financial_data",
-                "digital_reputation",
-                "commercial_references",
-                "historical_behavior",
-                "simulations",
-            ):
-                section = args.get(sec)
-                if isinstance(section, dict):
-                    payload.update({k: v for k, v in section.items() if v is not None})
-            raw = risk_service.compute(payload)
-            fin = args.get("financial_data") or {}
-            annual_sales = fin.get("annual_sales") if isinstance(fin, dict) else None
-            limit = recommended_credit_limit(annual_sales, raw.get("final_score") or 0.0)
-            return {**raw, "recommended_credit_limit": limit}
-
-        _fallback.name = "analyze_sme_credit"  # type: ignore[attr-defined]
-        _fallback.args_schema = CreditAnalysisInput  # type: ignore[attr-defined]
-        return _fallback  # type: ignore
-
     @tool("analyze_sme_credit", args_schema=CreditAnalysisInput)
     async def _analyze_sme_credit(
         company: _Company,
@@ -105,6 +82,12 @@ def build_credit_analysis_tool(risk_service: RiskScoringService):
         historical_behavior: Optional[_Behavior] = None,
         simulations: Optional[_SimInputs] = None,
     ):
+        """Analiza el riesgo crediticio de una PyME y calcula el límite de crédito recomendado.
+        
+        Esta herramienta evalúa múltiples dimensiones de riesgo incluyendo datos financieros,
+        reputación digital, referencias comerciales y comportamiento histórico para generar
+        un puntaje de riesgo y límite de crédito recomendado.
+        """
         payload: Dict[str, Any] = {"company": company.model_dump()}
         _merge_section(payload, financial_data)
         _merge_section(payload, digital_reputation)
@@ -128,31 +111,18 @@ class ScenarioSimInput(BaseModel):
 def build_credit_scenario_tool():
     scorer = AltScoringService()
 
-    if tool is None:
-        def _fallback(base_vector: Dict[str, float], deltas: Dict[str, float], annual_sales: Optional[float] = None):  # type: ignore
-            scenario_vector = _apply_deltas(base_vector, deltas)
-            base = scorer.score(base_vector)
-            new = scorer.score(scenario_vector)
-            limit = recommended_credit_limit(annual_sales, new.get("score") or 0.0)
-            return {
-                "new_score": new.get("score"),
-                "new_risk_class": new.get("risk_class"),
-                "score_delta": (new.get("score") or 0.0) - (base.get("score") or 0.0),
-                "recommended_credit_limit": limit,
-                "dimension_breakdown": new.get("dimension_breakdown"),
-                "drivers": new.get("drivers"),
-            }
-
-        _fallback.name = "simulate_credit_scenario"  # type: ignore[attr-defined]
-        _fallback.args_schema = ScenarioSimInput  # type: ignore[attr-defined]
-        return _fallback  # type: ignore
-
     @tool("simulate_credit_scenario", args_schema=ScenarioSimInput)
     async def _simulate_credit_scenario(
         base_vector: Dict[str, float],
         deltas: Dict[str, float],
         annual_sales: Optional[float] = None,
     ):
+        """Simula diferentes escenarios crediticios aplicando cambios a las métricas base.
+        
+        Esta herramienta permite evaluar cómo cambios en las métricas de riesgo 
+        (mejoras en reputación, incrementos de ingresos, etc.) afectarían el 
+        puntaje crediticio y límite recomendado de una empresa.
+        """
         scenario_vector = _apply_deltas(base_vector, deltas)
         base = scorer.score(base_vector)
         new = scorer.score(scenario_vector)
