@@ -44,7 +44,7 @@ class UpdateCompanyByRucUseCase(
 
         entity = CompanyEntity(
             tax_id=ruc,
-            business_name=_get("business_name", ""),
+            business_name=str(_get("business_name", "") or ""),
             legal_status=_get("legal_status"),
             ciiu=_get("ciiu"),
             company_type=_get("company_type"),
@@ -55,6 +55,12 @@ class UpdateCompanyByRucUseCase(
             source_url=_get("source_url"),
             additional=additional_obj if additional_obj is not None else getattr(existing, "additional", None),
             fetched_at=_get("fetched_at"),
+            risk_score=_get("risk_score"),
+            risk_level=_get("risk_level"),
+            confidence_score=_get("confidence_score"),
+            confidence_level=_get("confidence_level"),
+            social_reputation_score=_get("social_reputation_score"),
+            social_reputation_label=_get("social_reputation_label"),
         )
 
         saved = await self.company_repo.update(ruc, entity)

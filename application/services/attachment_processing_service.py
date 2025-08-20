@@ -44,9 +44,10 @@ class AttachmentProcessingService(LoggingMixin, IAttachmentProcessingService):
         super().__init__()
         self._file_repo = file_repository
         self._storage = binary_storage
-        self._bucket: AsyncIOMotorGridFSBucket | None
+        # Legacy GridFS bucket (used only when no binary_storage is injected)
+        self._bucket = None  # type: ignore[assignment]
         # Registro ordenado de handlers; el último es fallback binario
-        self._handlers: list[IFileHandler] = [
+        self._handlers = [
             get_pdf_handler(),
             get_docx_handler(),
             get_image_handler(),

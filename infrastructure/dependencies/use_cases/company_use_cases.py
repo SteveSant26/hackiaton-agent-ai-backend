@@ -14,6 +14,12 @@ from infrastructure.dependencies.repositories import (
 from infrastructure.dependencies.factories.multi_company_data_source import (
     build_multi_source_company_data_source,
 )
+from infrastructure.dependencies.services.risk_scoring_services import (
+    get_risk_scoring_service,
+)
+from infrastructure.dependencies.services.scoring_services import (
+    get_simple_risk_scoring_service,
+)
 
 
 def get_companies_paginated_use_case(
@@ -32,6 +38,7 @@ def get_company_by_ruc_use_case(
     return GetCompanyByRucUseCase(
         company_repo=company_repo,
         data_source=ds,
+    risk_scoring=get_risk_scoring_service(),
         company_mapper=company_mapper,
     )
 

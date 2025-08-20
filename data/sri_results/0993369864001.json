@@ -1,0 +1,28 @@
+{
+  "tax_id": "0993369864001",
+  "legal_name": "365 BROKER INMOBILIARIO S.A.S.",
+  "status": "ACTIVO",
+  "main_activity": "COMPRA - VENTA, ALQUILER Y EXPLOTACIÓN DE BIENES INMUEBLES PROPIOS O ARRENDADOS, COMO: EDIFICIOS DE APARTAMENTOS Y VIVIENDAS; EDIFICIOS NO RESIDENCIALES, INCLUSO SALAS DE EXPOSICIONES; INSTALACIONES PARA ALMACENAJE, CENTROS COMERCIALES Y TERRENOS; INCLUYE EL ALQUILER DE CASAS Y APARTAMENTOS AMUEBLADOS O SIN AMUEBLAR POR PERÍODOS LARGOS, EN GENERAL POR MESES O POR AÑOS.",
+  "taxpayer_type": "SOCIEDAD",
+  "regime": "GENERAL",
+  "regime_category": null,
+  "must_keep_accounting": "SI",
+  "withholding_agent": "NO",
+  "special_taxpayer": "NO",
+  "ghost_taxpayer": "NO",
+  "non_existent_transactions": "NO",
+  "start_date": "2022-02-15 00:00:00.0",
+  "last_update": "",
+  "legal_representatives": [
+    {
+      "identificacion": "0916376262",
+      "nombre": "MANTILLA GONZALEZ JHON MAURICIO"
+    }
+  ],
+  "business_name_alias": "365 BROKER INMOBILIARIO S.A.S.",
+  "legal_status_alias": "ACTIVO",
+  "incorporation_date_alias": "2022-02-15 00:00:00.0",
+  "_source": "sri_http",
+  "_fetched_at": "2025-08-20T18:41:18.364988+00:00",
+  "_http_status": 200
+}

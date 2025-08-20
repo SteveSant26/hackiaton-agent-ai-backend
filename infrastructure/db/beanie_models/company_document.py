@@ -22,6 +22,13 @@ class CompanyDocument(TimeStampMixin):
     # Guardamos el JSON de additional sin normalizar para flexibilidad futura.
     additional: Optional[Dict] = None
     fetched_at: Optional[str] = None
+    # Scores calculados o informados
+    risk_score: Optional[float] = None
+    risk_level: Optional[str] = None
+    confidence_score: Optional[float] = None
+    confidence_level: Optional[str] = None
+    social_reputation_score: Optional[float] = None
+    social_reputation_label: Optional[str] = None
 
     class Settings:
         name = "companies"

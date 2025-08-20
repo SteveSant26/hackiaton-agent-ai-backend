@@ -32,3 +32,10 @@ class CompanyResponseDTO(BaseModel):
     fetched_at: Optional[str] = Field(
         default=None, description="Timestamp ISO8601 en que se obtuvo la data"
     )
+    # Scores
+    risk_score: Optional[float] = None
+    risk_level: Optional[str] = None
+    confidence_score: Optional[float] = None
+    confidence_level: Optional[str] = None
+    social_reputation_score: Optional[float] = None
+    social_reputation_label: Optional[str] = None

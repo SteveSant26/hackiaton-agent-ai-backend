@@ -23,5 +23,12 @@ class UpdateCompanyRequest(BaseModel):
     additional: Optional[Dict] = Field(
         default=None, description="Bloque 'additional' tal cual, se normaliza en entidad"
     )
+    # Opcionalmente el cliente puede adjuntar valores de scoring ya calculados
+    risk_score: Optional[float] = None
+    risk_level: Optional[str] = None
+    confidence_score: Optional[float] = None
+    confidence_level: Optional[str] = None
+    social_reputation_score: Optional[float] = None
+    social_reputation_label: Optional[str] = None
 
 __all__ = ["UpdateCompanyRequest"]

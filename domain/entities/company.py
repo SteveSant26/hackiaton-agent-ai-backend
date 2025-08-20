@@ -36,3 +36,12 @@ class CompanyEntity(BaseModel):
     additional: Optional[CompanyAdditionalInfo] = None
     # Momento en que se obtuvieron los datos (ISO8601) - viene como _fetched_at en el JSON cache.
     fetched_at: Optional[str] = None
+    # Scores calculados o informados
+    risk_score: Optional[float] = None
+    risk_level: Optional[str] = (
+        None  # p.ej.: "Riesgo Bajo|Medio|Alto" o "Bajo|Medio|Alto"
+    )
+    confidence_score: Optional[float] = None
+    confidence_level: Optional[str] = None  # p.ej.: "Alta|Moderada|Baja"
+    social_reputation_score: Optional[float] = None
+    social_reputation_label: Optional[str] = None

@@ -133,6 +133,12 @@ class BeanieCompanyRepository(ICompanyRepository):
                 else None
             )
             existing.fetched_at = entity.fetched_at
+            existing.risk_score = entity.risk_score
+            existing.risk_level = entity.risk_level
+            existing.confidence_score = entity.confidence_score
+            existing.confidence_level = entity.confidence_level
+            existing.social_reputation_score = entity.social_reputation_score
+            existing.social_reputation_label = entity.social_reputation_label
             await existing.save()
             return self.mapper.to_entity(existing)
 
@@ -167,6 +173,12 @@ class BeanieCompanyRepository(ICompanyRepository):
             else None
         )
         doc.fetched_at = entity.fetched_at
+        doc.risk_score = entity.risk_score
+        doc.risk_level = entity.risk_level
+        doc.confidence_score = entity.confidence_score
+        doc.confidence_level = entity.confidence_level
+        doc.social_reputation_score = entity.social_reputation_score
+        doc.social_reputation_label = entity.social_reputation_label
         await doc.save()
         return self.mapper.to_entity(doc)
 

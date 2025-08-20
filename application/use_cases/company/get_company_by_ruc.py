@@ -1,10 +1,11 @@
-from typing import Dict
+from typing import Dict, Any, Optional
 
 from application.mixins.dto_mapper_mixin import EntityToDTOMapper
 from application.use_cases.base_use_case import BaseUseCase
 from domain.entities.company import CompanyAdditionalInfo, CompanyEntity
 from domain.interfaces.company_scrapper import ICompanyDataSource
 from domain.repositories.company_repository import ICompanyRepository
+from domain.interfaces.risk_scoring_service import IRiskScoringService
 from dtos.response.company.company_response_dto import CompanyResponseDTO
 
 
@@ -15,43 +16,44 @@ class GetCompanyByRucUseCase(BaseUseCase[str, CompanyResponseDTO]):
         self,
         company_repo: ICompanyRepository,
         data_source: ICompanyDataSource,
+        risk_scoring: IRiskScoringService | None,
         company_mapper: EntityToDTOMapper,
     ):
         super().__init__()
         self.company_repo = company_repo
         self.data_source = data_source
         self.company_mapper = company_mapper
+        self.risk_scoring = risk_scoring
 
-    async def execute(self, ruc: str) -> CompanyResponseDTO:
-        raw: Dict = await self.data_source.get_company_info_by_ruc(ruc)
-
-        # 1. Normalizamos campos de timestamp (permitiendo origen '_fetched_at')
-        fetched_at = raw.pop("_fetched_at", None) or raw.get("fetched_at")
-
-        # 2. Parseamos bloque adicional si existe evitando colisión de kwargs
-        additional_raw = raw.pop("additional", None)
-        additional_obj = None
+    # --- helpers ---------------------------------------------------------
+    @staticmethod
+    def _parse_additional(additional_raw: Any) -> Optional[CompanyAdditionalInfo]:
         if isinstance(additional_raw, dict):
-            try:  # tolerante a cambios de esquema externos
-                additional_obj = CompanyAdditionalInfo(**additional_raw)
+            try:
+                return CompanyAdditionalInfo(**additional_raw)
             except Exception:
-                additional_obj = None
+                return None
+        return None
 
-        # 3. Filtramos únicamente los campos aceptados por la entidad para
-        #    ignorar flags internos como _http_error, _cache_hit, error, etc.
+    @staticmethod
+    def _get_allowed_fields() -> set[str]:
         try:
-            allowed_fields = set(CompanyEntity.model_fields.keys())  # pydantic v2
+            return set(CompanyEntity.model_fields.keys())  # pydantic v2
         except AttributeError:  # pragma: no cover - compat v1
-            allowed_fields = set(getattr(CompanyEntity, "__fields__", {}).keys())
+            return set(getattr(CompanyEntity, "__fields__", {}).keys())
 
+    def _build_entity_payload(
+        self,
+        raw: Dict[str, Any],
+        *,
+        fetched_at: Any,
+        additional_obj: Optional[CompanyAdditionalInfo],
+    ) -> Dict[str, Any]:
+        allowed = self._get_allowed_fields()
         entity_payload = {
-            k: v
-            for k, v in raw.items()
-            if k in allowed_fields and k not in ("additional", "fetched_at")
+            k: v for k, v in raw.items() if k in allowed and k not in ("additional", "fetched_at")
         }
-
-        # 3.1 Defaults para campos críticos cuando vienen ausentes (ej: error early en scraper)
-        # Mantener None donde el modelo permite Optional y vacíos seguros para strings requeridas.
+        # defaults for optional domain fields
         defaults = {
             "legal_status": None,
             "ciiu": None,
@@ -64,28 +66,90 @@ class GetCompanyByRucUseCase(BaseUseCase[str, CompanyResponseDTO]):
         for key, val in defaults.items():
             entity_payload.setdefault(key, val)
 
-        # 4. business_name es requerido en el modelo; si scraper no lo obtuvo
-        #    (e.g. fallback HTTP incompleto) usamos cadena vacía para evitar
-        #    excepción y permitir re-intentos posteriores.
+        # required business_name fallback
         entity_payload["business_name"] = entity_payload.get("business_name") or ""
-
         if fetched_at:
             entity_payload["fetched_at"] = fetched_at
         if additional_obj is not None:
             entity_payload["additional"] = additional_obj
+        return entity_payload
 
-        # Si hubo error de scraping, devolvemos DTO sin persistir (evitamos guardar entradas incompletas)
-        scraping_error = raw.get("error")
+    def _merge_with_existing(self, payload: Dict[str, Any], existing: Optional[CompanyEntity]) -> Dict[str, Any]:
+        if not existing:
+            return payload
+
+        def choose(new_val: Any, old_val: Any) -> Any:
+            if new_val is None:
+                return old_val
+            if isinstance(new_val, str) and new_val.strip() == "":
+                return old_val
+            if isinstance(new_val, list) and len(new_val) == 0:
+                return old_val
+            return new_val
+
+        merged = dict(payload)
+        # Iterate through known entity fields only
+        for k in self._get_allowed_fields():
+            if k in ("tax_id",):
+                continue
+            new_v = merged.get(k, None)
+            old_v = getattr(existing, k, None)
+            merged[k] = choose(new_v, old_v)
+
+        # If 'additional' was not provided this run, keep the existing one
+        if "additional" not in merged and getattr(existing, "additional", None) is not None:
+            merged["additional"] = existing.additional
+
+        return merged
+
+    def _apply_scoring(self, entity: CompanyEntity, ruc: str) -> None:
+        if self.risk_scoring is None:
+            return
+        try:
+            scoring = self.risk_scoring.compute({"company": {"tax_id": ruc}})
+            risk_score = float(scoring.get("final_score") or 0.0)
+            risk_level = scoring.get("risk_level") or None
+            # heuristic: confidence mirrors risk score for now
+            confidence_score = risk_score
+            if confidence_score >= 0.80:
+                confidence_level = "Alta"
+            elif confidence_score >= 0.60:
+                confidence_level = "Moderada"
+            else:
+                confidence_level = "Baja"
+            entity.risk_score = risk_score
+            entity.risk_level = risk_level
+            entity.confidence_score = confidence_score
+            entity.confidence_level = confidence_level
+        except Exception:
+            # Non-blocking if scoring fails
+            pass
+
+    async def execute(self, ruc: str) -> CompanyResponseDTO:
+        # Fetch existing to avoid overwriting user-provided fields with empty values
+        existing = await self.company_repo.get_by_id(ruc)
+        raw: Dict[str, Any] = await self.data_source.get_company_info_by_ruc(ruc)
+        fetched_at = raw.pop("_fetched_at", None) or raw.get("fetched_at")
+        additional_obj = self._parse_additional(raw.pop("additional", None))
+
+        entity_payload = self._build_entity_payload(
+            raw, fetched_at=fetched_at, additional_obj=additional_obj
+        )
+        entity_payload = self._merge_with_existing(entity_payload, existing)
+
+        # If scraping reported an error, return a DTO without persisting
         entity = CompanyEntity(**entity_payload)
+        scraping_error = raw.get("error")
         if scraping_error:
-            # Marcamos en DTO agregando metadata mínima (no persistido)
             dto = self.company_mapper.entity_to_dto(entity)
-            # type: ignore[attr-defined] si DTO permite atributos extra, de lo contrario se ignora
             try:
-                dto.error = scraping_error  # type: ignore
+                dto.error = scraping_error  # type: ignore[attr-defined]
             except Exception:
                 pass
             return dto
+
+        # Apply scoring if available
+        self._apply_scoring(entity, ruc)
 
         saved = await self.company_repo.save(entity)
         return self.company_mapper.entity_to_dto(saved)

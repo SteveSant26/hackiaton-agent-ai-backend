@@ -30,6 +30,12 @@ class CompanyPersistenceMapper(
             source_url=doc.source_url,
             additional=additional,
             fetched_at=getattr(doc, "fetched_at", None),
+            risk_score=getattr(doc, "risk_score", None),
+            risk_level=getattr(doc, "risk_level", None),
+            confidence_score=getattr(doc, "confidence_score", None),
+            confidence_level=getattr(doc, "confidence_level", None),
+            social_reputation_score=getattr(doc, "social_reputation_score", None),
+            social_reputation_label=getattr(doc, "social_reputation_label", None),
         )
 
     def to_document(self, entity: CompanyEntity) -> CompanyDocument:
@@ -51,4 +57,10 @@ class CompanyPersistenceMapper(
             source_url=entity.source_url,
             additional=additional_dict,
             fetched_at=entity.fetched_at,
+            risk_score=entity.risk_score,
+            risk_level=entity.risk_level,
+            confidence_score=entity.confidence_score,
+            confidence_level=entity.confidence_level,
+            social_reputation_score=entity.social_reputation_score,
+            social_reputation_label=entity.social_reputation_label,
         )

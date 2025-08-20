@@ -23,6 +23,7 @@ from infrastructure.dependencies.repositories.database_repos import (
     get_credit_application_repository,
     get_financial_statement_repository,
     get_alt_risk_score_repository,
+    get_company_repository,
 )
 
 
@@ -59,6 +60,7 @@ def get_process_credit_application_use_case() -> ProcessCreditApplicationUseCase
         credit_repo=get_credit_application_repository(),
         fin_repo=get_financial_statement_repository(),
         score_repo=get_alt_risk_score_repository(),
+    company_repo=get_company_repository(),
         scraper=get_social_scraper(),
         nlp=get_nlp_service(),
         build_vector_uc=get_build_feature_vector_use_case(),

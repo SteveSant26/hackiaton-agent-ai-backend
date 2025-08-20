@@ -8,6 +8,7 @@ from domain.repositories.financial_statement_repository import (
     IFinancialStatementRepository,
 )
 from domain.repositories.score_repository import IScoreRepository
+from domain.repositories.company_repository import ICompanyRepository
 from domain.entities.alt_risk_score import AltRiskScoreEntity, DriverContribution
 from domain.interfaces.social_scraper import ISocialScraper, SocialSnapshot
 from domain.interfaces.nlp_service import INLPService
@@ -25,6 +26,7 @@ class ProcessCreditApplicationUseCase(BaseUseCase[str, dict]):
         credit_repo: ICreditApplicationRepository,
         fin_repo: IFinancialStatementRepository,
         score_repo: IScoreRepository,
+        company_repo: ICompanyRepository,
         scraper: ISocialScraper,
         nlp: INLPService,
         build_vector_uc: BuildFeatureVectorUseCase,
@@ -40,12 +42,35 @@ class ProcessCreditApplicationUseCase(BaseUseCase[str, dict]):
         self.credit_repo = credit_repo
         self.fin_repo = fin_repo
         self.score_repo = score_repo
+        self.company_repo = company_repo
         self.scraper = scraper
         self.nlp = nlp
         self.build_vector_uc = build_vector_uc
         self.compute_score_uc = compute_score_uc
         self.social_scrape_uc = social_scrape_uc or RunSocialScrapingUseCase(scraper)
         self.nlp_uc = nlp_uc or RunNLPExtractionUseCase(nlp)
+
+    async def _get_reputation(self, handle: str | None) -> dict | None:
+        if not handle:
+            return None
+        snapshot: SocialSnapshot = await self.social_scrape_uc.execute(handle)
+        nlp_payload = await self.nlp_uc.execute({
+            "texts": snapshot.get("review_texts", []),
+        })
+        return {
+            "reputation_score": nlp_payload.get("sentiment_norm", 0.0),
+            "post_frequency_norm": snapshot.get("post_frequency_norm", 0.0),
+            "review_count_norm": snapshot.get("review_count_norm", 0.0),
+        }
+
+    @staticmethod
+    def _label_from_score(score: float, *, high: float = 0.80, mid: float = 0.60,
+                          high_label: str = "Alta", mid_label: str = "Moderada", low_label: str = "Baja") -> str:
+        if score >= high:
+            return high_label
+        if score >= mid:
+            return mid_label
+        return low_label
 
     async def execute(self, application_id: str) -> dict:
         app = await self.credit_repo.get_by_id(application_id)
@@ -56,18 +81,8 @@ class ProcessCreditApplicationUseCase(BaseUseCase[str, dict]):
         fin_dicts = [f.model_dump() for f in financials]
 
         # 2. Reputación digital (scraping + NLP)
-        reputation = None
         handle = getattr(app, "social_handle", None)
-        if handle:
-            snapshot: SocialSnapshot = await self.social_scrape_uc.execute(handle)
-            nlp_payload = await self.nlp_uc.execute(
-                {"texts": snapshot.get("review_texts", [])}
-            )
-            reputation = {
-                "reputation_score": nlp_payload["sentiment_norm"],
-                "post_frequency_norm": snapshot.get("post_frequency_norm", 0.0),
-                "review_count_norm": snapshot.get("review_count_norm", 0.0),
-            }
+        reputation = await self._get_reputation(handle)
 
         # 3. Construir vector de características
         fv_data = await self.build_vector_uc.execute(
@@ -100,6 +115,27 @@ class ProcessCreditApplicationUseCase(BaseUseCase[str, dict]):
             missing_variables=missing,
         )
         await self.score_repo.save(entity)
+
+        # 5. Actualizar compañía con scores y reputación social (si aplica)
+        try:
+            company = await self.company_repo.get_by_id(app.tax_id)
+            if company:
+                company.risk_score = float(score_data["score"])
+                company.risk_level = score_data["risk_class"]
+                # Confianza: reutilizamos el mismo score por ahora y etiquetamos
+                company.confidence_score = float(score_data["score"])
+                conf_score = float(company.confidence_score or 0.0)
+                company.confidence_level = self._label_from_score(conf_score)
+                if reputation and isinstance(reputation.get("reputation_score"), (int, float)):
+                    rep_score = float(reputation["reputation_score"])  # type: ignore[index]
+                    company.social_reputation_score = rep_score
+                    company.social_reputation_label = self._label_from_score(
+                        rep_score, high_label="Alta", mid_label="Media", low_label="Baja"
+                    )
+                await self.company_repo.update(app.tax_id, company)
+        except Exception:
+            # No bloquea el flujo si falla actualización de compañía
+            pass
         return {
             "application_id": app.id,
             "tax_id": app.tax_id,
