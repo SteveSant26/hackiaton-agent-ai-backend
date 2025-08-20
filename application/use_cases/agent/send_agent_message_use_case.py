@@ -12,6 +12,8 @@ from application.services.attachment_processing_service import (
 )
 from application.services.risk_scoring_service import RiskScoringService
 from application.services.vector_augmentation_service import VectorAugmentationService
+from application.services.chart_generation_service import ChartGenerationService
+from application.services.file_upload_service import FileUploadService
 from application.use_cases.base_use_case import BaseUseCase
 from application.use_cases.company.get_company_by_ruc import GetCompanyByRucUseCase
 from application.use_cases.company.update_company_by_ruc import (
@@ -51,6 +53,8 @@ class SendAgentMessageUseCase(
         update_company_uc: Optional[UpdateCompanyByRucUseCase] = None,
         risk_scoring_service: Optional[RiskScoringService] = None,
         attachment_service: Optional[AttachmentProcessingService] = None,
+        chart_generation_service: Optional[ChartGenerationService] = None,
+        file_upload_service: Optional[FileUploadService] = None,
         social_scrape_all_uc: Optional[ScrapeAllNetworks] = None,
         social_scrape_single_factory: Optional[
             Callable[[str], ScrapeSingleNetwork]
@@ -72,6 +76,10 @@ class SendAgentMessageUseCase(
         self._file_repo = file_repo  # Initialize _file_repo
         self._llm_factory = llm_factory
 
+        # Chart generation services
+        self._file_upload_service = file_upload_service or FileUploadService(file_repo)
+        self._chart_service = chart_generation_service or ChartGenerationService(self._file_upload_service)
+
         self._scrape_all_uc = social_scrape_all_uc
         self._scrape_single_factory = social_scrape_single_factory
 
@@ -86,24 +94,41 @@ class SendAgentMessageUseCase(
         self.logger.info(f"[execute] Starting message processing for user_id={user_id}")
 
         # 1. Validación y sesión
+        print("[SendAgentMessageUseCase] Paso 1: Preparando sesión...")
         session = await self._exec_step_prepare_session(user_id, payload)
+        print(f"[SendAgentMessageUseCase] Sesión preparada: {session.session_id}")
+        
         # 2. Adjuntos y persistencia del mensaje de usuario
+        print("[SendAgentMessageUseCase] Paso 2: Procesando mensaje de usuario...")
         txt_blocks, img_parts, user_msg = await self._exec_step_user_message(
             user_id, session, payload
         )
+        print(f"[SendAgentMessageUseCase] Mensaje procesado: {len(txt_blocks)} bloques de texto")
+        
         # 2b. Detectar handles sociales y enriquecer contexto con footprints
+        print("[SendAgentMessageUseCase] Paso 2b: Buscando handles sociales...")
         social_context = await self._maybe_scrape_social_from_text(payload.content)
         if social_context:
             txt_blocks.extend(social_context)
+            print(f"[SendAgentMessageUseCase] Encontrados {len(social_context)} contextos sociales")
+        
         # 3. Historial + contexto
+        print("[SendAgentMessageUseCase] Paso 3: Preparando contexto...")
         history, persona, summary_text = await self._exec_step_context(session, user_id)
+        print(f"[SendAgentMessageUseCase] Contexto preparado: {len(history)} mensajes en historial")
+        
         # 3b. Intentar actualizar la compañía con hechos afirmados por el usuario
+        print("[SendAgentMessageUseCase] Paso 3b: Auto-actualizando compañía...")
         try:
             await self._maybe_auto_update_company(payload.content or "", history)
+            print("[SendAgentMessageUseCase] Auto-actualización completada")
         except Exception:
             # No bloquear la conversacion por fallos en enriquecimiento/actualización
             self.logger.exception("[execute.auto_update_company] failed")
+            print("[SendAgentMessageUseCase] Auto-actualización falló (continuando...)")
+            
         # 4. Generar respuesta LLM
+        print("[SendAgentMessageUseCase] Paso 4: Generando respuesta con LLM...")
         agent_cfg = settings.agent_settings
         ctx = ResponseGenContext(
             llm_factory=self._llm_factory,
@@ -126,8 +151,23 @@ class SendAgentMessageUseCase(
             agent_repository=self.agent_repository,
             scrape_all_uc=self._scrape_all_uc,
         )
+        print("[SendAgentMessageUseCase] Paso 4: Llamando a generate_agent_response...")
         response_text, _ = await generate_agent_response(logger=self.logger, ctx=ctx)
+        print(f"[SendAgentMessageUseCase] Respuesta generada: {len(response_text)} caracteres")
+        
+        # 4.5. Generar gráficos automáticamente si hay 2+ compañías
+        print("[SendAgentMessageUseCase] Paso 4.5: Verificando si generar gráficos...")
+        chart_urls = await self._maybe_generate_charts(user_id, session, history)
+        if chart_urls:
+            print(f"[SendAgentMessageUseCase] Generados {len(chart_urls)} gráficos")
+            # Agregar los gráficos al final del mensaje del agente
+            chart_markdown = self._format_charts_markdown(chart_urls)
+            response_text = f"{response_text}\n\n{chart_markdown}"
+        else:
+            print("[SendAgentMessageUseCase] No se generaron gráficos")
+        
         # 5. Persistir respuesta del agente
+        print("[SendAgentMessageUseCase] Paso 5: Persistiendo respuesta del agente...")
         agent_msg = await persist_agent_message(
             self.logger,
             self.agent_repository,
@@ -373,6 +413,153 @@ class SendAgentMessageUseCase(
                 file_ids=[],
             ),
         )
+
+    # --------------------------- Chart generation helpers --------------------------- #
+    
+    async def _maybe_generate_charts(
+        self, user_id: str, session: AgentSessionEntity, history: List[AgentMessageEntity]
+    ) -> List[str]:
+        """
+        Detecta si hay 2+ compañías en la sesión y genera gráficos comparativos.
+        
+        Returns:
+            Lista de URLs de gráficos generados
+        """
+        try:
+            # Obtener todas las compañías detectadas en la sesión
+            companies_data = await self._get_session_companies_data(user_id, session.session_id)
+            
+            if len(companies_data) >= 2:
+                self.logger.info(
+                    f"Detectadas {len(companies_data)} compañías en sesión {session.session_id}. Generando gráficos..."
+                )
+                
+                # Obtener user DTO (necesario para file upload service)
+                from dtos.response.user.user_response import UserBaseResponseDTO
+                
+                # Crear un DTO básico del usuario (en un escenario real, obtendrías esto de la DB)
+                user_dto = UserBaseResponseDTO(
+                    user_id=user_id,
+                    username=f"user_{user_id}",  # Fallback si no tenemos los datos reales
+                    email=f"user_{user_id}@system.local",
+                    is_active=True,
+                    role="user"
+                )
+                
+                # Generar gráficos
+                chart_urls = await self._chart_service.generate_companies_comparison_charts(
+                    companies_data=companies_data,
+                    session_id=session.session_id,
+                    current_user=user_dto
+                )
+                
+                return chart_urls
+            
+            return []
+            
+        except Exception as e:
+            self.logger.error(f"Error generando gráficos automáticos: {e}")
+            return []
+    
+    async def _get_session_companies_data(self, user_id: str, session_id: str) -> List[Dict[str, Any]]:
+        """
+        Extrae datos de compañías de todos los mensajes de la sesión.
+        
+        Returns:
+            Lista de datos de compañías con sus métricas
+        """
+        try:
+            # Obtener todos los mensajes de la sesión
+            messages = await self.agent_repository.list_messages(
+                user_id=user_id, session_id=session_id, limit=None
+            )
+            
+            # Extraer texto de todos los mensajes
+            corpus = "\n".join(msg.content or "" for msg in messages)
+            
+            # Encontrar RUCs únicos
+            rucs = self._extract_unique_rucs_from_text(corpus)
+            
+            companies_data = []
+            
+            # Para cada RUC, obtener los datos completos de la compañía
+            for ruc in rucs[:10]:  # Límite de 10 compañías para evitar sobrecarga
+                try:
+                    if self._company_profile_uc:
+                        company_dto = await self._company_profile_uc.execute(ruc)
+                        company_dict = company_dto.model_dump()
+                        
+                        # Agregar datos de scoring si está disponible
+                        if self._risk_scoring_service:
+                            risk_data = self._risk_scoring_service.compute({"company": {"tax_id": ruc}})
+                            company_dict["risk_scoring"] = risk_data
+                        
+                        companies_data.append(company_dict)
+                    
+                except Exception as e:
+                    self.logger.warning(f"Error obteniendo datos de compañía {ruc}: {e}")
+                    # Agregar datos básicos aunque falle la obtención completa
+                    companies_data.append({
+                        "tax_id": ruc,
+                        "business_name": f"Empresa RUC {ruc}",
+                        "error": str(e)
+                    })
+            
+            return companies_data
+            
+        except Exception as e:
+            self.logger.error(f"Error obteniendo datos de compañías de sesión: {e}")
+            return []
+    
+    def _extract_unique_rucs_from_text(self, text: str) -> List[str]:
+        """Extrae RUCs únicos del texto validando formato básico."""
+        found = self._ruc_regex.findall(text or "")
+        seen = set()
+        ordered: List[str] = []
+        
+        for ruc in found:
+            if ruc not in seen and self._basic_validate_ruc(ruc):
+                seen.add(ruc)
+                ordered.append(ruc)
+                
+        return ordered
+    
+    def _basic_validate_ruc(self, ruc: str) -> bool:
+        """Validación básica de formato RUC."""
+        return (
+            len(ruc) == 13
+            and ruc.isdigit()
+            and not ruc.startswith("00")
+            and not ruc.endswith("000")
+        )
+    
+    def _format_charts_markdown(self, chart_urls: List[str]) -> str:
+        """Formatea las URLs de gráficos como markdown para mostrar en el chat."""
+        if not chart_urls:
+            return ""
+        
+        markdown_parts = [
+            "\n---\n",
+            "## 📊 Análisis Gráfico Comparativo\n",
+            "He generado gráficos comparativos automáticamente al detectar múltiples compañías en la conversación:\n"
+        ]
+        
+        for i, url in enumerate(chart_urls, 1):
+            chart_name = self._get_chart_name(i)
+            markdown_parts.append(f"\n### {chart_name}\n")
+            markdown_parts.append(f"![{chart_name}]({url})\n")
+        
+        return "".join(markdown_parts)
+    
+    def _get_chart_name(self, chart_number: int) -> str:
+        """Obtiene un nombre descriptivo para cada gráfico."""
+        names = {
+            1: "🎯 Comparación de Riesgo y Experiencia",
+            2: "💼 Métricas Financieras y Sectoriales", 
+            3: "📈 Análisis General de Compañías",
+            4: "🏭 Distribución por Sectores"
+        }
+        return names.get(chart_number, f"📊 Gráfico {chart_number}")
 
     # --------------------------- Company auto-update helpers --------------------------- #
     def _clean_value(self, val: str) -> str:

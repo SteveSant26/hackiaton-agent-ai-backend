@@ -139,12 +139,27 @@ def prettify_markdown(text: str) -> str:
     """
     if not text:
         return text
+
+    # Mask fenced code blocks (```lang ... ```), so inner content is not transformed
+    code_pat = re.compile(r"```[ \t]*[A-Za-z0-9_-]*[ \t]*\n[\s\S]*?\n```", re.MULTILINE)
+    code_blocks: List[str] = []
+
+    def _mask(m: re.Match[str]) -> str:
+        code_blocks.append(m.group(0))
+        return f"@@CODE_BLOCK_{len(code_blocks)-1}@@"
+
+    def _unmask(s: str) -> str:
+        for idx, block in enumerate(code_blocks):
+            s = s.replace(f"@@CODE_BLOCK_{idx}@@", block)
+        return s
+
     t = text.strip()
-    t = _maybe_convert_key_value_blocks(t)
-    t = _normalize_ordered_lists(t)
-    t = _promote_simple_section_labels(t)
-    t = _ensure_heading_spacing(t)
-    return t
+    masked = code_pat.sub(_mask, t)
+    masked = _maybe_convert_key_value_blocks(masked)
+    masked = _normalize_ordered_lists(masked)
+    masked = _promote_simple_section_labels(masked)
+    masked = _ensure_heading_spacing(masked)
+    return _unmask(masked)
 
 
 __all__ = ["prettify_markdown"]
