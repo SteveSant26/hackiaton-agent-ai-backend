@@ -20,7 +20,11 @@ class ErrorHandler:
     def handle_domain_exception(request: Request, exc: DomainException) -> JSONResponse:
         logger.warning(f"[{exc.identifier}] {exc.message} - Path: {request.url}")
         error_response = {
+            "message": exc.message,
             "errors": {exc.identifier: [exc.message]},
+            "detail": [
+                {"identifier": exc.identifier, "message": exc.message}
+            ],
             "code": exc.code,
         }
         return JSONResponse(status_code=exc.code, content=error_response)
@@ -59,20 +63,29 @@ class ErrorHandler:
     @staticmethod
     def handle_database_error(request: Request, exc: Exception) -> JSONResponse:
         if isinstance(exc, DuplicateKeyError):
+            msg = "Resource already exists (duplicate key)"
             error_response = {
-                "errors": {"database": ["Resource already exists (duplicate key)"]},
+                "message": msg,
+                "errors": {"database": [msg]},
+                "detail": [{"identifier": "duplicate_key", "message": msg}],
                 "code": 409,
             }
             status_code = 409
         elif isinstance(exc, PyMongoError):
+            msg = "Database error occurred"
             error_response = {
-                "errors": {"database": ["Database error occurred"]},
+                "message": msg,
+                "errors": {"database": [msg]},
+                "detail": [{"identifier": "database_error", "message": msg}],
                 "code": 500,
             }
             status_code = 500
         else:
+            msg = "Unexpected database error"
             error_response = {
-                "errors": {"database": ["Unexpected database error"]},
+                "message": msg,
+                "errors": {"database": [msg]},
+                "detail": [{"identifier": "unexpected_db_error", "message": msg}],
                 "code": 500,
             }
             status_code = 500
@@ -82,8 +95,11 @@ class ErrorHandler:
 
     @staticmethod
     def handle_generic_exception(request: Request, exc: Exception) -> JSONResponse:
+        msg = str(exc)
         error_response = {
-            "errors": {"internal_server_error": [str(exc)]},
+            "message": msg,
+            "errors": {"internal_server_error": [msg]},
+            "detail": [{"identifier": "internal_server_error", "message": msg}],
             "code": 500,
         }
         logger.error(
