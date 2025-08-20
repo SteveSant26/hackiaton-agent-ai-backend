@@ -16,6 +16,7 @@ from typing import Any, Dict, List, Optional
 
 from application.use_cases.base_use_case import BaseUseCase
 from application.use_cases.get_dashboard_data import GetDashboardDataUseCase
+from application.use_cases.company.get_company_by_ruc import GetCompanyByRucUseCase
 from application.use_cases.generate_company_insights import GenerateCompanyInsightsUseCase
 from domain.repositories.agent_repository import IAgentRepository
 from domain.interfaces.llm import IChatLLMFactory
@@ -32,6 +33,7 @@ class AnalyzeSessionCompaniesUseCase(BaseUseCase):
         self,
         agent_repository: IAgentRepository,
         dashboard_uc: GetDashboardDataUseCase,
+        company_profile_uc: GetCompanyByRucUseCase,
         insights_uc: GenerateCompanyInsightsUseCase,
         llm_factory: IChatLLMFactory,
         max_companies: int = 10,
@@ -39,6 +41,7 @@ class AnalyzeSessionCompaniesUseCase(BaseUseCase):
         super().__init__()
         self.agent_repository = agent_repository
         self.dashboard_uc = dashboard_uc
+        self.company_profile_uc = company_profile_uc
         self.insights_uc = insights_uc
         self.llm_factory = llm_factory
         self.max_companies = max_companies
@@ -52,6 +55,12 @@ class AnalyzeSessionCompaniesUseCase(BaseUseCase):
         companies: List[Dict[str, Any]] = []
         for ruc in rucs[: self.max_companies]:
             try:
+                # Asegurar que exista perfil básico en base si no hay registro previo
+                try:
+                    await self.company_profile_uc.execute(ruc)
+                except Exception:
+                    # Si el scraper falla, continuamos: el dashboard responderá incompleto
+                    pass
                 dashboard = await self.dashboard_uc.execute(ruc, recalc=False)
                 dashboard.setdefault("scenarios", [])
                 insights = await self.insights_uc.execute(dashboard)

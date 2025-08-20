@@ -97,12 +97,14 @@ def get_analyze_session_companies_use_case(
         risk_scoring_service=scoring_service,
     )
     insights_uc = get_generate_company_insights_use_case()
+    company_profile_uc = get_company_by_ruc_use_case()
     from infrastructure.dependencies.llm import get_llm_factory
 
     llm_factory = get_llm_factory()
     return AnalyzeSessionCompaniesUseCase(
         agent_repository=repo,
-        dashboard_uc=dashboard_uc,
+    dashboard_uc=dashboard_uc,
+    company_profile_uc=company_profile_uc,
         insights_uc=insights_uc,
         llm_factory=llm_factory,
     )
