@@ -1,0 +1,28 @@
+{
+  "tax_id": "1391936618001",
+  "legal_name": "DATATENSEI S.A.S.",
+  "status": "ACTIVO",
+  "main_activity": "ACTIVIDADES DE DISEÑO DE LA ESTRUCTURA Y EL CONTENIDO DE LOS ELEMENTOS SIGUIENTES (Y/O ESCRITURA DEL CÓDIGO INFORMÁTICO NECESARIO PARA SU CREACIÓN Y APLICACIÓN): PROGRAMAS DE SISTEMAS OPERATIVOS (INCLUIDAS ACTUALIZACIONES Y PARCHES DE CORRECCIÓN), APLICACIONES INFORMÁTICAS (INCLUIDAS ACTUALIZACIONES Y PARCHES DE CORRECCIÓN), BASES DE DATOS Y PÁGINAS WEB.",
+  "taxpayer_type": "SOCIEDAD",
+  "regime": "RIMPE",
+  "regime_category": "EMPRENDEDOR",
+  "must_keep_accounting": "SI",
+  "withholding_agent": "NO",
+  "special_taxpayer": "NO",
+  "ghost_taxpayer": "NO",
+  "non_existent_transactions": "NO",
+  "start_date": "2024-07-19 00:00:00.0",
+  "last_update": "",
+  "legal_representatives": [
+    {
+      "identificacion": "0924556657",
+      "nombre": "ECHEVERRIA SUAREZ OSWALDO XAVIER"
+    }
+  ],
+  "business_name_alias": "DATATENSEI S.A.S.",
+  "legal_status_alias": "ACTIVO",
+  "incorporation_date_alias": "2024-07-19 00:00:00.0",
+  "_source": "sri_http",
+  "_fetched_at": "2025-08-20T15:38:34.355287+00:00",
+  "_http_status": 200
+}

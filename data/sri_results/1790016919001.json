@@ -1,0 +1,28 @@
+{
+  "tax_id": "1790016919001",
+  "legal_name": "CORPORACION FAVORITA C.A.",
+  "status": "ACTIVO",
+  "main_activity": "VENTA AL POR MAYOR DE OTROS PRODUCTOS DIVERSOS PARA EL CONSUMIDOR.",
+  "taxpayer_type": "SOCIEDAD",
+  "regime": "GENERAL",
+  "regime_category": null,
+  "must_keep_accounting": "SI",
+  "withholding_agent": "SI",
+  "special_taxpayer": "SI",
+  "ghost_taxpayer": "NO",
+  "non_existent_transactions": "NO",
+  "start_date": "1957-11-30 00:00:00.0",
+  "last_update": "2025-08-20 10:10:09.0",
+  "legal_representatives": [
+    {
+      "identificacion": "1701529958",
+      "nombre": "WRIGHT DURAN BALLEN RONALD OWEN"
+    }
+  ],
+  "business_name_alias": "CORPORACION FAVORITA C.A.",
+  "legal_status_alias": "ACTIVO",
+  "incorporation_date_alias": "1957-11-30 00:00:00.0",
+  "_source": "sri_http",
+  "_fetched_at": "2025-08-20T16:02:08.494549+00:00",
+  "_http_status": 200
+}
