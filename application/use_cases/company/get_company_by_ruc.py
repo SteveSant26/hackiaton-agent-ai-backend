@@ -1,4 +1,5 @@
 from typing import Dict, Any, Optional
+from datetime import datetime, timezone, timedelta
 
 from application.mixins.dto_mapper_mixin import EntityToDTOMapper
 from application.use_cases.base_use_case import BaseUseCase
@@ -51,7 +52,9 @@ class GetCompanyByRucUseCase(BaseUseCase[str, CompanyResponseDTO]):
     ) -> Dict[str, Any]:
         allowed = self._get_allowed_fields()
         entity_payload = {
-            k: v for k, v in raw.items() if k in allowed and k not in ("additional", "fetched_at")
+            k: v
+            for k, v in raw.items()
+            if k in allowed and k not in ("additional", "fetched_at")
         }
         # defaults for optional domain fields
         defaults = {
@@ -74,7 +77,9 @@ class GetCompanyByRucUseCase(BaseUseCase[str, CompanyResponseDTO]):
             entity_payload["additional"] = additional_obj
         return entity_payload
 
-    def _merge_with_existing(self, payload: Dict[str, Any], existing: Optional[CompanyEntity]) -> Dict[str, Any]:
+    def _merge_with_existing(
+        self, payload: Dict[str, Any], existing: Optional[CompanyEntity]
+    ) -> Dict[str, Any]:
         if not existing:
             return payload
 
@@ -97,7 +102,10 @@ class GetCompanyByRucUseCase(BaseUseCase[str, CompanyResponseDTO]):
             merged[k] = choose(new_v, old_v)
 
         # If 'additional' was not provided this run, keep the existing one
-        if "additional" not in merged and getattr(existing, "additional", None) is not None:
+        if (
+            "additional" not in merged
+            and getattr(existing, "additional", None) is not None
+        ):
             merged["additional"] = existing.additional
 
         return merged
@@ -125,9 +133,24 @@ class GetCompanyByRucUseCase(BaseUseCase[str, CompanyResponseDTO]):
             # Non-blocking if scoring fails
             pass
 
-    async def execute(self, ruc: str) -> CompanyResponseDTO:
+    async def execute(
+        self, ruc: str, force_refresh: bool = False
+    ) -> CompanyResponseDTO:
         # Fetch existing to avoid overwriting user-provided fields with empty values
         existing = await self.company_repo.get_by_id(ruc)
+
+        # Short-circuit if data is fresh and no explicit refresh requested
+        if existing is not None and not force_refresh:
+            ts = getattr(existing, "fetched_at", None)
+            fetched_ts: Optional[datetime] = None
+            if isinstance(ts, str) and ts:
+                try:
+                    fetched_ts = datetime.fromisoformat(ts.replace("Z", "+00:00"))
+                except Exception:
+                    fetched_ts = None
+            if fetched_ts is not None:
+                if datetime.now(timezone.utc) - fetched_ts < timedelta(hours=24):
+                    return self.company_mapper.entity_to_dto(existing)
         raw: Dict[str, Any] = await self.data_source.get_company_info_by_ruc(ruc)
         fetched_at = raw.pop("_fetched_at", None) or raw.get("fetched_at")
         additional_obj = self._parse_additional(raw.pop("additional", None))
