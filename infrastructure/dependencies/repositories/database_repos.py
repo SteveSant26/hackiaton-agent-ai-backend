@@ -7,6 +7,7 @@ from domain.repositories import (
     IAppInfoRepository,
     ICompanyRepository,
 )
+from domain.repositories.social_footprint_repository import ISocialFootprintRepository
 
 from infrastructure.db.repositories import (
     BeanieAppInfoRepository,
@@ -17,6 +18,7 @@ from infrastructure.db.repositories import (
     BeanieAltRiskScoreRepository,
     BeanieScenarioSimulationRepository,
 )
+from infrastructure.db.repositories.social_footprint_repository import SocialFootprintRepository
 
 
 def get_user_repository() -> IUserRepository:
@@ -71,6 +73,11 @@ def get_scenario_simulation_repository() -> IScenarioSimulationRepository:
     return BeanieScenarioSimulationRepository()
 
 
+def get_social_footprint_repository() -> ISocialFootprintRepository:
+    """Proveedor para repositorio de footprints de redes sociales."""
+    return SocialFootprintRepository()
+
+
 # Exportar todos los proveedores
 __all__ = [
     "get_user_repository",
@@ -80,4 +87,5 @@ __all__ = [
     "get_financial_statement_repository",
     "get_alt_risk_score_repository",
     "get_scenario_simulation_repository",
+    "get_social_footprint_repository",
 ]

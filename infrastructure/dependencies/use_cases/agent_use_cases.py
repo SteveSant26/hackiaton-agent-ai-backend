@@ -26,6 +26,7 @@ from infrastructure.dependencies.repositories.database_repos import (
     get_alt_risk_score_repository,
     get_financial_statement_repository,
     get_company_repository,
+    get_social_footprint_repository,
 )
 from infrastructure.dependencies.llm import get_llm_factory
 from infrastructure.dependencies.use_cases.file_use_cases import get_file_repository
@@ -111,18 +112,17 @@ def get_analyze_session_companies_use_case(
     )
     insights_uc = get_generate_company_insights_use_case()
     company_profile_uc = get_company_by_ruc_use_case()
-    from infrastructure.dependencies.llm import get_llm_factory
-
+    social_footprint_repo = get_social_footprint_repository()
     llm_factory = get_llm_factory()
+    
     return AnalyzeSessionCompaniesUseCase(
         agent_repository=repo,
-    dashboard_uc=dashboard_uc,
-    company_profile_uc=company_profile_uc,
+        dashboard_uc=dashboard_uc,
+        company_profile_uc=company_profile_uc,
         insights_uc=insights_uc,
+        social_footprint_repo=social_footprint_repo,
         llm_factory=llm_factory,
     )
-
-
 __all__ = [
     "get_send_agent_message_use_case",
     "get_list_agent_sessions_use_case",
