@@ -91,11 +91,16 @@ def _extract_platform_and_identifier(url: str) -> tuple[str | None, str | None]:
     path = parsed.path.strip('/')
     
     # LinkedIn company
-    if 'linkedin.com' in domain and '/company/' in path:
-        # https://www.linkedin.com/company/elrosado/ -> elrosado
-        match = re.search(r'/company/([^/]+)', path)
-        if match:
-            return 'linkedin', match.group(1)
+    if 'linkedin.com' in domain:
+        # Ejemplos válidos:
+        #  - https://www.linkedin.com/company/elrosado/   -> path = 'company/elrosado'
+        #  - https://linkedin.com/company/elrosado        -> path = 'company/elrosado'
+        if path.startswith('company/') or 'company/' in path:
+            parts = path.split('/')
+            # Buscar el segmento después de 'company'
+            for i, seg in enumerate(parts):
+                if seg == 'company' and i + 1 < len(parts) and parts[i + 1]:
+                    return 'linkedin', parts[i + 1]
     
     # Facebook
     elif 'facebook.com' in domain:

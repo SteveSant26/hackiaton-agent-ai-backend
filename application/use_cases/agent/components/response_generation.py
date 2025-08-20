@@ -44,10 +44,13 @@ class ResponseGenContext:
     current_session_id: str | None
     vector_aug_service: Any
     agent_repository: Any
+    scrape_all_uc: Any | None = None
 
 
 async def generate_agent_response(*, logger, ctx: ResponseGenContext) -> Tuple[str, bool]:
     """Genera la respuesta del agente y retorna (texto, summary_was_updated?)."""
+    print("[generate_agent_response] INICIANDO generación de respuesta")
+    
     total_msgs = len(ctx.history)
     need_summary_update = (
         total_msgs >= ctx.agent_cfg.summary_every
@@ -83,17 +86,7 @@ async def generate_agent_response(*, logger, ctx: ResponseGenContext) -> Tuple[s
             attachments_image_parts=ctx.attachments_image_parts,
             user_content=ctx.user_content,
         )
-        llm, tool_map = prepare_tools(
-            logger,
-            llm,
-            ctx.company_profile_uc,
-            ctx.update_company_uc,
-            ctx.risk_scoring_service,
-        )
-        logger.debug(
-            "[response_generation] tools_registered=%s", len(tool_map)
-        )
-        # Agentic RAG: optionally rewrite query to improve retrieval
+        # Agentic RAG: optionally rewrite query to improve retrieval (antes de bind de herramientas)
         rewritten_query = ctx.user_content
         try:
             if getattr(ctx.agent_cfg, "rag_query_rewrite", True):
@@ -114,15 +107,60 @@ async def generate_agent_response(*, logger, ctx: ResponseGenContext) -> Tuple[s
             user_content=ctx.user_content,
             override_query=rewritten_query,
         )
-        system_blocks = [p.get("text", "") for p in parts[:-1] if p.get("type") == "text"]
-        system_prompt = "\n\n".join(system_blocks)
-        structured_messages: List[Any] = [SystemMessage(content=system_prompt)]
-        for m in ctx.history:
-            if m.role == ConversationRole.USER:
-                structured_messages.append(HumanMessage(content=m.content))
+        # Preparar herramientas DESPUÉS de añadir contexto vectorial y reescritura
+        llm, tool_map = prepare_tools(
+            logger,
+            llm,
+            ctx.company_profile_uc,
+            ctx.update_company_uc,
+            ctx.risk_scoring_service,
+            ctx.scrape_all_uc,
+        )
+        logger.debug(
+            "[response_generation] tools_registered=%s", len(tool_map)
+        )
+        # Construcción robusta de mensajes (evita duplicar el último mensaje de usuario e incluye imágenes)
+        system_blocks: List[str] = []
+        image_parts: List[Dict[str, Any]] = []
+        for p in parts[:-1]:
+            if p.get("type") == "text":
+                system_blocks.append(p.get("text", ""))
             else:
-                structured_messages.append(AIMessage(content=m.content))
-        structured_messages.append(HumanMessage(content=parts[-1]["text"]))
+                image_parts.append(p)
+        # Contenido del último mensaje del usuario (texto + imágenes finales)
+        user_content_list: List[dict[str, Any] | str] = []
+        last = parts[-1]
+        if last.get("type") == "text":
+            user_content_list.append({"type": "text", "text": last.get("text", "")})
+        else:
+            user_content_list.append(last)  # type: ignore[arg-type]
+        trailing_images = [p for p in parts if p.get("type") != "text"]
+        if trailing_images:
+            image_parts.extend(trailing_images)
+        # De-duplicar imágenes simples
+        seen = set()
+        final_images: List[Dict[str, Any]] = []
+        for img in image_parts:
+            marker = str(img)
+            if marker in seen:
+                continue
+            seen.add(marker)
+            final_images.append(img)
+        user_content_list.extend(final_images)
+
+        structured_messages: List[Any] = [SystemMessage(content="\n\n".join(system_blocks))]
+        # Evitar duplicar el último mensaje (el actual del usuario ya está en user_content_list)
+        if ctx.history:
+            for m in ctx.history[:-1]:
+                if m.role == ConversationRole.USER:
+                    structured_messages.append(HumanMessage(content=m.content))
+                else:
+                    structured_messages.append(AIMessage(content=m.content))
+        # Añadir el mensaje actual con formato correcto (texto simple o lista con imágenes)
+        if len(user_content_list) == 1 and isinstance(user_content_list[0], dict) and user_content_list[0].get("type") == "text":
+            structured_messages.append(HumanMessage(content=user_content_list[0]["text"]))
+        else:
+            structured_messages.append(HumanMessage(content=user_content_list))  # type: ignore[arg-type]
         messages: List[Any] = structured_messages
         final_response_text, collected_tool_results = await invoke_tools_loop(
             logger, llm, messages, tool_map

@@ -27,6 +27,8 @@ async def invoke_tools_loop(logger, llm, messages, tool_map: Dict[str, Any]):
             final_response_text = resp_text
         if not tool_calls:
             break
+        # Ejecutar todas las tool calls y acumular sus ToolMessages
+        tool_messages: List[ToolMessage] = []
         for call in tool_calls:
             name = call.get("name")
             args = call.get("args") or {}
@@ -60,13 +62,15 @@ async def invoke_tools_loop(logger, llm, messages, tool_map: Dict[str, Any]):
                     "[invoke_tools_loop] tool_error name=%s", name, exc_info=True
                 )
                 result = {"error": f"Fallo tool {name}: {te}"}
-            messages.append(resp)
-            messages.append(
+            tool_messages.append(
                 ToolMessage(
                     content=json.dumps(result, ensure_ascii=False),
                     tool_call_id=call.get("id", name),
                 )
             )
+        # Añadir UNA sola vez la respuesta con tool calls y luego todos los tool messages
+        messages.append(resp)
+        messages.extend(tool_messages)
     logger.debug(
         "[invoke_tools_loop] done final_len=%s tool_results=%s",
         len(final_response_text or ""),
