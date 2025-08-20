@@ -88,9 +88,11 @@ class SendAgentMessageUseCase(
         self, *, user_id: str, payload: SendMessageRequestDTO
     ) -> SendMessageResponseDTO:  # type: ignore[override]
         """Main interaction entry point (high-level orchestration)."""
-        print(f"[SendAgentMessageUseCase.execute] INICIANDO - user_id={user_id}, content={payload.content[:100]}...")
+        print(
+            f"[SendAgentMessageUseCase.execute] INICIANDO - user_id={user_id}, content={payload.content[:100]}..."
+        )
         self.logger.info(f"[execute] Starting message processing for user_id={user_id}")
-        
+
         # 1. Validación y sesión
         print("[SendAgentMessageUseCase] Paso 1: Preparando sesión...")
         session = await self._exec_step_prepare_session(user_id, payload)
@@ -389,8 +391,6 @@ class SendAgentMessageUseCase(
         )
         return sess
 
-
-
     def _format_result(
         self,
         session_id: str,
@@ -568,7 +568,7 @@ class SendAgentMessageUseCase(
     def _clean_value(self, val: str) -> str:
         val = (val or "").strip()
         # Remove surrounding quotes and trailing punctuation
-        val = val.strip('\"\'“”’').strip()
+        val = val.strip("\"'“”’").strip()
         val = re.sub(r"\s+$", "", val)
         val = re.sub(r"[\s]*[\.;,:)]$", "", val)
         return val.strip()
@@ -613,6 +613,7 @@ class SendAgentMessageUseCase(
                 r"(?:fecha\s+de\s+constituci[óo]n|constituci[óo]n|incorporation\s+date)\s*(?:es|:)?\s*([0-9]{4}-[0-9]{2}-[0-9]{2}|[0-9]{2}/[0-9]{2}/[0-9]{4}|[0-9]{1,2}\s+de\s+[A-Za-zÁÉÍÓÚáéíóú]+\s+de\s+[0-9]{4})",
             ],
         }
+
         def _match_first(regexes: List[str], source_text: str) -> Optional[str]:
             for pat in regexes:
                 m = re.search(pat, source_text, flags=re.IGNORECASE)
@@ -637,7 +638,9 @@ class SendAgentMessageUseCase(
         def strip_accents(s: str) -> str:
             try:
                 return "".join(
-                    c for c in unicodedata.normalize("NFD", s) if unicodedata.category(c) != "Mn"
+                    c
+                    for c in unicodedata.normalize("NFD", s)
+                    if unicodedata.category(c) != "Mn"
                 )
             except Exception:
                 return s
