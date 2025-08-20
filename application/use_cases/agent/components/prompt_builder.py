@@ -26,7 +26,16 @@ def build_llm_parts(
 ) -> List[Dict[str, Any]]:
     parts: List[Dict[str, Any]] = []
     instructions = (
-        "[Instrucciones]\nTienes fragmentos de documentos ya extraídos como texto plano. "
+        "[Instrucciones]\n"
+        "Responde SIEMPRE en Markdown bien estructurado (GFM).\n"
+        "- Usa títulos y subtítulos (##, ###) para secciones claras como Resumen, Hallazgos, Recomendaciones.\n"
+    "  Cuando detectes textos tipo 'Fuentes detalladas:', 'Fuentes:', 'Vacíos / Inconsistencias:', 'Comparación:', 'Alertas:' o 'Siguiente paso:', trátalos como subtítulos (###) sin los dos puntos.\n"
+        "- Cuando encuentres listas de 'Campo: Valor' o varios atributos homogéneos, conviértelos en TABLAS Markdown con encabezados (Campo | Valor).\n"
+        "- Para comparativas o múltiples elementos similares, usa tablas con columnas claras.\n"
+        "- Usa listas con viñetas o numeradas para pasos o puntos clave.\n"
+        "- No uses HTML, solo Markdown. No inventes datos; marca lo no disponible con '-'.\n"
+        "- Mantén el español del usuario.\n\n"
+        "Tienes fragmentos de documentos ya extraídos como texto plano. "
         "No respondas que no puedes ver/abrir archivos. Usa el texto dado para responder o resumir. "
         "Si falta información específica, pide clarificación concreta."
     )

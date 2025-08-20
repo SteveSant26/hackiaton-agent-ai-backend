@@ -18,6 +18,7 @@ from application.use_cases.agent.components.tool_execution import invoke_tools_l
 from application.use_cases.agent.send_agent_message_use_case import (
     SendAgentMessageUseCase,
 )
+from .markdown_postprocessor import prettify_markdown
 from domain.entities.agent.agent_message import AgentMessageEntity
 from domain.enums.conversation_roles import ConversationRole
 from domain.exceptions import ResourceNotFoundError
@@ -286,7 +287,10 @@ async def agent_stream_generator(
                 if not final_text and tool_results:
                     final_text = "Resultados herramientas:\n" + "\n".join(tool_results)
                 final_text = final_text or "(sin respuesta)"
-                collected = final_text
+                try:
+                    collected = prettify_markdown(final_text)
+                except Exception:
+                    collected = final_text
                 yield sse_event({"delta": final_text}, "responding")
 
             print(
@@ -305,7 +309,7 @@ async def agent_stream_generator(
             session_id=session.session_id,
             user_id=user_id,
             role=ConversationRole.AGENT,
-            content=collected or "(respuesta vacía)",
+            content=(collected or "(respuesta vacía)"),
             created_at=_dt.datetime.now(_dt.timezone.utc),
             file_ids=[],
         )

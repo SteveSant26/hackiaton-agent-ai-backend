@@ -22,6 +22,7 @@ from .agent_reflection import (
     verify_answer,
     self_refine_answer,
 )
+from .markdown_postprocessor import prettify_markdown
 
 
 @dataclass
@@ -200,6 +201,11 @@ async def generate_agent_response(*, logger, ctx: ResponseGenContext) -> Tuple[s
                     )
             except Exception:
                 pass
+        # Post-process for better Markdown structure
+        try:
+            text = prettify_markdown(text)
+        except Exception:
+            pass
         if need_summary_update:
             logger.debug("[response_generation] updating_summary")
             await maybe_update_summary(
