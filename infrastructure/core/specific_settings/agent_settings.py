@@ -9,6 +9,7 @@ class AgentSettings(BaseSettingsConfig):
     """Configuración para el agente"""
 
     # OpenAI API settings
+    ai_provider: str
     agent_ai_api_key: SecretStr
     model_name: str
     temperature: float = 0.2
@@ -30,4 +31,4 @@ class AgentSettings(BaseSettingsConfig):
     # Prompt/persona por defecto del agente. Se puede sobreescribir por sesión vía PATCH /agent/sessions/{session_id}
     # Mantener este texto claro y estructurado porque se envía en cada invocación al LLM.
     enable_vector_store: bool = True  # activado por defecto
-    embedding_model: str = "text-embedding-3-small"
+    embedding_model: str = "text-embedding-3-large"
