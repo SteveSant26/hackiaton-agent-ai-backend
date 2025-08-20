@@ -6,9 +6,19 @@ from application.agent.tools.company_tools import (
     build_company_profile_tool,
     build_update_company_tool,
 )
+from application.agent.tools.credit_tools import (
+    build_credit_analysis_tool,
+    build_credit_scenario_tool,
+)
 
 
-def prepare_tools(logger, llm: Any, company_profile_uc, update_company_uc=None) -> Tuple[Any, Dict[str, Any]]:
+def prepare_tools(
+    logger,
+    llm: Any,
+    company_profile_uc,
+    update_company_uc=None,
+    risk_scoring_service=None,
+) -> Tuple[Any, Dict[str, Any]]:
     """Registra herramientas y retorna (llm_bind, tool_map).
 
     Nota: llm.bind_tools devuelve un Runnable, no necesariamente ChatOpenAI; se
@@ -28,6 +38,15 @@ def prepare_tools(logger, llm: Any, company_profile_uc, update_company_uc=None) 
         except Exception:  # pragma: no cover
             logger.exception(
                 "[prepare_tools] build_update_company_tool failed", exc_info=True
+            )
+    # Credit/risk tools are agent-only; register if service provided
+    if risk_scoring_service is not None:
+        try:
+            tools.append(build_credit_analysis_tool(risk_scoring_service))
+            tools.append(build_credit_scenario_tool())
+        except Exception:  # pragma: no cover
+            logger.exception(
+                "[prepare_tools] credit tools registration failed", exc_info=True
             )
     tool_map = {t.name: t for t in tools}
     if tools:

@@ -3,6 +3,7 @@ from .specific_settings import (
     AppSettings,
     DatabaseSettings,
     JWTSettings,
+    ScrapperSettings
 )
 
 
@@ -12,6 +13,7 @@ class Settings:
         self.database_settings = DatabaseSettings.load_from_env("db")
         self.jwt_settings = JWTSettings.load_from_env("jwt")
         self.agent_settings = AgentSettings.load_from_env("agent")
+        self.scrapper_settings = ScrapperSettings.load_from_env("scrapper")
 
 
 settings = Settings()

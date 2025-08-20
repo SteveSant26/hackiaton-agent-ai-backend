@@ -58,7 +58,8 @@ from api.http.schemas.pipeline_step_schemas import (
 
 logger = logging.getLogger(__name__)
 
-router = APIRouter(prefix="/credit-applications", tags=["Credit applications"])
+# Deprecated: Credit application endpoints are no longer exposed; AI tools handle credit logic.
+router = APIRouter(prefix="/credit-applications", tags=["DEPRECATED - Credit applications"])
 NOT_FOUND_MSG = "Aplicación no encontrada"
 
 

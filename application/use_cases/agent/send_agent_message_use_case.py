@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import re
 import uuid
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List, Optional, Callable
 
 from domain.interfaces.llm import IChatLLMFactory
 
@@ -13,7 +13,9 @@ from application.services.risk_scoring_service import RiskScoringService
 from application.services.vector_augmentation_service import VectorAugmentationService
 from application.use_cases.base_use_case import BaseUseCase
 from application.use_cases.company.get_company_by_ruc import GetCompanyByRucUseCase
-from application.use_cases.company.update_company_by_ruc import UpdateCompanyByRucUseCase
+from application.use_cases.company.update_company_by_ruc import (
+    UpdateCompanyByRucUseCase,
+)
 from domain.entities.agent.agent_message import AgentMessageEntity
 from domain.entities.agent.agent_session import AgentSessionEntity
 from domain.repositories.agent_repository import IAgentRepository
@@ -31,6 +33,9 @@ from .components import (
 )
 from .components.response_generation import generate_agent_response, ResponseGenContext
 from .components.validation import validate_user_message
+from application.use_cases.social.scrape_all_networks import ScrapeAllNetworks
+from application.use_cases.social.scrape_single_network import ScrapeSingleNetwork
+from domain.entities.social_footprint import SocialFootprint
 
 
 class SendAgentMessageUseCase(
@@ -42,9 +47,11 @@ class SendAgentMessageUseCase(
         file_repo: IFileRepository,
         llm_factory: IChatLLMFactory,
         company_profile_uc: Optional[GetCompanyByRucUseCase] = None,
-    update_company_uc: Optional[UpdateCompanyByRucUseCase] = None,
+        update_company_uc: Optional[UpdateCompanyByRucUseCase] = None,
         risk_scoring_service: Optional[RiskScoringService] = None,
         attachment_service: Optional[AttachmentProcessingService] = None,
+        social_scrape_all_uc: Optional[ScrapeAllNetworks] = None,
+        social_scrape_single_factory: Optional[Callable[[str], ScrapeSingleNetwork]] = None,
     ) -> None:
         super().__init__()
         self.agent_repository = agent_repository
@@ -61,6 +68,9 @@ class SendAgentMessageUseCase(
         self._current_session_id: Optional[str] = None  # type: ignore[attr-defined]
         self._file_repo = file_repo  # Initialize _file_repo
         self._llm_factory = llm_factory
+        
+        self._scrape_all_uc = social_scrape_all_uc
+        self._scrape_single_factory = social_scrape_single_factory
 
     # --------------------------- Public API --------------------------- #
     async def execute(
@@ -73,6 +83,10 @@ class SendAgentMessageUseCase(
         txt_blocks, img_parts, user_msg = await self._exec_step_user_message(
             user_id, session, payload
         )
+        # 2b. Detectar handles sociales y enriquecer contexto con footprints
+        social_context = await self._maybe_scrape_social_from_text(payload.content)
+        if social_context:
+            txt_blocks.extend(social_context)
         # 3. Historial + contexto
         history, persona, summary_text = await self._exec_step_context(session, user_id)
         # 4. Generar respuesta LLM
@@ -187,6 +201,103 @@ class SendAgentMessageUseCase(
             len(history),
         )
         return history, persona, summary_text
+
+    # --------------------------- Social scraping helpers --------------------------- #
+    def _update_ids_from_patterns(
+        self, ids: Dict[str, str], text: str, patterns: Dict[str, str]
+    ) -> None:
+        text = text or ""
+        for platform, pat in patterns.items():
+            if platform in ids:
+                continue
+            m = re.search(pat, text, flags=re.IGNORECASE)
+            if m and m.group(1):
+                ids[platform] = m.group(1).lstrip("@")
+
+    def _extract_social_identifiers(self, text: str) -> Dict[str, str]:
+        """Detecta identificadores de redes desde texto libre.
+
+        Soporta patrones básicos: urls y prefijos de plataforma.
+        """
+        if not text:
+            return {}
+        text = text.strip()
+        ids: Dict[str, str] = {}
+        # URLs
+        url_patterns = {
+            "instagram": r"https?://(?:www\.)?instagram\.com/([A-Za-z0-9_.]+)/?",
+            "tiktok": r"https?://(?:www\.)?tiktok\.com/@([A-Za-z0-9_.]+)/?",
+            "facebook": r"https?://(?:www\.)?facebook\.com/([A-Za-z0-9_.]+)/?",
+            "linkedin": r"https?://(?:www\.)?linkedin\.com/company/([A-Za-z0-9_.-]+)/?",
+            "x": r"https?://(?:www\.)?(?:x|twitter)\.com/([A-Za-z0-9_]+)/?",
+        }
+        self._update_ids_from_patterns(ids, text, url_patterns)
+        # Prefijos simples tipo: ig: user, fb: page, li: company, tt: user, x: user
+        pref_map = {
+            "instagram": r"(?:instagram|ig)\s*:\s*([A-Za-z0-9_.@-]+)",
+            "facebook": r"(?:facebook|fb)\s*:\s*([A-Za-z0-9_.@-]+)",
+            "linkedin": r"(?:linkedin|li)\s*:\s*([A-Za-z0-9_.@-]+)",
+            "tiktok": r"(?:tiktok|tt)\s*:\s*([A-Za-z0-9_.@-]+)",
+            "x": r"(?:x|twitter)\s*:\s*([A-Za-z0-9_.@-]+)",
+        }
+        self._update_ids_from_patterns(ids, text, pref_map)
+        # Fallback: @user + palabras clave
+        at_user = re.search(r"@([A-Za-z0-9_.-]{2,})", text)
+        if at_user:
+            text_lower = text.lower()
+            fallback_keywords = {
+                "instagram": ["instagram", "ig"],
+                "tiktok": ["tiktok", "tt"],
+                "facebook": ["facebook", "fb"],
+                "linkedin": ["linkedin", "li"],
+                "x": ["x", "twitter"],
+            }
+            for platform, keywords in fallback_keywords.items():
+                if platform not in ids and any(k in text_lower for k in keywords):
+                    ids[platform] = at_user.group(1)
+                    break
+        return ids
+
+    async def _maybe_scrape_social_from_text(self, text: str) -> List[str]:
+        """Si el usuario provee handles, ejecuta scraping y devuelve bloques de texto
+        concisos para enriquecer el contexto del LLM.
+        """
+        ids = self._extract_social_identifiers(text or "")
+        if not ids:
+            return []
+        footprints = await self._fetch_footprints(ids)
+        return [self._footprint_to_text(fp) for fp in footprints]
+
+    async def _fetch_footprints(self, ids: Dict[str, str]) -> List[SocialFootprint]:
+        try:
+            if self._scrape_all_uc is not None:
+                return await self._scrape_all_uc.execute(ids)
+            if self._scrape_single_factory is not None:
+                results: List[SocialFootprint] = []
+                for platform, ident in ids.items():
+                    uc = self._scrape_single_factory(platform)
+                    results.append(await uc.execute({"identifier": ident}))
+                return results
+        except Exception:
+            self.logger.exception("[social] scraping failed")
+        return []
+
+    def _footprint_to_text(self, fp: SocialFootprint) -> str:
+        status = "ok" if fp.ok else f"error={fp.error}"
+        data = fp.data or {}
+        keys = [
+            "followers",
+            "following",
+            "posts_per_week",
+            "days_since_last_post",
+            "median_views_per_follower",
+            "company_name",
+            "website_domain",
+        ]
+        summary = " ".join(
+            f"{k}={data.get(k)}" for k in keys if k in data and data.get(k) is not None
+        )
+        return f"[social:{fp.platform}] id={fp.identifier} {status} {summary}".strip()
 
     async def _exec_step_refresh_title(
         self, session: AgentSessionEntity

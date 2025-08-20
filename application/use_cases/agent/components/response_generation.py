@@ -84,7 +84,11 @@ async def generate_agent_response(*, logger, ctx: ResponseGenContext) -> Tuple[s
             user_content=ctx.user_content,
         )
         llm, tool_map = prepare_tools(
-            logger, llm, ctx.company_profile_uc, ctx.update_company_uc
+            logger,
+            llm,
+            ctx.company_profile_uc,
+            ctx.update_company_uc,
+            ctx.risk_scoring_service,
         )
         logger.debug(
             "[response_generation] tools_registered=%s", len(tool_map)

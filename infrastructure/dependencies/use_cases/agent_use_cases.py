@@ -30,6 +30,7 @@ from infrastructure.dependencies.repositories.database_repos import (
 from infrastructure.dependencies.llm import get_llm_factory
 from infrastructure.dependencies.use_cases.file_use_cases import get_file_repository
 from application.services.attachment_processing_service import AttachmentProcessingService
+from .social_use_cases import get_scrape_all_networks, get_scrape_single_network
 
 
 def get_send_agent_message_use_case(
@@ -37,6 +38,7 @@ def get_send_agent_message_use_case(
     company_uc: GetCompanyByRucUseCase = Depends(get_company_by_ruc_use_case),
     update_company_uc = Depends(get_update_company_by_ruc_use_case),
     file_repository: FileRepositoryImpl = Depends(get_file_repository),
+    scoring_service = Depends(get_scoring_service),  # type: ignore
 ) -> SendAgentMessageUseCase:
     llm_factory = get_llm_factory()
     attachment_service = AttachmentProcessingService(
@@ -47,8 +49,11 @@ def get_send_agent_message_use_case(
         file_repo=file_repository,
         llm_factory=llm_factory,
         company_profile_uc=company_uc,
-    update_company_uc=update_company_uc,
+        update_company_uc=update_company_uc,
+    risk_scoring_service=scoring_service,
         attachment_service=attachment_service,
+        social_scrape_all_uc=get_scrape_all_networks(),
+        social_scrape_single_factory=get_scrape_single_network,
     )
 
 

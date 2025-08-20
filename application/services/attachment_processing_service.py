@@ -18,7 +18,7 @@ from domain.interfaces.file_binary_storage import IFileBinaryStorage
 from infrastructure.core.settings_config import settings
 from infrastructure.db.beanie_models.file_document import (
     FileDocument,
-)  # legacy fallback
+)
 from infrastructure.dependencies.handlers.file_handlers import (
     get_pdf_handler,
     get_docx_handler,
@@ -44,9 +44,7 @@ class AttachmentProcessingService(LoggingMixin, IAttachmentProcessingService):
         super().__init__()
         self._file_repo = file_repository
         self._storage = binary_storage
-        self._bucket: AsyncIOMotorGridFSBucket | None = (
-            None  # backwards compat (deprecated)
-        )
+        self._bucket: AsyncIOMotorGridFSBucket | None
         # Registro ordenado de handlers; el último es fallback binario
         self._handlers: list[IFileHandler] = [
             get_pdf_handler(),
