@@ -12,7 +12,7 @@
   "ghost_taxpayer": "NO",
   "non_existent_transactions": "NO",
   "start_date": "2018-12-06 00:00:00.0",
-  "last_update": "2025-08-19 16:50:31.0",
+  "last_update": "2025-08-20 14:40:33.0",
   "legal_representatives": [
     {
       "identificacion": "0910760701",
@@ -23,6 +23,6 @@
   "legal_status_alias": "ACTIVO",
   "incorporation_date_alias": "2018-12-06 00:00:00.0",
   "_source": "sri_http",
-  "_fetched_at": "2025-08-20T05:05:52.576841+00:00",
+  "_fetched_at": "2025-08-21T06:31:30.684345+00:00",
   "_http_status": 200
 }
