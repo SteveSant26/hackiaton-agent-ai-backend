@@ -79,6 +79,9 @@ class SendAgentMessageUseCase(BaseUseCase):
         )
         self.company_auto_updater = CompanyAutoUpdateHandler(update_company_uc)
 
+        # Store social scraping use case for tool preparation
+        self._scrape_all_uc = social_scrape_all_uc
+
         # Chart generation setup
         file_upload_service = file_upload_service or FileUploadService(file_repo)
         chart_service = chart_generation_service or ChartGenerationService(
@@ -169,6 +172,7 @@ class SendAgentMessageUseCase(BaseUseCase):
             current_session_id=self._current_session_id,
             vector_aug_service=self._vector_aug,
             agent_repository=self.agent_repository,
+            scrape_all_uc=self._scrape_all_uc,
         )
         response_text, _ = await generate_agent_response(logger=self.logger, ctx=ctx)
         self.logger.debug(

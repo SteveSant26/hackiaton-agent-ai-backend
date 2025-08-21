@@ -8,7 +8,9 @@ from application.mappers.persistence.social_footprint_persistence_mapper import 
 from application.mixins.logging_mixin import LoggingMixin
 from domain.entities.social_footprint import SocialFootprint
 from domain.repositories.social_footprint_repository import ISocialFootprintRepository
-from infrastructure.db.beanie_models.social_footprint_document import SocialFootprintDocument
+from infrastructure.db.beanie_models.social_footprint_document import (
+    SocialFootprintDocument,
+)
 
 
 class SocialFootprintRepository(LoggingMixin, ISocialFootprintRepository):
@@ -33,7 +35,9 @@ class SocialFootprintRepository(LoggingMixin, ISocialFootprintRepository):
         self.logger.debug("Social footprint saved with ID: %s", saved_doc.id)
         return self.mapper.to_entity(saved_doc)
 
-    async def save_many(self, footprints: List[SocialFootprint]) -> List[SocialFootprint]:
+    async def save_many(
+        self, footprints: List[SocialFootprint]
+    ) -> List[SocialFootprint]:
         """Guarda múltiples footprints de redes sociales."""
         if not footprints:
             return []
@@ -44,12 +48,12 @@ class SocialFootprintRepository(LoggingMixin, ISocialFootprintRepository):
         result = await SocialFootprintDocument.insert_many(docs)
 
         self.logger.debug("Saved %d social footprints", len(footprints))
-        
+
         # Re-fetch the saved documents to get complete data including IDs
         saved_docs = await SocialFootprintDocument.find(
             {"_id": {"$in": result.inserted_ids}}
         ).to_list()
-        
+
         return [self.mapper.to_entity(doc) for doc in saved_docs]
 
     async def find_by_platform_and_identifier(
@@ -72,7 +76,9 @@ class SocialFootprintRepository(LoggingMixin, ISocialFootprintRepository):
         self.logger.debug("Social footprint not found")
         return None
 
-    async def find_by_company_tax_id(self, company_tax_id: str) -> List[SocialFootprint]:
+    async def find_by_company_tax_id(
+        self, company_tax_id: str
+    ) -> List[SocialFootprint]:
         """Busca todos los footprints asociados a una empresa por RUC."""
         self.logger.debug("Finding social footprints for company: %s", company_tax_id)
 
@@ -88,7 +94,9 @@ class SocialFootprintRepository(LoggingMixin, ISocialFootprintRepository):
     ) -> bool:
         """Elimina un footprint por plataforma e identificador."""
         self.logger.info(
-            "Deleting social footprint: platform=%s, identifier=%s", platform, identifier
+            "Deleting social footprint: platform=%s, identifier=%s",
+            platform,
+            identifier,
         )
 
         result = await SocialFootprintDocument.find_one(
@@ -105,10 +113,10 @@ class SocialFootprintRepository(LoggingMixin, ISocialFootprintRepository):
     ) -> SocialFootprint:
         """
         Actualiza o inserta un footprint basado en plataforma e identificador.
-        
+
         Args:
             footprint: SocialFootprint a actualizar o insertar
-            
+
         Returns:
             SocialFootprint guardado
         """
@@ -124,7 +132,7 @@ class SocialFootprintRepository(LoggingMixin, ISocialFootprintRepository):
             )
             # Actualizar el documento existente
             doc = self.mapper.to_document(footprint)
-            await SocialFootprintDocument.find_one(
+            SocialFootprintDocument.find_one(
                 SocialFootprintDocument.platform == footprint.platform,
                 SocialFootprintDocument.identifier == footprint.identifier,
             ).update({"$set": doc.model_dump(exclude={"id"})})
@@ -134,7 +142,7 @@ class SocialFootprintRepository(LoggingMixin, ISocialFootprintRepository):
                 SocialFootprintDocument.platform == footprint.platform,
                 SocialFootprintDocument.identifier == footprint.identifier,
             )
-            
+
             if updated_doc:
                 return self.mapper.to_entity(updated_doc)
             else:

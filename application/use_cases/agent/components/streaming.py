@@ -297,36 +297,43 @@ async def agent_stream_generator(
                 yield sse_event({"delta": final_text}, "responding")
                 
             elif not collected:
-                # Caso 2: No se recopiló contenido, probablemente una respuesta simple
+                # Caso 2: No se recopiló contenido durante streaming - ejecutar herramientas si están disponibles
                 print(
-                    f"[agent_stream_generator] No content collected from {chunk_count} chunks, using simple response"
+                    f"[agent_stream_generator] No content collected from {chunk_count} chunks, trying tool execution"
                 )
                 
-                # Para mensajes simples como "Hola", usar respuesta directa sin herramientas
-                user_message = payload.content.strip().lower()
-                is_simple_greeting = user_message in ['hola', 'hello', 'hi', 'hey', 'buenas', 'saludos']
-                
-                if is_simple_greeting:
-                    # Respuesta directa para saludos
-                    simple_response = "¡Hola! 👋 Soy tu asistente de análisis financiero. ¿En qué puedo ayudarte hoy?"
-                    collected = simple_response
-                    yield sse_event({"delta": simple_response}, "responding")
-                    print(f"[agent_stream_generator] ✅ Direct greeting response: {len(collected)} characters")
-                else:
-                    # Para otros casos sin contenido, evitar tool execution innecesario
-                    print("[agent_stream_generator] Using fallback response to avoid unnecessary tool execution")
+                # Intentar ejecutar herramientas para obtener información
+                if tool_map:
+                    print("[agent_stream_generator] Attempting tool execution due to no streaming content")
+                    final_text, tool_results = await invoke_tools_loop(
+                        getattr(use_case, "logger", None), llm, stream_messages, tool_map
+                    )
                     
-                    # Analizar brevemente el tipo de mensaje
-                    user_message = payload.content.strip().lower()
-                    
-                    # Respuestas directas para casos comunes que no necesitan herramientas
-                    if len(user_message) <= 50:  # Mensajes cortos probablemente no necesitan herramientas
-                        fallback_response = "¿En qué puedo ayudarte hoy? Puedo ayudarte con análisis financiero, información de empresas, o cualquier consulta que tengas."
+                    if final_text:
+                        collected = final_text
+                    elif tool_results:
+                        collected = "Basándome en la información obtenida:\n" + "\n".join(tool_results)
                     else:
-                        fallback_response = "Entiendo tu consulta. ¿Podrías ser más específico sobre qué tipo de análisis o información necesitas?"
+                        collected = "No pude obtener información específica. ¿Puedes proporcionar más detalles?"
+                        
+                    try:
+                        collected = prettify_markdown(collected)
+                    except Exception:
+                        pass  # Use raw text if markdown fails
+                        
+                    yield sse_event({"delta": collected}, "responding")
+                    print(f"[agent_stream_generator] ✅ Tool execution result: {len(collected)} characters")
+                else:
+                    # Sin herramientas disponibles, usar respuesta simple
+                    user_message = payload.content.strip().lower()
+                    is_simple_greeting = user_message in ['hola', 'hello', 'hi', 'hey', 'buenas', 'saludos']
                     
-                    collected = fallback_response
-                    yield sse_event({"delta": fallback_response}, "responding")
+                    if is_simple_greeting:
+                        collected = "¡Hola! 👋 Soy tu asistente de análisis financiero. ¿En qué puedo ayudarte hoy?"
+                    else:
+                        collected = "Entiendo tu consulta. ¿Podrías ser más específico sobre qué tipo de análisis o información necesitas?"
+                    
+                    yield sse_event({"delta": collected}, "responding")
             else:
                 # Caso 3: Se recopiló contenido correctamente durante streaming
                 print(f"[agent_stream_generator] ✅ Streaming successful: {len(collected)} characters collected")

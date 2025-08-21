@@ -112,9 +112,14 @@ def build_scrape_social_tool(
 
 
 def _extract_platform_and_identifier(url: str) -> tuple[str | None, str | None]:
-    """Extrae la plataforma y el identificador de una URL de red social."""
-    parsed = urlparse(url.lower())
-    domain = parsed.netloc.replace("www.", "")
+    """Extrae la plataforma y el identificador de una URL de red social.
+
+    Nota: No convertimos la URL completa a minúsculas porque el identificador
+    (parte del path) puede ser case-sensitive. Solo normalizamos el dominio
+    para las comprobaciones, pero preservamos el casing del path.
+    """
+    parsed = urlparse(url)
+    domain = (parsed.netloc or "").lower().replace("www.", "")
     path = parsed.path.strip("/")
 
     # LinkedIn company

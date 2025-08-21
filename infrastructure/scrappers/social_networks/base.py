@@ -140,6 +140,19 @@ class ScrapingDogHTTPClient(SocialScraperPort, _CacheMixin):
 
         try:
             data = resp.json()
+            print()
+            print()
+            print()
+            print()
+            print()
+            print()
+            print(f"[{self.platform}] JSON recibido: {data}")
+            print()
+            print()
+            print()
+            print()
+            print()
+            print()
         except Exception as e:
             self.logger.error(
                 f"[{self.platform}] JSON inválido en respuesta de {ident}: {e}"
