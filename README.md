@@ -47,6 +47,7 @@ Para más detalles, consulta el documento de [Arquitectura Detallada](./docs/Arc
 -   **Asincronía:** [Uvicorn](https://www.uvicorn.org/)
 -   **Logging:** [Loguru](https://loguru.readthedocs.io/en/stable/)
 
+
 ## 🚀 Cómo Empezar
 
 Sigue estos pasos para configurar y ejecutar el proyecto en tu entorno local.
