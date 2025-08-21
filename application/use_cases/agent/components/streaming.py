@@ -16,11 +16,11 @@ from application.use_cases.agent.components.tool_preparation import prepare_tool
 from application.use_cases.agent.components.tool_execution import (
     invoke_tools_loop,
     invoke_tools_streaming,
-    invoke_tools_loop_with_streaming,
 )
 from application.use_cases.agent.send_agent_message_use_case import (
     SendAgentMessageUseCase,
 )
+from infrastructure.logging.decorators import log_execution, log_performance
 from .markdown_postprocessor import prettify_markdown
 from domain.entities.agent.agent_message import AgentMessageEntity
 from domain.enums.conversation_roles import ConversationRole
@@ -270,7 +270,8 @@ def _parts_to_stream_messages(
         stream_messages.append(HumanMessage(content=user_content_list))  # type: ignore[arg-type]
     return stream_messages
 
-
+@log_execution(include_args=False, include_result=True, log_level="INFO")
+@log_performance(threshold_seconds=7.0)
 async def agent_stream_generator(
     payload: SendMessageRequestDTO,
     user_id: str,
@@ -278,11 +279,16 @@ async def agent_stream_generator(
     repo: IAgentRepository,
     llm_factory: IChatLLMFactory,
 ) -> AsyncGenerator[str, None]:
+    logger.info("[agent_stream_generator] Iniciando stream para user_id=%s", user_id)
     yield sse_event({"status": "starting"}, "start")
     try:
+        # Guardar mensaje de usuario y contexto
+        logger.debug("[agent_stream_generator] Guardando mensaje de usuario")
         session, user_msg, txt_blocks, img_parts = (
             await _prepare_session_and_user_message(payload, user_id, use_case, repo)
         )
+        logger.info("[agent_stream_generator] Sesión %s creada/recuperada", session.session_id)
+
         yield sse_event(
             {
                 "session_id": session.session_id,
@@ -296,50 +302,46 @@ async def agent_stream_generator(
             },
             "user_message",
         )
+
+        logger.debug("[agent_stream_generator] Recuperando historial de mensajes")
         history = await repo.list_messages(
             user_id=user_id, session_id=session.session_id, limit=None
         )
-        # Resolver persona y summary reutilizando lógica central (fallback interno si falla)
+        logger.info("[agent_stream_generator] Historial cargado, total=%s", len(history))
+
+        # Persona/summary
         try:
             persona, summary_text = resolve_persona_and_summary(session)
-        except Exception:  # pragma: no cover
-            logger.warning(
-                "[agent_stream_generator] resolve_persona_and_summary falló; se usan valores por defecto",
-                exc_info=True,
-            )
+            logger.debug("[agent_stream_generator] resumen_len=%s", len(summary_text or ""))
+        except Exception as ex:
+            logger.warning("[agent_stream_generator] Error resolviendo persona/summary: %s", ex)
             persona, summary_text = ("", getattr(session, "summary", None) or "")
+
         enrichment_blocks: List[str] = []
         try:
-            enrichment_blocks = await use_case._maybe_enrich_company(payload.content)  # type: ignore[attr-defined]
-        except Exception:
-            logger.debug(
-                "[agent_stream_generator] _maybe_enrich_company devolvió error; se continúa sin ese enriquecimiento",
-                exc_info=True,
-            )
+            enrichment_blocks = await use_case._maybe_enrich_company(payload.content)  # type: ignore
+            logger.debug("[agent_stream_generator] enrichment_blocks=%s", len(enrichment_blocks))
+        except Exception as ex:
+            logger.warning("[agent_stream_generator] Error en enrich_company: %s", ex)
             enrichment_blocks = []
 
-        # También intentar scraping social directo
-        try:
-            # Usar el social_handler del use case si existe
-            if hasattr(use_case, "social_handler") and use_case.social_handler:
+        # Scraping social directo
+        if hasattr(use_case, "social_handler") and use_case.social_handler:
+            try:
+                logger.debug("[agent_stream_generator] Ejecutando scraping social desde texto")
                 social_context = (
                     await use_case.social_handler.maybe_scrape_social_from_text(
                         payload.content
                     )
                 )
                 if social_context:
-                    logger.info(
-                        "[agent_stream_generator] Agregando contexto social: %s items",
-                        len(social_context),
-                    )
                     enrichment_blocks.extend(social_context)
-        except Exception as e:
-            logger.error(
-                "[agent_stream_generator] Error en scraping social: %s",
-                e,
-                exc_info=True,
-            )
+                    logger.info("[agent_stream_generator] Scrap social agregado, bloques=%s", len(social_context))
+            except Exception as e:
+                logger.error("[agent_stream_generator] Error en scraping social: %s", e)
 
+        # Construir partes de entrada
+        logger.debug("[agent_stream_generator] Construyendo partes de entrada")
         parts = build_llm_parts(
             persona=persona,
             summary_text=summary_text,
@@ -349,244 +351,58 @@ async def agent_stream_generator(
             attachments_image_parts=img_parts,
             user_content=payload.content,
         )
-        try:
-            llm = llm_factory.create(
-                model=use_case.openai_model,  # type: ignore[attr-defined]
-                temperature=settings.agent_settings.temperature,
-            )
 
-            logger.info(
-                "[agent_stream_generator] 🤖 LLM creado: model=%s, temp=%s",
-                use_case.openai_model,
-                settings.agent_settings.temperature,
-            )
-
-            logger.debug(
-                "[agent_stream_generator] Preparando herramientas para streaming..."
-            )
-            llm, tool_map = prepare_tools(
-                logger=getattr(
-                    use_case, "logger", logger
-                ),  # usar logger del use case si existe
-                llm=llm,
-                company_profile_uc=getattr(use_case, "_company_profile_uc", None),
-                update_company_uc=getattr(use_case, "_update_company_uc", None),
-                risk_scoring_service=getattr(use_case, "_risk_scoring_service", None),
-                scrape_all_uc=getattr(use_case, "_scrape_all_uc", None),
-            )
-            logger.info(
-                "[agent_stream_generator] Herramientas registradas: %s",
-                list(tool_map.keys()),
-            )
-
-        except Exception as e:  # pragma: no cover
-            logger.error(
-                "[agent_stream_generator] ❌ Error creando LLM o preparando herramientas"
-            )
-            yield sse_event({"error": f"Modelo no disponible: {e}"}, "error")
-            return
+        # Crear modelo + herramientas
+        logger.debug("[agent_stream_generator] Creando LLM y preparando herramientas")
+        llm = llm_factory.create(
+            model=use_case.openai_model,  # type: ignore
+            temperature=settings.agent_settings.temperature,
+        )
+        llm, tool_map = prepare_tools(
+            logger=getattr(use_case, "logger", logger),
+            llm=llm,
+            company_profile_uc=getattr(use_case, "_company_profile_uc", None),
+            update_company_uc=getattr(use_case, "_update_company_uc", None),
+            risk_scoring_service=getattr(use_case, "_risk_scoring_service", None),
+            scrape_all_uc=getattr(use_case, "_scrape_all_uc", None),
+        )
+        logger.info("[agent_stream_generator] Herramientas registradas=%s", len(tool_map))
 
         collected = ""
-        try:
-            stream_messages = _parts_to_stream_messages(parts=parts, history=history)
-            logger.info(
-                "[agent_stream_generator] 🚀 Iniciando stream con %s mensajes",
-                len(stream_messages),
-            )
+        stream_messages = _parts_to_stream_messages(parts=parts, history=history)
+        logger.debug("[agent_stream_generator] Iniciando stream con %s mensajes", len(stream_messages))
 
-            # Debug: mostrar los primeros mensajes
-            for i, msg in enumerate(stream_messages[:3]):
-                msg_type = type(msg).__name__
-                content_preview_full = str(msg.content)
-                content_preview = (
-                    content_preview_full[:200] + "..."
-                    if len(content_preview_full) > 200
-                    else content_preview_full
-                )
-                logger.debug("  📝 Mensaje %s: %s - %s", i, msg_type, content_preview)
+        # Ejecutar en streaming
+        tool_calls_detected = False
+        for chunk in llm.stream(stream_messages):  # type: ignore
+            if hasattr(chunk, "tool_calls") and chunk.tool_calls:
+                logger.info("[agent_stream_generator] Tool calls detectadas: %s", chunk.tool_calls)
+                tool_calls_detected = True
+                tool_names = [tc.get("name", "unknown") for tc in chunk.tool_calls]
+                yield sse_event({"tools": tool_names}, "tool_calls_detected")
 
-            chunk_count = 0
-            tool_calls_detected = False
-            handled_tools_via_streaming = False
-            for chunk in llm.stream(stream_messages):  # type: ignore[arg-type]
-                chunk_count += 1
-                logger.debug(
-                    "🔄 [agent_stream_generator] Chunk %s: %s",
-                    chunk_count,
-                    type(chunk).__name__,
-                )
-                # Si el modelo intenta llamar herramientas en streaming, pivotear a modo no-stream con loop de tools
-                if hasattr(chunk, "tool_calls") and chunk.tool_calls:
-                    tool_names = [tc.get("name", "unknown") for tc in chunk.tool_calls]
-                    logger.info(
-                        "🔧 [agent_stream_generator] Tool calls detectados en stream: %s",
-                        tool_names,
-                    )
-                    tool_calls_detected = True
-                    # Avisar por SSE que se detectaron tools
-                    try:
-                        yield sse_event(
-                            {"tools": tool_names},
-                            "tool_calls_detected",
-                        )
-                    except Exception:
-                        logger.debug(
-                            "Fallo al emitir SSE tool_calls_detected", exc_info=True
-                        )
-                    # Ejecutar herramientas en modo streaming, reanudando luego el stream del modelo
-                    async for ev in invoke_tools_streaming(
-                        getattr(use_case, "logger", logger),
-                        llm,
-                        stream_messages,
-                        tool_map,
-                        initial_tool_calls=getattr(chunk, "tool_calls", None),
-                    ):
-                        et = ev.get("type")
-                        if et == "tool_call_start":
-                            yield sse_event(
-                                {"tool": ev.get("tool"), "args": ev.get("args")},
-                                "tool_call_start",
-                            )
-                        elif et == "tool_result":
-                            yield sse_event(
-                                {"tool": ev.get("tool"), "result": ev.get("result")},
-                                "tool_result",
-                            )
-                        elif et == "tool_error":
-                            yield sse_event(
-                                {"tool": ev.get("tool"), "error": ev.get("error")},
-                                "tool_error",
-                            )
-                        elif et == "progress":
-                            yield sse_event(
-                                {"message": ev.get("message")},
-                                "tool_log",
-                            )
-                        elif et == "llm_delta":
-                            delta = ev.get("delta") or ""
-                            if delta:
-                                collected += delta
-                                yield sse_event({"delta": delta}, "responding")
-                    # Hemos manejado herramientas y sub-stream; salir del bucle principal
-                    handled_tools_via_streaming = True
-                    break
-                # Debug del contenido del chunk
-                if hasattr(chunk, "content"):
-                    logger.debug(
-                        "  📄 Content len=%s",
-                        len(chunk.content) if chunk.content else 0,
-                    )
-                delta = getattr(chunk, "content", None)
-                if not delta:
-                    logger.debug("  ⚠️  Sin delta content en chunk %s", chunk_count)
-                    continue
-                collected += delta
-                yield sse_event({"delta": delta}, "responding")
-
-            # Decidir estrategia basada en lo que pasó durante el streaming
-            if tool_calls_detected and not handled_tools_via_streaming:
-                # Caso 1: El modelo quiere usar herramientas
-                logger.info(
-                    "[agent_stream_generator] Switching to tool-exec mode (tool calls detected)"
-                )
+                # Ejecutar tools en una sola pasada
                 final_text, tool_results = await invoke_tools_loop(
                     getattr(use_case, "logger", logger), llm, stream_messages, tool_map
                 )
+                logger.debug("[agent_stream_generator] invoke_tools_loop retornó %s resultados", len(tool_results))
                 if not final_text and tool_results:
                     final_text = "Resultados herramientas:\n" + "\n".join(tool_results)
-                final_text = final_text or "(sin respuesta)"
-                try:
-                    collected = prettify_markdown(_enhance_tool_results_md(final_text))
-                except Exception:
-                    collected = final_text
-                yield sse_event({"delta": final_text}, "responding")
+                collected = prettify_markdown(final_text or "(sin respuesta)")
+                yield sse_event({"delta": collected}, "responding")
+                break
 
-            elif not collected:
-                # Caso 2: No se recopiló contenido durante streaming - ejecutar herramientas si están disponibles
-                logger.warning(
-                    "[agent_stream_generator] No content collected from %s chunks, intentando ejecución de herramientas",
-                    chunk_count,
-                )
+            delta = getattr(chunk, "content", None)
+            if delta:
+                collected += delta
+                yield sse_event({"delta": delta}, "responding")
 
-                # Intentar ejecutar herramientas para obtener información
-                if tool_map:
-                    logger.info(
-                        "[agent_stream_generator] Attempting tool execution due to no streaming content"
-                    )
-                    # Nueva estrategia: ejecutar loop de herramientas con eventos de progreso controlados
-                    yield sse_event(
-                        {"message": "🔧 Ejecutando herramientas..."}, "tool_mode"
-                    )
-                    final_text = None
-                    tool_results: List[str] = []
-                    async for ev in invoke_tools_loop_with_streaming(
-                        getattr(use_case, "logger", logger),
-                        llm,
-                        stream_messages,
-                        tool_map,
-                    ):
-                        et = ev.get("type")
-                        if et == "progress":
-                            yield sse_event({"message": ev.get("message")}, "tool_log")
-                        elif et == "result":
-                            final_text = ev.get("final_text")
-                            tool_results = ev.get("tool_results") or []
-                    # Construir respuesta final
-                    if final_text:
-                        collected = final_text
-                    elif tool_results:
-                        collected = (
-                            "Basándome en la información obtenida:\n"
-                            + "\n".join(tool_results)
-                        )
-                    else:
-                        collected = "No pude obtener información específica. ¿Puedes proporcionar más detalles?"
-                    try:
-                        collected = prettify_markdown(
-                            _enhance_tool_results_md(collected)
-                        )
-                    except Exception:
-                        pass
-                    yield sse_event({"delta": collected}, "responding")
-                    logger.info(
-                        "[agent_stream_generator] ✅ Tool execution result: %s characters",
-                        len(collected),
-                    )
-                else:
-                    # Sin herramientas disponibles, usar respuesta simple
-                    user_message = payload.content.strip().lower()
-                    is_simple_greeting = user_message in [
-                        "hola",
-                        "hello",
-                        "hi",
-                        "hey",
-                        "buenas",
-                        "saludos",
-                    ]
+        if not collected and not tool_calls_detected:
+            logger.warning("[agent_stream_generator] No se generó respuesta ni tool calls")
+            collected = "No pude generar respuesta. ¿Puedes darme más detalles?"
 
-                    if is_simple_greeting:
-                        collected   = "¡Hola! 👋 Soy tu asistente de análisis financiero. ¿En qué puedo ayudarte hoy?"
-                    else:
-                        collected = "Entiendo tu consulta. ¿Podrías ser más específico sobre qué tipo de análisis o información necesitas?"
-
-                    yield sse_event({"delta": collected}, "responding")
-            else:
-                # Caso 3: Se recopiló contenido correctamente durante streaming
-                logger.info(
-                    "[agent_stream_generator] ✅ Streaming successful: %s characters collected",
-                    len(collected),
-                )
-
-            logger.info(
-                "[agent_stream_generator] ✅ Stream completado. Chunks procesados: %s, Respuesta final: %s chars",
-                chunk_count,
-                len(collected),
-            )
-
-        except Exception as e:  # pragma: no cover
-            logger.error(f"❌ [agent_stream_generator] Error en stream: {e}")
-            yield sse_event({"error": f"Fallo modelo: {e}"}, "error")
-            collected = ""
+        # Guardar mensaje del agente
+        logger.debug("[agent_stream_generator] Guardando mensaje final del agente")
         agent_msg = AgentMessageEntity(
             message_id=None,
             session_id=session.session_id,
@@ -597,6 +413,8 @@ async def agent_stream_generator(
             file_ids=[],
         )
         agent_msg = await repo.add_message(agent_msg)
+        logger.info("[agent_stream_generator] Respuesta guardada con id=%s", agent_msg.message_id)
+
         yield sse_event(
             {
                 "session_id": session.session_id,
@@ -610,8 +428,8 @@ async def agent_stream_generator(
             "end",
         )
     except ResourceNotFoundError as he:
-        logger.warning("[agent_stream_generator] ResourceNotFoundError: %s", he.message)
+        logger.error("[agent_stream_generator] ResourceNotFoundError: %s", he.message)
         yield sse_event({"error": he.message}, "error")
-    except Exception as e:  # pragma: no cover
-        logger.error("[agent_stream_generator] Error inesperado")
+    except Exception as e:
+        logger.exception("[agent_stream_generator] Error inesperado")
         yield sse_event({"error": str(e)}, "error")

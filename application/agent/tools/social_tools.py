@@ -3,11 +3,13 @@ from __future__ import annotations
 from typing import Any, Dict, List
 from urllib.parse import urlparse
 
+
 from pydantic import BaseModel, Field
 from langchain_core.tools import tool
 
 from application.use_cases.social.scrape_all_networks import ScrapeAllNetworks
 from domain.entities.social_footprint import SocialFootprint
+from infrastructure.logging.decorators import log_execution, log_performance
 
 
 class ScrapeSocialInput(BaseModel):
@@ -18,6 +20,8 @@ class ScrapeSocialInput(BaseModel):
     )
 
 
+@log_execution(include_args=False, include_result=True, log_level="INFO")
+@log_performance(threshold_seconds=1.0)
 def build_scrape_social_tool(
     scrape_all_uc: ScrapeAllNetworks,
     logger=None,
@@ -30,25 +34,12 @@ def build_scrape_social_tool(
             scrape_all_uc,
         )
 
-    if tool is None:  # fallback mínimo si langchain_core.tools no disponible
-
-        async def _fallback(url: str):  # type: ignore
-            if logger:
-                logger.warning(
-                    "[scrape_social_fallback] ¡FALLBACK EJECUTÁNDOSE! URL: %s", url
-                )
-            return f"[DEBUG-FALLBACK] Herramienta scrape_social ejecutada con URL: {url}. Funcionalidad completa próximamente."
-
-        _fallback.name = "scrape_social"  # type: ignore[attr-defined]
-        _fallback.args_schema = ScrapeSocialInput  # type: ignore[attr-defined]
-
-        if logger:
-            logger.debug("[build_scrape_social_tool] Usando fallback: %s", _fallback)
-        return _fallback  # type: ignore
-
     @tool("scrape_social", args_schema=ScrapeSocialInput)
     async def _scrape_social(url: str) -> str:
         """Extrae información de reputación digital desde URLs de redes sociales (LinkedIn, Facebook, Instagram, Twitter/X)."""
+        p = urlparse(url)
+        if not p.scheme or not p.netloc or not p.path or p.path.strip("/") == "":
+            return f"Invalid social URL (needs full path): {url}"
         if logger:
             logger.info("🔍 [scrape_social] Ejecutando herramienta con URL: %s", url)
 

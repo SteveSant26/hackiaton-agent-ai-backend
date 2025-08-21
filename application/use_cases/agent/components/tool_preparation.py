@@ -15,7 +15,10 @@ from application.agent.tools.social_tools import (
     build_scrape_social_tool,
 )
 
+from infrastructure.logging import log_execution, log_performance
 
+@log_execution(include_args=False, include_result=True, log_level="INFO")
+@log_performance(threshold_seconds=1.0)
 def prepare_tools(
     logger,
     llm: Any,
@@ -84,10 +87,10 @@ def prepare_tools(
 
     if tools:
         log.debug("[prepare_tools] binding_tools count=%s", len(tools))
-        llm = llm.bind_tools(tools, tool_choice="auto")
+        llm.bind_tools(tools, tool_choice="auto")   # <-- ya no reasigno
     else:
         log.warning("[prepare_tools] No tools to bind!")
-
+    log.info("[prepare_tools] Tool preparation complete")
     return llm, tool_map
 
 

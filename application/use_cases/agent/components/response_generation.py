@@ -7,6 +7,7 @@ from langchain_core.messages import AIMessage, HumanMessage, SystemMessage
 from domain.enums.conversation_roles import ConversationRole
 from domain.entities.agent.agent_message import AgentMessageEntity
 from domain.entities.agent.agent_session import AgentSessionEntity
+from infrastructure.logging.decorators import log_execution, log_performance
 
 from . import (
     build_llm_parts,
@@ -17,14 +18,7 @@ from . import (
     maybe_add_vector_context,
 )
 from domain.interfaces.llm import IChatLLMFactory, IChatLLM
-from .agent_reflection import (
-    rewrite_query_for_retrieval,
-    verify_answer,
-    self_refine_answer,
-)
 from .markdown_postprocessor import prettify_markdown
-
-
 
 
 @dataclass
@@ -50,7 +44,11 @@ class ResponseGenContext:
     scrape_all_uc: Any | None = None
 
 
-async def generate_agent_response(*, logger, ctx: ResponseGenContext) -> Tuple[str, bool]:
+@log_execution(include_args=False, include_result=True, log_level="INFO")
+@log_performance(threshold_seconds=5.0)
+async def generate_agent_response(
+    *, logger, ctx: ResponseGenContext
+) -> Tuple[str, bool]:
     """Genera la respuesta del agente y retorna (texto, summary_was_updated?)."""
     logger.info("[generate_agent_response] INICIANDO generación de respuesta")
 
@@ -60,11 +58,11 @@ async def generate_agent_response(*, logger, ctx: ResponseGenContext) -> Tuple[s
         and total_msgs % ctx.agent_cfg.summary_every == 0
     )
     logger.debug(
-        "[response_generation] start history=%s need_summary_update=%s attachments_text=%s attachments_img=%s",  # noqa: E501
+        "[response_generation] start history=%s need_summary_update=%s attachments_text=%s attachments_img=%s",
         total_msgs,
         need_summary_update,
-    len(ctx.attachments_text_blocks),
-    len(ctx.attachments_image_parts),
+        len(ctx.attachments_text_blocks),
+        len(ctx.attachments_image_parts),
     )
     try:
         llm: IChatLLM = ctx.llm_factory.create(
@@ -89,18 +87,7 @@ async def generate_agent_response(*, logger, ctx: ResponseGenContext) -> Tuple[s
             attachments_image_parts=ctx.attachments_image_parts,
             user_content=ctx.user_content,
         )
-        # Agentic RAG: optionally rewrite query to improve retrieval (antes de bind de herramientas)
-        rewritten_query = ctx.user_content
-        try:
-            if getattr(ctx.agent_cfg, "rag_query_rewrite", True):
-                rewritten_query = rewrite_query_for_retrieval(
-                    llm,
-                    user_query=ctx.user_content,
-                    task_hint=getattr(ctx.agent_cfg, "task_hint", None),
-                )
-        except Exception:
-            rewritten_query = ctx.user_content
-        # Add vector context, allowing rewritten query passthrough if supported
+
         retrieved_ctx = await maybe_add_vector_context(
             logger,
             vector_aug_service=ctx.vector_aug_service,
@@ -108,9 +95,9 @@ async def generate_agent_response(*, logger, ctx: ResponseGenContext) -> Tuple[s
             agent_cfg=ctx.agent_cfg,
             parts=parts,
             user_content=ctx.user_content,
-            override_query=rewritten_query,
         )
-        # Preparar herramientas DESPUÉS de añadir contexto vectorial y reescritura
+
+        # Preparar herramientas
         llm, tool_map = prepare_tools(
             logger,
             llm,
@@ -119,10 +106,9 @@ async def generate_agent_response(*, logger, ctx: ResponseGenContext) -> Tuple[s
             ctx.risk_scoring_service,
             ctx.scrape_all_uc,
         )
-        logger.debug(
-            "[response_generation] tools_registered=%s", len(tool_map)
-        )
-        # Construcción robusta de mensajes (evita duplicar el último mensaje de usuario e incluye imágenes)
+        logger.debug("[response_generation] tools_registered=%s", len(tool_map))
+
+        # Construcción de mensajes
         system_blocks: List[str] = []
         image_parts: List[Dict[str, Any]] = []
         for p in parts[:-1]:
@@ -130,7 +116,7 @@ async def generate_agent_response(*, logger, ctx: ResponseGenContext) -> Tuple[s
                 system_blocks.append(p.get("text", ""))
             else:
                 image_parts.append(p)
-        # Contenido del último mensaje del usuario (texto + imágenes finales)
+
         user_content_list: List[dict[str, Any] | str] = []
         last = parts[-1]
         if last.get("type") == "text":
@@ -140,7 +126,7 @@ async def generate_agent_response(*, logger, ctx: ResponseGenContext) -> Tuple[s
         trailing_images = [p for p in parts if p.get("type") != "text"]
         if trailing_images:
             image_parts.extend(trailing_images)
-        # De-duplicar imágenes simples
+
         seen = set()
         final_images: List[Dict[str, Any]] = []
         for img in image_parts:
@@ -151,20 +137,28 @@ async def generate_agent_response(*, logger, ctx: ResponseGenContext) -> Tuple[s
             final_images.append(img)
         user_content_list.extend(final_images)
 
-        structured_messages: List[Any] = [SystemMessage(content="\n\n".join(system_blocks))]
-        # Evitar duplicar el último mensaje (el actual del usuario ya está en user_content_list)
+        structured_messages: List[Any] = [
+            SystemMessage(content="\n\n".join(system_blocks))
+        ]
         if ctx.history:
             for m in ctx.history[:-1]:
                 if m.role == ConversationRole.USER:
                     structured_messages.append(HumanMessage(content=m.content))
                 else:
                     structured_messages.append(AIMessage(content=m.content))
-        # Añadir el mensaje actual con formato correcto (texto simple o lista con imágenes)
-        if len(user_content_list) == 1 and isinstance(user_content_list[0], dict) and user_content_list[0].get("type") == "text":
-            structured_messages.append(HumanMessage(content=user_content_list[0]["text"]))
+
+        if (
+            len(user_content_list) == 1
+            and isinstance(user_content_list[0], dict)
+            and user_content_list[0].get("type") == "text"
+        ):
+            structured_messages.append(
+                HumanMessage(content=user_content_list[0]["text"])
+            )
         else:
             structured_messages.append(HumanMessage(content=user_content_list))  # type: ignore[arg-type]
         messages: List[Any] = structured_messages
+
         final_response_text, collected_tool_results = await invoke_tools_loop(
             logger, llm, messages, tool_map
         )
@@ -178,36 +172,13 @@ async def generate_agent_response(*, logger, ctx: ResponseGenContext) -> Tuple[s
                 collected_tool_results
             )
         text = final_response_text or "(sin respuesta)"
-        # Judge-gated verification and one-pass self-refine when low confidence
-        if getattr(ctx.agent_cfg, "enable_judge_verify", True):
-            try:
-                # Use only the retrieved context if available to tighten grounding check
-                context_block = retrieved_ctx or "\n\n".join(
-                    [p.get("text", "") for p in parts if p.get("type") == "text"]
-                )
-                judge_model = getattr(ctx.agent_cfg, "judge_model", None) or ctx.model_name
-                judge_llm: IChatLLM = ctx.llm_factory.create(
-                    model=judge_model,
-                    temperature=0.0,
-                )
-                ok, critique = verify_answer(
-                    judge_llm, answer=text, context=context_block
-                )
-                if not ok and getattr(ctx.agent_cfg, "enable_self_refine", True):
-                    text = self_refine_answer(
-                        llm,
-                        task=ctx.user_content,
-                        draft_answer=text,
-                        critique=critique,
-                        context=context_block,
-                    )
-            except Exception:
-                pass
-        # Post-process for better Markdown structure
+
+        # Post-process
         try:
             text = prettify_markdown(text)
         except Exception:
             pass
+
         if need_summary_update:
             logger.debug("[response_generation] updating_summary")
             await maybe_update_summary(
@@ -219,9 +190,7 @@ async def generate_agent_response(*, logger, ctx: ResponseGenContext) -> Tuple[s
                 session=ctx.session,
                 agent_repository=ctx.agent_repository,
             )
-        logger.debug(
-            "[response_generation] done response_len=%s", len(text or "")
-        )
+        logger.debug("[response_generation] done response_len=%s", len(text or ""))
         return text, need_summary_update
     except Exception as e:  # pragma: no cover
         logger.exception("[response_generation] error", exc_info=True)
