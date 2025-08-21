@@ -118,6 +118,13 @@ class ScrapingDogHTTPClient(SocialScraperPort, _CacheMixin):
         try:
             async with httpx.AsyncClient(timeout=self.timeout) as client:
                 resp = await client.get(url, params=params)
+                print()
+                print()
+                print(resp)
+                print()
+                print()
+                print()
+                print()
         except httpx.ReadTimeout:
             self.logger.error(
                 f"[{self.platform}] Timeout en request {url} para {ident}"
