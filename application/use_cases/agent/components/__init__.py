@@ -11,3 +11,7 @@ from .persistence import (
     persist_user_message,
     persist_agent_message,
 )
+from .social_scraping import SocialScrapingHandler
+from .chart_generation import ChartGenerationHandler
+from .company_auto_update import CompanyAutoUpdateHandler
+from .session_manager import SessionManager

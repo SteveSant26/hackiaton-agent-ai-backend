@@ -7,7 +7,6 @@ class DummySocialScraper(ISocialScraper):
     async def fetch(self, handle: str) -> SocialSnapshot:  # pragma: no cover
         return SocialSnapshot(
             follower_count=150,
-            post_frequency_norm=0.6,
             review_count_norm=0.5,
             review_texts=["Buen servicio", "Entrega rápida"],
         )

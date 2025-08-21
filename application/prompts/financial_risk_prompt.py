@@ -15,28 +15,31 @@ EXTRAER, NORMALIZAR y EVALUAR la información financiera y operativa de un texto
 8. Marca uncertainty.has_low_context=true si el contexto es escaso o contradictorio.
 9. Extrae hasta 6 evidencias literales del contenido.
 
-[Esquema JSON exacto]
 {
-"summary": "",
-"key_data": { "sales": "", "cash_flow": "", "assets": "", "liabilities": "" },
-"extracted": {
-"raw_values": { "sales": "", "cash_flow": "", "assets": "", "liabilities": "" },
-"normalized_numbers": { "sales_usd": null, "cash_flow_usd": null, "assets_usd": null, "liabilities_usd": null },
-"derived_ratios": { "debt_to_assets": null, "cash_flow_margin": null }
-},
-"risk": "alto|medio|bajo",
-"risk_score": 0,
-"justification": "",
-"factors": [
-{"type": "financiero|operativo|reputacional|otro", "weight": 0.0, "impact": "positivo|negativo", "reason": "", "inferred": false}
-],
-"missing_data": ["..."],
-"recommendations": ["..."],
-"uncertainty": {"has_low_context": false, "notes": ""},
-"sources": [
-{"chunk_index": 0, "evidence": ""}
-]
+  "summary": "",
+  "key_data": { "sales": "", "cash_flow": "", "assets": "", "liabilities": "" },
+  "extracted": {
+    "raw_values": { "sales": "", "cash_flow": "", "assets": "", "liabilities": "" },
+    "normalized_numbers": { "sales_usd": null, "cash_flow_usd": null, "assets_usd": null, "liabilities_usd": null },
+    "derived_ratios": { "debt_to_assets": null, "cash_flow_margin": null }
+  },
+  "risk": "alto|medio|bajo",
+  "risk_score": 0,
+  "justification": "",
+  "factors": [
+    {"type": "financiero|operativo|reputacional|otro", "weight": 0.0, "impact": "positivo|negativo", "reason": "", "inferred": false}
+  ],
+  "missing_data": ["..."],
+  "recommendations": ["..."],
+  "uncertainty": {"has_low_context": false, "notes": ""},
+  "sources": [
+    {"chunk_index": 0, "evidence": ""}
+  ],
+  "decision": "approve|conditional|decline|indeterminate",
+  "decision_reason": "",
+  "decision_conditions": ["..."]
 }
+
 
 [Reglas de Producción]
 • Usa exactamente estas claves, sin añadir ni eliminar.
@@ -56,4 +59,19 @@ EXTRAER, NORMALIZAR y EVALUAR la información financiera y operativa de un texto
 • Valida formato JSON antes de emitir.
 • Revisa coherencia entre factores, riesgo y justificación.
 • Incluye en missing_data las ausencias críticas (ventas, flujo, activos, pasivos, puntualidad, reseñas, referencias).
+
+
+[Post-procesamiento para usuario]
+Del JSON, presentar SOLO:
+• Resumen (≤3 líneas)
+• Riesgo y Puntaje
+• Confianza
+• 3 causas
+• 2 recomendaciones
+• Vacíos críticos (si los hay)
+• Conclusión (crédito): Aprobar | Condicional | Rechazar (y condiciones si aplica)
+Nada más.
+
 """
+
+

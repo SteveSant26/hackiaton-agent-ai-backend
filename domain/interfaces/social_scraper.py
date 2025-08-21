@@ -5,7 +5,7 @@ from typing import Protocol
 
 
 class SocialSnapshot(dict):
-    """Dynamic typing dict; includes follower_count, post_frequency, etc."""
+    """Dynamic typing dict; includes follower_count, review_count_norm, etc. Basic social media metrics only."""
 
 
 class ISocialScraper(ABC):

@@ -40,8 +40,12 @@ def _build_mongo_client() -> AsyncIOMotorClient:
         "server_api": ServerApi("1"),
         "tls": True,  # explícito, aunque sea mongodb+srv
         "tlsCAFile": tls_ca_file,
-        "serverSelectionTimeoutMS": 30000,  # sube a 30s
-        "connectTimeoutMS": 30000,
+        "serverSelectionTimeoutMS": 10000,  # reducido de 30s a 10s
+        "connectTimeoutMS": 10000,  # reducido de 30s a 10s
+        "socketTimeoutMS": 10000,   # timeout para operaciones
+        "maxPoolSize": 20,          # pool de conexiones más grande
+        "minPoolSize": 5,           # mantener conexiones mínimas
+        "maxIdleTimeMS": 30000,     # mantener conexiones idle 30s
         "retryWrites": True,
     }
 

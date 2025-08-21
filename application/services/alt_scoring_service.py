@@ -17,7 +17,7 @@ class AltScoringService(IScoringService):
             raise ValueError("La suma de los pesos de dimensiones debe ser 1.0")
         self.dim_features = {
             "finanzas": ["cash_flow_stability", "op_margin", "liquidity_ratio", "debt_ratio", "income_volatility_norm"],
-            "reputacion": ["reputation_score", "post_frequency_norm", "review_count_norm"],
+            "reputacion": ["reputation_score", "review_count_norm"],
             "referencias": ["references_avg_score"],
             "comportamiento": ["on_time_payments_score", "on_time_deliveries_score"],
             "escenarios": ["scenario_income_plus_10", "scenario_reputation_improved"],

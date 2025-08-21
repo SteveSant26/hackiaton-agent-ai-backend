@@ -61,7 +61,6 @@ class FeatureEngineeringService(IFeatureEngineeringService):
             "debt_ratio": 0.5,
             "income_volatility_norm": 0.5,
             "reputation_score": 0.5,
-            "post_frequency_norm": 0.5,
             "review_count_norm": 0.5,
             "references_avg_score": 0.5,
             "on_time_payments_score": 0.6,

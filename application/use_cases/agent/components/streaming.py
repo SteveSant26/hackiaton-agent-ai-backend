@@ -189,12 +189,14 @@ async def agent_stream_generator(
 
         # También intentar scraping social directo
         try:
-            social_context = await use_case._maybe_scrape_social_from_text(payload.content)  # type: ignore[attr-defined]
-            if social_context:
-                print(
-                    f"[agent_stream_generator] Agregando contexto social: {len(social_context)} items"
-                )
-                enrichment_blocks.extend(social_context)
+            # Usar el social_handler del use case si existe
+            if hasattr(use_case, 'social_handler') and use_case.social_handler:
+                social_context = await use_case.social_handler.maybe_scrape_social_from_text(payload.content)
+                if social_context:
+                    print(
+                        f"[agent_stream_generator] Agregando contexto social: {len(social_context)} items"
+                    )
+                    enrichment_blocks.extend(social_context)
         except Exception as e:
             print(f"[agent_stream_generator] Error en scraping social: {e}")
 
@@ -276,10 +278,11 @@ async def agent_stream_generator(
                 collected += delta
                 yield sse_event({"delta": delta}, "responding")
 
-            if tool_calls_detected or not collected:
-                # Ejecutar loop de herramientas y emitir resultado como bloque
+            # Decidir estrategia basada en lo que pasó durante el streaming
+            if tool_calls_detected:
+                # Caso 1: El modelo quiere usar herramientas
                 print(
-                    "[agent_stream_generator] Switching to tool-exec mode (non-stream)"
+                    "[agent_stream_generator] Switching to tool-exec mode (tool calls detected)"
                 )
                 final_text, tool_results = await invoke_tools_loop(
                     getattr(use_case, "logger", None), llm, stream_messages, tool_map
@@ -292,6 +295,41 @@ async def agent_stream_generator(
                 except Exception:
                     collected = final_text
                 yield sse_event({"delta": final_text}, "responding")
+                
+            elif not collected:
+                # Caso 2: No se recopiló contenido, probablemente una respuesta simple
+                print(
+                    f"[agent_stream_generator] No content collected from {chunk_count} chunks, using simple response"
+                )
+                
+                # Para mensajes simples como "Hola", usar respuesta directa sin herramientas
+                user_message = payload.content.strip().lower()
+                is_simple_greeting = user_message in ['hola', 'hello', 'hi', 'hey', 'buenas', 'saludos']
+                
+                if is_simple_greeting:
+                    # Respuesta directa para saludos
+                    simple_response = "¡Hola! 👋 Soy tu asistente de análisis financiero. ¿En qué puedo ayudarte hoy?"
+                    collected = simple_response
+                    yield sse_event({"delta": simple_response}, "responding")
+                    print(f"[agent_stream_generator] ✅ Direct greeting response: {len(collected)} characters")
+                else:
+                    # Para otros casos sin contenido, evitar tool execution innecesario
+                    print("[agent_stream_generator] Using fallback response to avoid unnecessary tool execution")
+                    
+                    # Analizar brevemente el tipo de mensaje
+                    user_message = payload.content.strip().lower()
+                    
+                    # Respuestas directas para casos comunes que no necesitan herramientas
+                    if len(user_message) <= 50:  # Mensajes cortos probablemente no necesitan herramientas
+                        fallback_response = "¿En qué puedo ayudarte hoy? Puedo ayudarte con análisis financiero, información de empresas, o cualquier consulta que tengas."
+                    else:
+                        fallback_response = "Entiendo tu consulta. ¿Podrías ser más específico sobre qué tipo de análisis o información necesitas?"
+                    
+                    collected = fallback_response
+                    yield sse_event({"delta": fallback_response}, "responding")
+            else:
+                # Caso 3: Se recopiló contenido correctamente durante streaming
+                print(f"[agent_stream_generator] ✅ Streaming successful: {len(collected)} characters collected")
 
             print(
                 f"[agent_stream_generator] ✅ Stream completado. Chunks procesados: {chunk_count}, Respuesta final: {len(collected)} caracteres"

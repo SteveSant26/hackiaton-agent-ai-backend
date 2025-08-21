@@ -2,7 +2,6 @@ from __future__ import annotations
 
 import re
 import unicodedata
-import uuid
 from typing import Any, Dict, List, Optional, Callable
 
 from domain.interfaces.llm import IChatLLMFactory
@@ -29,21 +28,22 @@ from domain.repositories.file_repository import IFileRepository
 
 from .components import (
     resolve_persona_and_summary,
-    enrich_company,
     gather_attachments,
     persist_user_message,
     persist_agent_message,
+    SocialScrapingHandler,
+    ChartGenerationHandler,
+    CompanyAutoUpdateHandler,
+    SessionManager,
 )
 from .components.response_generation import generate_agent_response, ResponseGenContext
 from .components.validation import validate_user_message
+from .components.company_enrichment import enrich_company
 from application.use_cases.social.scrape_all_networks import ScrapeAllNetworks
 from application.use_cases.social.scrape_single_network import ScrapeSingleNetwork
-from domain.entities.social_footprint import SocialFootprint
 
 
-class SendAgentMessageUseCase(
-    BaseUseCase,
-):
+class SendAgentMessageUseCase(BaseUseCase):
     def __init__(
         self,
         agent_repository: IAgentRepository,
@@ -63,72 +63,92 @@ class SendAgentMessageUseCase(
         super().__init__()
         self.agent_repository = agent_repository
         self.openai_model = settings.agent_settings.model_name
-        # Attachment processing service (inject or default)
+
+        # Core services
         self._attachments_service = attachment_service or AttachmentProcessingService(
             file_repository=file_repo
         )
         self._vector_aug = VectorAugmentationService()
+        self._llm_factory = llm_factory
+        self._file_repo = file_repo
+
+        # Modularized handlers
+        self.session_manager = SessionManager(agent_repository, file_repo)
+        self.social_handler = SocialScrapingHandler(
+            social_scrape_all_uc, social_scrape_single_factory
+        )
+        self.company_auto_updater = CompanyAutoUpdateHandler(update_company_uc)
+
+        # Chart generation setup
+        file_upload_service = file_upload_service or FileUploadService(file_repo)
+        chart_service = chart_generation_service or ChartGenerationService(
+            file_upload_service
+        )
+        self.chart_handler = ChartGenerationHandler(
+            chart_service, company_profile_uc, risk_scoring_service, agent_repository
+        )
+
+        # Legacy services
         self._company_profile_uc = company_profile_uc
         self._update_company_uc = update_company_uc
         self._risk_scoring_service = risk_scoring_service or RiskScoringService()
         self._ruc_regex = re.compile(r"\b(\d{13})\b")
-        self._current_session_id: Optional[str] = None  # type: ignore[attr-defined]
-        self._file_repo = file_repo  # Initialize _file_repo
-        self._llm_factory = llm_factory
-
-        # Chart generation services
-        self._file_upload_service = file_upload_service or FileUploadService(file_repo)
-        self._chart_service = chart_generation_service or ChartGenerationService(self._file_upload_service)
-
-        self._scrape_all_uc = social_scrape_all_uc
-        self._scrape_single_factory = social_scrape_single_factory
+        self._current_session_id: Optional[str] = None
 
     # --------------------------- Public API --------------------------- #
     async def execute(
         self, *, user_id: str, payload: SendMessageRequestDTO
     ) -> SendMessageResponseDTO:  # type: ignore[override]
         """Main interaction entry point (high-level orchestration)."""
-        print(
-            f"[SendAgentMessageUseCase.execute] INICIANDO - user_id={user_id}, content={payload.content[:100]}..."
+        self.logger.info(
+            "[execute] start user_id=%s content_len=%s",
+            user_id,
+            len(payload.content or ""),
         )
-        self.logger.info(f"[execute] Starting message processing for user_id={user_id}")
 
         # 1. Validación y sesión
-        print("[SendAgentMessageUseCase] Paso 1: Preparando sesión...")
+        self.logger.debug("[execute] step=prepare_session")
         session = await self._exec_step_prepare_session(user_id, payload)
-        print(f"[SendAgentMessageUseCase] Sesión preparada: {session.session_id}")
-        
+        self.logger.debug("[execute] session_ready session_id=%s", session.session_id)
+
         # 2. Adjuntos y persistencia del mensaje de usuario
-        print("[SendAgentMessageUseCase] Paso 2: Procesando mensaje de usuario...")
+        self.logger.debug("[execute] step=process_user_message")
         txt_blocks, img_parts, user_msg = await self._exec_step_user_message(
             user_id, session, payload
         )
-        print(f"[SendAgentMessageUseCase] Mensaje procesado: {len(txt_blocks)} bloques de texto")
-        
-        # 2b. Detectar handles sociales y enriquecer contexto con footprints
-        print("[SendAgentMessageUseCase] Paso 2b: Buscando handles sociales...")
-        social_context = await self._maybe_scrape_social_from_text(payload.content)
+        self.logger.debug(
+            "[execute] user_message_processed text_blocks=%s image_parts=%s",
+            len(txt_blocks),
+            len(img_parts),
+        )
+
+        # 2b. Detectar handles sociales y enriquecer contexto
+        self.logger.debug("[execute] step=social_handles_detection")
+        social_context = await self.social_handler.maybe_scrape_social_from_text(
+            payload.content
+        )
         if social_context:
             txt_blocks.extend(social_context)
-            print(f"[SendAgentMessageUseCase] Encontrados {len(social_context)} contextos sociales")
-        
+            self.logger.debug(
+                "[execute] social_context_attached count=%s", len(social_context)
+            )
+
         # 3. Historial + contexto
-        print("[SendAgentMessageUseCase] Paso 3: Preparando contexto...")
+        self.logger.debug("[execute] step=prepare_context")
         history, persona, summary_text = await self._exec_step_context(session, user_id)
-        print(f"[SendAgentMessageUseCase] Contexto preparado: {len(history)} mensajes en historial")
-        
+        self.logger.debug("[execute] context_ready history_msgs=%s", len(history))
+
         # 3b. Intentar actualizar la compañía con hechos afirmados por el usuario
-        print("[SendAgentMessageUseCase] Paso 3b: Auto-actualizando compañía...")
+        self.logger.debug("[execute] step=auto_update_company start")
         try:
             await self._maybe_auto_update_company(payload.content or "", history)
-            print("[SendAgentMessageUseCase] Auto-actualización completada")
+            self.logger.debug("[execute] step=auto_update_company done")
         except Exception:
             # No bloquear la conversacion por fallos en enriquecimiento/actualización
             self.logger.exception("[execute.auto_update_company] failed")
-            print("[SendAgentMessageUseCase] Auto-actualización falló (continuando...)")
-            
+
         # 4. Generar respuesta LLM
-        print("[SendAgentMessageUseCase] Paso 4: Generando respuesta con LLM...")
+        self.logger.debug("[execute] step=llm_response_generation start")
         agent_cfg = settings.agent_settings
         ctx = ResponseGenContext(
             llm_factory=self._llm_factory,
@@ -149,25 +169,24 @@ class SendAgentMessageUseCase(
             current_session_id=self._current_session_id,
             vector_aug_service=self._vector_aug,
             agent_repository=self.agent_repository,
-            scrape_all_uc=self._scrape_all_uc,
         )
-        print("[SendAgentMessageUseCase] Paso 4: Llamando a generate_agent_response...")
         response_text, _ = await generate_agent_response(logger=self.logger, ctx=ctx)
-        print(f"[SendAgentMessageUseCase] Respuesta generada: {len(response_text)} caracteres")
-        
+        self.logger.debug(
+            "[execute] llm_response_ready chars=%s", len(response_text or "")
+        )
+
         # 4.5. Generar gráficos automáticamente si hay 2+ compañías
-        print("[SendAgentMessageUseCase] Paso 4.5: Verificando si generar gráficos...")
+        self.logger.debug("[execute] step=maybe_generate_charts")
         chart_urls = await self._maybe_generate_charts(user_id, session, history)
         if chart_urls:
-            print(f"[SendAgentMessageUseCase] Generados {len(chart_urls)} gráficos")
-            # Agregar los gráficos al final del mensaje del agente
+            self.logger.info("[execute] charts_generated count=%s", len(chart_urls))
             chart_markdown = self._format_charts_markdown(chart_urls)
             response_text = f"{response_text}\n\n{chart_markdown}"
         else:
-            print("[SendAgentMessageUseCase] No se generaron gráficos")
-        
+            self.logger.debug("[execute] charts_skipped reason=not_enough_companies")
+
         # 5. Persistir respuesta del agente
-        print("[SendAgentMessageUseCase] Paso 5: Persistiendo respuesta del agente...")
+        self.logger.debug("[execute] step=persist_agent_response")
         agent_msg = await persist_agent_message(
             self.logger,
             self.agent_repository,
@@ -180,14 +199,17 @@ class SendAgentMessageUseCase(
             agent_msg.message_id,
             len(agent_msg.content or ""),
         )
+
         # 6. Refrescar título (si se generó asíncronamente)
         session_title = await self._exec_step_refresh_title(session)
+
         # 7. Resultado
+        self.logger.info("[execute] done session_id=%s", session.session_id)
         return self._format_result(
             session.session_id, user_msg, agent_msg, session_title
         )
 
-    # --------- Internal execute step helpers (single responsibility each) --------- #
+    # --------- Internal execute step helpers --------- #
     async def _exec_step_prepare_session(
         self, user_id: str, payload: SendMessageRequestDTO
     ) -> AgentSessionEntity:
@@ -197,9 +219,7 @@ class SendAgentMessageUseCase(
             payload.session_id,
         )
         validate_user_message(payload.content, min_len=1, max_len=8000)
-        # Obtener o crear la sesión
         session = await self._get_session(user_id, payload.session_id)
-
         self._current_session_id = session.session_id  # type: ignore[attr-defined]
         return session
 
@@ -257,100 +277,6 @@ class SendAgentMessageUseCase(
         )
         return history, persona, summary_text
 
-    # --------------------------- Social scraping helpers --------------------------- #
-    def _update_ids_from_patterns(
-        self, ids: Dict[str, str], text: str, patterns: Dict[str, str]
-    ) -> None:
-        text = text or ""
-        for platform, pat in patterns.items():
-            if platform in ids:
-                continue
-            m = re.search(pat, text, flags=re.IGNORECASE)
-            if m and m.group(1):
-                ids[platform] = m.group(1).lstrip("@")
-
-    def _extract_social_identifiers(self, text: str) -> Dict[str, str]:
-        """Detecta identificadores de redes desde texto libre.
-
-        Soporta patrones básicos: urls y prefijos de plataforma.
-        """
-        if not text:
-            return {}
-        text = text.strip()
-        ids: Dict[str, str] = {}
-        # URLs
-        url_patterns = {
-            "instagram": r"https?://(?:www\.)?instagram\.com/([A-Za-z0-9_.]+)/?",
-            "facebook": r"https?://(?:www\.)?facebook\.com/([A-Za-z0-9_.]+)/?",
-            "linkedin": r"https?://(?:www\.)?linkedin\.com/company/([A-Za-z0-9_.-]+)/?",
-            "x": r"https?://(?:www\.)?(?:x|twitter)\.com/([A-Za-z0-9_]+)/?",
-        }
-        self._update_ids_from_patterns(ids, text, url_patterns)
-        # Prefijos simples tipo: ig: user, fb: page, li: company, tt: user, x: user
-        pref_map = {
-            "instagram": r"(?:instagram|ig)\s*:\s*([A-Za-z0-9_.@-]+)",
-            "facebook": r"(?:facebook|fb)\s*:\s*([A-Za-z0-9_.@-]+)",
-            "linkedin": r"(?:linkedin|li)\s*:\s*([A-Za-z0-9_.@-]+)",
-            "x": r"(?:x|twitter)\s*:\s*([A-Za-z0-9_.@-]+)",
-        }
-        self._update_ids_from_patterns(ids, text, pref_map)
-        # Fallback: @user + palabras clave
-        at_user = re.search(r"@([A-Za-z0-9_.-]{2,})", text)
-        if at_user:
-            text_lower = text.lower()
-            fallback_keywords = {
-                "instagram": ["instagram", "ig"],
-                "facebook": ["facebook", "fb"],
-                "linkedin": ["linkedin", "li"],
-                "x": ["x", "twitter"],
-            }
-            for platform, keywords in fallback_keywords.items():
-                if platform not in ids and any(k in text_lower for k in keywords):
-                    ids[platform] = at_user.group(1)
-                    break
-        return ids
-
-    async def _maybe_scrape_social_from_text(self, text: str) -> List[str]:
-        """Si el usuario provee handles, ejecuta scraping y devuelve bloques de texto
-        concisos para enriquecer el contexto del LLM.
-        """
-        ids = self._extract_social_identifiers(text or "")
-        if not ids:
-            return []
-        footprints = await self._fetch_footprints(ids)
-        return [self._footprint_to_text(fp) for fp in footprints]
-
-    async def _fetch_footprints(self, ids: Dict[str, str]) -> List[SocialFootprint]:
-        try:
-            if self._scrape_all_uc is not None:
-                return await self._scrape_all_uc.execute(ids)
-            if self._scrape_single_factory is not None:
-                results: List[SocialFootprint] = []
-                for platform, ident in ids.items():
-                    uc = self._scrape_single_factory(platform)
-                    results.append(await uc.execute({"identifier": ident}))
-                return results
-        except Exception:
-            self.logger.exception("[social] scraping failed")
-        return []
-
-    def _footprint_to_text(self, fp: SocialFootprint) -> str:
-        status = "ok" if fp.ok else f"error={fp.error}"
-        data = fp.data or {}
-        keys = [
-            "followers",
-            "following",
-            "posts_per_week",
-            "days_since_last_post",
-            "median_views_per_follower",
-            "company_name",
-            "website_domain",
-        ]
-        summary = " ".join(
-            f"{k}={data.get(k)}" for k in keys if k in data and data.get(k) is not None
-        )
-        return f"[social:{fp.platform}] id={fp.identifier} {status} {summary}".strip()
-
     async def _exec_step_refresh_title(
         self, session: AgentSessionEntity
     ) -> Optional[str]:
@@ -371,22 +297,7 @@ class SendAgentMessageUseCase(
     async def _get_session(
         self, user_id: str, session_id: Optional[str]
     ) -> AgentSessionEntity:
-        if session_id is None:
-            session_id = uuid.uuid4().hex
-        self.logger.debug(
-            "[_get_session] resolving_session user_id=%s session_id=%s",
-            user_id,
-            session_id,
-        )
-        sess = await self.agent_repository.get_or_create_session(
-            user_id=user_id, session_id=session_id
-        )
-        self.logger.debug(
-            "[_get_session] resolved session_id=%s title_len=%s",
-            sess.session_id,
-            len(getattr(sess, "title", "") or ""),
-        )
-        return sess
+        return await self.session_manager.get_or_create_session(user_id, session_id)
 
     def _format_result(
         self,
@@ -415,173 +326,127 @@ class SendAgentMessageUseCase(
         )
 
     # --------------------------- Chart generation helpers --------------------------- #
-    
     async def _maybe_generate_charts(
-        self, user_id: str, session: AgentSessionEntity, history: List[AgentMessageEntity]
+        self,
+        user_id: str,
+        session: AgentSessionEntity,
+        history: List[AgentMessageEntity],
     ) -> List[str]:
-        """
-        Detecta si hay 2+ compañías en la sesión y genera gráficos comparativos.
-        
-        Returns:
-            Lista de URLs de gráficos generados
-        """
         try:
-            # Obtener todas las compañías detectadas en la sesión
-            companies_data = await self._get_session_companies_data(user_id, session.session_id)
-            
+            companies_data = await self._get_session_companies_data(
+                user_id, session.session_id
+            )
+
             if len(companies_data) >= 2:
                 self.logger.info(
-                    f"Detectadas {len(companies_data)} compañías en sesión {session.session_id}. Generando gráficos..."
+                    "Detected %s companies in session %s. Generating charts...",
+                    len(companies_data),
+                    session.session_id,
                 )
-                
-                # Obtener user DTO (necesario para file upload service)
-                from dtos.response.user.user_response import UserBaseResponseDTO
-                
-                # Crear un DTO básico del usuario (en un escenario real, obtendrías esto de la DB)
-                user_dto = UserBaseResponseDTO(
-                    user_id=user_id,
-                    username=f"user_{user_id}",  # Fallback si no tenemos los datos reales
-                    email=f"user_{user_id}@system.local",
-                    is_active=True,
-                    role="user"
+                chart_urls = await self.chart_handler.maybe_generate_charts(
+                    user_id, session, []  # Empty history since we don't have it here
                 )
-                
-                # Generar gráficos
-                chart_urls = await self._chart_service.generate_companies_comparison_charts(
-                    companies_data=companies_data,
-                    session_id=session.session_id,
-                    current_user=user_dto
-                )
-                
                 return chart_urls
-            
+
             return []
-            
         except Exception as e:
-            self.logger.error(f"Error generando gráficos automáticos: {e}")
+            self.logger.error("Error generating automatic charts: %s", e)
             return []
-    
-    async def _get_session_companies_data(self, user_id: str, session_id: str) -> List[Dict[str, Any]]:
-        """
-        Extrae datos de compañías de todos los mensajes de la sesión.
-        
-        Returns:
-            Lista de datos de compañías con sus métricas
-        """
+
+    async def _get_session_companies_data(
+        self, user_id: str, session_id: str
+    ) -> List[Dict[str, Any]]:
         try:
-            # Obtener todos los mensajes de la sesión
             messages = await self.agent_repository.list_messages(
                 user_id=user_id, session_id=session_id, limit=None
             )
-            
-            # Extraer texto de todos los mensajes
             corpus = "\n".join(msg.content or "" for msg in messages)
-            
-            # Encontrar RUCs únicos
             rucs = self._extract_unique_rucs_from_text(corpus)
-            
-            companies_data = []
-            
-            # Para cada RUC, obtener los datos completos de la compañía
-            for ruc in rucs[:10]:  # Límite de 10 compañías para evitar sobrecarga
+
+            companies_data: List[Dict[str, Any]] = []
+            for ruc in rucs[:10]:
                 try:
                     if self._company_profile_uc:
                         company_dto = await self._company_profile_uc.execute(ruc)
                         company_dict = company_dto.model_dump()
-                        
-                        # Agregar datos de scoring si está disponible
+
                         if self._risk_scoring_service:
-                            risk_data = self._risk_scoring_service.compute({"company": {"tax_id": ruc}})
+                            risk_data = self._risk_scoring_service.compute(
+                                {"company": {"tax_id": ruc}}
+                            )
                             company_dict["risk_scoring"] = risk_data
-                        
+
                         companies_data.append(company_dict)
-                    
                 except Exception as e:
-                    self.logger.warning(f"Error obteniendo datos de compañía {ruc}: {e}")
-                    # Agregar datos básicos aunque falle la obtención completa
-                    companies_data.append({
-                        "tax_id": ruc,
-                        "business_name": f"Empresa RUC {ruc}",
-                        "error": str(e)
-                    })
-            
+                    self.logger.warning("Error fetching company data %s: %s", ruc, e)
+                    companies_data.append(
+                        {
+                            "tax_id": ruc,
+                            "business_name": f"Empresa RUC {ruc}",
+                            "error": str(e),
+                        }
+                    )
+
             return companies_data
-            
         except Exception as e:
-            self.logger.error(f"Error obteniendo datos de compañías de sesión: {e}")
+            self.logger.error("Error obtaining session companies data: %s", e)
             return []
-    
+
     def _extract_unique_rucs_from_text(self, text: str) -> List[str]:
-        """Extrae RUCs únicos del texto validando formato básico."""
         found = self._ruc_regex.findall(text or "")
         seen = set()
         ordered: List[str] = []
-        
+
         for ruc in found:
             if ruc not in seen and self._basic_validate_ruc(ruc):
                 seen.add(ruc)
                 ordered.append(ruc)
-                
+
         return ordered
-    
+
     def _basic_validate_ruc(self, ruc: str) -> bool:
-        """Validación básica de formato RUC."""
         return (
             len(ruc) == 13
             and ruc.isdigit()
             and not ruc.startswith("00")
             and not ruc.endswith("000")
         )
-    
+
     def _format_charts_markdown(self, chart_urls: List[str]) -> str:
-        """Formatea las URLs de gráficos como markdown para mostrar en el chat."""
         if not chart_urls:
             return ""
-        
+
         markdown_parts = [
             "\n---\n",
             "## 📊 Análisis Gráfico Comparativo\n",
-            "He generado gráficos comparativos automáticamente al detectar múltiples compañías en la conversación:\n"
+            "He generado gráficos comparativos automáticamente al detectar múltiples compañías en la conversación:\n",
         ]
-        
+
         for i, url in enumerate(chart_urls, 1):
             chart_name = self._get_chart_name(i)
             markdown_parts.append(f"\n### {chart_name}\n")
             markdown_parts.append(f"![{chart_name}]({url})\n")
-        
+
         return "".join(markdown_parts)
-    
+
     def _get_chart_name(self, chart_number: int) -> str:
-        """Obtiene un nombre descriptivo para cada gráfico."""
         names = {
             1: "🎯 Comparación de Riesgo y Experiencia",
-            2: "💼 Métricas Financieras y Sectoriales", 
+            2: "💼 Métricas Financieras y Sectoriales",
             3: "📈 Análisis General de Compañías",
-            4: "🏭 Distribución por Sectores"
+            4: "🏭 Distribución por Sectores",
         }
         return names.get(chart_number, f"📊 Gráfico {chart_number}")
 
     # --------------------------- Company auto-update helpers --------------------------- #
     def _clean_value(self, val: str) -> str:
         val = (val or "").strip()
-        # Remove surrounding quotes and trailing punctuation
         val = val.strip("\"'“”’").strip()
         val = re.sub(r"\s+$", "", val)
         val = re.sub(r"[\s]*[\.;,:)]$", "", val)
         return val.strip()
 
     def _extract_company_updates_from_text(self, text: str) -> Dict[str, Any]:
-        """Extrae de forma heurística campos actualizables de CompanyEntity desde texto natural.
-
-        Ejemplos soportados:
-        - "el tipo de la empresa es X" -> company_type
-        - "estado legal: ACTIVA" -> legal_status
-        - "CIIU: Y" / "sector: Y" -> ciiu
-        - "dirección: ..." -> address
-        - "razón social: ..." / "nombre de la empresa: ..." -> business_name
-        - "representante legal: ..." -> representative
-        - "fecha de constitución: 2020-05-01" -> incorporation_date
-        """
         if not text:
             return {}
         patterns: Dict[str, List[str]] = {
@@ -592,7 +457,6 @@ class SendAgentMessageUseCase(
                 r"(?:estado\s+legal|estado\s+tributario|estado\s+de\s+la?\s+empresa|estado|situaci[óo]n|estatus|status)\s*(?:es|:)?\s*([^\n\r\.;:,]+)",
             ],
             "ciiu": [
-                # CIIU con o sin letra, con separadores
                 r"(?:ciiu|c\.?i\.?i\.?u\.?|sector)\s*(?:es|:)?\s*([A-Za-z]?[\s\.-]*\d{2,4}[A-Za-z]?)",
                 r"(?:c\s*i\s*i\s*u)\s*(?:es|:)?\s*([A-Za-z]?[\s\.-]*\d{2,4}[A-Za-z]?)",
                 r"(?:c\.?i\.?i\.?u\.?:?)\s*([A-Za-z]?[\s\.-]*\d{2,4}[A-Za-z]?)",
@@ -629,7 +493,6 @@ class SendAgentMessageUseCase(
         return self._normalize_company_updates(updates)
 
     def _normalize_company_updates(self, updates: Dict[str, Any]) -> Dict[str, Any]:
-        """Normaliza valores comunes: alias de estado legal y códigos CIIU."""
         norm: Dict[str, Any] = dict(updates)
 
         def strip_accents(s: str) -> str:
@@ -642,7 +505,6 @@ class SendAgentMessageUseCase(
             except Exception:
                 return s
 
-        # legal_status normalization
         if "legal_status" in norm and isinstance(norm["legal_status"], str):
             raw = norm["legal_status"].strip()
             key = strip_accents(raw).lower()
@@ -674,15 +536,11 @@ class SendAgentMessageUseCase(
                 "extinguida": "CANCELADA",
                 "extinguido": "CANCELADA",
             }
-            # try exact map, else default to upper
             norm["legal_status"] = status_map.get(key, raw.upper())
 
-        # ciiu normalization
         if "ciiu" in norm and isinstance(norm["ciiu"], str):
             code = norm["ciiu"].upper().strip()
-            # Remove spaces and dots/hyphens
             code = re.sub(r"[\s\.-]+", "", code)
-            # Sometimes users add words, keep only alphanumerics
             code = re.sub(r"[^A-Z0-9]", "", code)
             norm["ciiu"] = code
 
@@ -722,7 +580,7 @@ class SendAgentMessageUseCase(
                 ruc,
                 list(updates.keys()),
             )
-            await self._update_company_uc.execute(ruc, updates)  # type: ignore[union-attr]
+            await self._update_company_uc.execute(ruc, updates)
         except Exception:
             self.logger.exception(
                 "[auto_update_company] update_failed ruc=%s keys=%s",
@@ -731,11 +589,10 @@ class SendAgentMessageUseCase(
             )
 
     async def _user_owns_file(self, user_id: str, file_id: str) -> bool:
-        """Verifica pertenencia usando solo el repositorio (sin tocar modelos Beanie)."""
         if not self._file_repo:
             return False
         try:
-            entity = await self._file_repo.get_file_by_id(file_id)  # type: ignore[arg-type]
+            entity = await self._file_repo.get_file_by_id(file_id) 
             if not entity:
                 self.logger.warning(
                     "[_user_owns_file] file_not_found file_id=%s user_id=%s",
@@ -755,7 +612,7 @@ class SendAgentMessageUseCase(
 
     async def _maybe_enrich_company(
         self, user_content: str
-    ) -> List[str]:  # Deprecated wrapper
+    ) -> List[str]:  # Deprecated Fwrapper
         return await enrich_company(
             self.logger,
             self._company_profile_uc,

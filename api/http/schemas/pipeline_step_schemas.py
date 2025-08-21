@@ -38,7 +38,6 @@ class IngestFinancialsResponseItem(BaseModel):
 
 class SocialScrapeResponse(BaseModel):
     follower_count: int
-    post_frequency_norm: float
     review_count_norm: float
     review_texts: List[str]
 

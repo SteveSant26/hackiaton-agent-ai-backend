@@ -59,7 +59,6 @@ class ProcessCreditApplicationUseCase(BaseUseCase[str, dict]):
         })
         return {
             "reputation_score": nlp_payload.get("sentiment_norm", 0.0),
-            "post_frequency_norm": snapshot.get("post_frequency_norm", 0.0),
             "review_count_norm": snapshot.get("review_count_norm", 0.0),
         }
 

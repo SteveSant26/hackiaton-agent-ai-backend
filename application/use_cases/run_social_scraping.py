@@ -19,7 +19,6 @@ class RunSocialScrapingUseCase(BaseUseCase[str, SocialSnapshot]):
         # ensure expected keys with defaults
         for k, default in {
             "follower_count": 0,
-            "post_frequency_norm": 0.0,
             "review_count_norm": 0.0,
             "review_texts": [],
         }.items():

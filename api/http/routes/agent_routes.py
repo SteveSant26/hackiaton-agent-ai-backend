@@ -3,7 +3,7 @@ from __future__ import annotations
 import datetime
 from typing import Any, Dict, List, Optional
 
-from fastapi import APIRouter, Depends, Query, Request
+from fastapi import APIRouter, Depends, Query, Request, Response
 from fastapi.responses import StreamingResponse
 
 from api.http.common import (
@@ -90,12 +90,16 @@ async def send_message(
 )
 async def list_sessions(
     request: Request,
+    response: Response,
     pagination: PaginationParams = Depends(get_pagination_params),
     sort_params: SortParams = Depends(get_sort_params),
     search: Optional[str] = Query(None, description="Buscar por título/resumen"),
     current_user: UserBaseResponseDTO = Depends(get_current_user_from_request_use_case),
     use_case: ListAgentSessionsUseCase = Depends(get_list_agent_sessions_use_case),
 ):
+    # Agregar caché HTTP para reducir requests innecesarios
+    response.headers["Cache-Control"] = "private, max-age=30"  # 30 segundos de caché
+    
     user_id = current_user.user_id
     logger.info("[GET /agent/sessions] user_id=%s", user_id)
     sessions = await use_case.execute(user_id=user_id)

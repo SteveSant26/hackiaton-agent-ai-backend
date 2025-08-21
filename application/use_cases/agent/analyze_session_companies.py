@@ -125,7 +125,7 @@ class AnalyzeSessionCompaniesUseCase(BaseUseCase):
             return self._empty_social_data()
         
         platforms_data = {}
-        metrics = {"followers": 0, "following": 0, "verified": 0, "engagement": []}
+        metrics = {"followers": 0, "following": 0, "verified": 0}
         successful_count = 0
         
         for fp in footprints:
@@ -157,7 +157,6 @@ class AnalyzeSessionCompaniesUseCase(BaseUseCase):
                 "total_followers": 0,
                 "total_following": 0,
                 "verified_accounts": 0,
-                "average_engagement": 0.0,
             },
             "last_updated": None,
         }
@@ -198,7 +197,6 @@ class AnalyzeSessionCompaniesUseCase(BaseUseCase):
         followers = fp.data.get("followers", 0) or fp.data.get("follower_count", 0)
         following = fp.data.get("following", 0) or fp.data.get("following_count", 0)
         verified = fp.data.get("verified", False) or fp.data.get("is_verified", False)
-        engagement = fp.data.get("engagement_rate", 0) or fp.data.get("avg_engagement", 0)
         
         if isinstance(followers, (int, float)) and followers > 0:
             metrics["followers"] += int(followers)
@@ -206,19 +204,13 @@ class AnalyzeSessionCompaniesUseCase(BaseUseCase):
             metrics["following"] += int(following)
         if verified:
             metrics["verified"] += 1
-        if isinstance(engagement, (int, float)) and engagement > 0:
-            metrics["engagement"].append(float(engagement))
     
     def _calculate_summary(self, metrics: Dict[str, Any]) -> Dict[str, Any]:
-        """Calcula el resumen de métricas."""
-        engagement_scores = metrics["engagement"]
-        avg_engagement = sum(engagement_scores) / len(engagement_scores) if engagement_scores else 0.0
-        
+        """Calcula el resumen de métricas."""        
         return {
             "total_followers": metrics["followers"],
             "total_following": metrics["following"],
             "verified_accounts": metrics["verified"],
-            "average_engagement": round(avg_engagement, 4),
         }
     
     def _get_last_updated(self, footprints) -> Optional[str]:

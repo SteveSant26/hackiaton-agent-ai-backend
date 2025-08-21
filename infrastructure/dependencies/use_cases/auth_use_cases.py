@@ -3,14 +3,15 @@ from fastapi.security import HTTPAuthorizationCredentials
 
 from application.mixins.dto_mapper_mixin import BidirectionalMapper
 from application.use_cases.auth import (
-    GetCurrentUserUseCase,
     LoginUserUseCase,
     RegisterUserUseCase,
 )
+from application.use_cases.auth.cached_get_current_user import CachedGetCurrentUserUseCase
 from domain.interfaces import BaseAssembler, IPasswordHasher, ITokenProvider
 from domain.repositories import IUserRepository
 from dtos.response.auth.auth_response_dto import LoginResponseDTO
 from dtos.response.user.user_response import UserBaseResponseDTO
+from infrastructure.cache import get_cache_service
 from infrastructure.dependencies.mappers.auth_mappers import get_login_assembler
 
 from ..mappers import get_user_bidireccional_mapper
@@ -75,24 +76,31 @@ def get_current_user_use_case(
     user_repo: IUserRepository = Depends(get_user_repository),
     token_provider: ITokenProvider = Depends(get_token_provider),
     user_mapper: BidirectionalMapper = Depends(get_user_bidireccional_mapper),
-) -> GetCurrentUserUseCase:
+) -> CachedGetCurrentUserUseCase:
     """
-    Proveedor para el caso de uso de obtener usuario actual.
+    Proveedor para el caso de uso de obtener usuario actual con caché optimizado.
 
     Args:
         user_repo: Repositorio de usuarios inyectado
         token_provider: Proveedor de tokens inyectado
-    user_mapper: Mapper de usuario inyectado
+        user_mapper: Mapper de usuario inyectado
 
     Returns:
-        GetCurrentUserUseCase: Caso de uso configurado
+        CachedGetCurrentUserUseCase: Caso de uso configurado con caché
     """
-    return GetCurrentUserUseCase(user_repo, token_provider, user_mapper)
+    cache_service = get_cache_service()
+    return CachedGetCurrentUserUseCase(
+        user_repo=user_repo,
+        token_provider=token_provider,
+        user_mapper=user_mapper,
+        cache_service=cache_service,
+        cache_ttl=300,  # 5 minutos de caché
+    )
 
 
 async def get_current_user_from_request_use_case(
     token: HTTPAuthorizationCredentials = Depends(security),
-    use_case: GetCurrentUserUseCase = Depends(get_current_user_use_case),
+    use_case: CachedGetCurrentUserUseCase = Depends(get_current_user_use_case),
 ) -> UserBaseResponseDTO:
     """
     Dependency function para obtener usuario actual desde token.
