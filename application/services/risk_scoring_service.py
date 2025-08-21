@@ -112,9 +112,17 @@ class RiskScoringService(IRiskScoringService):
                     "error": "Faltan variables requeridas",
                     "missing": missing,
                 }
-            # Impute
+            # Try to extract company tax_id to allow deterministic, per-company imputation
+            tax_id = None
+            comp = payload.get("company") if isinstance(payload.get("company"), dict) else None
+            if comp:
+                tax_id = comp.get("tax_id") or comp.get("taxId")
+            if not tax_id:
+                tax_id = data.get("tax_id") or data.get("taxId")
+
+            # Impute with slight deterministic variation per company to avoid identical defaults
             for m in missing:
-                data[m] = self.imputation_values.get(m, 0.0)
+                data[m] = self._impute_value(m, tax_id)
                 imputed_vars.append(m)
 
         normalized = self._normalize_all(data)
@@ -180,6 +188,32 @@ class RiskScoringService(IRiskScoringService):
         # Update checksum if weights change (manual override scenario)
         self._weights_checksum = self._compute_weights_checksum()
 
+    def _impute_value(self, key: str, tax_id: Optional[str]) -> float:
+        """Return imputed value for a missing key.
+
+        If tax_id is provided, produce a deterministic small variation around the
+        default imputation value based on a hash of tax_id+key. This ensures two
+        different companies with identical missing inputs do not end up with
+        identical imputed vectors.
+        """
+        base = float(self.imputation_values.get(key, 0.0))
+        if not tax_id:
+            return base
+        # Create a deterministic pseudo-random offset in range [-0.08, +0.08]
+        h = hashlib.sha256(f"{tax_id}:{key}".encode()).hexdigest()
+        # take first 8 hex digits -> 32-bit integer
+        num = int(h[:8], 16)
+        # normalize to [0,1)
+        frac = num / 0xFFFFFFFF
+        offset = (frac - 0.5) * 0.16
+        val = base + offset
+        # clamp to [0,1]
+        if val < 0.0:
+            val = 0.0
+        if val > 1.0:
+            val = 1.0
+        return round(val, 4)
+
     # ---------------- Cache helpers ----------------
     def _compute_weights_checksum(self) -> str:
         blob = json.dumps(self.weights, sort_keys=True)
@@ -189,9 +223,18 @@ class RiskScoringService(IRiskScoringService):
         # Extract only relevant scalar inputs (EXPECTED_KEYS) ignoring enrichment metadata
         flat, _ = self._extract_and_flatten(payload)
         subset = {k: flat.get(k) for k in EXPECTED_KEYS}
-        blob = json.dumps(subset, sort_keys=True, ensure_ascii=False)
+        # Try to include company tax_id when available so cache is scoped per-company.
+        tax_id = None
+        comp = payload.get("company") if isinstance(payload.get("company"), dict) else None
+        if comp:
+            tax_id = comp.get("tax_id") or comp.get("taxId")
+        # Fallback: maybe tax_id was flattened into top-level keys
+        if not tax_id:
+            tax_id = flat.get("tax_id") or flat.get("taxId")
+
+        blob = json.dumps({"tax_id": tax_id, **subset}, sort_keys=True, ensure_ascii=False)
         h = hashlib.sha256(blob.encode()).hexdigest()[:20]
-        return f"w:{self._weights_checksum}:p:{h}"
+        return f"w:{self._weights_checksum}:t:{tax_id}:p:{h}"
 
     def _cache_get(self, key: str) -> Optional[Dict[str, Any]]:
         entry = self._cache.get(key)
