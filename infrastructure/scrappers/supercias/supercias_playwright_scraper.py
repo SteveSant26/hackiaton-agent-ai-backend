@@ -1,11 +1,3 @@
-"""Playwright-based Supercias company scraper (canonical filename).
-
-Implementación unificada (antes vivía en ``supercias_scrapper.py`` con un typo
-en el nombre). Si necesitas scraping robusto (captcha + JSF + interacción
-dinámica) utiliza esta clase. Para intentos HTTP ligeros existe
-``supercias_scraper.py``.
-"""
-
 from __future__ import annotations
 
 import re
