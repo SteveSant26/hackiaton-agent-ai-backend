@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from typing import Any, Dict, Tuple
+import logging
 
 from application.agent.tools.company_tools import (
     build_company_profile_tool,
@@ -28,102 +29,65 @@ def prepare_tools(
     Nota: llm.bind_tools devuelve un Runnable, no necesariamente ChatOpenAI; se
     tipa como Any para evitar conflictos de análisis estático (Pylance).
     """
-    if logger:
-        logger.debug("[prepare_tools] Starting tool preparation")
-    else:
-        print("[prepare_tools] === INICIANDO PREPARACIÓN DE HERRAMIENTAS ===")
-    
+    log = logger or logging.getLogger("agent.prepare_tools")
+
+    log.debug("[prepare_tools] Starting tool preparation")
+
     tools = []
-    
+
     # Company profile tools
     if company_profile_uc is not None:
         try:
             tools.append(build_company_profile_tool(company_profile_uc))
-        except Exception:  # pragma: no cover
-            error_msg = "[prepare_tools] build_company_profile_tool failed"
-            if logger:
-                logger.exception(error_msg, exc_info=True)
-            else:
-                print(error_msg)
-                
+        except Exception:
+            log.error(
+                "[prepare_tools] build_company_profile_tool failed", exc_info=True
+            )
+
     if update_company_uc is not None:
         try:
             tools.append(build_update_company_tool(update_company_uc))
-        except Exception:  # pragma: no cover
-            error_msg = "[prepare_tools] build_update_company_tool failed"
-            if logger:
-                logger.exception(error_msg, exc_info=True)
-            else:
-                print(error_msg)
-    
-    # Social scraping tool        
+        except Exception:
+            log.error("[prepare_tools] build_update_company_tool failed", exc_info=True)
+
+    # Social scraping tool
     if scrape_all_uc is not None:
         try:
-            if logger:
-                logger.debug("[prepare_tools] Building scrape_social_tool")
-            else:
-                print("[prepare_tools] Building scrape_social_tool...")
-                
-            scrape_tool = build_scrape_social_tool(scrape_all_uc, logger)
+            log.debug("[prepare_tools] Building scrape_social_tool")
+            scrape_tool = build_scrape_social_tool(scrape_all_uc, log)
             tools.append(scrape_tool)
-            
-            if logger:
-                logger.debug("[prepare_tools] scrape_social_tool added successfully")
-            else:
-                print("[prepare_tools] scrape_social_tool added successfully")
-                
+            log.debug("[prepare_tools] scrape_social_tool added successfully")
         except Exception as e:  # pragma: no cover
-            error_msg = f"[prepare_tools] build_scrape_social_tool failed: {e}"
-            if logger:
-                logger.exception(error_msg, exc_info=True)
-            else:
-                print(error_msg)
+            log.error(
+                "[prepare_tools] build_scrape_social_tool failed: %s", e, exc_info=True
+            )
     else:
-        warning_msg = "[prepare_tools] scrape_all_uc is None, scrape_social tool not registered"
-        if logger:
-            logger.warning(warning_msg)
-        else:
-            print(warning_msg)
-    
+        log.warning(
+            "[prepare_tools] scrape_all_uc is None, scrape_social tool not registered"
+        )
+
     # Credit/risk tools are agent-only; register if service provided
     if risk_scoring_service is not None:
         try:
             tools.append(build_credit_analysis_tool(risk_scoring_service))
             tools.append(build_credit_scenario_tool())
-            if logger:
-                logger.debug("[prepare_tools] credit tools registered successfully")
-            else:
-                print("[prepare_tools] credit tools registered successfully")
+            log.debug("[prepare_tools] credit tools registered successfully")
         except Exception as e:  # pragma: no cover
-            error_msg = f"[prepare_tools] credit tools registration failed: {e}"
-            if logger:
-                logger.exception(error_msg, exc_info=True)
-            else:
-                print(error_msg)
-                import traceback
-                print(traceback.format_exc())
-    
+            log.error(
+                "[prepare_tools] credit tools registration failed: %s", e, exc_info=True
+            )
+
     tool_map = {t.name: t for t in tools}
-    
+
     tools_list = list(tool_map.keys())
-    if logger:
-        logger.debug(f"[prepare_tools] Registered tools: {tools_list}")
-    else:
-        print(f"[prepare_tools] Registered tools: {tools_list}")
-    
+    log.debug("[prepare_tools] Registered tools: %s", tools_list)
+
     if tools:
-        if logger:
-            logger.debug("[prepare_tools] binding_tools count=%s", len(tools))
-        else:
-            print(f"[prepare_tools] binding_tools count={len(tools)}")
+        log.debug("[prepare_tools] binding_tools count=%s", len(tools))
         llm = llm.bind_tools(tools, tool_choice="auto")
     else:
-        warning_msg = "[prepare_tools] No tools to bind!"
-        if logger:
-            logger.warning(warning_msg)
-        else:
-            print(warning_msg)
-            
+        log.warning("[prepare_tools] No tools to bind!")
+
     return llm, tool_map
 
 

@@ -25,6 +25,8 @@ from .agent_reflection import (
 from .markdown_postprocessor import prettify_markdown
 
 
+
+
 @dataclass
 class ResponseGenContext:
     llm_factory: IChatLLMFactory
@@ -50,8 +52,8 @@ class ResponseGenContext:
 
 async def generate_agent_response(*, logger, ctx: ResponseGenContext) -> Tuple[str, bool]:
     """Genera la respuesta del agente y retorna (texto, summary_was_updated?)."""
-    print("[generate_agent_response] INICIANDO generación de respuesta")
-    
+    logger.info("[generate_agent_response] INICIANDO generación de respuesta")
+
     total_msgs = len(ctx.history)
     need_summary_update = (
         total_msgs >= ctx.agent_cfg.summary_every

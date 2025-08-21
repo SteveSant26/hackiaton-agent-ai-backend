@@ -14,11 +14,8 @@ class FacebookClient(ScrapingDogHTTPClient):
     def _map_to_footprint(
         self, identifier: str, payload: Dict[str, Any]
     ) -> SocialFootprint:
-        print(payload)
-        print()
-        print()
+        self.logger.debug(f"Mapping Facebook page data for identifier: {identifier}")
 
-        self.logger.info(f"Mapping Facebook page data for identifier: {identifier}")
         info = payload.get("info", []) or []
         talking_about, were_here, slogan = self._extract_info_metrics(info)
 

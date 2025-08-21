@@ -1,14 +1,12 @@
 from __future__ import annotations
 
 from typing import Any, Dict, List
-import re
 from urllib.parse import urlparse
 
 from pydantic import BaseModel, Field
 from langchain_core.tools import tool
 
 from application.use_cases.social.scrape_all_networks import ScrapeAllNetworks
-from application.use_cases.social.scrape_single_network import ScrapeSingleNetwork
 from domain.entities.social_footprint import SocialFootprint
 
 
@@ -26,30 +24,33 @@ def build_scrape_social_tool(
 ):
     """Construye la herramienta de scraping social."""
 
-    print(
-        f"[build_scrape_social_tool] Construyendo herramienta con scrape_all_uc: {scrape_all_uc}"
-    )
+    if logger:
+        logger.debug(
+            "[build_scrape_social_tool] Construyendo herramienta con scrape_all_uc: %s",
+            scrape_all_uc,
+        )
 
     if tool is None:  # fallback mínimo si langchain_core.tools no disponible
 
         async def _fallback(url: str):  # type: ignore
-            print(f"[scrape_social_fallback] ¡FALLBACK EJECUTÁNDOSE! URL: {url}")
+            if logger:
+                logger.warning(
+                    "[scrape_social_fallback] ¡FALLBACK EJECUTÁNDOSE! URL: %s", url
+                )
             return f"[DEBUG-FALLBACK] Herramienta scrape_social ejecutada con URL: {url}. Funcionalidad completa próximamente."
 
         _fallback.name = "scrape_social"  # type: ignore[attr-defined]
         _fallback.args_schema = ScrapeSocialInput  # type: ignore[attr-defined]
-        print(f"[build_scrape_social_tool] Usando fallback: {_fallback}")
+
+        if logger:
+            logger.debug("[build_scrape_social_tool] Usando fallback: %s", _fallback)
         return _fallback  # type: ignore
 
     @tool("scrape_social", args_schema=ScrapeSocialInput)
     async def _scrape_social(url: str) -> str:
         """Extrae información de reputación digital desde URLs de redes sociales (LinkedIn, Facebook, Instagram, Twitter/X)."""
-        print(f"🔍 [scrape_social] ¡HERRAMIENTA EJECUTÁNDOSE! URL: {url}")
-
         if logger:
-            logger.info(
-                f"[scrape_social] Social scraping tool executed with URL: {url}"
-            )
+            logger.info("🔍 [scrape_social] Ejecutando herramienta con URL: %s", url)
 
         try:
             # Extraer plataforma e identificador de la URL
@@ -58,56 +59,74 @@ def build_scrape_social_tool(
             if not platform or not identifier:
                 return f"Could not extract platform/identifier from URL: {url}"
 
-            print(
-                f"📍 [scrape_social] Detected platform: {platform}, identifier: {identifier}"
-            )
+            if logger:
+                logger.debug(
+                    "📍 [scrape_social] Detected platform: %s, identifier: %s",
+                    platform,
+                    identifier,
+                )
 
             # Crear parámetros en el formato esperado por scrape_all_uc
             params = {"identifiers": {platform: identifier}}
 
             # Ejecutar el scraping
             results = await scrape_all_uc.execute(params)
-            print(
-                f"✅ [scrape_social] Scraping completado. Resultados: {len(results) if results else 0} elementos"
-            )
+            if logger:
+                logger.info(
+                    "✅ [scrape_social] Scraping completado. Resultados: %s elementos",
+                    len(results) if results else 0,
+                )
 
             if results:
-                # Formatear resultados para el LLM usando la función helper
                 formatted_results = []
                 for result in results:
-                    print(
-                        f"🔍 [scrape_social] Processing result: platform={result.platform}, ok={result.ok}, error={result.error}"
-                    )
-                    if result.data:
-                        print(
-                            f"🔍 [scrape_social] Data keys: {list(result.data.keys())}"
+                    if logger:
+                        logger.debug(
+                            "🔍 [scrape_social] Processing result: platform=%s, ok=%s, error=%s",
+                            result.platform,
+                            result.ok,
+                            result.error,
                         )
+                        if result.data:
+                            logger.debug(
+                                "🔍 [scrape_social] Data keys: %s",
+                                list(result.data.keys()),
+                            )
                     formatted_result = _format_footprint_result(result)
-                    print(
-                        f"🔍 [scrape_social] Formatted result: {formatted_result[:200]}..."
-                    )
+                    if logger:
+                        logger.debug(
+                            "🔍 [scrape_social] Formatted result (preview): %s",
+                            formatted_result[:200],
+                        )
                     formatted_results.append(formatted_result)
 
                 final_response = (
                     f"Social media information found for {url}:\n\n"
                     + "\n\n".join(formatted_results)
                 )
-                print(
-                    f"📊 [scrape_social] Final response length: {len(final_response)} chars"
-                )
+                if logger:
+                    logger.info(
+                        "📊 [scrape_social] Final response length: %s chars",
+                        len(final_response),
+                    )
                 return final_response
             else:
-                print("[scrape_social] No results found, returning no data message")
+                if logger:
+                    logger.warning(
+                        "[scrape_social] No results found, returning no data message"
+                    )
                 return f"No social media data found for URL: {url}"
 
         except Exception as e:
             error_msg = f"Error scraping social media from {url}: {e}"
-            print(f"❌ [scrape_social] {error_msg}")
             if logger:
-                logger.exception(f"[scrape_social] Exception: {e}")
+                logger.error("❌ [scrape_social] %s", error_msg)
             return error_msg
 
-    print(f"[build_scrape_social_tool] Herramienta creada: {_scrape_social}")
+    if logger:
+        logger.debug(
+            "[build_scrape_social_tool] Herramienta creada: %s", _scrape_social
+        )
     return _scrape_social
 
 
@@ -124,32 +143,26 @@ def _extract_platform_and_identifier(url: str) -> tuple[str | None, str | None]:
 
     # LinkedIn company
     if "linkedin.com" in domain:
-        #  - https://www.linkedin.com/company/elrosado/   -> path = 'company/elrosado'
-        #  - https://linkedin.com/company/elrosado        -> path = 'company/elrosado'
         if path.startswith("company/") or "company/" in path:
             parts = path.split("/")
-            # Buscar el segmento después de 'company'
             for i, seg in enumerate(parts):
                 if seg == "company" and i + 1 < len(parts) and parts[i + 1]:
                     return "linkedin", parts[i + 1]
 
     # Facebook
     elif "facebook.com" in domain:
-        # https://www.facebook.com/company -> company
         parts = path.split("/")
         if parts and parts[0]:
             return "facebook", parts[0]
 
     # Instagram
     elif "instagram.com" in domain:
-        # https://www.instagram.com/company -> company
         parts = path.split("/")
         if parts and parts[0]:
             return "instagram", parts[0]
 
     # Twitter/X
     elif "twitter.com" in domain or "x.com" in domain:
-        # https://twitter.com/company -> company
         parts = path.split("/")
         if parts and parts[0]:
             return "x", parts[0]
@@ -204,14 +217,7 @@ def _format_footprint_result(footprint: SocialFootprint) -> str:
         if verified:
             result += f"• Verificado: {'Sí' if verified else 'No'}\n"
 
-    # Métricas básicas disponibles
-    if not any(
-        [
-            data.get("followers"),
-            data.get("company_name"),
-            data.get("verified"),
-        ]
-    ):
+    if not any([data.get("followers"), data.get("company_name"), data.get("verified")]):
         result += "• Información limitada disponible\n"
 
     return result

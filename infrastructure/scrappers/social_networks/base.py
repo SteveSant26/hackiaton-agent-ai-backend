@@ -20,6 +20,91 @@ from .config import SocialScraperConfig
 
 
 class _CacheMixin(LoggingMixin):
+    """Mixin de caché para scrapers sociales.
+
+    Mejoras:
+      - TTL configurable (usa config.cache_ttl_seconds si existe)
+      - Capa de caché en memoria (evita I/O repetido en la misma sesión)
+      - Logs más claros: evita confundir "Iniciando fetch" cuando realmente se devuelve caché
+    """
+
+    # Caché en memoria: { platform: { key: (timestamp_epoch, data_dict) } }
+    _memory_cache: Dict[str, Dict[str, tuple[float, Dict[str, Any]]]] = {}
+
+    def _ttl_seconds(self) -> int:
+        cfg = getattr(self, "config", None)
+        if cfg and getattr(cfg, "cache_ttl_seconds", None):  # type: ignore[attr-defined]
+            return int(getattr(cfg, "cache_ttl_seconds"))  # type: ignore[attr-defined]
+        # Fallback previo (24h)
+        return 24 * 60 * 60
+
+    # --------- In-memory layer ---------
+    def _load_memory_if_fresh(self, key: str) -> Optional[Dict[str, Any]]:
+        import time
+        plat_cache = self._memory_cache.setdefault(self.platform, {})
+        item = plat_cache.get(key)
+        if not item:
+            return None
+        ts, data = item
+        if (time.time() - ts) <= self._ttl_seconds():
+            return data
+        # expirado en memoria -> eliminar
+        plat_cache.pop(key, None)
+        return None
+
+    def _save_memory(self, key: str, data: Dict[str, Any]) -> None:
+        import time
+        plat_cache = self._memory_cache.setdefault(self.platform, {})
+        plat_cache[key] = (time.time(), data)
+
+    # --------- File layer (persistente) ---------
+    def _load_cached_if_fresh(self, key: str) -> Optional[Dict[str, Any]]:
+        import datetime
+        # 1) Memoria
+        mem = self._load_memory_if_fresh(key)
+        if mem is not None:
+            self.logger.debug(f"[{self.platform}] Memory cache HIT para {key}")
+            return mem
+        # 2) Disco
+        path = self._cache_path(key)
+        if not path or not path.exists():
+            return None
+        try:
+            data = json.loads(path.read_text(encoding="utf-8"))
+        except Exception as e:
+            self.logger.warning(f"[{self.platform}] Error cargando cache {path}: {e}")
+            return None
+        if data.get("error"):
+            self.logger.debug(f"[{self.platform}] Cache MISS (tiene error) para {key}")
+            return None
+        ttl = self._ttl_seconds()
+        fetched_at = data.get("fetched_at") or data.get("_fetched_at")
+        if fetched_at:
+            try:
+                fetched_dt = datetime.datetime.fromisoformat(fetched_at.replace("Z", "+00:00"))
+                now = datetime.datetime.now(datetime.timezone.utc)
+                age = (now - fetched_dt).total_seconds()
+                if age <= ttl:
+                    self._save_memory(key, data)  # warm memory
+                    return data
+                self.logger.info(f"[{self.platform}] Cache expirado para {key} (age={age:.1f}s ttl={ttl}s)")
+                return None
+            except Exception as e:
+                self.logger.warning(f"[{self.platform}] Error parseando fetched_at en cache {path}: {e}")
+                return None
+        # Fallback a mtime
+        try:
+            mtime = path.stat().st_mtime
+            now_ts = datetime.datetime.now().timestamp()
+            age = now_ts - mtime
+            if age <= ttl:
+                self._save_memory(key, data)
+                return data
+            self.logger.info(f"[{self.platform}] Cache expirado por mtime para {key} (age={age:.1f}s ttl={ttl}s)")
+            return None
+        except Exception as e:
+            self.logger.warning(f"[{self.platform}] Error obteniendo mtime de cache {path}: {e}")
+            return None
     def __init__(self):
         super().__init__()
         self.platform = getattr(self, "platform", "social")
@@ -87,13 +172,14 @@ class ScrapingDogHTTPClient(SocialScraperPort, _CacheMixin):
             self.logger.error(f"[{self.platform}] Identificador requerido vacío")
             raise ValueError("identifier requerido")
 
-        self.logger.info(f"[{self.platform}] Iniciando fetch para {ident}")
-
-        cached = self._load_cached(ident)
+        # Primero: intentar caché (memoria / disco)
+        cached = self._load_cached_if_fresh(ident)
         if cached:
             cached["_cache_hit"] = True
-            self.logger.info(f"[{self.platform}] Cache HIT para {ident}")
+            self.logger.info(f"[{self.platform}] Cache HIT (no se hace request) para {ident}")
             return SocialFootprint(**cached)
+
+        self.logger.info(f"[{self.platform}] Cache MISS para {ident}, iniciando request upstream")
 
         api_key = self._require_api_key()
 
@@ -118,13 +204,7 @@ class ScrapingDogHTTPClient(SocialScraperPort, _CacheMixin):
         try:
             async with httpx.AsyncClient(timeout=self.timeout) as client:
                 resp = await client.get(url, params=params)
-                print()
-                print()
-                print(resp)
-                print()
-                print()
-                print()
-                print()
+                self.logger.debug(f"[{self.platform}] Response headers: {resp.headers}")
         except httpx.ReadTimeout:
             self.logger.error(
                 f"[{self.platform}] Timeout en request {url} para {ident}"
@@ -147,19 +227,7 @@ class ScrapingDogHTTPClient(SocialScraperPort, _CacheMixin):
 
         try:
             data = resp.json()
-            print()
-            print()
-            print()
-            print()
-            print()
-            print()
-            print(f"[{self.platform}] JSON recibido: {data}")
-            print()
-            print()
-            print()
-            print()
-            print()
-            print()
+            self.logger.debug(f"[{self.platform}] JSON recibido: {data}")
         except Exception as e:
             self.logger.error(
                 f"[{self.platform}] JSON inválido en respuesta de {ident}: {e}"
@@ -171,6 +239,11 @@ class ScrapingDogHTTPClient(SocialScraperPort, _CacheMixin):
             f"[{self.platform}] Footprint mapeado para {ident}, ok={footprint.ok}"
         )
         self._save_cache(ident, footprint.model_dump())
+        # También almacenar en memoria inmediatamente
+        try:
+            self._save_memory(ident, footprint.model_dump())
+        except Exception:
+            pass
         self.logger.info(f"[{self.platform}] Fetch terminado para {ident}")
         return footprint
 

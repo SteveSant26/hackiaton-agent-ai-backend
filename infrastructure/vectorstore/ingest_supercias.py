@@ -4,9 +4,13 @@ import json
 from pathlib import Path
 from typing import Iterable
 
+from infrastructure.logging import get_logger
+
 from langchain.schema import Document
 
 from infrastructure.vectorstore.vector_store_service import VectorStoreService
+
+logger = get_logger(__name__)
 
 
 def _iter_company_docs(path: Path) -> Iterable[Document]:
@@ -34,17 +38,17 @@ def _iter_company_docs(path: Path) -> Iterable[Document]:
                     page_content=content, metadata={"ruc": ruc, "name": name}
                 )
         except Exception as e:
-            print(f"Error leyendo {f}: {e}")
+            logger.error(f"Error leyendo {f}: {e}")
 
 
 def ingest(path: str):
     svc = VectorStoreService()
     docs = list(_iter_company_docs(Path(path)))
     if not docs:
-        print("No se encontraron documentos para ingestar.")
+        logger.warning("No se encontraron documentos para ingestión.")
         return
     svc.add_documents(docs)
-    print(f"Ingestados {len(docs)} documentos en el vector store.")
+    logger.info(f"Ingestados {len(docs)} documentos en el vector store.")
 
 
 if __name__ == "__main__":
