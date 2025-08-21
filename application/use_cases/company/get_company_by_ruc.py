@@ -29,11 +29,13 @@ class GetCompanyByRucUseCase(BaseUseCase[str, CompanyResponseDTO]):
     # --- helpers ---------------------------------------------------------
     @staticmethod
     def _parse_additional(additional_raw: Any) -> Optional[CompanyAdditionalInfo]:
+        # Prefer typed CompanyAdditionalInfo, but if parsing fails return the
+        # raw dict so we don't lose scraped details.
         if isinstance(additional_raw, dict):
             try:
                 return CompanyAdditionalInfo(**additional_raw)
             except Exception:
-                return None
+                return additional_raw  # preserve raw for traceability
         return None
 
     @staticmethod

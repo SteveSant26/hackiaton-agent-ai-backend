@@ -127,11 +127,12 @@ class BeanieCompanyRepository(ICompanyRepository):
             existing.representatives = entity.representatives or []
             existing.representative = entity.representative
             existing.source_url = entity.source_url
-            existing.additional = (
-                entity.additional.model_dump(exclude_none=True)
-                if entity.additional
-                else None
-            )
+            if isinstance(entity.additional, dict):
+                existing.additional = entity.additional
+            elif entity.additional:
+                existing.additional = entity.additional.model_dump(exclude_none=True)
+            else:
+                existing.additional = None
             existing.fetched_at = entity.fetched_at
             existing.risk_score = entity.risk_score
             existing.risk_level = entity.risk_level
@@ -167,11 +168,12 @@ class BeanieCompanyRepository(ICompanyRepository):
         doc.representatives = entity.representatives or []
         doc.representative = entity.representative
         doc.source_url = entity.source_url
-        doc.additional = (
-            entity.additional.model_dump(exclude_none=True)
-            if entity.additional
-            else None
-        )
+        if isinstance(entity.additional, dict):
+            doc.additional = entity.additional
+        elif entity.additional:
+            doc.additional = entity.additional.model_dump(exclude_none=True)
+        else:
+            doc.additional = None
         doc.fetched_at = entity.fetched_at
         doc.risk_score = entity.risk_score
         doc.risk_level = entity.risk_level

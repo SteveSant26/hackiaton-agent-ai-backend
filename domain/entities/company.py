@@ -1,4 +1,4 @@
-from typing import Dict, List, Optional
+from typing import Any, Dict, List, Optional, Union
 
 from pydantic import BaseModel, Field
 
@@ -33,7 +33,10 @@ class CompanyEntity(BaseModel):
     representative: Optional[str] = None
     source_url: Optional[str]
     # Información adicional estructurada
-    additional: Optional[CompanyAdditionalInfo] = None
+    # `additional` may be a typed CompanyAdditionalInfo or a raw dict produced
+    # by scrapers. Allow both to preserve raw scraped payloads when they don't
+    # fit the strict schema.
+    additional: Optional[Union[CompanyAdditionalInfo, Dict[str, Any]]] = None
     # Momento en que se obtuvieron los datos (ISO8601) - viene como _fetched_at en el JSON cache.
     fetched_at: Optional[str] = None
     # Scores calculados o informados
