@@ -11,6 +11,7 @@ from domain.interfaces.file_handler import IFileHandler
 import fitz
 
 from pypdf import PdfReader
+import logging
 
 
 class PDFHandler(IFileHandler):
@@ -32,14 +33,7 @@ class PDFHandler(IFileHandler):
         if text:
             snippet = truncate_snippet(text, 5000)
             raw_cache = text[:20000]
-            if file_doc:
-                try:
-                    file_doc.extracted_text = raw_cache
-                    file_doc.extracted_at = datetime.datetime.now(datetime.timezone.utc)
-                    await file_doc.save()
-                except Exception:  # pragma: no cover
-                    pass
-            return f"PDF {filename} texto extraído:\n{snippet}", [], None
+            return f"PDF {filename} texto extraído:\n{snippet}", [], raw_cache
         return self._pdf_to_parts(filename, data)
 
     def format_cache(self, filename: str, cached_text: str) -> str:  # override
@@ -76,7 +70,10 @@ class PDFHandler(IFileHandler):
                         None,
                     )
             except Exception:
-                pass
+                logging.getLogger(__name__).exception(
+                    "[pdf] Falló conversión a imágenes (fitz)",
+                    extra={"document_filename": filename},
+                )
         return (f"PDF {filename} sin texto detectable", [], None)
 
     def _extract_pdf_text(self, data: bytes, max_pages: int, max_chars: int) -> str:

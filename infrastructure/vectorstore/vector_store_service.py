@@ -5,6 +5,7 @@ import json
 import os
 from pathlib import Path
 from typing import Dict, Iterable, List, Optional, Tuple
+import logging
 
 # Optional numpy: allow backend to run without heavy deps
 try:  # pragma: no cover - optional dependency
@@ -196,7 +197,10 @@ class VectorStoreService(IVectorStore):
             try:
                 return self._store.similarity_search(query, k=k, filter={"ruc": ruc})  # type: ignore[arg-type]
             except Exception:  # pragma: no cover
-                pass
+                logging.getLogger(__name__).exception(
+                    "[vectorstore] Filtro por RUC falló, usando fallback post-filter",
+                    extra={"ruc": ruc, "k": k},
+                )
             docs = self._store.similarity_search(query, k=20)
             filtered = [
                 d
@@ -272,7 +276,10 @@ class VectorStoreService(IVectorStore):
                 self._session_file(session_id), embeddings=embs, metas=metas_json
             )
         except Exception:  # pragma: no cover
-            pass
+            logging.getLogger(__name__).exception(
+                "[vectorstore] Persistencia de sesión falló",
+                extra={"session_id": session_id, "path": str(self._session_file(session_id))},
+            )
 
     def _load_session(self, session_id: str) -> None:
         if self._mode != "local" or np is None:
@@ -304,7 +311,10 @@ class VectorStoreService(IVectorStore):
                 self._ensure_session_store(sid)
         except Exception:
             # no bloquear si hay problemas de lectura
-            pass
+            logging.getLogger(__name__).exception(
+                "[vectorstore] Autoload de sesiones .npz falló",
+                extra={"path": str(self.path)},
+            )
 
     # Utilidad para tests o diagnósticos
     @property

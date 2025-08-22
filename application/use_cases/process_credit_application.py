@@ -18,6 +18,7 @@ from application.use_cases.run_social_scraping import RunSocialScrapingUseCase
 from application.use_cases.run_nlp_extraction import RunNLPExtractionUseCase
 import uuid
 from domain.exceptions.base import ResourceNotFoundError
+import logging
 
 
 class ProcessCreditApplicationUseCase(BaseUseCase[str, dict]):
@@ -54,17 +55,26 @@ class ProcessCreditApplicationUseCase(BaseUseCase[str, dict]):
         if not handle:
             return None
         snapshot: SocialSnapshot = await self.social_scrape_uc.execute(handle)
-        nlp_payload = await self.nlp_uc.execute({
-            "texts": snapshot.get("review_texts", []),
-        })
+        nlp_payload = await self.nlp_uc.execute(
+            {
+                "texts": snapshot.get("review_texts", []),
+            }
+        )
         return {
             "reputation_score": nlp_payload.get("sentiment_norm", 0.0),
             "review_count_norm": snapshot.get("review_count_norm", 0.0),
         }
 
     @staticmethod
-    def _label_from_score(score: float, *, high: float = 0.80, mid: float = 0.60,
-                          high_label: str = "Alta", mid_label: str = "Moderada", low_label: str = "Baja") -> str:
+    def _label_from_score(
+        score: float,
+        *,
+        high: float = 0.80,
+        mid: float = 0.60,
+        high_label: str = "Alta",
+        mid_label: str = "Moderada",
+        low_label: str = "Baja",
+    ) -> str:
         if score >= high:
             return high_label
         if score >= mid:
@@ -125,16 +135,24 @@ class ProcessCreditApplicationUseCase(BaseUseCase[str, dict]):
                 company.confidence_score = float(score_data["score"])
                 conf_score = float(company.confidence_score or 0.0)
                 company.confidence_level = self._label_from_score(conf_score)
-                if reputation and isinstance(reputation.get("reputation_score"), (int, float)):
+                if reputation and isinstance(
+                    reputation.get("reputation_score"), (int, float)
+                ):
                     rep_score = float(reputation["reputation_score"])  # type: ignore[index]
                     company.social_reputation_score = rep_score
                     company.social_reputation_label = self._label_from_score(
-                        rep_score, high_label="Alta", mid_label="Media", low_label="Baja"
+                        rep_score,
+                        high_label="Alta",
+                        mid_label="Media",
+                        low_label="Baja",
                     )
                 await self.company_repo.update(app.tax_id, company)
         except Exception:
             # No bloquea el flujo si falla actualización de compañía
-            pass
+            logging.getLogger(__name__).exception(
+                "[credit_app] Falló actualización de compañía",
+                extra={"tax_id": app.tax_id},
+            )
         return {
             "application_id": app.id,
             "tax_id": app.tax_id,

@@ -15,6 +15,7 @@ from domain.exceptions.social import (
     SocialUpstreamError,
 )
 from domain.interfaces.social_scraper_port import SocialScraperPort
+from infrastructure.logging.decorators import log_execution, log_performance
 
 from .config import SocialScraperConfig
 
@@ -41,6 +42,7 @@ class _CacheMixin(LoggingMixin):
     # --------- In-memory layer ---------
     def _load_memory_if_fresh(self, key: str) -> Optional[Dict[str, Any]]:
         import time
+
         plat_cache = self._memory_cache.setdefault(self.platform, {})
         item = plat_cache.get(key)
         if not item:
@@ -54,12 +56,14 @@ class _CacheMixin(LoggingMixin):
 
     def _save_memory(self, key: str, data: Dict[str, Any]) -> None:
         import time
+
         plat_cache = self._memory_cache.setdefault(self.platform, {})
         plat_cache[key] = (time.time(), data)
 
     # --------- File layer (persistente) ---------
     def _load_cached_if_fresh(self, key: str) -> Optional[Dict[str, Any]]:
         import datetime
+
         # 1) Memoria
         mem = self._load_memory_if_fresh(key)
         if mem is not None:
@@ -81,16 +85,22 @@ class _CacheMixin(LoggingMixin):
         fetched_at = data.get("fetched_at") or data.get("_fetched_at")
         if fetched_at:
             try:
-                fetched_dt = datetime.datetime.fromisoformat(fetched_at.replace("Z", "+00:00"))
+                fetched_dt = datetime.datetime.fromisoformat(
+                    fetched_at.replace("Z", "+00:00")
+                )
                 now = datetime.datetime.now(datetime.timezone.utc)
                 age = (now - fetched_dt).total_seconds()
                 if age <= ttl:
                     self._save_memory(key, data)  # warm memory
                     return data
-                self.logger.info(f"[{self.platform}] Cache expirado para {key} (age={age:.1f}s ttl={ttl}s)")
+                self.logger.info(
+                    f"[{self.platform}] Cache expirado para {key} (age={age:.1f}s ttl={ttl}s)"
+                )
                 return None
             except Exception as e:
-                self.logger.warning(f"[{self.platform}] Error parseando fetched_at en cache {path}: {e}")
+                self.logger.warning(
+                    f"[{self.platform}] Error parseando fetched_at en cache {path}: {e}"
+                )
                 return None
         # Fallback a mtime
         try:
@@ -100,11 +110,16 @@ class _CacheMixin(LoggingMixin):
             if age <= ttl:
                 self._save_memory(key, data)
                 return data
-            self.logger.info(f"[{self.platform}] Cache expirado por mtime para {key} (age={age:.1f}s ttl={ttl}s)")
+            self.logger.info(
+                f"[{self.platform}] Cache expirado por mtime para {key} (age={age:.1f}s ttl={ttl}s)"
+            )
             return None
         except Exception as e:
-            self.logger.warning(f"[{self.platform}] Error obteniendo mtime de cache {path}: {e}")
+            self.logger.warning(
+                f"[{self.platform}] Error obteniendo mtime de cache {path}: {e}"
+            )
             return None
+
     def __init__(self):
         super().__init__()
         self.platform = getattr(self, "platform", "social")
@@ -166,6 +181,8 @@ class ScrapingDogHTTPClient(SocialScraperPort, _CacheMixin):
             f"[{self.platform}] Inicializado scraper con timeout={self.timeout}s"
         )
 
+    @log_execution(log_level="INFO", include_result=False)
+    @log_performance(threshold_seconds=5.0)
     async def fetch(self, identifier: str) -> SocialFootprint:  # type: ignore[override]
         ident = (identifier or "").strip()
         if not ident:
@@ -176,10 +193,14 @@ class ScrapingDogHTTPClient(SocialScraperPort, _CacheMixin):
         cached = self._load_cached_if_fresh(ident)
         if cached:
             cached["_cache_hit"] = True
-            self.logger.info(f"[{self.platform}] Cache HIT (no se hace request) para {ident}")
+            self.logger.info(
+                f"[{self.platform}] Cache HIT (no se hace request) para {ident}"
+            )
             return SocialFootprint(**cached)
 
-        self.logger.info(f"[{self.platform}] Cache MISS para {ident}, iniciando request upstream")
+        self.logger.info(
+            f"[{self.platform}] Cache MISS para {ident}, iniciando request upstream"
+        )
 
         api_key = self._require_api_key()
 

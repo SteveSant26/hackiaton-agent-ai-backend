@@ -81,12 +81,12 @@ class SendAgentMessageUseCase(BaseUseCase):
 
         # Store social scraping use case for tool preparation
         self._scrape_all_uc = social_scrape_all_uc
+        # Expose the single-network factory as a private attr for tool registration in streaming
+        self._scrape_single_factory = social_scrape_single_factory
 
         # Chart generation setup
-        file_upload_service = file_upload_service or FileUploadService(file_repo)
-        chart_service = chart_generation_service or ChartGenerationService(
-            file_upload_service
-        )
+        fu_service = file_upload_service or FileUploadService(file_repo)
+        chart_service = chart_generation_service or ChartGenerationService(fu_service)
         self.chart_handler = ChartGenerationHandler(
             chart_service, company_profile_uc, risk_scoring_service, agent_repository
         )
@@ -96,7 +96,7 @@ class SendAgentMessageUseCase(BaseUseCase):
         self._update_company_uc = update_company_uc
         self._risk_scoring_service = risk_scoring_service or RiskScoringService()
         self._ruc_regex = re.compile(r"\b(\d{13})\b")
-        self._current_session_id: Optional[str] = None
+        self._current_session_id = None
 
     # --------------------------- Public API --------------------------- #
     async def execute(
@@ -173,6 +173,7 @@ class SendAgentMessageUseCase(BaseUseCase):
             vector_aug_service=self._vector_aug,
             agent_repository=self.agent_repository,
             scrape_all_uc=self._scrape_all_uc,
+            scrape_single_factory=self.social_handler.scrape_single_factory,
         )
         response_text, _ = await generate_agent_response(logger=self.logger, ctx=ctx)
         self.logger.debug(
@@ -270,7 +271,9 @@ class SendAgentMessageUseCase(BaseUseCase):
         self, session: AgentSessionEntity, user_id: str
     ) -> tuple[List[AgentMessageEntity], str, str]:
         history = await self.agent_repository.list_messages(
-            user_id=user_id, session_id=session.session_id, limit=None
+            user_id=user_id,
+            session_id=session.session_id,
+            limit=settings.agent_settings.history_limit,
         )
         persona, summary_text = resolve_persona_and_summary(session)
         self.logger.debug(
@@ -362,7 +365,9 @@ class SendAgentMessageUseCase(BaseUseCase):
     ) -> List[Dict[str, Any]]:
         try:
             messages = await self.agent_repository.list_messages(
-                user_id=user_id, session_id=session_id, limit=None
+                user_id=user_id,
+                session_id=session_id,
+                limit=settings.agent_settings.history_limit,
             )
             corpus = "\n".join(msg.content or "" for msg in messages)
             rucs = self._extract_unique_rucs_from_text(corpus)
@@ -596,7 +601,7 @@ class SendAgentMessageUseCase(BaseUseCase):
         if not self._file_repo:
             return False
         try:
-            entity = await self._file_repo.get_file_by_id(file_id) 
+            entity = await self._file_repo.get_file_by_id(file_id)
             if not entity:
                 self.logger.warning(
                     "[_user_owns_file] file_not_found file_id=%s user_id=%s",

@@ -1,0 +1,28 @@
+{
+  "tax_id": "1890010705001",
+  "legal_name": "AMBACAR CIA. LTDA.",
+  "status": "ACTIVO",
+  "main_activity": "VENTA DE VEHÍCULOS NUEVOS Y USADOS: VEHÍCULOS DE PASAJEROS, INCLUIDOS VEHÍCULOS ESPECIALIZADOS COMO: AMBULANCIAS Y MINIBUSES, CAMIONES, REMOLQUES Y SEMIRREMOLQUES, VEHÍCULOS DE ACAMPADA COMO: CARAVANAS Y AUTOCARAVANAS, VEHÍCULOS PARA TODO TERRENO (JEEPS, ETCÉTERA), INCLUIDO LA VENTA AL POR MAYOR Y AL POR MENOR POR COMISIONISTAS.",
+  "taxpayer_type": "SOCIEDAD",
+  "regime": "GENERAL",
+  "regime_category": null,
+  "must_keep_accounting": "SI",
+  "withholding_agent": "SI",
+  "special_taxpayer": "SI",
+  "ghost_taxpayer": "NO",
+  "non_existent_transactions": "NO",
+  "start_date": "1972-10-16 00:00:00.0",
+  "last_update": "2025-06-18 17:20:06.0",
+  "legal_representatives": [
+    {
+      "identificacion": "1793196927001",
+      "nombre": "VCH-SERVICES S.A.S."
+    }
+  ],
+  "business_name_alias": "AMBACAR CIA. LTDA.",
+  "legal_status_alias": "ACTIVO",
+  "incorporation_date_alias": "1972-10-16 00:00:00.0",
+  "_source": "sri_http",
+  "_fetched_at": "2025-08-21T22:12:12.639084+00:00",
+  "_http_status": 200
+}

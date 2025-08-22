@@ -85,7 +85,10 @@ class XClient(ScrapingDogHTTPClient):
                     "profile_picture": legacy.get("profile_image_url_https"),
                 }
         except Exception:
-            pass
+            self.logger.debug(
+                f"[{self.platform}] Error extrayendo usuario desde GraphQL payload",
+                exc_info=True,
+            )
 
         return {}
 

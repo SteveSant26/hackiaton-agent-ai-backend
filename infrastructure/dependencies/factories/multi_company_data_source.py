@@ -17,31 +17,30 @@ class MultiSourceCompanyDataSource(ICompanyDataSource, LoggingMixin):  # type: i
         self,
         supercias_scraper: Optional[SuperciasPlaywrightScraper] = None,
         sri_scraper: Optional[SRIHTTPClient] = None,
-        *,
-        disable_supercias: bool = False,
     ) -> None:
         super().__init__()
-        # Instanciar Supercias (permitir deshabilitar explícito)
-        if disable_supercias:
-            self.supercias_scraper = None  # type: ignore
-        else:
-            self.supercias_scraper = None  # type: ignore
-            if supercias_scraper is not None:
-                self.supercias_scraper = supercias_scraper
-            elif SuperciasPlaywrightScraper is not None:
-                try:
+        # No instanciar de inmediato: hacerlo bajo demanda para reducir latencia
+        self.supercias_scraper = supercias_scraper  # type: ignore
+        self.sri_scraper = sri_scraper  # type: ignore
+
+    def _ensure_supercias(self) -> Optional[SuperciasPlaywrightScraper]:  # type: ignore[name-defined]
+        if self.supercias_scraper is None:
+            try:
+                if SuperciasPlaywrightScraper is not None:
                     self.supercias_scraper = SuperciasPlaywrightScraper()  # type: ignore[call-arg]
-                except Exception as e:  # pragma: no cover
-                    self.logger.warning("[multi_ds] Supercias deshabilitado: %s", e)
-            else:
-                self.logger.warning(
-                    "[multi_ds] SuperciasPlaywrightScraper no disponible (Playwright no instalado)"
-                )
-        self.sri_scraper = sri_scraper or SRIHTTPClient()
-        if self.supercias_scraper:
-            self.logger.info("[multi_ds] Fuentes activas: supercias + sri")
-        else:
-            self.logger.info("[multi_ds] Fuente activa: sri (supercias no disponible)")
+            except Exception as e:  # pragma: no cover
+                self.logger.warning("[multi_ds] Supercias no disponible: %s", e)
+                self.supercias_scraper = None  # explicit
+        return self.supercias_scraper
+
+    def _ensure_sri(self) -> Optional[SRIHTTPClient]:  # type: ignore[name-defined]
+        if self.sri_scraper is None:
+            try:
+                self.sri_scraper = SRIHTTPClient()
+            except Exception as e:  # pragma: no cover
+                self.logger.warning("[multi_ds] SRI client no disponible: %s", e)
+                self.sri_scraper = None
+        return self.sri_scraper
 
     async def get_company_info_by_ruc(self, ruc: str) -> Dict[str, Any]:  # type: ignore[override]
         ruc = (ruc or "").strip()
@@ -67,12 +66,19 @@ class MultiSourceCompanyDataSource(ICompanyDataSource, LoggingMixin):  # type: i
             except Exception as e:  # pragma: no cover
                 return {"tax_id": ruc, "error": str(e)}
 
+        # Lazy init de clientes
+        sup = self._ensure_supercias()
+        sri = self._ensure_sri()
+
         tasks = []
-        if self.supercias_scraper:
-            tasks.append(safe_call(self.supercias_scraper.get_company_info_by_ruc))
+        if sup:
+            tasks.append(safe_call(sup.get_company_info_by_ruc))
         else:
             tasks.append(asyncio.sleep(0, result={}))
-        tasks.append(safe_call(self.sri_scraper.get_company_info_by_ruc))
+        if sri:
+            tasks.append(safe_call(sri.get_company_info_by_ruc))
+        else:
+            tasks.append(asyncio.sleep(0, result={}))
         res = await asyncio.gather(*tasks)  # type: ignore
         return res[0], res[1]
 
@@ -219,7 +225,12 @@ class MultiSourceCompanyDataSource(ICompanyDataSource, LoggingMixin):  # type: i
 
 
 def build_multi_source_company_data_source() -> MultiSourceCompanyDataSource:
-    return MultiSourceCompanyDataSource(disable_supercias=False)
+    """Factory que siempre intenta habilitar Supercias.
+
+    No usa ninguna variable de entorno para deshabilitarla. Si Playwright o el
+    scraper no están disponibles, cae automáticamente a SRI y registra un aviso.
+    """
+    return MultiSourceCompanyDataSource()
 
 
 __all__ = ["MultiSourceCompanyDataSource", "build_multi_source_company_data_source"]

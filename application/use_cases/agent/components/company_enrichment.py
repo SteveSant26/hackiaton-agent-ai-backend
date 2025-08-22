@@ -26,11 +26,11 @@ def _calculate_company_age(incorporation_date: str | None) -> float:
     """Calculate company age in years from incorporation date."""
     if not incorporation_date:
         return 0.0
-    
+
     try:
         # Parse date in format YYYY-MM-DD
         if isinstance(incorporation_date, str):
-            date_parts = incorporation_date.split('-')
+            date_parts = incorporation_date.split("-")
             if len(date_parts) == 3:
                 year, month, day = map(int, date_parts)
                 inc_date = datetime.date(year, month, day)
@@ -39,23 +39,28 @@ def _calculate_company_age(incorporation_date: str | None) -> float:
                 return max(0.0, age_years)
     except (ValueError, TypeError):
         pass
-    
+
     return 0.0
 
 
 def _assess_profile_completeness(comp_data: Dict[str, Any]) -> float:
     """Assess how complete the company profile is (0.0 to 1.0)."""
     required_fields = [
-        'business_name', 'legal_status', 'company_type', 'ciiu', 
-        'incorporation_date', 'address', 'representative'
+        "business_name",
+        "legal_status",
+        "company_type",
+        "ciiu",
+        "incorporation_date",
+        "address",
+        "representative",
     ]
-    
+
     filled_count = 0
     for field in required_fields:
         value = comp_data.get(field)
-        if value and str(value).strip() and str(value) not in ['-', 'N/D', 'None']:
+        if value and str(value).strip() and str(value) not in ["-", "N/D", "None"]:
             filled_count += 1
-    
+
     return filled_count / len(required_fields)
 
 
@@ -160,51 +165,70 @@ async def enrich_company(
         scoring_payload = {
             "company": {
                 "tax_id": ruc,
-                "business_name": comp.get('business_name'),
-                "legal_status": comp.get('legal_status'),
-                "company_type": comp.get('company_type'),
-                "ciiu": comp.get('ciiu'),
-                "incorporation_date": comp.get('incorporation_date'),
-                "address": comp.get('address'),
-                "representative": comp.get('representative'),
+                "business_name": comp.get("business_name"),
+                "legal_status": comp.get("legal_status"),
+                "company_type": comp.get("company_type"),
+                "ciiu": comp.get("ciiu"),
+                "incorporation_date": comp.get("incorporation_date"),
+                "address": comp.get("address"),
+                "representative": comp.get("representative"),
                 # Derive some risk factors from basic company info
-                "years_since_incorporation": _calculate_company_age(comp.get('incorporation_date')),
+                "years_since_incorporation": _calculate_company_age(
+                    comp.get("incorporation_date")
+                ),
                 "has_complete_profile": _assess_profile_completeness(comp),
-                "legal_status_active": comp.get('legal_status', '').upper() in ['ACTIVA', 'ACTIVO'],
+                "legal_status_active": (comp.get("legal_status") or "").strip().upper()
+                in {"ACTIVA", "ACTIVO"},
             }
         }
-        
+
         # Add basic scoring factors based on available information
-        company_age = _calculate_company_age(comp.get('incorporation_date'))
+        company_age = _calculate_company_age(comp.get("incorporation_date"))
         profile_completeness = _assess_profile_completeness(comp)
-        is_active = comp.get('legal_status', '').upper() in ['ACTIVA', 'ACTIVO']
-        
+        is_active = comp.get("legal_status", "").upper() in ["ACTIVA", "ACTIVO"]
+
         # Adjust base risk factors based on company characteristics
-        age_factor = min(1.0, company_age / 10.0) if company_age > 0 else 0.1  # Normalize to 10 years max
+        age_factor = (
+            min(1.0, company_age / 10.0) if company_age > 0 else 0.1
+        )  # Normalize to 10 years max
         completeness_factor = profile_completeness
         status_factor = 0.8 if is_active else 0.2
-        
+
         scoring_payload["financial_data"] = {
-            "cash_flow_avg": 0.3 + (age_factor * 0.4),  # Older companies get higher base score
-            "debt_ratio": 0.6 - (age_factor * 0.2),     # Older companies assumed to have better debt management
-            "income_variability": 0.4 + (age_factor * 0.3),  # Older companies more stable
+            "cash_flow_avg": 0.3
+            + (age_factor * 0.4),  # Older companies get higher base score
+            "debt_ratio": 0.6
+            - (
+                age_factor * 0.2
+            ),  # Older companies assumed to have better debt management
+            "income_variability": 0.4
+            + (age_factor * 0.3),  # Older companies more stable
         }
-        
+
         scoring_payload["digital_reputation"] = {
-            "reviews_score": 0.3 + (completeness_factor * 0.4),  # More complete profiles get benefit of doubt
+            "reviews_score": 0.3
+            + (
+                completeness_factor * 0.4
+            ),  # More complete profiles get benefit of doubt
             "social_activity_score": 0.2 + (completeness_factor * 0.3),
         }
-        
+
         scoring_payload["commercial_references"] = {
-            "supplier_history_score": 0.3 + (age_factor * 0.4),  # Older companies likely have better supplier relationships
-            "customer_recommendations_score": 0.2 + (age_factor * 0.3) + (completeness_factor * 0.2),
+            "supplier_history_score": 0.3
+            + (
+                age_factor * 0.4
+            ),  # Older companies likely have better supplier relationships
+            "customer_recommendations_score": 0.2
+            + (age_factor * 0.3)
+            + (completeness_factor * 0.2),
         }
-        
+
         scoring_payload["historical_behavior"] = {
             "payment_compliance_score": status_factor,  # Active status is strong indicator
-            "on_time_delivery_score": 0.4 + (age_factor * 0.3),  # Experience helps with delivery
+            "on_time_delivery_score": 0.4
+            + (age_factor * 0.3),  # Experience helps with delivery
         }
-        
+
         scoring = risk_scoring_service.compute(scoring_payload)
         risk_score = float(scoring.get("final_score") or 0.0)
         risk_level = scoring.get("risk_level") or "desconocido"

@@ -4,6 +4,7 @@ from typing import Any
 
 from application.common.text_utils import truncate_snippet
 from domain.interfaces.file_handler import IFileHandler
+import logging
 
 
 class DocxFileHandler(IFileHandler):
@@ -18,16 +19,10 @@ class DocxFileHandler(IFileHandler):
         text = self._extract_docx_text(data)
         if text:
             raw_cache = text[:20000]
-            if file_doc:
-                try:
-                    file_doc.extracted_text = raw_cache
-                    await file_doc.save()
-                except Exception:  # pragma: no cover
-                    pass
             return (
                 f"DOCX {filename} texto extraído:\n" + truncate_snippet(text, 5000),
                 [],
-                None,
+                raw_cache,
             )
         return f"DOCX {filename} sin contenido legible", [], None
 
@@ -54,4 +49,7 @@ class DocxFileHandler(IFileHandler):
                     texts.append(node.text)
             return " ".join(texts)
         except Exception:
+            logging.getLogger(__name__).exception(
+                "[docx] Falló extracción de texto",
+            )
             return ""

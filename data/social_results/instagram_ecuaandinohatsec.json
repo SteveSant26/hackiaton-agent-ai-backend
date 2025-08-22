@@ -1,0 +1,20 @@
+{
+  "platform": "instagram",
+  "identifier": "ecuaandinohatsec",
+  "ok": true,
+  "error": null,
+  "data": {
+    "username": "ecuaandinohatsec",
+    "profile_id": "1960536943",
+    "full_name": "Ecua-Andino  Hats EC | Sombreros de Paja Toquilla",
+    "is_verified": false,
+    "is_private": false,
+    "followers": 7826,
+    "following": 207,
+    "followers_following_ratio": 37.806763285024154,
+    "bio_link_domains": [
+      "wa.me"
+    ]
+  },
+  "fetched_at": "2025-08-22T01:40:14.958535+00:00"
+}

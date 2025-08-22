@@ -94,8 +94,11 @@ class ChartGenerationHandler(LoggingMixin):
             
         try:
             # Obtener todos los mensajes de la sesión
+            from infrastructure.core.settings_config import settings
             messages = await self.agent_repository.list_messages(
-                user_id=user_id, session_id=session_id, limit=None
+                user_id=user_id,
+                session_id=session_id,
+                limit=settings.agent_settings.history_limit,
             )
 
             # Extraer texto de todos los mensajes

@@ -111,6 +111,8 @@ async def invoke_tools_loop(
         logger.exception("invoke_tools_loop.simple failed")
         return f"Error: {e}", []
 
+    # Si el modelo no devolvió texto y sólo hay resultados de tools,
+    # indicamos al llamador que construya una respuesta amigable.
     return final_response_text, collected_tool_results
 
 
@@ -171,3 +173,47 @@ __all__ = [
     "invoke_tools_loop",
     "invoke_tools_streaming",
 ]
+
+
+# ===== Extensión: ejecutar tool_calls ya decididos por el LLM ===== #
+
+async def execute_tool_calls(
+    logger,
+    tool_calls: List[Dict[str, Any]],
+    tool_map: Dict[str, Any],
+    *,
+    tool_timeout_s: Optional[float] = None,
+) -> List[str]:
+    """Ejecuta una lista de tool_calls específica sin volver a consultar al LLM.
+
+    Devuelve una lista de strings "name: result" ya serializables.
+    """
+    results: List[str] = []
+
+    async def _run_one(call: Dict[str, Any]) -> Tuple[str, Any]:
+        name = (call.get("name") or "").strip() or "tool"
+        args = call.get("args") or {}
+        tool = tool_map.get(name)
+        if not tool:
+            return name, {"error": f"Tool '{name}' no registrada"}
+        try:
+            raw = await _with_timeout(
+                _maybe_ainvoke(tool, args),
+                tool_timeout_s,
+                on_timeout=lambda: logger.warning("tool_timeout name=%s", name),
+            )
+            return name, _ensure_jsonable(raw)
+        except Exception as te:
+            logger.exception("tool_error name=%s", name)
+            return name, {"error": str(te)}
+
+    try:
+        pairs = await asyncio.gather(*[asyncio.create_task(_run_one(c)) for c in tool_calls])
+        for name, result in pairs:
+            results.append(f"{name}: {result}")
+    except Exception as e:
+        logger.exception("execute_tool_calls failed: %s", e)
+    return results
+
+
+__all__.append("execute_tool_calls")

@@ -130,7 +130,10 @@ async def list_sessions(
     try:
         sessions = sorted(sessions, key=_sort_key, reverse=reverse)
     except Exception:
-        pass
+        logger.debug(
+            "[GET /agent/sessions] sort falló, devolviendo sin ordenar",
+            exc_info=True,
+        )
     total = len(sessions)
     start = pagination.offset
     end = start + pagination.limit
@@ -293,7 +296,11 @@ async def list_messages(
                 raw, key=lambda m: parse_dt(m.get("created_at", "")), reverse=desc
             )
         except Exception:
-            pass
+            logger.debug(
+                "[GET /agent/sessions/%s/messages] sort falló, devolviendo sin ordenar",
+                session_id,
+                exc_info=True,
+            )
     total = len(raw)
     page_raw = raw[pagination.offset : pagination.offset + pagination.limit]
     items = [MessageListItemDTO(**m) for m in page_raw]
@@ -362,4 +369,11 @@ async def send_message_stream(
     return StreamingResponse(
         agent_stream_generator(payload, user_id, use_case, repo, llm_factory),
         media_type="text/event-stream",
+        headers={
+            "Cache-Control": "no-cache, no-transform",
+            # Deshabilitar buffering en proxies/servidores intermedios
+            "X-Accel-Buffering": "no",
+            # Mantener viva la conexión para SSE
+            "Connection": "keep-alive",
+        },
     )

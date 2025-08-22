@@ -1,0 +1,22 @@
+{
+  "platform": "instagram",
+  "identifier": "elsalinerito",
+  "ok": true,
+  "error": null,
+  "data": {
+    "username": "elsalinerito",
+    "profile_id": "3583328947",
+    "full_name": "SALINERITO OFICIAL® Quesos | Chocolates | Regalos | Turismo",
+    "is_verified": true,
+    "is_private": false,
+    "followers": 17548,
+    "following": 96,
+    "followers_following_ratio": 182.79166666666666,
+    "bio_link_domains": [
+      "wa.link",
+      "www.salineritotqb.com",
+      "www.tiktok.com"
+    ]
+  },
+  "fetched_at": "2025-08-22T01:35:23.614793+00:00"
+}

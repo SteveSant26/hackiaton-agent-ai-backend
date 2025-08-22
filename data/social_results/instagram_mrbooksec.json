@@ -1,0 +1,28 @@
+{
+  "platform": "instagram",
+  "identifier": "mrbooksec",
+  "ok": true,
+  "error": null,
+  "data": {
+    "username": "mrbooksec",
+    "profile_id": "2314017850",
+    "full_name": "Mr. Books",
+    "bio": "La cadena de librerías líder del Ecuador📚.\nVisita nuestras redes sociales en el siguiente enlace ⬇️",
+    "category_name": "Bookstore",
+    "is_verified": false,
+    "verified": false,
+    "is_private": false,
+    "followers": 74435,
+    "following": 454,
+    "followers_following_ratio": 163.95374449339207,
+    "bio_link_domains": [
+      "linktr.ee"
+    ],
+    "bio_links_count": 1,
+    "highlight_reel_count": 10,
+    "videos_count": 85,
+    "last_activity_ts": 1677681881,
+    "avg_video_views": 1410.4166666666667
+  },
+  "fetched_at": "2025-08-22T02:22:41.347460+00:00"
+}
