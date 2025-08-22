@@ -1,0 +1,26 @@
+{
+  "platform": "instagram",
+  "identifier": "yogurtsanantonio",
+  "ok": true,
+  "error": null,
+  "data": {
+    "username": null,
+    "profile_id": null,
+    "full_name": null,
+    "bio": null,
+    "category_name": null,
+    "is_verified": false,
+    "verified": false,
+    "is_private": false,
+    "followers": 0,
+    "following": 0,
+    "followers_following_ratio": null,
+    "bio_link_domains": [],
+    "bio_links_count": 0,
+    "highlight_reel_count": null,
+    "videos_count": null,
+    "last_activity_ts": null,
+    "avg_video_views": null
+  },
+  "fetched_at": "2025-08-22T04:01:12.269663+00:00"
+}

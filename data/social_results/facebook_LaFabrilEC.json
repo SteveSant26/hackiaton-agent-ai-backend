@@ -1,0 +1,17 @@
+{
+  "platform": "facebook",
+  "identifier": "LaFabrilEC",
+  "ok": true,
+  "error": null,
+  "data": {
+    "page_title": "Facebook",
+    "page_id": null,
+    "page_url": null,
+    "likes": null,
+    "followers": null,
+    "talking_about": null,
+    "were_here": null,
+    "slogan_or_bio": null
+  },
+  "fetched_at": "2025-08-22T04:01:15.356709+00:00"
+}
