@@ -10,8 +10,7 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 # Directorio de trabajo
 WORKDIR /app
 
-# Paquetes del sistema: certificados, Tesseract, y utilidades comunes
-# (Playwright instalará dependencias extra por su cuenta con --with-deps)
+# Paquetes del sistema: certificados, Tesseract y utilidades comunes
 RUN apt-get update && \
     apt-get install -y --no-install-recommends \
     ca-certificates \
@@ -27,18 +26,12 @@ RUN python -m pip install --upgrade pip && \
     pip install --no-cache-dir -r requirements.txt
 
 # Si 'playwright' está instalado, descarga navegadores en build para evitar el banner en runtime.
-# Usa solo Chromium para reducir tamaño; cambia a "--with-deps" (sin "chromium") si necesitas todos.
-RUN python - <<'PY'
-import importlib.util, subprocess, sys
-spec = importlib.util.find_spec("playwright")
-if spec is not None:
-    print("Playwright detectado: instalando browsers (chromium) con dependencias del SO...")
-    subprocess.check_call([sys.executable, "-m", "playwright", "install", "--with-deps", "chromium"])
-else:
-    print("Playwright NO está en requirements; omito instalación de browsers.")
-PY
+# Usamos un comando compatible sin here-doc.
+RUN python -c 'import importlib.util,sys; sys.exit(0 if importlib.util.find_spec("playwright") else 1)' \
+    && python -m playwright install --with-deps chromium \
+    || echo "Playwright no está en requirements; omito instalación de browsers."
 
-# Limpieza extra por si playwright instaló paquetes vía apt dentro del paso anterior
+# Limpieza
 RUN apt-get clean && rm -rf /var/lib/apt/lists/*
 
 # Copia del código
