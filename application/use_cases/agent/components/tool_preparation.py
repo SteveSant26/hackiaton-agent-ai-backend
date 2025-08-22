@@ -19,7 +19,7 @@ from infrastructure.logging import log_execution, log_performance
 
 # ---- Cache opcional para evitar reconstruir tools en cada request ----
 _TOOL_MAP_CACHE: Dict[str, Dict[str, Any]] = {}
-_TOOLS_BOUND: bool = False
+_TOOLS_BOUND: bool = False  # deprecated behavior; keeping for backward compat logs
 
 
 def _cache_key(
@@ -82,18 +82,20 @@ def prepare_tools(
             len(tool_map),
             list(tool_map.keys()),
         )
-        # Sólo hacer bind_tools una vez por proceso (si aún no se hizo)
-        global _TOOLS_BOUND
-        if not _TOOLS_BOUND and tool_map:
+        # Importante: bind_tools devuelve un wrapper; usarlo para invocaciones
+        if tool_map:
             try:
-                llm.bind_tools(list(tool_map.values()), tool_choice="auto")
-                _TOOLS_BOUND = True
-                log.info("[prepare_tools] Tools bound to LLM (first-time bind)")
+                bound_llm = llm.bind_tools(list(tool_map.values()), tool_choice="auto")
+                log.info(
+                    "[prepare_tools] Tools bound to LLM (cached) | count=%d",
+                    len(tool_map),
+                )
+                return bound_llm, tool_map
             except Exception:
                 log.error(
                     "[prepare_tools] bind_tools failed on cached map", exc_info=True
                 )
-        log.info("[prepare_tools] Tool preparation complete (cached)")
+        log.info("[prepare_tools] No tools to bind (cached)")
         return llm, tool_map
 
     tools: List[Any] = []
@@ -150,10 +152,11 @@ def prepare_tools(
     else:
         log.warning("[prepare_tools] No tools to register")
 
-    # Hacer bind_tools SIN reasignar llm
+    # Hacer bind_tools y DEVOLVER el wrapper resultante
+    bound_llm = llm
     if tools:
         try:
-            llm.bind_tools(tools, tool_choice="auto")
+            bound_llm = llm.bind_tools(tools, tool_choice="auto")
             log.info("[prepare_tools] Tools bound to LLM | count=%d", len(tools))
         except Exception:
             log.error("[prepare_tools] bind_tools failed", exc_info=True)
@@ -168,7 +171,7 @@ def prepare_tools(
         len(tool_map),
         ck,
     )
-    return llm, tool_map
+    return bound_llm, tool_map
 
 
 __all__ = ["prepare_tools"]

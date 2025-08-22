@@ -199,14 +199,27 @@ def _format_footprint_result(footprint: SocialFootprint) -> str:
     elif platform in ["facebook", "instagram", "x"]:
         followers = data.get("followers")
         following = data.get("following")
+        # Algunas plataformas exponen 'verified' y otras 'is_verified'
         verified = data.get("verified")
+        if verified is None:
+            verified = data.get("is_verified")
 
         if followers:
             result += f"• Seguidores: {followers:,}\n"
         if following:
             result += f"• Siguiendo: {following:,}\n"
-        if verified:
+        if verified is not None:
             result += f"• Verificado: {'Sí' if verified else 'No'}\n"
+        # Señal útil en Instagram: cuenta privada
+        if platform == "instagram":
+            is_private = data.get("is_private")
+            if is_private is not None:
+                result += f"• Cuenta privada: {'Sí' if is_private else 'No'}\n"
+            # Mostrar dominios de enlace en bio si existen
+            bio_domains = data.get("bio_link_domains") or []
+            if isinstance(bio_domains, list) and bio_domains:
+                doms = ", ".join(bio_domains[:3])
+                result += f"• Enlaces en bio: {doms}\n"
 
     if not any([data.get("followers"), data.get("company_name"), data.get("verified")]):
         result += "• Información limitada disponible\n"
