@@ -20,7 +20,7 @@ from infrastructure.logging import log_execution, log_performance
 
 # ---- Cache opcional para evitar reconstruir tools en cada request ----
 _TOOL_MAP_CACHE: Dict[str, Dict[str, Any]] = {}
-_TOOLS_BOUND: bool = False
+_TOOLS_BOUND: bool = False  # deprecated behavior; keeping for backward compat logs
 
 
 def _cache_key(

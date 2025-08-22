@@ -1,0 +1,28 @@
+{
+  "tax_id": "1791995112001",
+  "legal_name": "PRODUCTOS SKSFARMS CIA. LTDA.",
+  "status": "ACTIVO",
+  "main_activity": "ELABORACIÓN DE PRODUCTOS DE CHOCOLATE.",
+  "taxpayer_type": "SOCIEDAD",
+  "regime": "GENERAL",
+  "regime_category": null,
+  "must_keep_accounting": "SI",
+  "withholding_agent": "SI",
+  "special_taxpayer": "SI",
+  "ghost_taxpayer": "NO",
+  "non_existent_transactions": "NO",
+  "start_date": "2005-06-28 00:00:00.0",
+  "last_update": "2024-02-27 09:10:13.0",
+  "legal_representatives": [
+    {
+      "identificacion": "0102288149",
+      "nombre": "PERALTA POLO SANTIAGO AGUSTIN"
+    }
+  ],
+  "business_name_alias": "PRODUCTOS SKSFARMS CIA. LTDA.",
+  "legal_status_alias": "ACTIVO",
+  "incorporation_date_alias": "2005-06-28 00:00:00.0",
+  "_source": "sri_http",
+  "_fetched_at": "2025-08-22T01:04:41.198745+00:00",
+  "_http_status": 200
+}

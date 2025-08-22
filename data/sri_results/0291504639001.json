@@ -1,0 +1,28 @@
+{
+  "tax_id": "0291504639001",
+  "legal_name": "COOPERATIVA DE PRODUCCION AGROPECUARIA EL SALINERITO",
+  "status": "ACTIVO",
+  "main_activity": "ELABORACIÓN DE QUESO Y CUAJADA.",
+  "taxpayer_type": "SOCIEDAD",
+  "regime": "GENERAL",
+  "regime_category": null,
+  "must_keep_accounting": "SI",
+  "withholding_agent": "SI",
+  "special_taxpayer": "NO",
+  "ghost_taxpayer": "NO",
+  "non_existent_transactions": "NO",
+  "start_date": "2006-01-03 00:00:00.0",
+  "last_update": "2023-05-23 10:50:28.0",
+  "legal_representatives": [
+    {
+      "identificacion": "0201783875",
+      "nombre": "TUALOMBO PUNINA LUIS ARMANDO"
+    }
+  ],
+  "business_name_alias": "COOPERATIVA DE PRODUCCION AGROPECUARIA EL SALINERITO",
+  "legal_status_alias": "ACTIVO",
+  "incorporation_date_alias": "2006-01-03 00:00:00.0",
+  "_source": "sri_http",
+  "_fetched_at": "2025-08-22T01:16:56.985847+00:00",
+  "_http_status": 200
+}
