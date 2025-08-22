@@ -4,6 +4,7 @@ from typing import Any, List
 
 from application.common.text_utils import truncate_snippet
 from domain.interfaces.file_handler import IFileHandler
+import logging
 
 
 class XlsxFileHandler(IFileHandler):
@@ -18,17 +19,11 @@ class XlsxFileHandler(IFileHandler):
         text = self._extract_xlsx_text(data)
         if text:
             raw_cache = text[:20000]
-            if file_doc:
-                try:
-                    file_doc.extracted_text = raw_cache
-                    await file_doc.save()
-                except Exception:  # pragma: no cover
-                    pass
             return (
                 f"XLSX {filename} resumen de celdas iniciales:\n"
                 + truncate_snippet(text, 5000),
                 [],
-                None,
+                raw_cache,
             )
         return f"XLSX {filename} (sin texto extraído)", [], None
 
@@ -60,6 +55,9 @@ class XlsxFileHandler(IFileHandler):
                     )
                 return "\n\n".join(previews)
         except Exception:
+            logging.getLogger(__name__).exception(
+                "[xlsx] Falló extracción de texto",
+            )
             return ""
 
     # helpers
@@ -84,6 +82,7 @@ class XlsxFileHandler(IFileHandler):
                 if si.tag.endswith("}t") and si.text:
                     shared.append(si.text)
         except Exception:
+            logging.getLogger(__name__).exception("[xlsx] Falló parseo de sharedStrings.xml")
             return shared
         return shared
 
@@ -93,6 +92,10 @@ class XlsxFileHandler(IFileHandler):
         try:
             root = ET.fromstring(z.read(sname))
         except Exception:
+            logging.getLogger(__name__).exception(
+                "[xlsx] Falló parseo de hoja",
+                extra={"sheet": sname},
+            )
             return []
         rows: List[List[str]] = []
         for r in [r for r in root.iter() if r.tag.endswith("}row")]:

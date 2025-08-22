@@ -11,6 +11,7 @@ from playwright.async_api import async_playwright
 
 from application.mixins.logging_mixin import LoggingMixin
 from domain.interfaces.company_scrapper import ICompanyDataSource
+from infrastructure.logging.decorators import log_execution, log_performance
 
 from . import (
     SUPERCIAS_SELECTORS,
@@ -57,7 +58,11 @@ class SuperciasPlaywrightScraper(ICompanyDataSource, LoggingMixin):
             self.config.save_dir,
             self.config.navigation_timeout_ms,
         )
+        
+        
 
+    @log_execution(log_level="INFO", include_result=False)
+    @log_performance(threshold_seconds=5.0)
     async def get_company_info_by_ruc(self, ruc: str, *, force_refresh: bool = False) -> Dict[str, Any]:  # type: ignore[override]
         ruc = (ruc or "").strip()
         self.logger.info(
@@ -135,13 +140,19 @@ class SuperciasPlaywrightScraper(ICompanyDataSource, LoggingMixin):
                 try:
                     await self.browser.close()
                 except Exception:
-                    pass
+                    self._parent.logger.debug(
+                        "[supercias_pw] Falló cierre de browser",
+                        exc_info=True,
+                    )
             pw = getattr(self._parent, "_playwright", None)
             if pw:
                 try:
                     await pw.stop()
                 except Exception:
-                    pass
+                    self._parent.logger.debug(
+                        "[supercias_pw] Falló cierre de Playwright",
+                        exc_info=True,
+                    )
 
     def _browser_session(self) -> "SuperciasPlaywrightScraper._BrowserAsyncContext":
         return self._BrowserAsyncContext(self, self._launch_browser)

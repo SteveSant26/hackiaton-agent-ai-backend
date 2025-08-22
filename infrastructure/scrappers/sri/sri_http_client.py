@@ -7,6 +7,8 @@ from typing import Any, Dict, Optional, List
 
 import httpx
 
+from infrastructure.logging import log_execution, log_performance
+
 from application.mixins.logging_mixin import LoggingMixin
 from domain.interfaces.company_scrapper import ICompanyDataSource
 from .sri_scraper_config import SRIScraperConfig
@@ -58,7 +60,8 @@ class SRIHTTPClient(ICompanyDataSource, LoggingMixin):  # type: ignore[misc]
             self.config.cache_ttl_seconds,
             self.config.embed_fetched_at,
         )
-
+    @log_execution(log_level="INFO", include_result=False)
+    @log_performance(threshold_seconds=3.0)
     async def get_company_info_by_ruc(self, ruc: str, *, force_refresh: bool = False) -> Dict[str, Any]:  # type: ignore[override]
         """Obtiene datos de contribuyente desde endpoint HTTP del SRI.
 

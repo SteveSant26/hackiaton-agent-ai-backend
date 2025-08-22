@@ -57,30 +57,38 @@ class AttachmentProcessingService(LoggingMixin, IAttachmentProcessingService):
         ]
 
     async def process(self, file_ids: List[str]) -> Tuple[List[Tuple[str, str]], List[Dict[str, Any]]]:  # type: ignore[override]
-        self.logger.info(f"Starting attachment processing for {len(file_ids)} files: {file_ids}")
+        self.logger.info(
+            f"Starting attachment processing for {len(file_ids)} files: {file_ids}"
+        )
         text_blocks: List[Tuple[str, str]] = []
         image_parts: List[Dict[str, Any]] = []
-        
+
         for fid in file_ids:
             try:
                 self.logger.debug(f"Processing file: {fid}")
                 t_block, imgs = await self._process_single(fid)
                 if t_block:
                     text_blocks.append((fid, t_block))
-                    self.logger.debug(f"Extracted text from file {fid}: {len(t_block)} characters")
+                    self.logger.debug(
+                        f"Extracted text from file {fid}: {len(t_block)} characters"
+                    )
                 if imgs:
                     image_parts.extend(imgs)
-                    self.logger.debug(f"Extracted {len(imgs)} image parts from file {fid}")
+                    self.logger.debug(
+                        f"Extracted {len(imgs)} image parts from file {fid}"
+                    )
             except Exception as e:  # pragma: no cover
                 self.logger.error(f"Failed to process file {fid}: {e}")
                 text_blocks.append((fid, f"[Archivo {fid} no procesado: {e}]"))
-        
-        self.logger.info(f"Attachment processing completed: {len(text_blocks)} text blocks, {len(image_parts)} image parts")
+
+        self.logger.info(
+            f"Attachment processing completed: {len(text_blocks)} text blocks, {len(image_parts)} image parts"
+        )
         return text_blocks, image_parts
 
     async def _process_single(self, fid: str) -> Tuple[str, List[Dict[str, Any]]]:
         self.logger.debug(f"Starting single file processing for: {fid}")
-        
+
         meta_obj = await self._maybe_file_doc(fid)
         data, meta = await self._fetch_file_bytes(fid)
         filename = meta.get("original_filename") or meta.get("filename") or fid
@@ -89,45 +97,57 @@ class AttachmentProcessingService(LoggingMixin, IAttachmentProcessingService):
             if meta_obj is not None
             else meta.get("content_type", "application/octet-stream")
         )
-        
-        self.logger.debug(f"File {fid} metadata: filename='{filename}', content_type='{content_type}', size={len(data)} bytes")
-        
+
+        self.logger.debug(
+            f"File {fid} metadata: filename='{filename}', content_type='{content_type}', size={len(data)} bytes"
+        )
+
         handler = self._select_handler(filename, content_type)
         self.logger.debug(f"Selected handler for {fid}: {handler.__class__.__name__}")
-        
+
         # Intentar devolver cache existente
         cached = await self._maybe_return_cache(meta_obj, handler, filename)
         if cached is not None:
             self.logger.debug(f"Returning cached content for file {fid}")
             return cached, []
-            
+
         self.logger.debug(f"Processing file {fid} with handler (no cache available)")
         display_text, image_parts, raw_cache = await handler.handle(
             meta_obj, filename, content_type, data
         )
-        
+
         await self._persist_cache_if_needed(meta_obj, raw_cache)
-        self.logger.debug(f"Single file processing completed for {fid}: text_length={len(display_text)}, images={len(image_parts)}")
+        self.logger.debug(
+            f"Single file processing completed for {fid}: text_length={len(display_text)}, images={len(image_parts)}"
+        )
         return display_text, image_parts
 
     async def _maybe_return_cache(
         self, meta_obj: Any, handler: IFileHandler, filename: str
     ) -> str | None:
         if not meta_obj:
-            self.logger.debug(f"No metadata object available for cache check: {filename}")
+            self.logger.debug(
+                f"No metadata object available for cache check: {filename}"
+            )
             return None
-            
+
         cached_text = getattr(meta_obj, "extracted_text", None)
         if isinstance(cached_text, str) and cached_text:
-            self.logger.debug(f"Found cached text for {filename}: {len(cached_text)} characters")
+            self.logger.debug(
+                f"Found cached text for {filename}: {len(cached_text)} characters"
+            )
             try:
                 formatted = handler.format_cache(filename, cached_text)
-                self.logger.debug(f"Successfully formatted cached content for {filename}")
+                self.logger.debug(
+                    f"Successfully formatted cached content for {filename}"
+                )
                 return formatted
             except Exception as e:  # pragma: no cover
-                self.logger.warning(f"Failed to format cached content for {filename}: {e}")
+                self.logger.warning(
+                    f"Failed to format cached content for {filename}: {e}"
+                )
                 return None
-        
+
         self.logger.debug(f"No cached text available for {filename}")
         return None
 
@@ -139,11 +159,13 @@ class AttachmentProcessingService(LoggingMixin, IAttachmentProcessingService):
         ):
             self.logger.debug("Skipping cache persistence: conditions not met")
             return
-            
+
         try:
-            self.logger.debug(f"Persisting extracted text cache: {len(raw_cache)} characters")
+            self.logger.debug(
+                f"Persisting extracted text cache: {len(raw_cache)} characters"
+            )
             extracted_at = datetime.datetime.now(datetime.timezone.utc)
-            
+
             if isinstance(meta_obj, FileEntity) and self._file_repo is not None:
                 updated = FileEntity(
                     **{
@@ -153,31 +175,41 @@ class AttachmentProcessingService(LoggingMixin, IAttachmentProcessingService):
                     }
                 )
                 await self._file_repo.update(meta_obj.file_id, updated)  # type: ignore[arg-type]
-                self.logger.debug(f"Cache persisted via repository for file {meta_obj.file_id}")
+                self.logger.debug(
+                    f"Cache persisted via repository for file {meta_obj.file_id}"
+                )
             else:
                 setattr(meta_obj, "extracted_text", raw_cache)
                 setattr(meta_obj, "extracted_at", extracted_at)
                 if hasattr(meta_obj, "save"):
                     await meta_obj.save()  # type: ignore[func-returns-value]
                     self.logger.debug("Cache persisted via document save method")
-                    
+
         except Exception as e:  # pragma: no cover
             self.logger.error(f"Failed to persist cache: {e}")
 
     def _select_handler(self, filename: str, content_type: str) -> IFileHandler:
-        self.logger.debug(f"Selecting handler for file '{filename}' with content type '{content_type}'")
-        
+        self.logger.debug(
+            f"Selecting handler for file '{filename}' with content type '{content_type}'"
+        )
+
         for h in self._handlers:
             try:
                 if h.can_handle(filename, content_type):
-                    self.logger.debug(f"Handler {h.__class__.__name__} can handle file '{filename}'")
+                    self.logger.debug(
+                        f"Handler {h.__class__.__name__} can handle file '{filename}'"
+                    )
                     return h
             except Exception as e:  # pragma: no cover
-                self.logger.warning(f"Error checking if handler {h.__class__.__name__} can handle '{filename}': {e}")
+                self.logger.warning(
+                    f"Error checking if handler {h.__class__.__name__} can handle '{filename}': {e}"
+                )
                 continue
-        
+
         fallback = self._handlers[-1]
-        self.logger.debug(f"Using fallback handler {fallback.__class__.__name__} for file '{filename}'")
+        self.logger.debug(
+            f"Using fallback handler {fallback.__class__.__name__} for file '{filename}'"
+        )
         return fallback
 
     async def _legacy_bucket(self) -> AsyncIOMotorGridFSBucket:
@@ -195,13 +227,15 @@ class AttachmentProcessingService(LoggingMixin, IAttachmentProcessingService):
     async def _fetch_file_bytes(self, fid: str) -> Tuple[bytes, dict]:
         """Obtiene bytes + metadata vía storage abstraction; fallback a GridFS directo."""
         self.logger.debug(f"Fetching file bytes for ID: {fid}")
-        
+
         if self._storage is not None:
             self.logger.debug(f"Using binary storage service for file {fid}")
             data, metadata = await self._storage.fetch(fid)
-            self.logger.debug(f"Retrieved {len(data)} bytes via binary storage for file {fid}")
+            self.logger.debug(
+                f"Retrieved {len(data)} bytes via binary storage for file {fid}"
+            )
             return data, metadata
-            
+
         # Fallback legacy
         self.logger.debug(f"Using legacy GridFS fallback for file {fid}")
         bucket = await self._legacy_bucket()
@@ -209,7 +243,9 @@ class AttachmentProcessingService(LoggingMixin, IAttachmentProcessingService):
         data = await grid_out.read()
         metadata = getattr(grid_out, "metadata", {}) or {}
         metadata.setdefault("filename", getattr(grid_out, "filename", fid))
-        self.logger.debug(f"Retrieved {len(data)} bytes via legacy GridFS for file {fid}")
+        self.logger.debug(
+            f"Retrieved {len(data)} bytes via legacy GridFS for file {fid}"
+        )
         return data, metadata
 
     async def _maybe_file_doc(self, fid: str) -> FileEntity | FileDocument | None:
@@ -219,7 +255,7 @@ class AttachmentProcessingService(LoggingMixin, IAttachmentProcessingService):
         si no hay repositorio o Beanie aún no está inicializado.
         """
         self.logger.debug(f"Attempting to fetch file metadata for ID: {fid}")
-        
+
         try:
             if self._file_repo is not None:
                 entity = await self._file_repo.get_file_by_id(fid)  # type: ignore[arg-type]
@@ -232,5 +268,5 @@ class AttachmentProcessingService(LoggingMixin, IAttachmentProcessingService):
                 self.logger.debug(f"No file repository available for {fid}")
         except Exception as e:  # pragma: no cover
             self.logger.warning(f"Error fetching file document for ID {fid}: {e}")
-        
+
         return None

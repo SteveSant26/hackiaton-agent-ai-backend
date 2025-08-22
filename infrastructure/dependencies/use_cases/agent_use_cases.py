@@ -8,7 +8,9 @@ from application.use_cases.agent import (
     SendAgentMessageUseCase,
     UpdateAgentSessionUseCase,
 )
-from application.use_cases.agent.analyze_session_companies import AnalyzeSessionCompaniesUseCase
+from application.use_cases.agent.analyze_session_companies import (
+    AnalyzeSessionCompaniesUseCase,
+)
 from application.use_cases.get_dashboard_data import GetDashboardDataUseCase
 from application.use_cases.company.get_company_by_ruc import GetCompanyByRucUseCase
 from domain.repositories.agent_repository import IAgentRepository
@@ -30,9 +32,15 @@ from infrastructure.dependencies.repositories.database_repos import (
 )
 from infrastructure.dependencies.llm import get_llm_factory
 from infrastructure.dependencies.use_cases.file_use_cases import get_file_repository
-from infrastructure.dependencies.services.chart_services import get_chart_generation_service
-from infrastructure.dependencies.services.file_upload_service import get_file_upload_service
-from application.services.attachment_processing_service import AttachmentProcessingService
+from infrastructure.dependencies.services.chart_services import (
+    get_chart_generation_service,
+)
+from infrastructure.dependencies.services.file_upload_service import (
+    get_file_upload_service,
+)
+from application.services.attachment_processing_service import (
+    AttachmentProcessingService,
+)
 from application.services.chart_generation_service import ChartGenerationService
 from application.services.file_upload_service import FileUploadService
 from .social_use_cases import get_scrape_all_networks, get_scrape_single_network
@@ -41,9 +49,9 @@ from .social_use_cases import get_scrape_all_networks, get_scrape_single_network
 def get_send_agent_message_use_case(
     repo: IAgentRepository = Depends(get_agent_repository),
     company_uc: GetCompanyByRucUseCase = Depends(get_company_by_ruc_use_case),
-    update_company_uc = Depends(get_update_company_by_ruc_use_case),
+    update_company_uc=Depends(get_update_company_by_ruc_use_case),
     file_repository: FileRepositoryImpl = Depends(get_file_repository),
-    scoring_service = Depends(get_scoring_service),  # type: ignore
+    scoring_service=Depends(get_scoring_service),  # type: ignore
     chart_service: ChartGenerationService = Depends(get_chart_generation_service),
     file_upload_service: FileUploadService = Depends(get_file_upload_service),
 ) -> SendAgentMessageUseCase:
@@ -61,7 +69,7 @@ def get_send_agent_message_use_case(
         attachment_service=attachment_service,
         chart_generation_service=chart_service,
         file_upload_service=file_upload_service,
-        social_scrape_all_uc=get_scrape_all_networks(),
+        social_scrape_all_uc=None,
         social_scrape_single_factory=get_scrape_single_network,
     )
 
@@ -114,7 +122,7 @@ def get_analyze_session_companies_use_case(
     company_profile_uc = get_company_by_ruc_use_case()
     social_footprint_repo = get_social_footprint_repository()
     llm_factory = get_llm_factory()
-    
+
     return AnalyzeSessionCompaniesUseCase(
         agent_repository=repo,
         dashboard_uc=dashboard_uc,
@@ -123,6 +131,8 @@ def get_analyze_session_companies_use_case(
         social_footprint_repo=social_footprint_repo,
         llm_factory=llm_factory,
     )
+
+
 __all__ = [
     "get_send_agent_message_use_case",
     "get_list_agent_sessions_use_case",

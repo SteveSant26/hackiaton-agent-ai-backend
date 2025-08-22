@@ -42,6 +42,7 @@ class ResponseGenContext:
     vector_aug_service: Any
     agent_repository: Any
     scrape_all_uc: Any | None = None
+    scrape_single_factory: Any | None = None
 
 
 @log_execution(include_args=False, include_result=True, log_level="INFO")
@@ -87,8 +88,7 @@ async def generate_agent_response(
             attachments_image_parts=ctx.attachments_image_parts,
             user_content=ctx.user_content,
         )
-
-        retrieved_ctx = await maybe_add_vector_context(
+        await maybe_add_vector_context(
             logger,
             vector_aug_service=ctx.vector_aug_service,
             session_id=ctx.current_session_id,
@@ -105,6 +105,8 @@ async def generate_agent_response(
             ctx.update_company_uc,
             ctx.risk_scoring_service,
             ctx.scrape_all_uc,
+            scrape_single_factory=ctx.scrape_single_factory,
+            user_text=ctx.user_content,
         )
         logger.debug("[response_generation] tools_registered=%s", len(tool_map))
 

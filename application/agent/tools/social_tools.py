@@ -23,8 +23,10 @@ class ScrapeSocialInput(BaseModel):
 @log_execution(include_args=False, include_result=True, log_level="INFO")
 @log_performance(threshold_seconds=1.0)
 def build_scrape_social_tool(
-    scrape_all_uc: ScrapeAllNetworks,
+    scrape_all_uc: ScrapeAllNetworks | None,
     logger=None,
+    *,
+    scrape_single_factory=None,
 ):
     """Construye la herramienta de scraping social."""
 
@@ -57,11 +59,21 @@ def build_scrape_social_tool(
                     identifier,
                 )
 
-            # Crear parámetros en el formato esperado por scrape_all_uc
-            params = {"identifiers": {platform: identifier}}
-
-            # Ejecutar el scraping
-            results = await scrape_all_uc.execute(params)
+            # Ejecutar scraping: usa single_factory si existe para lazy-init
+            results: List[SocialFootprint] = []
+            if scrape_single_factory is not None:
+                try:
+                    uc = scrape_single_factory(platform)
+                    results = [await uc.execute({"identifier": identifier})]
+                except Exception as e:
+                    if logger:
+                        logger.error("[scrape_social] single_factory failed: %s", e)
+                    results = []
+            elif scrape_all_uc is not None:
+                params = {"identifiers": {platform: identifier}}
+                results = await scrape_all_uc.execute(params)
+            else:
+                return "No social scraping provider available"
             if logger:
                 logger.info(
                     "✅ [scrape_social] Scraping completado. Resultados: %s elementos",
@@ -170,47 +182,146 @@ def _format_footprint_result(footprint: SocialFootprint) -> str:
     platform = footprint.platform
     identifier = footprint.identifier
 
-    result = f"Información extraída de {platform.title()} (@{identifier}):\n\n"
+    header = f"Información extraída de {platform.title()} (@{identifier}):\n\n"
+    body = ""
 
-    # Información común
     if platform == "linkedin":
-        company_name = data.get("company_name")
-        followers = data.get("followers")
-        website = data.get("website_domain")
-        industry = data.get("industry")
-        size = data.get("company_size_employees", {})
+        body = _format_linkedin(data)
+    elif platform == "instagram":
+        body = _format_instagram(data)
+    elif platform in ["facebook", "x"]:
+        body = _format_facebook_or_x(data)
 
-        if company_name:
-            result += f"• Nombre: {company_name}\n"
-        if followers:
-            result += f"• Seguidores: {followers:,}\n"
-        if website:
-            result += f"• Sitio web: {website}\n"
-        if industry:
-            result += f"• Industria: {industry}\n"
-        if size and (size.get("min") or size.get("max")):
-            size_str = (
-                f"{size.get('min', '?')}-{size.get('max', '?')}"
-                if size.get("min") and size.get("max")
-                else f"{size.get('min', size.get('max', '?'))}+"
-            )
-            result += f"• Tamaño (empleados): {size_str}\n"
+    if not body.strip():
+        body = "• Información limitada disponible\n"
 
-    elif platform in ["facebook", "instagram", "x"]:
-        followers = data.get("followers")
-        following = data.get("following")
-        verified = data.get("verified")
+    return header + body
 
-        if followers:
-            result += f"• Seguidores: {followers:,}\n"
-        if following:
-            result += f"• Siguiendo: {following:,}\n"
-        if verified:
-            result += f"• Verificado: {'Sí' if verified else 'No'}\n"
 
-    if not any([data.get("followers"), data.get("company_name"), data.get("verified")]):
-        result += "• Información limitada disponible\n"
+def _format_linkedin(data: Dict[str, Any]) -> str:
+    result = ""
+    company_name = data.get("company_name")
+    followers = data.get("followers")
+    website = data.get("website_domain")
+    industry = data.get("industry")
+    size = data.get("company_size_employees", {})
 
+    if company_name:
+        result += f"• Nombre: {company_name}\n"
+    if followers:
+        try:
+            result += f"• Seguidores: {int(followers):,}\n"
+        except Exception:
+            result += f"• Seguidores: {followers}\n"
+    if website:
+        result += f"• Sitio web: {website}\n"
+    if industry:
+        result += f"• Industria: {industry}\n"
+    if isinstance(size, dict) and (size.get("min") or size.get("max")):
+        size_str = (
+            f"{size.get('min', '?')}-{size.get('max', '?')}"
+            if size.get("min") and size.get("max")
+            else f"{size.get('min', size.get('max', '?'))}+"
+        )
+        result += f"• Tamaño (empleados): {size_str}\n"
+    return result
+
+
+def _format_instagram(data: Dict[str, Any]) -> str:
+    result = ""
+    full_name = data.get("full_name")
+    category_name = data.get("category_name")
+    bio = data.get("bio") or ""
+    bio_domains = data.get("bio_link_domains") or []
+    followers = data.get("followers")
+    following = data.get("following")
+    ratio = data.get("followers_following_ratio")
+    verified = bool(data.get("verified"))
+    is_private = bool(data.get("is_private"))
+    highlight_reel_count = data.get("highlight_reel_count")
+    videos_count = data.get("videos_count")
+    last_activity_ts = data.get("last_activity_ts")
+    avg_video_views = data.get("avg_video_views")
+
+    # Identidad
+    if full_name:
+        result += f"• Nombre: {full_name}\n"
+    if category_name:
+        result += f"• Categoría: {category_name}\n"
+    if bio:
+        bio_short = bio.strip()
+        if len(bio_short) > 180:
+            bio_short = bio_short[:177].rstrip() + "…"
+        result += f"• Bio: {bio_short}\n"
+
+    # Enlaces en bio (compacto)
+    if bio_domains:
+        domains_view = ", ".join(bio_domains[:5])
+        extra = len(bio_domains) - 5
+        if extra > 0:
+            domains_view += f" (+{extra})"
+        result += f"• Dominios en bio: {domains_view}\n"
+
+    # Métricas de audiencia y cuenta
+    if followers is not None:
+        try:
+            result += f"• Seguidores: {int(followers):,}\n"
+        except Exception:
+            result += f"• Seguidores: {followers}\n"
+    if following is not None:
+        try:
+            result += f"• Siguiendo: {int(following):,}\n"
+        except Exception:
+            result += f"• Siguiendo: {following}\n"
+    if ratio is not None:
+        try:
+            result += f"• Ratio seguidores/siguiendo: {float(ratio):.2f}\n"
+        except Exception:
+            result += f"• Ratio seguidores/siguiendo: {ratio}\n"
+    result += f"• Verificado: {'Sí' if verified else 'No'}\n"
+    if is_private:
+        result += "• Cuenta privada\n"
+
+    # Actividad y contenido
+    if isinstance(highlight_reel_count, (int, float)):
+        result += f"• Historias destacadas: {int(highlight_reel_count)}\n"
+    if isinstance(videos_count, (int, float)):
+        result += f"• Videos analizados: {int(videos_count)}\n"
+    if last_activity_ts:
+        try:
+            from datetime import datetime, timezone
+
+            dt = datetime.fromtimestamp(int(last_activity_ts), tz=timezone.utc)
+            result += f"• Última actividad (videos): {dt.date().isoformat()}\n"
+        except Exception:
+            result += f"• Última actividad (videos): {last_activity_ts}\n"
+    if avg_video_views is not None:
+        try:
+            result += f"• Promedio vistas de video: {int(round(float(avg_video_views))):,}\n"
+        except Exception:
+            result += f"• Promedio vistas de video: {avg_video_views}\n"
+
+    return result
+
+
+def _format_facebook_or_x(data: Dict[str, Any]) -> str:
+    result = ""
+    followers = data.get("followers")
+    following = data.get("following")
+    verified = data.get("verified")
+
+    if followers:
+        try:
+            result += f"• Seguidores: {int(followers):,}\n"
+        except Exception:
+            result += f"• Seguidores: {followers}\n"
+    if following:
+        try:
+            result += f"• Siguiendo: {int(following):,}\n"
+        except Exception:
+            result += f"• Siguiendo: {following}\n"
+    if verified is not None:
+        result += f"• Verificado: {'Sí' if verified else 'No'}\n"
     return result
 
 

@@ -57,7 +57,10 @@ class BaseReadOnlyMongoRepository(Generic[EntityType, FilterType], LoggingMixin,
             try:
                 cursor = cursor.sort([(sort_by, direction)])
             except Exception:
-                pass
+                self.logger.debug(
+                    "[repo] Sort inválido o falló en Mongo, se ignora",
+                    extra={"sort_by": sort_by, "direction": direction},
+                )
 
         skip = (pagination.page - 1) * pagination.limit
         cursor = cursor.skip(skip).limit(pagination.limit)

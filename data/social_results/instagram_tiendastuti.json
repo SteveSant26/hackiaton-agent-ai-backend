@@ -9,16 +9,12 @@
     "full_name": "Tiendas TuTi",
     "is_verified": true,
     "is_private": false,
-    "followers": 152820,
+    "followers": 152963,
     "following": 0,
     "followers_following_ratio": null,
     "bio_link_domains": [
       "linktr.ee"
-    ],
-    "posts_per_week": null,
-    "days_since_last_post": null,
-    "median_views_per_follower": null,
-    "comments_per_follower": null
+    ]
   },
-  "fetched_at": "2025-08-20T07:44:51.289792+00:00"
+  "fetched_at": "2025-08-21T20:51:21.608581+00:00"
 }
